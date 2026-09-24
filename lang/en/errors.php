@@ -18,6 +18,10 @@ return [
         'title' => 'Page expired',
         'message' => 'This page was open for too long. Go back, reload the page and try again.',
     ],
+    '429' => [
+        'title' => 'Too many tries',
+        'message' => "You've tried this too many times. Please wait a minute and try again.",
+    ],
     '500' => [
         'title' => 'Something went wrong',
         'message' => "It's not your fault. Please try again in a moment.",

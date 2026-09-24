@@ -8,6 +8,7 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\AuthenticateSession;
 use Spatie\Permission\Middleware\PermissionMiddleware;
 use Spatie\Permission\Middleware\RoleMiddleware;
@@ -31,6 +32,11 @@ return Application::configure(basePath: dirname(__DIR__))
             RequirePasswordChange::class,
             SetCurrentSchool::class,
         ]);
+
+        // Route model binding must see the current school, so these run before SubstituteBindings.
+        foreach ([EnsureUserIsActive::class, RequirePasswordChange::class, SetCurrentSchool::class] as $class) {
+            $middleware->prependToPriorityList(before: SubstituteBindings::class, prepend: $class);
+        }
 
         $middleware->redirectGuestsTo(fn () => route('login'));
         $middleware->redirectUsersTo(fn () => route('home'));

@@ -81,3 +81,9 @@ Decisions Kelvoh has made along the way, newest sprint at the bottom. One line e
 - **Audit rows can't be edited or deleted by the app,** and are written immediately (not queued).
 - **Retention not decided yet;** to decide in Sprint 3.0 (logged in `docs/IDEAS.md`).
 - **The route coverage test reads `docs/PERMISSIONS.md`:** every route needs a row, every row a route (except "Local only"), and each route must have the middleware its row claims. Keep the tables' column order: Method | URI | Route name | Who can access | ….
+
+### Batch 5: security tests
+- **Friendly 429 page** ("Too many tries") for future rate limits on normal page loads. Login keeps its inline "wait N seconds" message so typed input stays on screen.
+- **Our every-request checks run before Laravel resolves route records** (`prependToPriorityList` before `SubstituteBindings` in `bootstrap/app.php`). Without this, school pages would look up records before the current school is known and always answer 404.
+- **A test checks every model in `app/Models`:** none may make `school_id`, `status`, `plan`, `is_active`, `must_change_password`, `roles` or `permissions` mass-assignable.
+- **`tests/Feature/Security/README.md` maps each security rule to the test that proves it.**
