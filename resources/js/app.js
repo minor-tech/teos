@@ -1,1 +1,13 @@
-//
+// resources/js/app.js
+// Loaded once from the shared layout (Vite module scripts are deferred).
+
+import $ from 'jquery';
+import 'bootstrap/js/dist/alert';
+import { followSystemTheme } from './shared/theme';
+import { initSafeForms } from './shared/safe-form';
+
+followSystemTheme();
+
+$(() => {
+    initSafeForms();
+});

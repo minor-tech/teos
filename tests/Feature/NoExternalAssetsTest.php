@@ -1,0 +1,66 @@
+<?php
+
+// tests/Feature/NoExternalAssetsTest.php
+
+namespace Tests\Feature;
+
+use App\Http\Controllers\UiKitController;
+use Illuminate\Routing\Route as RoutingRoute;
+use Illuminate\Support\Facades\Route;
+use PHPUnit\Framework\AssertionFailedError;
+use Tests\TestCase;
+
+/**
+ * No page may load anything from an external CDN or host.
+ * Every GET page without parameters is checked automatically, so new pages are covered too.
+ */
+class NoExternalAssetsTest extends TestCase
+{
+    public function test_no_get_page_loads_external_assets(): void
+    {
+        $this->useLocalEnvironment();
+
+        $uris = collect(Route::getRoutes()->getRoutes())
+            ->filter(fn (RoutingRoute $route) => in_array('GET', $route->methods(), true))
+            ->reject(fn (RoutingRoute $route) => str_contains($route->uri(), '{'))
+            ->map(fn (RoutingRoute $route) => '/'.ltrim($route->uri(), '/'))
+            ->values();
+
+        $this->assertNotEmpty($uris);
+
+        foreach ($uris as $uri) {
+            $response = $this->get($uri);
+
+            $this->assertTrue($response->isSuccessful(), "The page [{$uri}] did not load (status {$response->getStatusCode()}).");
+            $this->assertNoExternalAssets((string) $response->getContent(), $uri);
+        }
+    }
+
+    public function test_error_page_previews_load_no_external_assets(): void
+    {
+        $this->useLocalEnvironment();
+
+        foreach (UiKitController::ERROR_PAGES as $code) {
+            $this->assertNoExternalAssets((string) $this->get("/ui-kit/errors/{$code}")->getContent(), "errors.{$code}");
+        }
+    }
+
+    public function test_the_check_catches_an_external_script(): void
+    {
+        $this->expectException(AssertionFailedError::class);
+
+        $this->assertNoExternalAssets('<script src="https://cdn.example.com/x.js"></script>', 'sample');
+    }
+
+    public function test_the_check_catches_an_external_stylesheet_import(): void
+    {
+        $this->expectException(AssertionFailedError::class);
+
+        $this->assertNoExternalAssets('<style>@import url(//fonts.example.com/font.css);</style>', 'sample');
+    }
+
+    public function test_the_check_allows_the_apps_own_host(): void
+    {
+        $this->assertNoExternalAssets('<link rel="icon" href="'.url('/favicon.svg').'"><a href="/ui-kit">Kit</a>', 'sample');
+    }
+}

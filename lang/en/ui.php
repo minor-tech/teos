@@ -1,0 +1,25 @@
+<?php
+
+// lang/en/ui.php
+
+return [
+    'app_name' => 'TEOS',
+    'skip_to_content' => 'Skip to main content',
+    'close' => 'Close',
+    'loading' => 'Loading…',
+
+    'nav' => [
+        'main' => 'Main navigation',
+    ],
+
+    'form' => [
+        'saving' => 'Saving…',
+        'saved' => 'Saved.',
+        'retry' => 'Try again',
+        'network_error' => "Couldn't save. Check your connection and try again. What you typed is still here.",
+        'server_error' => "Something went wrong on our side, so it wasn't saved. What you typed is still here.",
+        'session_expired' => 'This page was open for a long time, so we refreshed it. Press "Try again" to save.',
+        'too_many_attempts' => 'Too many tries. Wait a minute, then try again. What you typed is still here.',
+        'invalid' => 'Please check the highlighted fields.',
+    ],
+];

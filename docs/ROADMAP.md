@@ -1,0 +1,406 @@
+# TEOS — Roadmap
+
+**Promise:** TEOS does 90% of a teacher's paperwork.
+**Scope now:** Junior School (Grades 7–9), teachers only. Website first; the mobile app comes in Phase 5.
+**Rules:** see `CLAUDE.md`. Every sprint: plan first, batches, you ask before assuming.
+
+Each sprint lists: **Goal**, **Batches**, **Done when**, and **Ask Kelvoh** (things Claude Code must raise before or during the sprint, even if Kelvoh doesn't mention them).
+
+Status: ⬜ not started · 🟡 in progress · ✅ done (with date)
+
+---
+
+## PHASE 0 — Foundation
+
+### ✅ Sprint 0.1 — Project setup (done 2026-09-25)
+**Goal:** a clean, fast, mobile-first Laravel project ready for features.
+
+**Batches**
+1. Project basics: confirm Laravel 13 / PHP 8.3 / MySQL setup, `.env.example` with every key TEOS will need (documented), `config/teos.php`, Pint, git ignore rules.
+2. Frontend: Bootstrap 5 + jQuery bundled with Vite (no CDNs), one shared responsive, mobile-first website layout (360px first), TEOS colours and typography as CSS variables, light/dark support, standard components (buttons, forms, alerts, empty states, loading states), friendly error pages (403, 404, 419, 500).
+3. Testing setup: in-memory SQLite, parallel tests, a base test case with helpers, `Model::preventLazyLoading()` outside production.
+4. Docs skeleton: `docs/PERMISSIONS.md` (empty table), `docs/IDEAS.md`, `docs/DECISIONS.md` (for decisions Kelvoh makes along the way).
+
+**Done when:** the app runs locally, the layout looks right at 360px, tests pass, no external CDN requests on any page.
+
+**Ask Kelvoh:** brand colours/logo, domain, hosting server, whether Kiswahili is needed for teacher screens now.
+
+---
+
+### ⬜ Sprint 0.2 — Security and multi-school core
+**Goal:** every later feature is safe by default.
+
+**Batches**
+1. `schools` table (name, county, sub-county, type, status: teacher_mode / claimed / suspended, plan). `BelongsToSchool` trait with global scope and auto-fill of `school_id`.
+2. Auth: login by phone number (normalised to one format) or email, password rules, rate limiting, `is_active`, `must_change_password` flow (blocks every page until changed; new password can't equal the phone number).
+3. Roles and permissions (Spatie): super-admin, school-admin, teacher (deputy-principal defined now for Phase 4, no screens). `docs/PERMISSIONS.md` filled in. Policies plus route middleware.
+4. Route coverage test (fails if any route has no permission rule), login history (user, time, IP, success/fail), basic audit log for key actions.
+5. Tests: cross-school access returns 404, request can't set school_id/role/plan, deactivated users are logged out, rate limits work.
+
+**Done when:** all security tests pass and the route coverage test is in place.
+
+**Ask Kelvoh:** how to create the first super admin account safely (not hard-coded), phone number format to standardise on.
+
+---
+
+### ⬜ Sprint 0.3 — Teacher-first accounts
+**Goal:** a teacher can start using TEOS alone in under two minutes.
+
+**Batches**
+1. Teacher signup: name, phone, password, TSC number (optional), school. Phone verification by OTP.
+2. Find or create school: search existing schools by name and county before creating, to avoid duplicates. A new school starts in `teacher_mode`.
+3. Join flow: a teacher who picks an existing school joins it. Show "X colleagues from your school use TEOS".
+4. Terms and privacy acceptance at signup, including that learner data is held on the school's behalf (stored with version and date).
+5. School claim request: a school admin can request to claim a school; it waits for super admin approval (screens in 0.4).
+
+**Done when:** a new teacher can sign up, verify their phone, find or create their school and land on an empty home screen; duplicates are hard to create by accident.
+
+**Ask Kelvoh:** SMS provider and credentials for OTP, SMS cost limits, terms and privacy text (or whether to draft a placeholder for his review).
+
+---
+
+### ⬜ Sprint 0.4 — Super admin console
+**Goal:** Kelvoh can run the platform without touching the database.
+
+**Batches**
+1. Schools list and detail: status, teachers, setup progress, claim requests.
+2. Approve or reject school claims (with reason). Approving makes the requester school-admin.
+3. Merge duplicate schools (move teachers and data, with a preview before confirming).
+4. Support mode: "log in as" a teacher or school admin, visible banner, exit button, every session logged, password/phone changes blocked in support mode.
+5. Platform numbers: teachers, schools, active this week, scans used.
+
+**Done when:** every admin task Kelvoh needs is possible from screens, and support sessions are logged.
+
+**Ask Kelvoh:** what he wants to see first on the super admin home.
+
+---
+
+### ⬜ Sprint 0.5 — School structure
+**Goal:** the school data every feature depends on.
+
+**Batches**
+1. Academic years (single year, e.g. 2026, current flag) and terms (3 per year, dates, current flag) with Kenyan defaults, editable.
+2. Grades 7–9, streams, classes (grade + stream + year), class teacher.
+3. Learning areas → strands → sub-strands for Junior School, loaded from a source Kelvoh provides, editable per school.
+4. Teacher assignments: teacher + learning area + class. A teacher in teacher_mode can create their own classes and assignments.
+5. Learners: admission number (unique per school), names (first, middle, last), gender, status (active, transferred, left), class history per year.
+6. Setup checklist on the teacher home ("Add your classes → add learners → set your timetable").
+
+**Done when:** a teacher can set up their classes and learning areas in a few minutes, and curriculum data matches Kelvoh's source.
+
+**Ask Kelvoh:** the curriculum source file for learning areas/strands/sub-strands (never invent it), whether teachers can edit strands or only school admins, which fields are required for learners.
+
+---
+
+## PHASE 1 — The teacher's day
+
+### ⬜ Sprint 1.1 — Learners without typing (manual and Excel)
+**Goal:** a class list in TEOS in under a minute.
+
+**Batches**
+1. Quick add: type or paste many learners at once (one per line).
+2. Excel import: template download, upload, preview with errors highlighted, admission numbers and phones read as text (leading zeros kept), confirm.
+3. Move learners between classes; promote a whole class to the next year.
+
+**Done when:** a teacher can load 45 learners from an existing Excel list without retyping.
+
+**Ask Kelvoh:** the Excel formats schools commonly have, so the importer handles them.
+
+---
+
+### ⬜ Sprint 1.2 — AI scan pipeline and class list scan
+**Goal:** the reusable "photograph → AI reads → teacher reviews → save" pipeline.
+
+**Batches**
+1. AI service (`app/Services/Ai/`): config-driven model, structured JSON output with validation, retries, cost logging per call, scan allowance per teacher.
+2. Upload flow: take or pick photos from the phone's browser (several at once), compress in the browser before upload, clear progress and retry on slow connections, images deleted after processing (max 7 days).
+3. Reusable review screen: rows read by AI, doubtful values highlighted, unmatched items to resolve, edit inline, confirm to save.
+4. First use: scan a printed or handwritten class list into learners.
+5. Tests with sample images and mocked AI responses.
+
+**Done when:** a photo of a class list becomes learners after one review, and every AI call's cost is recorded.
+
+**Ask Kelvoh:** Anthropic API key, monthly AI budget and scan allowance per teacher plan, sample photos of real class lists and mark sheets for testing.
+
+---
+
+### ⬜ Sprint 1.3 — My timetable
+**Goal:** the teacher's personal timetable in two minutes.
+
+**Batches**
+1. School day setup: periods, times, breaks (defaults, editable per school).
+2. Quick grid: tap a slot, pick class and learning area. Copy a day to another day.
+3. Views: today, week.
+
+**Done when:** a teacher's full week is entered in about two minutes on a phone.
+
+**Ask Kelvoh:** typical Junior School period times to use as defaults.
+
+---
+
+### ⬜ Sprint 1.4 — Today screen and reminders
+**Goal:** the teacher opens TEOS and knows what to do.
+
+**Batches**
+1. Today screen: current and next lesson, pending items (attendance not marked, scans waiting for review, upcoming deadlines).
+2. Reminder engine: one central engine for all reminders (in-app and email now; SMS only if Kelvoh approves the cost; app push notifications added in Phase 5).
+3. Reminder settings per teacher: which reminders, how early, quiet hours.
+
+**Done when:** the today screen shows only what matters, and reminders arrive on time without spamming.
+
+**Ask Kelvoh:** which reminders should be on by default, whether SMS reminders are allowed.
+
+---
+
+### ⬜ Sprint 1.5 — My planner
+**Goal:** the teacher plans their own work in one place.
+
+**Batches**
+1. Tasks: title, due date/time, optional class, done/not done, repeat (daily, weekly).
+2. Tasks and reminders appear on the today screen.
+3. Week view of tasks alongside the timetable.
+
+**Done when:** a teacher can add a task in under 10 seconds and gets reminded.
+
+**Ask Kelvoh:** whether the planner needs notes/checklists or tasks only.
+
+---
+
+### ⬜ Sprint 1.6 — One-tap attendance
+**Goal:** a class register in seconds.
+
+**Batches**
+1. Register screen: "mark all present", tap to mark absent/late/excused, save. If the save fails, marks stay on screen with a retry button.
+2. Automatic totals: daily, weekly, term, per learner and per class; absence streaks highlighted.
+3. Printable register in the format schools use, and export.
+4. Optional: scan a paper register through the 1.2 pipeline.
+
+**Done when:** marking a class of 45 takes under 30 seconds and totals need no manual work.
+
+**Ask Kelvoh:** whether attendance is per day or per lesson, and the paper register format to print.
+
+---
+
+## PHASE 2 — Assessment and SBA
+
+### ⬜ Sprint 2.1 — Assessments and rubric entry
+**Goal:** recording results takes minutes, not hours.
+
+**Batches**
+1. Create an assessment in seconds: name, type (exam, CAT, SBA, project), learning area, class, term, date, scoring (marks out of X, or rubric levels).
+2. Rubric grid: learners down the side, EE/ME/AE/BE per sub-strand, tap to set. Entries never lost on a failed save.
+3. Marks grid: keyboard-friendly, rejects marks above "out of". Entries never lost on a failed save.
+4. Automatic calculations: totals, averages, levels from marks (mapping configurable), positions, simple class summary.
+
+**Done when:** a teacher records a full class's rubric levels or marks faster than on paper, and never calculates anything by hand.
+
+**Ask Kelvoh:** the marks-to-level mapping to use (with source), whether positions should be shown at all under CBE.
+
+---
+
+### ⬜ Sprint 2.2 — Scan to fill
+**Goal:** teachers never type a mark list again.
+
+**Batches**
+1. Scan a mark sheet (handwritten or printed) into an assessment via the 1.2 pipeline: match learners by admission number and name, flag doubtful values (e.g. 1/7, 4/9, marks above the maximum).
+2. Scan script covers in a batch: one photo per script, read learner and total, fill the list.
+3. Upload Excel or PDF mark lists: same match and review flow.
+4. Accuracy log: how often teachers correct AI readings, to improve prompts.
+
+**Done when:** a 45-learner mark list is captured with one review in about 2 minutes.
+
+**Ask Kelvoh:** real sample mark sheets and script covers from his school, acceptable error rate before the pilot.
+
+---
+
+### ⬜ Sprint 2.3 — SBA tracker
+**Goal:** no more KNEC deadline panic.
+
+**Batches**
+1. SBA progress per class and learning area: which learners are missing which scores.
+2. KNEC deadlines calendar, published centrally by the super admin so every teacher gets them.
+3. Reminders before deadlines ("Grade 8 Integrated Science: 12 learners missing a score").
+
+**Done when:** a teacher can see in one screen what's missing for SBA and gets warned in time.
+
+**Ask Kelvoh:** the current KNEC SBA requirements and deadlines, with the official source.
+
+---
+
+### ⬜ Sprint 2.4 — KNEC-ready export
+**Goal:** the KNEC portal upload takes minutes.
+
+**Batches**
+1. A keying sheet laid out in the same order and format as the KNEC portal screens.
+2. Export files where the portal accepts uploads.
+3. Mark an SBA as "uploaded to KNEC" with date, so the tracker shows it as done.
+
+**Done when:** keying a class into the KNEC portal from TEOS is faster than from paper.
+
+**Ask Kelvoh:** screenshots of the KNEC portal entry screens and any accepted upload formats.
+
+---
+
+### ⬜ Sprint 2.5 — Learner progress view
+**Goal:** the teacher sees who needs help without digging.
+
+**Batches**
+1. Per learner: levels per strand and marks over time, attendance summary.
+2. Per class: learners below a level in a strand, learners with falling results.
+3. Print or export a learner's record.
+
+**Done when:** a teacher can answer "who needs help in this strand?" in one tap.
+
+**Ask Kelvoh:** what teachers most want to see first on a learner's page.
+
+---
+
+## PHASE 3 — Pilot and teacher launch
+
+### ⬜ Sprint 3.0 — Pre-pilot readiness
+**Batches**
+1. Automated daily backups, with a tested restore procedure written for Kelvoh.
+2. Error monitoring and alerts.
+3. Audit log review screen for the super admin.
+4. Final privacy notice and terms in the app.
+5. AI cost dashboard per teacher and school.
+
+**Done when:** a backup has been restored successfully on a test server and errors reach Kelvoh.
+
+**Ask Kelvoh:** hosting details, backup storage location, where error alerts should go.
+
+---
+
+### ⬜ Sprint 3.1 — Pilot tooling and pilot
+**Goal:** prove the 90% paperwork promise with real numbers.
+
+**Batches**
+1. Time measurement: how long each task takes in TEOS (register, mark list, scan review, SBA check), stored anonymously.
+2. Pilot feedback button on every screen.
+3. Pilot report screen: minutes per task, scan correction rate, weekly active teachers.
+4. Run the pilot at Kelvoh's school (teachers only).
+
+**Done when:** there are before/after numbers per task from real teachers.
+
+**Ask Kelvoh:** how many teachers are in the pilot, and the "before" times measured on paper.
+
+---
+
+### ⬜ Sprint 3.2 — Pilot fixes
+Only what the pilot showed. No new features. Ideas go to `docs/IDEAS.md`.
+
+---
+
+### ⬜ Sprint 3.3 — Teacher billing
+**Batches**
+1. Plans: free trial, teacher plan per term, scan allowance per plan.
+2. M-Pesa payment through Kelvoh's existing gateway (TEOS as a downstream app), with receipts.
+3. Plan status, expiry reminders, grace period, what happens when a plan expires (read-only, never data loss).
+
+**Done when:** a teacher can pay by M-Pesa and their plan activates automatically.
+
+**Ask Kelvoh:** prices, trial length, gateway integration details (BillRefNumber format, callback URL, credentials).
+
+---
+
+### ⬜ Sprint 3.4 — Staffroom growth
+**Batches**
+1. Invite a colleague by link or SMS, with the school pre-filled.
+2. Show colleagues from the same school using TEOS.
+3. Optional referral reward (e.g. free weeks) if Kelvoh wants it.
+
+**Done when:** a teacher can bring a colleague in with two taps.
+
+**Ask Kelvoh:** whether to offer a referral reward and what it is.
+
+---
+
+## PHASE 4 — School timetable generator (school plan)
+
+### ⬜ Sprint 4.1 — Timetable setup
+**Batches**
+1. School periods and breaks, teachers with maximum loads and unavailable periods.
+2. Lesson allocations per learning area per grade (Junior School defaults from Kelvoh's source, editable).
+3. Rooms and labs, and which learning areas need them.
+
+**Ask Kelvoh:** official lesson allocations source, deputy-principal access rules.
+
+---
+
+### ⬜ Sprint 4.2 — Generator engine
+**Batches**
+1. Hard rules: no teacher, class or room in two places at once; required lessons met; loads respected.
+2. Soft preferences: spread learning areas across the week, avoid long runs, respect preferred periods.
+3. Runs as a queued job with progress shown; results saved as a draft.
+
+**Ask Kelvoh:** engine approach — propose options (e.g. a PHP solver vs a small separate service using a proven constraint solver) with trade-offs, and wait for his choice.
+
+---
+
+### ⬜ Sprint 4.3 — AI timetable assistant
+**Batches**
+1. Describe constraints in plain words; AI turns them into settings for review.
+2. When no timetable satisfies everything, AI explains the conflict and offers options.
+
+---
+
+### ⬜ Sprint 4.4 — Edit and publish
+**Batches**
+1. Manual adjustments with instant clash checks.
+2. Publish: every teacher's personal timetable (Sprint 1.3) updates automatically, with a notification.
+3. Print views: whole school, class, teacher, room.
+
+---
+
+### ⬜ Sprint 4.5 — School plan billing
+**Batches**
+1. School plan through the M-Pesa gateway.
+2. When a school subscribes, teacher plans at that school stop billing (with fair handling of time already paid).
+
+**Ask Kelvoh:** school plan price and how to credit teachers' unused time.
+
+---
+
+## PHASE 5 — Mobile app
+
+### ⬜ Sprint 5.1 — API layer
+**Batches**
+1. Versioned API (Laravel Sanctum tokens) reusing the existing actions/services, with the same permissions and tenancy rules.
+2. API tests, including the route coverage test for API routes.
+
+**Ask Kelvoh:** which features go into the first app release.
+
+---
+
+### ⬜ Sprint 5.2 — App core (Flutter)
+**Batches**
+1. Login, today screen, timetable, planner.
+2. App structure following Kelvoh's Flutter conventions (feature folders).
+
+**Ask Kelvoh:** his preferred Flutter state management and folder structure.
+
+---
+
+### ⬜ Sprint 5.3 — Offline in the app
+**Batches**
+1. Offline attendance and assessment grids stored on the phone.
+2. Sync endpoint: idempotent (same entry sent twice is saved once), conflict rule, sync status shown to the teacher.
+
+---
+
+### ⬜ Sprint 5.4 — Native camera scanning
+**Batches**
+1. In-app camera for mark sheets, script covers and class lists, with edge detection and compression, queued offline until online.
+
+---
+
+### ⬜ Sprint 5.5 — Push notifications and release
+**Batches**
+1. Push notifications for reminders.
+2. Play Store release, then iOS if there is demand.
+
+---
+
+## Parking lot (not being built)
+
+Parent features, TPAD, Schemes of Work integration, principal screen, pathway coach, library, AI marking of answers, report comment drafts, fees, admissions, transport, health and safeguarding, primary and senior school support (after pilot).
