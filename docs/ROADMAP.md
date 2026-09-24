@@ -12,7 +12,7 @@ Status: ⬜ not started · 🟡 in progress · ✅ done (with date)
 
 ## PHASE 0 — Foundation
 
-### 🟡 Sprint 0.1 — Project setup
+### ✅ Sprint 0.1 — Project setup (done 2026-09-25)
 **Goal:** a clean, fast, mobile-first Laravel project ready for features.
 
 **Batches**
