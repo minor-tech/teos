@@ -1,0 +1,8 @@
+# TEOS — Ideas
+
+Ideas outside the current sprint. One line each; Kelvoh decides if and when they become work.
+
+- Trim unused Bootstrap CSS (currently about 33 KB gzipped) if pages feel slow on cheap phones.
+- Save form drafts in the browser, feature by feature, where losing typed work on a reload would hurt.
+- A manual light/dark/auto switch in the top bar.
+- Friendly 429 (too many attempts) and 503 (maintenance) pages; 429 fits with Sprint 0.2's rate limiting.
