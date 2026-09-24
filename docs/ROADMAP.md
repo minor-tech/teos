@@ -27,7 +27,7 @@ Status: ⬜ not started · 🟡 in progress · ✅ done (with date)
 
 ---
 
-### ⬜ Sprint 0.2 — Security and multi-school core
+### ✅ Sprint 0.2 — Security and multi-school core (done 2026-09-25)
 **Goal:** every later feature is safe by default.
 
 **Batches**
