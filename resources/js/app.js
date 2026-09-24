@@ -4,10 +4,12 @@
 import $ from 'jquery';
 import 'bootstrap/js/dist/alert';
 import { followSystemTheme } from './shared/theme';
+import { initPasswordReveal } from './shared/password-reveal';
 import { initSafeForms } from './shared/safe-form';
 
 followSystemTheme();
 
 $(() => {
     initSafeForms();
+    initPasswordReveal();
 });

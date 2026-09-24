@@ -5,6 +5,7 @@
 
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordChangeController;
+use App\Http\Controllers\SignupController;
 use App\Http\Controllers\UiKitController;
 use Illuminate\Support\Facades\Route;
 
@@ -14,6 +15,15 @@ Route::get('/up', fn () => response('OK', 200, ['Content-Type' => 'text/plain'])
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'create'])->name('login');
     Route::post('/login', [LoginController::class, 'store'])->name('login.store');
+
+    Route::get('/signup', [SignupController::class, 'create'])->name('signup');
+    Route::get('/signup/verify', [SignupController::class, 'showVerify'])->name('signup.verify');
+
+    Route::middleware('throttle:signup')->group(function () {
+        Route::post('/signup', [SignupController::class, 'store'])->name('signup.store');
+        Route::post('/signup/verify', [SignupController::class, 'verify'])->name('signup.verify.check');
+        Route::post('/signup/verify/resend', [SignupController::class, 'resend'])->name('signup.verify.resend');
+    });
 });
 
 Route::middleware('auth')->group(function () {

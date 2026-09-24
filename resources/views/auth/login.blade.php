@@ -30,5 +30,9 @@
                 <x-button>{{ __('auth.login.submit') }}</x-button>
             </div>
         </x-safe-form>
+
+        <p class="mt-4 text-center">
+            <a href="{{ route('signup') }}">{{ __('signup.create_account') }}</a>
+        </p>
     </div>
 @endsection

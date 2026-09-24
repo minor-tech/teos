@@ -4,7 +4,9 @@
 
 namespace Tests\Feature;
 
+use App\Http\Controllers\SignupController;
 use App\Http\Controllers\UiKitController;
+use App\Models\PendingSignup;
 use App\Models\User;
 use Illuminate\Routing\Route as RoutingRoute;
 use Illuminate\Support\Facades\Route;
@@ -30,6 +32,16 @@ class NoExternalAssetsTest extends TestCase
         $this->assertNotEmpty($uris);
 
         $user = User::factory()->create();
+
+        // Pages that need a signup in progress (e.g. /signup/verify) get one.
+        $signup = new PendingSignup;
+        $signup->forceFill([
+            'name' => 'Test',
+            'phone' => '+254700000001',
+            'password' => 'secret-pass-1',
+            'expires_at' => now()->addHour(),
+        ])->save();
+        $this->withSession([SignupController::SESSION_KEY => $signup->id]);
 
         foreach ($uris as $uri) {
             // Guest pages load as a guest; signed-in pages redirect guests, so try those signed in.

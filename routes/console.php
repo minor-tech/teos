@@ -1,8 +1,8 @@
 <?php
 
-use Illuminate\Foundation\Inspiring;
-use Illuminate\Support\Facades\Artisan;
+// routes/console.php
+// Scheduled tasks. The server needs `php artisan schedule:run` every minute (set up with hosting, Sprint 3.0).
 
-Artisan::command('inspire', function () {
-    $this->comment(Inspiring::quote());
-})->purpose('Display an inspiring quote');
+use Illuminate\Support\Facades\Schedule;
+
+Schedule::command('teos:prune-pending-signups')->daily();

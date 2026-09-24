@@ -5,11 +5,17 @@
 namespace App\Providers;
 
 use App\Listeners\RecordAuditLog;
+use App\Services\Sms\LogSmsSender;
+use App\Services\Sms\SmsSender;
 use App\Support\CurrentSchool;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
+use InvalidArgumentException;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -20,6 +26,11 @@ class AppServiceProvider extends ServiceProvider
     {
         // One per request or queued job; reset between them so a school never leaks into the next.
         $this->app->scoped(CurrentSchool::class);
+
+        $this->app->bind(SmsSender::class, fn () => match (config('teos.sms.driver')) {
+            'log' => new LogSmsSender,
+            default => throw new InvalidArgumentException('Unknown TEOS_SMS_DRIVER ['.config('teos.sms.driver').'].'),
+        });
     }
 
     /**
@@ -30,6 +41,9 @@ class AppServiceProvider extends ServiceProvider
         $this->configureModels();
 
         Event::subscribe(RecordAuditLog::class);
+
+        // Backstop for signup routes on top of the per-phone and per-IP limits in the actions.
+        RateLimiter::for('signup', fn (Request $request) => Limit::perMinute(30)->by((string) $request->ip()));
 
         // At least 8 characters. No "leaked password" check: it calls an external service.
         Password::defaults(fn () => Password::min(8)->max(255));

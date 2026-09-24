@@ -66,6 +66,11 @@ Added to the `web` middleware group, so every route gets them automatically:
 | POST | `/logout` | `logout` | Signed in | `web`, `auth` | Allowed even while a password change is required |
 | GET | `/password/change` | `password.change` | Signed in | `web`, `auth` | Change password form |
 | PUT | `/password/change` | `password.change.update` | Signed in | `web`, `auth` | Needs the current password |
+| GET | `/signup` | `signup` | Guest | `web`, `guest` | Signup form (step 1) |
+| POST | `/signup` | `signup.store` | Guest | `web`, `guest`, `throttle:signup` | Starts a pending signup and sends the code. Limits: 10 per IP per hour; SMS limits per phone and daily cap |
+| GET | `/signup/verify` | `signup.verify` | Guest | `web`, `guest` | Code form; needs a pending signup in this session |
+| POST | `/signup/verify` | `signup.verify.check` | Guest | `web`, `guest`, `throttle:signup` | Checks the code; 5 wrong tries cancel it |
+| POST | `/signup/verify/resend` | `signup.verify.resend` | Guest | `web`, `guest`, `throttle:signup` | New code after 60 seconds, within the SMS limits |
 | GET | `/ui-kit` | `ui-kit.index` | Local only | `web`, `local.only` | Component showcase |
 | POST | `/ui-kit/demo-save` | `ui-kit.demo-save` | Local only | `web`, `local.only` | Demo for the save-with-retry pattern |
 | GET | `/ui-kit/errors/{code}` | `ui-kit.error-page` | Local only | `web`, `local.only` | Previews the 403, 404, 419, 429 and 500 pages; other codes return 404 |

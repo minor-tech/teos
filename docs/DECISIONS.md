@@ -87,3 +87,17 @@ Decisions Kelvoh has made along the way, newest sprint at the bottom. One line e
 - **Our every-request checks run before Laravel resolves route records** (`prependToPriorityList` before `SubstituteBindings` in `bootstrap/app.php`). Without this, school pages would look up records before the current school is known and always answer 404.
 - **A test checks every model in `app/Models`:** none may make `school_id`, `status`, `plan`, `is_active`, `must_change_password`, `roles` or `permissions` mass-assignable.
 - **`tests/Feature/Security/README.md` maps each security rule to the test that proves it.**
+
+## Sprint 0.3 — Teacher-first accounts (2026-09-25)
+
+### Batch 1: signup and phone verification
+- **SMS provider not chosen yet.** One `SmsSender` interface; the `log` driver writes SMS to the log (never for production). The real provider plugs in later.
+- **SMS limits:** 3 codes per phone per hour, 5 per day; 10 signup attempts per IP per hour; 500 SMS per day across TEOS (`TEOS_SMS_DAILY_CAP`). A backstop of 30 requests per minute per IP on the signup form routes shows the 429 page.
+- **Signup is a pending signup until the school is chosen** (Batch 2); it lives server-side for 60 minutes, its id only in the session. Expired ones are deleted daily (`teos:prune-pending-signups`).
+- **Code:** 6 digits, valid 10 minutes, stored hashed, 5 wrong tries cancel it, a new code after 60 seconds.
+- **A phone that already has an account is revealed only after its code is verified,** then the person is sent to sign in.
+- **TSC number:** optional, digits only, up to 10, stored as text, not unique (until Kelvoh confirms the real format).
+- **One password field with a Show button** (no retyping). Same rules as elsewhere.
+- **No email at signup.**
+- **Forgot password by SMS:** still in `docs/IDEAS.md`; ask again at the end of Sprint 0.3.
+- **Terms and privacy:** a placeholder draft for Kelvoh's review in Batch 4.

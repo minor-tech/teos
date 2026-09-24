@@ -8,9 +8,11 @@ use App\Actions\Roles\SyncRolesAndPermissions;
 use App\Enums\Role;
 use App\Models\School;
 use App\Models\User;
+use App\Services\Sms\SmsSender;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
+use Tests\Fakes\FakeSmsSender;
 
 abstract class TestCase extends BaseTestCase
 {
@@ -74,6 +76,17 @@ abstract class TestCase extends BaseTestCase
     protected function signInAsTeacher(?School $school = null): User
     {
         return $this->signIn($this->userWithRole(Role::Teacher, $school ? ['school_id' => $school->id] : []));
+    }
+
+    /**
+     * Capture SMS instead of sending them.
+     */
+    protected function fakeSms(): FakeSmsSender
+    {
+        $fake = new FakeSmsSender;
+        $this->app->instance(SmsSender::class, $fake);
+
+        return $fake;
     }
 
     /**
