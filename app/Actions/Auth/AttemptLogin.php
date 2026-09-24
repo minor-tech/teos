@@ -56,6 +56,12 @@ class AttemptLogin
             throw ValidationException::withMessages(['login' => __('auth.deactivated')]);
         }
 
+        if (! $user->hasValidSchool()) {
+            event(new Failed('web', $user, ['login' => $login]));
+
+            throw ValidationException::withMessages(['login' => __('auth.not_set_up')]);
+        }
+
         if ($user->school?->status === SchoolStatus::Suspended) {
             event(new Failed('web', $user, ['login' => $login]));
 

@@ -33,7 +33,7 @@ return [
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
-            'serve' => true,
+            'serve' => false, // TEOS: private files are only served through routes with policies
             'throw' => false,
             'report' => false,
         ],

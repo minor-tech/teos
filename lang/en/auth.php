@@ -10,6 +10,7 @@ return [
 
     'deactivated' => 'Your account has been deactivated. Contact your school admin.',
     'school_suspended' => "Your school's account is suspended.",
+    'not_set_up' => 'Your account is not set up yet. Contact your school admin.',
     'must_change_password' => 'Please choose a new password before you continue.',
     'signed_in' => 'Signed in.',
     'signed_out' => 'You have signed out.',

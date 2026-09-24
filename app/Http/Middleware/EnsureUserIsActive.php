@@ -12,7 +12,8 @@ use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Signs out, on their next request, a user who was deactivated or whose school was suspended.
+ * Signs out, on their next request, a user who was deactivated, whose school was suspended,
+ * or who breaks the school rule (no school but not super admin).
  */
 class EnsureUserIsActive
 {
@@ -27,6 +28,7 @@ class EnsureUserIsActive
 
         $message = match (true) {
             ! $user->is_active => __('auth.deactivated'),
+            ! $user->hasValidSchool() => __('auth.not_set_up'),
             $user->school?->status === SchoolStatus::Suspended => __('auth.school_suspended'),
             default => null,
         };

@@ -4,6 +4,9 @@
 
 namespace Tests;
 
+use App\Actions\Roles\SyncRolesAndPermissions;
+use App\Enums\Role;
+use App\Models\School;
 use App\Models\User;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
@@ -32,6 +35,45 @@ abstract class TestCase extends BaseTestCase
         $this->actingAs($user);
 
         return $user;
+    }
+
+    /**
+     * Create the roles and permissions (the same command a deploy runs).
+     */
+    protected function syncPermissions(): void
+    {
+        app(SyncRolesAndPermissions::class)->handle();
+    }
+
+    /**
+     * A user holding the given role. The super admin has no school; everyone else gets one.
+     *
+     * @param  array<string, mixed>  $attributes
+     */
+    protected function userWithRole(Role $role, array $attributes = []): User
+    {
+        $this->syncPermissions();
+
+        $factory = $role === Role::SuperAdmin ? User::factory()->withoutSchool() : User::factory();
+        $user = $factory->create($attributes);
+        $user->assignRole($role->value);
+
+        return $user;
+    }
+
+    protected function signInAsSuperAdmin(): User
+    {
+        return $this->signIn($this->userWithRole(Role::SuperAdmin));
+    }
+
+    protected function signInAsSchoolAdmin(?School $school = null): User
+    {
+        return $this->signIn($this->userWithRole(Role::SchoolAdmin, $school ? ['school_id' => $school->id] : []));
+    }
+
+    protected function signInAsTeacher(?School $school = null): User
+    {
+        return $this->signIn($this->userWithRole(Role::Teacher, $school ? ['school_id' => $school->id] : []));
     }
 
     /**

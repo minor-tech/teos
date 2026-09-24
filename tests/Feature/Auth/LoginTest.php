@@ -4,6 +4,7 @@
 
 namespace Tests\Feature\Auth;
 
+use App\Enums\Role;
 use App\Models\School;
 use App\Models\User;
 use Illuminate\Auth\Events\Failed;
@@ -132,13 +133,35 @@ class LoginTest extends TestCase
         $this->assertGuest();
     }
 
-    public function test_a_user_without_a_school_is_not_blocked_by_school_status(): void
+    public function test_the_super_admin_signs_in_without_a_school(): void
     {
-        $user = $this->teacher(['school_id' => null]);
+        $user = $this->userWithRole(Role::SuperAdmin, ['phone' => '0712345678', 'password' => 'secret-pass-1']);
 
         $this->postJson('/login', ['login' => '0712345678', 'password' => 'secret-pass-1'])->assertOk();
 
         $this->assertAuthenticatedAs($user);
+    }
+
+    public function test_a_user_without_a_school_who_is_not_super_admin_cannot_sign_in(): void
+    {
+        $this->teacher(['school_id' => null]);
+
+        $this->postJson('/login', ['login' => '0712345678', 'password' => 'secret-pass-1'])
+            ->assertJsonValidationErrors(['login' => __('auth.not_set_up')]);
+
+        $this->assertGuest();
+    }
+
+    public function test_a_super_admin_who_somehow_has_a_school_cannot_sign_in(): void
+    {
+        $this->userWithRole(Role::SuperAdmin, [
+            'phone' => '0712345678',
+            'password' => 'secret-pass-1',
+            'school_id' => School::factory(),
+        ]);
+
+        $this->postJson('/login', ['login' => '0712345678', 'password' => 'secret-pass-1'])
+            ->assertJsonValidationErrors(['login' => __('auth.not_set_up')]);
     }
 
     public function test_session_id_is_renewed_on_sign_in(): void

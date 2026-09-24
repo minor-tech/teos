@@ -58,12 +58,22 @@ class ActiveUserTest extends TestCase
         $this->get('/_test/current-school')->assertSeeText((string) $user->school_id);
     }
 
-    public function test_school_id_is_left_empty_for_a_user_without_a_school(): void
+    public function test_the_current_school_is_left_empty_for_the_super_admin(): void
     {
         Route::middleware('web')->get('/_test/current-school', fn () => app(CurrentSchool::class)->has() ? 'set' : 'empty');
-        $this->signIn(User::factory()->withoutSchool()->create());
+        $this->signInAsSuperAdmin();
 
         $this->get('/_test/current-school')->assertSeeText('empty');
+    }
+
+    public function test_a_signed_in_user_without_a_school_who_is_not_super_admin_is_signed_out(): void
+    {
+        $this->signIn(User::factory()->withoutSchool()->create());
+
+        $this->get('/')
+            ->assertRedirect(route('login'))
+            ->assertSessionHas('error', __('auth.not_set_up'));
+        $this->assertGuest();
     }
 
     public function test_school_id_active_flag_and_password_flag_cannot_be_mass_assigned(): void

@@ -61,3 +61,14 @@ Decisions Kelvoh has made along the way, newest sprint at the bottom. One line e
 - **`/` needs sign-in;** guests go to `/login`.
 - **Changing a password needs the current password** (also in the forced-change flow) and signs out every other device.
 - **Forgot password is not in 0.2;** it needs SMS (0.3). Logged in `docs/IDEAS.md`.
+
+### Batch 3: roles and permissions
+- **spatie/laravel-permission v8, teams mode off.** Every user belongs to one school, so a role applies within that school.
+- **Users may hold several school roles**; `super-admin` is exclusive (no school, no other role).
+- **No "super admin can do everything" rule.** The super admin gets an explicit permission list; a new feature is closed until its permission is added.
+- **Who manages whom:** the super admin manages any school user (not themselves, not other super admins) and can make someone school admin. A school admin manages only teachers and deputy principals in their own school and gives or removes only those two roles.
+- **Roles and permissions come from `php artisan teos:sync-permissions`** (repeatable, never touches users), defined in `App\Enums\Role` and `App\Enums\Permission`. Run it after every deploy that changes them.
+- **`teos:create-super-admin --force` adds another super admin** and never changes an existing one. It asks for name, phone, email (required) and password, and never prints the password.
+- **Only the super admin has no school:** enforced by the role actions and at sign-in (a user without a school who isn't super admin, or a super admin with a school, can't sign in).
+- **Another school's user answers 404, not 403.**
+- **Laravel's `/storage/{path}` routes are off** (`'serve' => false` on the local disk). Boost's browser-logs route stays (local/debug only); production must use `APP_DEBUG=false`.

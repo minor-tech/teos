@@ -14,14 +14,45 @@ This file is the source of truth for who can reach every route.
 | Guest | Only people who are not signed in (`guest` middleware); signed-in users are sent home |
 | Signed in | Any signed-in, active user (`auth` middleware) |
 | Local only | Only when `APP_ENV=local`; returns 404 everywhere else (`local.only` middleware) |
-| _Roles_ | super-admin, school-admin, teacher, deputy-principal: defined in Sprint 0.2 Batch 3 |
+| Permission | A signed-in user whose role holds the named permission (`permission:` middleware or a policy) |
+
+## Roles
+
+| Role | School | Notes |
+|---|---|---|
+| `super-admin` | None | Runs the platform. Created only by `php artisan teos:create-super-admin`; never given or removed in the app. Holds no other role |
+| `school-admin` | One | Manages teachers and deputy principals in their own school. Made school admin only by the super admin |
+| `teacher` | One | |
+| `deputy-principal` | One | Defined for Phase 4 (timetable); no permissions yet |
+
+A user may hold several school roles (for example school-admin and teacher). Only the super admin has no school; any other user without a school cannot sign in.
+
+## Permissions
+
+Defined in `App\Enums\Permission`, created by `php artisan teos:sync-permissions` (run after every deploy that changes them). The super admin has an explicit list like every other role: there is no "allow everything" rule.
+
+| Permission | super-admin | school-admin | teacher | deputy-principal | Checked in |
+|---|---|---|---|---|---|
+| `schools.view-any` | ✅ | | | | `SchoolPolicy::viewAny` |
+| `schools.change-status` | ✅ | | | | `SchoolPolicy::changeStatus` via `ChangeSchoolStatus` |
+| `schools.change-plan` | ✅ | | | | `SchoolPolicy::changePlan` via `ChangeSchoolPlan` |
+| `users.view` | ✅ all | ✅ own school | | | `UserPolicy::view` |
+| `users.activate` | ✅ | ✅ own school, teachers and deputies | | | `UserPolicy::setActive` via `SetUserActive` |
+| `users.change-role` | ✅ school roles | ✅ own school, teacher and deputy roles | | | `UserPolicy::assignRole` / `removeRole` via `AssignRole` / `RemoveRole` |
+
+Rules in `UserPolicy` on top of the permission:
+
+- A user from another school is answered with **404**, so its existence is not revealed.
+- Nobody activates, deactivates or changes roles for themselves.
+- Nobody manages a super admin.
+- A school admin cannot manage another school admin.
 
 ## Checks on every web request
 
 Added to the `web` middleware group, so every route gets them automatically:
 
 1. `AuthenticateSession`: signs out other devices after a password change.
-2. `EnsureUserIsActive`: signs out a deactivated user, or a user whose school is suspended.
+2. `EnsureUserIsActive`: signs out a deactivated user, a user whose school is suspended, or a user who breaks the school rule (no school but not super admin).
 3. `RequirePasswordChange`: while a password change is required, only `password.change`, `password.change.update` and `logout` are reachable.
 4. `SetCurrentSchool`: school-owned data follows the signed-in user's school.
 
@@ -42,10 +73,10 @@ Added to the `web` middleware group, so every route gets them automatically:
 
 ## Package routes
 
-Registered by packages, not by `routes/web.php`. They still need a rule; decide in Sprint 0.2 Batch 3.
+Registered by packages, not by `routes/web.php`.
 
 | Method | URI | Route name | Who can access | Registered by | Notes |
 |---|---|---|---|---|---|
-| POST | `/_boost/browser-logs` | `boost.browser-logs` | Local or debug only | laravel/boost | Boost registers it only when `APP_ENV=local` or `APP_DEBUG=true`; production must run with `APP_DEBUG=false` |
-| GET | `/storage/{path}` | `storage.local` | Signed URL only (Laravel default) | Laravel (`local` disk, `'serve' => true`) | Serves files from the private local disk through temporary signed URLs. To review in Sprint 0.2 (scans must never be publicly reachable) |
-| PUT | `/storage/{path}` | `storage.local.upload` | Signed URL only (Laravel default) | Laravel (`local` disk, `'serve' => true`) | Same as above, for uploads |
+| POST | `/_boost/browser-logs` | `boost.browser-logs` | Local only | laravel/boost | Boost registers it only when `APP_ENV=local` or `APP_DEBUG=true`. Production must run with `APP_DEBUG=false` |
+
+Removed: Laravel's `/storage/{path}` routes (`storage.local`, `storage.local.upload`). The `local` disk has `'serve' => false`, so private files (scans) are only ever served through TEOS routes with policies.

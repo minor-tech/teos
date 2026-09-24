@@ -1,0 +1,46 @@
+<?php
+
+// app/Enums/Permission.php
+
+namespace App\Enums;
+
+/**
+ * Every TEOS permission, and which roles hold it. This is the one place to change;
+ * run `php artisan teos:sync-permissions` afterwards and update docs/PERMISSIONS.md.
+ *
+ * The super admin gets an explicit list like every other role: there is no "allow everything" rule.
+ */
+enum Permission: string
+{
+    case SchoolsViewAny = 'schools.view-any';
+    case SchoolsChangeStatus = 'schools.change-status';
+    case SchoolsChangePlan = 'schools.change-plan';
+
+    case UsersView = 'users.view';
+    case UsersActivate = 'users.activate';
+    case UsersChangeRole = 'users.change-role';
+
+    /**
+     * @return list<self>
+     */
+    public static function forRole(Role $role): array
+    {
+        return match ($role) {
+            Role::SuperAdmin => [
+                self::SchoolsViewAny,
+                self::SchoolsChangeStatus,
+                self::SchoolsChangePlan,
+                self::UsersView,
+                self::UsersActivate,
+                self::UsersChangeRole,
+            ],
+            Role::SchoolAdmin => [
+                self::UsersView,
+                self::UsersActivate,
+                self::UsersChangeRole,
+            ],
+            Role::Teacher => [],
+            Role::DeputyPrincipal => [],
+        };
+    }
+}

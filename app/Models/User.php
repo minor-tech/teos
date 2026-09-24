@@ -4,6 +4,7 @@
 
 namespace App\Models;
 
+use App\Enums\Role;
 use App\Support\PhoneNumber;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -15,12 +16,14 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
 use InvalidArgumentException;
+use Spatie\Permission\Traits\HasRoles;
 
 /**
  * Users are not school-filtered (the signed-in user loads before the school is known);
  * access to other users is controlled by policies.
  *
  * school_id, is_active and must_change_password are deliberately not fillable.
+ * Only the super admin has no school; every other user belongs to one (see hasValidSchool()).
  *
  * @property int $id
  * @property int|null $school_id
@@ -38,7 +41,7 @@ use InvalidArgumentException;
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
+    use HasFactory, HasRoles, Notifiable;
 
     /**
      * Get the attributes that should be cast.
@@ -63,6 +66,19 @@ class User extends Authenticatable
                 throw new InvalidArgumentException('Every user needs a phone number.');
             }
         });
+    }
+
+    public function isSuperAdmin(): bool
+    {
+        return $this->hasRole(Role::SuperAdmin->value);
+    }
+
+    /**
+     * The school rule: the super admin has no school; everyone else has exactly one.
+     */
+    public function hasValidSchool(): bool
+    {
+        return $this->isSuperAdmin() ? $this->school_id === null : $this->school_id !== null;
     }
 
     /**
