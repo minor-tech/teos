@@ -1,0 +1,478 @@
+/* resources/css/components.css */
+
+/*
+ * 1. Bootstrap mapped onto the TEOS theme (colours come from theme.css only).
+ * 2. Shared TEOS layout and components, designed at 360px first.
+ */
+
+/* ---------------------------------------------------------------------
+ * 1. Bootstrap mapping
+ * ------------------------------------------------------------------- */
+
+:root,
+[data-bs-theme="light"],
+[data-bs-theme="dark"] {
+    color-scheme: light dark;
+
+    --bs-font-sans-serif: var(--teos-font-family);
+    --bs-body-font-family: var(--teos-font-family);
+    --bs-body-font-size: var(--teos-font-size);
+    --bs-body-line-height: var(--teos-line-height);
+
+    --bs-body-color: rgb(var(--teos-text-rgb));
+    --bs-body-color-rgb: var(--teos-text-rgb);
+    --bs-body-bg: rgb(var(--teos-bg-rgb));
+    --bs-body-bg-rgb: var(--teos-bg-rgb);
+    --bs-emphasis-color: rgb(var(--teos-ink-rgb));
+    --bs-emphasis-color-rgb: var(--teos-ink-rgb);
+    --bs-heading-color: rgb(var(--teos-ink-rgb));
+    --bs-secondary-color: rgb(var(--teos-muted-rgb));
+    --bs-secondary-bg: rgb(var(--teos-surface-rgb));
+    --bs-tertiary-bg: rgb(var(--teos-surface-rgb));
+    --bs-border-color: rgb(var(--teos-border-rgb));
+    --bs-border-radius: var(--teos-radius);
+
+    --bs-link-color: rgb(var(--teos-primary-rgb));
+    --bs-link-color-rgb: var(--teos-primary-rgb);
+    --bs-link-hover-color: rgb(var(--teos-primary-rgb));
+    --bs-link-hover-color-rgb: var(--teos-primary-rgb);
+    --bs-focus-ring-color: rgba(var(--teos-primary-rgb), 0.35);
+
+    --bs-form-valid-color: rgb(var(--teos-success-rgb));
+    --bs-form-valid-border-color: rgb(var(--teos-success-rgb));
+    --bs-form-invalid-color: rgb(var(--teos-danger-rgb));
+    --bs-form-invalid-border-color: rgb(var(--teos-danger-rgb));
+
+    --bs-primary: rgb(var(--teos-primary-rgb));
+    --bs-primary-rgb: var(--teos-primary-rgb);
+    --bs-info: rgb(var(--teos-primary-rgb));
+    --bs-info-rgb: var(--teos-primary-rgb);
+    --bs-secondary-rgb: var(--teos-muted-rgb);
+    --bs-success: rgb(var(--teos-success-rgb));
+    --bs-success-rgb: var(--teos-success-rgb);
+    --bs-warning: rgb(var(--teos-warning-rgb));
+    --bs-warning-rgb: var(--teos-warning-rgb);
+    --bs-danger: rgb(var(--teos-danger-rgb));
+    --bs-danger-rgb: var(--teos-danger-rgb);
+
+    /* Subtle backgrounds are tints of the main colour; text stays ink for contrast */
+    --bs-primary-bg-subtle: rgba(var(--teos-primary-rgb), 0.12);
+    --bs-primary-border-subtle: rgba(var(--teos-primary-rgb), 0.4);
+    --bs-primary-text-emphasis: rgb(var(--teos-ink-rgb));
+    --bs-info-bg-subtle: rgba(var(--teos-primary-rgb), 0.12);
+    --bs-info-border-subtle: rgba(var(--teos-primary-rgb), 0.4);
+    --bs-info-text-emphasis: rgb(var(--teos-ink-rgb));
+    --bs-success-bg-subtle: rgba(var(--teos-success-rgb), 0.12);
+    --bs-success-border-subtle: rgba(var(--teos-success-rgb), 0.4);
+    --bs-success-text-emphasis: rgb(var(--teos-ink-rgb));
+    --bs-warning-bg-subtle: rgba(var(--teos-warning-rgb), 0.12);
+    --bs-warning-border-subtle: rgba(var(--teos-warning-rgb), 0.4);
+    --bs-warning-text-emphasis: rgb(var(--teos-ink-rgb));
+    --bs-danger-bg-subtle: rgba(var(--teos-danger-rgb), 0.12);
+    --bs-danger-border-subtle: rgba(var(--teos-danger-rgb), 0.4);
+    --bs-danger-text-emphasis: rgb(var(--teos-ink-rgb));
+}
+
+.btn {
+    min-height: var(--teos-tap-size);
+    font-weight: 600;
+}
+
+.btn-sm {
+    min-height: 2.25rem;
+}
+
+.btn-primary,
+.btn-success,
+.btn-warning,
+.btn-danger {
+    --bs-btn-color: rgb(var(--teos-on-fill-rgb));
+    --bs-btn-hover-color: rgb(var(--teos-on-fill-rgb));
+    --bs-btn-active-color: rgb(var(--teos-on-fill-rgb));
+    --bs-btn-disabled-color: rgb(var(--teos-on-fill-rgb));
+}
+
+.btn-primary {
+    --teos-btn-rgb: var(--teos-primary-rgb);
+}
+
+.btn-success {
+    --teos-btn-rgb: var(--teos-success-rgb);
+}
+
+.btn-warning {
+    --teos-btn-rgb: var(--teos-warning-rgb);
+}
+
+.btn-danger {
+    --teos-btn-rgb: var(--teos-danger-rgb);
+}
+
+.btn-primary,
+.btn-success,
+.btn-warning,
+.btn-danger {
+    --bs-btn-bg: rgb(var(--teos-btn-rgb));
+    --bs-btn-border-color: rgb(var(--teos-btn-rgb));
+    --bs-btn-hover-bg: rgb(var(--teos-btn-rgb));
+    --bs-btn-hover-border-color: rgb(var(--teos-btn-rgb));
+    --bs-btn-active-bg: rgb(var(--teos-btn-rgb));
+    --bs-btn-active-border-color: rgb(var(--teos-btn-rgb));
+    --bs-btn-disabled-bg: rgb(var(--teos-btn-rgb));
+    --bs-btn-disabled-border-color: rgb(var(--teos-btn-rgb));
+    --bs-btn-focus-shadow-rgb: var(--teos-btn-rgb);
+}
+
+/* Darken filled buttons on hover/press without a second colour to maintain */
+.btn-primary:hover,
+.btn-success:hover,
+.btn-warning:hover,
+.btn-danger:hover,
+.btn-primary:active,
+.btn-success:active,
+.btn-warning:active,
+.btn-danger:active {
+    background-image: linear-gradient(rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0.12));
+}
+
+.btn-outline-primary {
+    --bs-btn-color: rgb(var(--teos-primary-rgb));
+    --bs-btn-border-color: rgb(var(--teos-primary-rgb));
+    --bs-btn-hover-color: rgb(var(--teos-on-fill-rgb));
+    --bs-btn-hover-bg: rgb(var(--teos-primary-rgb));
+    --bs-btn-hover-border-color: rgb(var(--teos-primary-rgb));
+    --bs-btn-active-color: rgb(var(--teos-on-fill-rgb));
+    --bs-btn-active-bg: rgb(var(--teos-primary-rgb));
+    --bs-btn-active-border-color: rgb(var(--teos-primary-rgb));
+    --bs-btn-disabled-color: rgb(var(--teos-primary-rgb));
+    --bs-btn-disabled-border-color: rgb(var(--teos-primary-rgb));
+    --bs-btn-focus-shadow-rgb: var(--teos-primary-rgb);
+}
+
+.btn-outline-secondary {
+    --bs-btn-color: rgb(var(--teos-text-rgb));
+    --bs-btn-border-color: rgb(var(--teos-border-rgb));
+    --bs-btn-hover-color: rgb(var(--teos-ink-rgb));
+    --bs-btn-hover-bg: rgb(var(--teos-surface-rgb));
+    --bs-btn-hover-border-color: rgb(var(--teos-muted-rgb));
+    --bs-btn-active-color: rgb(var(--teos-ink-rgb));
+    --bs-btn-active-bg: rgb(var(--teos-surface-rgb));
+    --bs-btn-active-border-color: rgb(var(--teos-muted-rgb));
+    --bs-btn-focus-shadow-rgb: var(--teos-muted-rgb);
+}
+
+.btn-link {
+    --bs-btn-color: rgb(var(--teos-primary-rgb));
+    --bs-btn-hover-color: rgb(var(--teos-primary-rgb));
+    --bs-btn-active-color: rgb(var(--teos-primary-rgb));
+}
+
+.form-control,
+.form-select {
+    min-height: var(--teos-tap-size);
+    font-size: var(--teos-font-size);
+}
+
+.form-control:focus,
+.form-select:focus,
+.form-check-input:focus {
+    border-color: rgb(var(--teos-primary-rgb));
+    box-shadow: 0 0 0 0.25rem rgba(var(--teos-primary-rgb), 0.25);
+}
+
+.form-check-input:checked {
+    background-color: rgb(var(--teos-primary-rgb));
+    border-color: rgb(var(--teos-primary-rgb));
+}
+
+.form-check-input {
+    width: 1.25em;
+    height: 1.25em;
+}
+
+.form-check {
+    min-height: var(--teos-tap-size);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.form-check .form-check-input {
+    margin-top: 0;
+}
+
+.form-label {
+    font-weight: 600;
+    color: rgb(var(--teos-ink-rgb));
+}
+
+.card {
+    --bs-card-bg: rgb(var(--teos-bg-rgb));
+    --bs-card-border-color: rgb(var(--teos-border-rgb));
+}
+
+.text-bg-accent {
+    color: rgb(31, 41, 51) !important; /* marigold always takes dark text */
+    background-color: rgb(var(--teos-accent-rgb)) !important;
+}
+
+.text-muted,
+.form-text {
+    color: rgb(var(--teos-muted-rgb)) !important;
+}
+
+/* ---------------------------------------------------------------------
+ * 2. TEOS layout
+ * ------------------------------------------------------------------- */
+
+body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+}
+
+.teos-skip-link {
+    position: absolute;
+    left: -9999px;
+}
+
+.teos-skip-link:focus {
+    left: 0.5rem;
+    top: 0.5rem;
+    z-index: 1100;
+    padding: 0.5rem 1rem;
+    background: rgb(var(--teos-bg-rgb));
+    border-radius: var(--teos-radius);
+}
+
+.teos-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 1030;
+    min-height: var(--teos-topbar-height);
+    padding-top: env(safe-area-inset-top);
+    background: rgb(var(--teos-primary-rgb));
+    color: rgb(var(--teos-on-fill-rgb));
+}
+
+.teos-topbar .container {
+    min-height: var(--teos-topbar-height);
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.teos-wordmark {
+    font-size: 1.25rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: inherit;
+    text-decoration: none;
+}
+
+.teos-wordmark:hover,
+.teos-wordmark:focus {
+    color: inherit;
+}
+
+.teos-main {
+    flex: 1 0 auto;
+    padding-top: 1rem;
+    /* keep content clear of the fixed bottom nav on phones */
+    padding-bottom: calc(var(--teos-bottomnav-height) + env(safe-area-inset-bottom) + 1rem);
+}
+
+.teos-nav-list {
+    display: flex;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.teos-nav-slot {
+    flex: 1 1 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    min-height: var(--teos-tap-size);
+}
+
+.teos-nav-slot-icon {
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0.25;
+}
+
+.teos-nav-slot-label {
+    width: 2.5rem;
+    height: 0.5rem;
+    border-radius: 0.25rem;
+    background: currentColor;
+    opacity: 0.2;
+}
+
+.teos-bottomnav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1030;
+    min-height: var(--teos-bottomnav-height);
+    padding-bottom: env(safe-area-inset-bottom);
+    background: rgb(var(--teos-surface-rgb));
+    border-top: 1px solid rgb(var(--teos-border-rgb));
+    color: rgb(var(--teos-muted-rgb));
+}
+
+.teos-bottomnav .teos-nav-list {
+    min-height: var(--teos-bottomnav-height);
+}
+
+.teos-topbar-nav {
+    display: none;
+    margin-left: auto;
+}
+
+.teos-topbar-nav .teos-nav-slot {
+    flex: 0 0 5rem;
+}
+
+@media (min-width: 768px) {
+    .teos-bottomnav {
+        display: none;
+    }
+
+    .teos-topbar-nav {
+        display: block;
+    }
+
+    .teos-main {
+        padding-top: 1.5rem;
+        padding-bottom: 2rem;
+    }
+}
+
+/* ---------------------------------------------------------------------
+ * 3. TEOS components
+ * ------------------------------------------------------------------- */
+
+.teos-page-title {
+    font-size: 1.375rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+}
+
+.teos-flash:empty {
+    display: none;
+}
+
+.teos-empty-state {
+    text-align: center;
+    padding: 2rem 1rem;
+    border: 1px dashed rgb(var(--teos-border-rgb));
+    border-radius: var(--teos-radius);
+    background: rgb(var(--teos-surface-rgb));
+}
+
+.teos-empty-state-title {
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: rgb(var(--teos-ink-rgb));
+    margin-bottom: 0.25rem;
+}
+
+.teos-empty-state-text {
+    color: rgb(var(--teos-muted-rgb));
+    margin-bottom: 1rem;
+}
+
+.teos-loading {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem 0;
+    color: rgb(var(--teos-muted-rgb));
+}
+
+.teos-skeleton {
+    display: block;
+    height: 1rem;
+    margin-bottom: 0.5rem;
+    border-radius: 0.25rem;
+    background: rgb(var(--teos-border-rgb));
+    animation: teos-pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes teos-pulse {
+    50% {
+        opacity: 0.5;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .teos-skeleton {
+        animation: none;
+    }
+}
+
+/* Safe form: failed-save banner and saving state */
+.teos-form-status:empty {
+    display: none;
+}
+
+.teos-form-status .btn {
+    margin-top: 0.5rem;
+}
+
+@media (min-width: 400px) {
+    .teos-form-status .btn {
+        margin-top: 0;
+    }
+}
+
+.teos-section {
+    margin-bottom: 2rem;
+}
+
+.teos-section-title {
+    font-size: 1.125rem;
+    font-weight: 700;
+    padding-bottom: 0.5rem;
+    margin-bottom: 1rem;
+    border-bottom: 1px solid rgb(var(--teos-border-rgb));
+}
+
+.teos-swatch {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.5rem 0;
+}
+
+.teos-swatch-chip {
+    flex: 0 0 2.5rem;
+    height: 2.5rem;
+    border-radius: var(--teos-radius);
+    border: 1px solid rgb(var(--teos-border-rgb));
+}
+
+/* Error pages */
+.teos-error {
+    max-width: 28rem;
+    margin: 0 auto;
+    padding: 3rem 1rem;
+    text-align: center;
+}
+
+.teos-error-code {
+    font-size: 3rem;
+    font-weight: 800;
+    color: rgb(var(--teos-primary-rgb));
+    line-height: 1;
+    margin-bottom: 0.5rem;
+}

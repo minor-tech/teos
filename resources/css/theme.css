@@ -1,0 +1,61 @@
+/* resources/css/theme.css */
+
+/*
+ * TEOS theme: the ONLY place colours and typography are defined.
+ * Colours are RGB triples ("R, G, B") so Bootstrap can add opacity to them.
+ * Change a colour here and it changes everywhere (buttons, alerts, links, utilities).
+ */
+
+:root {
+    /* Brand */
+    --teos-primary-rgb: 30, 95, 116; /* #1E5F74 deep teal */
+    --teos-accent-rgb: 244, 185, 66; /* #F4B942 marigold, always used with ink text */
+
+    /* Neutrals */
+    --teos-ink-rgb: 31, 41, 51; /* #1F2933 headings */
+    --teos-text-rgb: 62, 76, 89; /* #3E4C59 body text */
+    --teos-muted-rgb: 95, 107, 120; /* #5F6B78 hints, labels */
+    --teos-border-rgb: 217, 226, 236; /* #D9E2EC */
+    --teos-surface-rgb: 245, 247, 250; /* #F5F7FA cards, bars */
+    --teos-bg-rgb: 255, 255, 255; /* #FFFFFF page */
+
+    /* Status */
+    --teos-success-rgb: 46, 125, 79; /* #2E7D4F */
+    --teos-warning-rgb: 180, 83, 9; /* #B45309 */
+    --teos-danger-rgb: 192, 57, 43; /* #C0392B */
+
+    /* Text colour placed on top of filled primary/status colours */
+    --teos-on-fill-rgb: 255, 255, 255;
+
+    /* Typography: the phone's own system font, nothing to download */
+    --teos-font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif;
+    --teos-font-size: 1rem; /* 16px: stops phones zooming into inputs */
+    --teos-line-height: 1.5;
+
+    /* Shape and sizing */
+    --teos-radius: 0.5rem;
+    --teos-tap-size: 2.75rem; /* 44px minimum touch target */
+    --teos-topbar-height: 3.5rem;
+    --teos-bottomnav-height: 4rem;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --teos-primary-rgb: 95, 179, 201; /* #5FB3C9 */
+        --teos-accent-rgb: 244, 185, 66; /* #F4B942 */
+
+        --teos-ink-rgb: 228, 231, 235; /* #E4E7EB */
+        --teos-text-rgb: 195, 202, 210; /* #C3CAD2 */
+        --teos-muted-rgb: 138, 150, 163; /* #8A96A3 */
+        --teos-border-rgb: 47, 58, 69; /* #2F3A45 */
+        --teos-surface-rgb: 27, 35, 44; /* #1B232C */
+        --teos-bg-rgb: 18, 24, 31; /* #12181F */
+
+        --teos-success-rgb: 92, 192, 138; /* #5CC08A */
+        --teos-warning-rgb: 240, 163, 94; /* #F0A35E */
+        --teos-danger-rgb: 240, 122, 110; /* #F07A6E */
+
+        /* Dark mode fills are light, so text on them is dark */
+        --teos-on-fill-rgb: 18, 24, 31;
+    }
+}
