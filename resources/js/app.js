@@ -1,1 +1,1 @@
-//
+// resources/js/app.js
