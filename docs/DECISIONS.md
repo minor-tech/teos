@@ -35,3 +35,16 @@ Decisions Kelvoh has made along the way, newest sprint at the bottom. One line e
 - **Strict Eloquent models outside production** (`Model::shouldBeStrict()`): lazy loading, silently dropped attributes and missing attributes throw errors.
 - **Base test case uses `LazilyRefreshDatabase`** on in-memory SQLite.
 - **Finished sprint branches are pushed and merged through a pull request.**
+
+## Sprint 0.2 — Security and multi-school core (2026-09-25)
+
+### Batch 1: schools and tenancy
+- **School type: `public` / `private` for now.** More values only when Kelvoh gives them.
+- **School plan: `none` (default) / `school`.** Teacher plans belong to teachers; more values come with billing (3.3, 4.5).
+- **County must be one of Kenya's 47 counties**, from the First Schedule of the Constitution (list in `config/teos.php`). Sub-county is free text.
+- **Schools have a nullable, unique `knec_code`** to help spot duplicates (0.3) and merge them (0.4).
+- **Schools are soft-deleted**, so merges in 0.4 can hide a school instead of erasing it.
+- **Status, type and plan are stored as text and checked by PHP enums**, not MySQL `ENUM`, so they work the same on MySQL and SQLite.
+- **The school filter never switches itself off.** Super admin code must ask for all schools with `acrossSchools()`. With no current school, school-owned queries return nothing.
+- **The users table is not school-filtered** (the signed-in user must load before the school is known); users are protected by policies instead.
+- **Saving school-owned data for a different school than the current one throws an error** instead of being silently corrected.
