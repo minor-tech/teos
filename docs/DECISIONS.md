@@ -72,3 +72,12 @@ Decisions Kelvoh has made along the way, newest sprint at the bottom. One line e
 - **Only the super admin has no school:** enforced by the role actions and at sign-in (a user without a school who isn't super admin, or a super admin with a school, can't sign in).
 - **Another school's user answers 404, not 403.**
 - **Laravel's `/storage/{path}` routes are off** (`'serve' => false` on the local disk). Boost's browser-logs route stays (local/debug only); production must use `APP_DEBUG=false`.
+
+### Batch 4: route coverage and audit log
+- **One `audit_logs` table holds both sign-in history and key actions** (who, what, which record, which school, when, IP, small details).
+- **Recorded:** sign-in (including automatic "Keep me signed in" sign-ins, marked `remembered`), refused sign-in with the reason, sign-out, password change, role given/removed, activation/deactivation, school status and plan changes. Creating a super admin from the console is recorded with no actor and no IP.
+- **A refused sign-in stores what was typed** in stored form (+254… or lowercase email) and the reason; never the password.
+- **Tries blocked by the rate limit are not recorded** (the log can't be flooded).
+- **Audit rows can't be edited or deleted by the app,** and are written immediately (not queued).
+- **Retention not decided yet;** to decide in Sprint 3.0 (logged in `docs/IDEAS.md`).
+- **The route coverage test reads `docs/PERMISSIONS.md`:** every route needs a row, every row a route (except "Local only"), and each route must have the middleware its row claims. Keep the tables' column order: Method | URI | Route name | Who can access | ….

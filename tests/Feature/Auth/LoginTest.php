@@ -5,9 +5,9 @@
 namespace Tests\Feature\Auth;
 
 use App\Enums\Role;
+use App\Events\LoginFailed;
 use App\Models\School;
 use App\Models\User;
-use Illuminate\Auth\Events\Failed;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Support\Facades\Event;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -79,7 +79,7 @@ class LoginTest extends TestCase
 
     public function test_wrong_password_is_rejected_with_a_generic_message(): void
     {
-        Event::fake([Failed::class]);
+        Event::fake([LoginFailed::class]);
         $this->teacher();
 
         $this->postJson('/login', ['login' => '0712345678', 'password' => 'wrong-password'])
@@ -87,7 +87,7 @@ class LoginTest extends TestCase
             ->assertJsonValidationErrors(['login' => __('auth.failed')]);
 
         $this->assertGuest();
-        Event::assertDispatched(Failed::class);
+        Event::assertDispatched(LoginFailed::class, fn (LoginFailed $event) => $event->reason === LoginFailed::WRONG_DETAILS);
     }
 
     public function test_unknown_user_gets_the_same_generic_message(): void

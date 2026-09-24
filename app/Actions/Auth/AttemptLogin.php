@@ -5,9 +5,9 @@
 namespace App\Actions\Auth;
 
 use App\Enums\SchoolStatus;
+use App\Events\LoginFailed;
 use App\Models\User;
 use App\Support\PhoneNumber;
-use Illuminate\Auth\Events\Failed;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
@@ -45,25 +45,25 @@ class AttemptLogin
             RateLimiter::hit($accountKey, self::DECAY_SECONDS);
             RateLimiter::hit($ipKey, self::DECAY_SECONDS);
 
-            event(new Failed('web', $user, ['login' => $login]));
+            LoginFailed::dispatch($user, $identifier, LoginFailed::WRONG_DETAILS);
 
             throw ValidationException::withMessages(['login' => __('auth.failed')]);
         }
 
         if (! $user->is_active) {
-            event(new Failed('web', $user, ['login' => $login]));
+            LoginFailed::dispatch($user, $identifier, LoginFailed::DEACTIVATED);
 
             throw ValidationException::withMessages(['login' => __('auth.deactivated')]);
         }
 
         if (! $user->hasValidSchool()) {
-            event(new Failed('web', $user, ['login' => $login]));
+            LoginFailed::dispatch($user, $identifier, LoginFailed::NOT_SET_UP);
 
             throw ValidationException::withMessages(['login' => __('auth.not_set_up')]);
         }
 
         if ($user->school?->status === SchoolStatus::Suspended) {
-            event(new Failed('web', $user, ['login' => $login]));
+            LoginFailed::dispatch($user, $identifier, LoginFailed::SCHOOL_SUSPENDED);
 
             throw ValidationException::withMessages(['login' => __('auth.school_suspended')]);
         }
