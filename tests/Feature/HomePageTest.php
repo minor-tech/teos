@@ -8,27 +8,39 @@ use Tests\TestCase;
 
 class HomePageTest extends TestCase
 {
-    public function test_home_page_loads_with_text_from_lang_files(): void
+    public function test_guests_are_sent_to_the_login_page(): void
     {
+        $this->get('/')->assertRedirect(route('login'));
+    }
+
+    public function test_home_page_greets_the_signed_in_user(): void
+    {
+        $user = $this->signIn();
+
         $this->get('/')
             ->assertOk()
-            ->assertSee(__('home.tagline'))
+            ->assertSee(__('home.greeting', ['name' => $user->name]))
             ->assertSee(__('home.coming_soon'));
     }
 
     public function test_home_page_uses_the_shared_layout(): void
     {
+        $this->signIn();
+
         $this->get('/')
             ->assertOk()
             ->assertSee('class="teos-topbar"', false)
             ->assertSee('class="teos-bottomnav"', false)
             ->assertSee('id="main"', false)
             ->assertSee('data-teos-flash', false)
-            ->assertSee('name="csrf-token"', false);
+            ->assertSee('name="csrf-token"', false)
+            ->assertSee(__('auth.logout'));
     }
 
     public function test_flash_messages_are_shown(): void
     {
+        $this->signIn();
+
         $this->withSession(['success' => 'Attendance saved.', 'error' => 'Not saved.'])
             ->get('/')
             ->assertSee('Attendance saved.')

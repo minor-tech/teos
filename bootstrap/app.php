@@ -1,10 +1,14 @@
 <?php
 
+use App\Http\Middleware\EnsureUserIsActive;
 use App\Http\Middleware\LocalOnly;
+use App\Http\Middleware\RequirePasswordChange;
+use App\Http\Middleware\SetCurrentSchool;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Illuminate\Session\Middleware\AuthenticateSession;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -15,6 +19,17 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'local.only' => LocalOnly::class,
         ]);
+
+        // Run on every web request, so new routes are covered without remembering to add them.
+        $middleware->web(append: [
+            AuthenticateSession::class, // signs out other devices after a password change
+            EnsureUserIsActive::class,
+            RequirePasswordChange::class,
+            SetCurrentSchool::class,
+        ]);
+
+        $middleware->redirectGuestsTo(fn () => route('login'));
+        $middleware->redirectUsersTo(fn () => route('home'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

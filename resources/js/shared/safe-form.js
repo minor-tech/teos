@@ -5,6 +5,7 @@
 //   200 JSON {message, redirect}  -> go to redirect, or show message
 //   422 JSON {message, errors}    -> show errors next to fields
 //   419 (page expired)            -> fetch a fresh CSRF token and retry once
+//   401/403 JSON {message, redirect}  -> go to redirect (signed out, deactivated, must change password)
 //   no connection / timeout / 5xx / 429 -> keep inputs, show message + retry button
 
 import $ from 'jquery';
@@ -76,6 +77,13 @@ function onSaved($form, response) {
 }
 
 function onFailed($form, xhr) {
+    // Signed out, deactivated or must change password: the server says where to go.
+    if ((xhr.status === 401 || xhr.status === 403) && xhr.responseJSON && xhr.responseJSON.redirect) {
+        window.location.assign(xhr.responseJSON.redirect);
+
+        return;
+    }
+
     if (xhr.status === 422) {
         showFieldErrors($form, (xhr.responseJSON && xhr.responseJSON.errors) || {});
         showStatus($form, 'danger', $form.data('msgInvalid'));

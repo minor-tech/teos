@@ -1,0 +1,50 @@
+<?php
+
+// app/Http/Controllers/Auth/LoginController.php
+
+namespace App\Http\Controllers\Auth;
+
+use App\Actions\Auth\AttemptLogin;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Auth\LoginRequest;
+use App\Http\Responses\FormSaved;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\View\View;
+
+class LoginController extends Controller
+{
+    public function create(): View
+    {
+        return view('auth.login');
+    }
+
+    public function store(LoginRequest $request, AttemptLogin $attemptLogin): FormSaved
+    {
+        $user = $attemptLogin->handle(
+            $request->string('login')->toString(),
+            $request->string('password')->toString(),
+            (string) $request->ip(),
+        );
+
+        Auth::login($user, $request->boolean('remember'));
+        $request->session()->regenerate();
+
+        $redirectTo = $user->must_change_password
+            ? route('password.change')
+            : redirect()->intended(route('home'))->getTargetUrl();
+
+        return new FormSaved(__('auth.signed_in'), $redirectTo);
+    }
+
+    public function destroy(Request $request): RedirectResponse
+    {
+        Auth::guard('web')->logout();
+
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect()->route('login')->with('success', __('auth.signed_out'));
+    }
+}

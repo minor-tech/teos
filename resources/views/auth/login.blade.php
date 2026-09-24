@@ -1,0 +1,34 @@
+{{-- resources/views/auth/login.blade.php --}}
+@extends('layouts.app')
+
+@section('title', __('auth.login.title'))
+
+@section('content')
+    <div class="teos-narrow">
+        <h1 class="teos-page-title">{{ __('auth.login.title') }}</h1>
+
+        <x-safe-form :action="route('login.store')">
+            <x-input
+                name="login"
+                :label="__('auth.login.login')"
+                :help="__('auth.login.login_help')"
+                autocomplete="username"
+                autocapitalize="none"
+                required
+                autofocus
+            />
+            <x-input
+                name="password"
+                type="password"
+                :label="__('auth.login.password')"
+                autocomplete="current-password"
+                required
+            />
+            <x-checkbox name="remember" :label="__('auth.login.remember')" :checked="true" />
+
+            <div class="d-grid">
+                <x-button>{{ __('auth.login.submit') }}</x-button>
+            </div>
+        </x-safe-form>
+    </div>
+@endsection

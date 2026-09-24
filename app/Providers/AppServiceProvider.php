@@ -7,6 +7,7 @@ namespace App\Providers;
 use App\Support\CurrentSchool;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Validation\Rules\Password;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -25,6 +26,9 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureModels();
+
+        // At least 8 characters. No "leaked password" check: it calls an external service.
+        Password::defaults(fn () => Password::min(8)->max(255));
     }
 
     /**

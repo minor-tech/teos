@@ -4,6 +4,7 @@
 
 namespace Tests;
 
+use App\Models\User;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
@@ -19,6 +20,18 @@ abstract class TestCase extends BaseTestCase
 
         // Tests never need the built front end.
         $this->withoutVite();
+    }
+
+    /**
+     * Sign in as the given user, or as a new active user with a school.
+     */
+    protected function signIn(?User $user = null): User
+    {
+        $user ??= User::factory()->create();
+
+        $this->actingAs($user);
+
+        return $user;
     }
 
     /**

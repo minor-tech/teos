@@ -48,3 +48,16 @@ Decisions Kelvoh has made along the way, newest sprint at the bottom. One line e
 - **The school filter never switches itself off.** Super admin code must ask for all schools with `acrossSchools()`. With no current school, school-owned queries return nothing.
 - **The users table is not school-filtered** (the signed-in user must load before the school is known); users are protected by policies instead.
 - **Saving school-owned data for a different school than the current one throws an error** instead of being silently corrected.
+
+### Batch 2: auth
+- **Phone format:** accept 07…, 01…, 2547…, 2541…, +254…, ignoring spaces, dashes and brackets. Stored as +2547…/+2541…, shown as 07…/01…. Rejected: the 9-digit form without 0, and a 0 after 254. All logic in `App\Support\PhoneNumber`.
+- **`users.phone` allows empty values in the database but is required by the app**, because SQLite (tests) can't add a required column to an existing table.
+- **Email is optional for teachers and unique when given**; required for the super admin.
+- **Passwords:** at least 8 characters, not the user's phone number in any format, not the current password. No "leaked password" check (it calls an external service).
+- **Login rate limits:** 5 failed tries per minute per account+IP, 20 per IP; blocked users see how many seconds to wait.
+- **"Keep me signed in" is ticked by default** (most teachers use their own phone). The normal session lasts 120 minutes of inactivity.
+- **Deactivated users are told why only after entering the right password**; otherwise they get the generic message, so accounts can't be discovered.
+- **Users of a suspended school can't sign in and are signed out on their next click.** Users without a school (the super admin) are never blocked by school status.
+- **`/` needs sign-in;** guests go to `/login`.
+- **Changing a password needs the current password** (also in the forced-change flow) and signs out every other device.
+- **Forgot password is not in 0.2;** it needs SMS (0.3). Logged in `docs/IDEAS.md`.
