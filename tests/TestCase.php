@@ -5,10 +5,14 @@
 namespace Tests;
 
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
+use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 
 abstract class TestCase extends BaseTestCase
 {
+    // A fresh in-memory SQLite database, migrated only for tests that touch it.
+    use LazilyRefreshDatabase;
+
     protected function setUp(): void
     {
         parent::setUp();
