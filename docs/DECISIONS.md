@@ -35,3 +35,55 @@ Decisions Kelvoh has made along the way, newest sprint at the bottom. One line e
 - **Strict Eloquent models outside production** (`Model::shouldBeStrict()`): lazy loading, silently dropped attributes and missing attributes throw errors.
 - **Base test case uses `LazilyRefreshDatabase`** on in-memory SQLite.
 - **Finished sprint branches are pushed and merged through a pull request.**
+
+## Sprint 0.2 — Security and multi-school core (2026-09-25)
+
+### Batch 1: schools and tenancy
+- **School type: `public` / `private` for now.** More values only when Kelvoh gives them.
+- **School plan: `none` (default) / `school`.** Teacher plans belong to teachers; more values come with billing (3.3, 4.5).
+- **County must be one of Kenya's 47 counties**, from the First Schedule of the Constitution (list in `config/teos.php`). Sub-county is free text.
+- **Schools have a nullable, unique `knec_code`** to help spot duplicates (0.3) and merge them (0.4).
+- **Schools are soft-deleted**, so merges in 0.4 can hide a school instead of erasing it.
+- **Status, type and plan are stored as text and checked by PHP enums**, not MySQL `ENUM`, so they work the same on MySQL and SQLite.
+- **The school filter never switches itself off.** Super admin code must ask for all schools with `acrossSchools()`. With no current school, school-owned queries return nothing.
+- **The users table is not school-filtered** (the signed-in user must load before the school is known); users are protected by policies instead.
+- **Saving school-owned data for a different school than the current one throws an error** instead of being silently corrected.
+
+### Batch 2: auth
+- **Phone format:** accept 07…, 01…, 2547…, 2541…, +254…, ignoring spaces, dashes and brackets. Stored as +2547…/+2541…, shown as 07…/01…. Rejected: the 9-digit form without 0, and a 0 after 254. All logic in `App\Support\PhoneNumber`.
+- **`users.phone` allows empty values in the database but is required by the app**, because SQLite (tests) can't add a required column to an existing table.
+- **Email is optional for teachers and unique when given**; required for the super admin.
+- **Passwords:** at least 8 characters, not the user's phone number in any format, not the current password. No "leaked password" check (it calls an external service).
+- **Login rate limits:** 5 failed tries per minute per account+IP, 20 per IP; blocked users see how many seconds to wait.
+- **"Keep me signed in" is ticked by default** (most teachers use their own phone). The normal session lasts 120 minutes of inactivity.
+- **Deactivated users are told why only after entering the right password**; otherwise they get the generic message, so accounts can't be discovered.
+- **Users of a suspended school can't sign in and are signed out on their next click.** Users without a school (the super admin) are never blocked by school status.
+- **`/` needs sign-in;** guests go to `/login`.
+- **Changing a password needs the current password** (also in the forced-change flow) and signs out every other device.
+- **Forgot password is not in 0.2;** it needs SMS (0.3). Logged in `docs/IDEAS.md`.
+
+### Batch 3: roles and permissions
+- **spatie/laravel-permission v8, teams mode off.** Every user belongs to one school, so a role applies within that school.
+- **Users may hold several school roles**; `super-admin` is exclusive (no school, no other role).
+- **No "super admin can do everything" rule.** The super admin gets an explicit permission list; a new feature is closed until its permission is added.
+- **Who manages whom:** the super admin manages any school user (not themselves, not other super admins) and can make someone school admin. A school admin manages only teachers and deputy principals in their own school and gives or removes only those two roles.
+- **Roles and permissions come from `php artisan teos:sync-permissions`** (repeatable, never touches users), defined in `App\Enums\Role` and `App\Enums\Permission`. Run it after every deploy that changes them.
+- **`teos:create-super-admin --force` adds another super admin** and never changes an existing one. It asks for name, phone, email (required) and password, and never prints the password.
+- **Only the super admin has no school:** enforced by the role actions and at sign-in (a user without a school who isn't super admin, or a super admin with a school, can't sign in).
+- **Another school's user answers 404, not 403.**
+- **Laravel's `/storage/{path}` routes are off** (`'serve' => false` on the local disk). Boost's browser-logs route stays (local/debug only); production must use `APP_DEBUG=false`.
+
+### Batch 4: route coverage and audit log
+- **One `audit_logs` table holds both sign-in history and key actions** (who, what, which record, which school, when, IP, small details).
+- **Recorded:** sign-in (including automatic "Keep me signed in" sign-ins, marked `remembered`), refused sign-in with the reason, sign-out, password change, role given/removed, activation/deactivation, school status and plan changes. Creating a super admin from the console is recorded with no actor and no IP.
+- **A refused sign-in stores what was typed** in stored form (+254… or lowercase email) and the reason; never the password.
+- **Tries blocked by the rate limit are not recorded** (the log can't be flooded).
+- **Audit rows can't be edited or deleted by the app,** and are written immediately (not queued).
+- **Retention not decided yet;** to decide in Sprint 3.0 (logged in `docs/IDEAS.md`).
+- **The route coverage test reads `docs/PERMISSIONS.md`:** every route needs a row, every row a route (except "Local only"), and each route must have the middleware its row claims. Keep the tables' column order: Method | URI | Route name | Who can access | ….
+
+### Batch 5: security tests
+- **Friendly 429 page** ("Too many tries") for future rate limits on normal page loads. Login keeps its inline "wait N seconds" message so typed input stays on screen.
+- **Our every-request checks run before Laravel resolves route records** (`prependToPriorityList` before `SubstituteBindings` in `bootstrap/app.php`). Without this, school pages would look up records before the current school is known and always answer 404.
+- **A test checks every model in `app/Models`:** none may make `school_id`, `status`, `plan`, `is_active`, `must_change_password`, `roles` or `permissions` mass-assignable.
+- **`tests/Feature/Security/README.md` maps each security rule to the test that proves it.**

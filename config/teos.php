@@ -24,6 +24,27 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Counties
+    |--------------------------------------------------------------------------
+    |
+    | Kenya's 47 counties, in the order and spelling of the First Schedule of
+    | the Constitution of Kenya (2010). A school's county must be one of these.
+    |
+    */
+
+    'counties' => [
+        'Mombasa', 'Kwale', 'Kilifi', 'Tana River', 'Lamu', 'Taita/Taveta',
+        'Garissa', 'Wajir', 'Mandera', 'Marsabit', 'Isiolo', 'Meru',
+        'Tharaka-Nithi', 'Embu', 'Kitui', 'Machakos', 'Makueni', 'Nyandarua',
+        'Nyeri', 'Kirinyaga', "Murang'a", 'Kiambu', 'Turkana', 'West Pokot',
+        'Samburu', 'Trans Nzoia', 'Uasin Gishu', 'Elgeyo/Marakwet', 'Nandi',
+        'Baringo', 'Laikipia', 'Nakuru', 'Narok', 'Kajiado', 'Kericho', 'Bomet',
+        'Kakamega', 'Vihiga', 'Bungoma', 'Busia', 'Siaya', 'Kisumu', 'Homa Bay',
+        'Migori', 'Kisii', 'Nyamira', 'Nairobi City',
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Scans
     |--------------------------------------------------------------------------
     |

@@ -4,8 +4,12 @@
 
 namespace App\Providers;
 
+use App\Listeners\RecordAuditLog;
+use App\Support\CurrentSchool;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Validation\Rules\Password;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -14,7 +18,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // One per request or queued job; reset between them so a school never leaks into the next.
+        $this->app->scoped(CurrentSchool::class);
     }
 
     /**
@@ -23,6 +28,11 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureModels();
+
+        Event::subscribe(RecordAuditLog::class);
+
+        // At least 8 characters. No "leaked password" check: it calls an external service.
+        Password::defaults(fn () => Password::min(8)->max(255));
     }
 
     /**

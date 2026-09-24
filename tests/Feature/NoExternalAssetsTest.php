@@ -5,6 +5,7 @@
 namespace Tests\Feature;
 
 use App\Http\Controllers\UiKitController;
+use App\Models\User;
 use Illuminate\Routing\Route as RoutingRoute;
 use Illuminate\Support\Facades\Route;
 use PHPUnit\Framework\AssertionFailedError;
@@ -28,8 +29,16 @@ class NoExternalAssetsTest extends TestCase
 
         $this->assertNotEmpty($uris);
 
+        $user = User::factory()->create();
+
         foreach ($uris as $uri) {
+            // Guest pages load as a guest; signed-in pages redirect guests, so try those signed in.
+            $this->app['auth']->forgetGuards();
             $response = $this->get($uri);
+
+            if ($response->isRedirect()) {
+                $response = $this->actingAs($user)->get($uri);
+            }
 
             $this->assertTrue($response->isSuccessful(), "The page [{$uri}] did not load (status {$response->getStatusCode()}).");
             $this->assertNoExternalAssets((string) $response->getContent(), $uri);

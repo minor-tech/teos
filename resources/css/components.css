@@ -476,3 +476,34 @@ body {
     line-height: 1;
     margin-bottom: 0.5rem;
 }
+
+/* Auth screens and top bar sign-out */
+.teos-narrow {
+    max-width: 28rem;
+    margin: 0 auto;
+}
+
+.teos-topbar-signout {
+    margin-left: auto;
+}
+
+.teos-topbar-nav + .teos-topbar-signout {
+    margin-left: 0;
+}
+
+@media (max-width: 767.98px) {
+    .teos-topbar-nav + .teos-topbar-signout {
+        margin-left: auto;
+    }
+}
+
+.teos-topbar-btn {
+    --bs-btn-color: rgb(var(--teos-on-fill-rgb));
+    --bs-btn-border-color: rgba(var(--teos-on-fill-rgb), 0.6);
+    --bs-btn-hover-color: rgb(var(--teos-on-fill-rgb));
+    --bs-btn-hover-bg: rgba(var(--teos-on-fill-rgb), 0.12);
+    --bs-btn-hover-border-color: rgb(var(--teos-on-fill-rgb));
+    --bs-btn-active-color: rgb(var(--teos-on-fill-rgb));
+    --bs-btn-active-bg: rgba(var(--teos-on-fill-rgb), 0.2);
+    --bs-btn-active-border-color: rgb(var(--teos-on-fill-rgb));
+}

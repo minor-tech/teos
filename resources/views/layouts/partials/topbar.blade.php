@@ -1,11 +1,18 @@
 {{-- resources/views/layouts/partials/topbar.blade.php --}}
 <header class="teos-topbar">
     <div class="container">
-        <a href="{{ route('home') }}" class="teos-wordmark">{{ __('ui.app_name') }}</a>
+        <a href="{{ auth()->check() ? route('home') : route('login') }}" class="teos-wordmark">{{ __('ui.app_name') }}</a>
 
-        {{-- On tablets and desktops the main navigation sits here instead of the bottom bar. --}}
-        <nav class="teos-topbar-nav" aria-label="{{ __('ui.nav.main') }}">
-            @include('layouts.partials.nav-slots')
-        </nav>
+        @auth
+            {{-- On tablets and desktops the main navigation sits here instead of the bottom bar. --}}
+            <nav class="teos-topbar-nav" aria-label="{{ __('ui.nav.main') }}">
+                @include('layouts.partials.nav-slots')
+            </nav>
+
+            <form method="POST" action="{{ route('logout') }}" class="teos-topbar-signout">
+                @csrf
+                <button type="submit" class="btn btn-sm teos-topbar-btn">{{ __('auth.logout') }}</button>
+            </form>
+        @endauth
     </div>
 </header>
