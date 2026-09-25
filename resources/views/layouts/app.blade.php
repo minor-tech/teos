@@ -15,6 +15,7 @@
 <body>
     <a class="teos-skip-link" href="#main">{{ __('ui.skip_to_content') }}</a>
 
+    @include('layouts.partials.support-banner')
     @include('layouts.partials.topbar')
 
     <main id="main" class="teos-main">

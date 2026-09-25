@@ -10,6 +10,10 @@
     @if ($school)
         <p>{{ trans_choice('home.colleagues', $colleagues, ['count' => $colleagues, 'school' => $school->name]) }}</p>
     @endif
+    @if ($supportVisit)
+        <p class="text-muted small">{{ __('admin.support.teacher_notice', ['date' => $supportVisit->started_at->format('j M')]) }}</p>
+    @endif
+
     @if ($recentlyApproved)
         <x-alert type="success">{{ __('schools.join.approved_card', ['school' => $school?->name]) }}</x-alert>
     @endif

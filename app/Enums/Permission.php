@@ -23,6 +23,8 @@ enum Permission: string
 
     case SchoolMembersApprove = 'school.members.approve';
 
+    case SupportImpersonate = 'support.impersonate';
+
     case UsersView = 'users.view';
     case UsersActivate = 'users.activate';
     case UsersChangeRole = 'users.change-role';
@@ -40,6 +42,7 @@ enum Permission: string
                 self::SchoolsChangePlan,
                 self::SchoolsApproveClaims,
                 self::SchoolsMerge,
+                self::SupportImpersonate,
                 self::UsersView,
                 self::UsersActivate,
                 self::UsersChangeRole,

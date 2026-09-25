@@ -27,6 +27,11 @@ final class Audit
         array $details = [],
         ?int $schoolId = null,
     ): AuditLog {
+        // Done in support mode: the action is under the user's account, but record the super admin too.
+        if (SupportMode::active()) {
+            $details['support_by'] = SupportMode::adminId();
+        }
+
         $log = new AuditLog;
 
         $log->forceFill([

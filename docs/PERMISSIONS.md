@@ -41,6 +41,7 @@ Defined in `App\Enums\Permission`, created by `php artisan teos:sync-permissions
 | `schools.merge` | ✅ | | | | `SchoolPolicy::merge` via `MergeSchools` |
 | `schools.request-claim` | | | ✅ own teacher-mode school | | `SchoolClaimPolicy::create` / `cancel` via `RequestSchoolClaim` / `CancelSchoolClaim` |
 | `school.members.approve` | | ✅ own school | | | `SchoolJoinRequestPolicy::decide` via `ApproveJoinRequest` / `DeclineJoinRequest` |
+| `support.impersonate` | ✅ | | | | `UserPolicy::impersonate` via `StartSupportSession` |
 | `users.view` | ✅ all | ✅ own school | | | `UserPolicy::view` |
 | `users.activate` | ✅ | ✅ own school, teachers and deputies | | | `UserPolicy::setActive` via `SetUserActive` |
 | `users.change-role` | ✅ school roles | ✅ own school, teacher and deputy roles | | | `UserPolicy::assignRole` / `removeRole` via `AssignRole` / `RemoveRole` |
@@ -59,11 +60,12 @@ Rules in `SchoolClaimPolicy`: a claim is visible only to the teacher who made it
 Added to the `web` middleware group, so every route gets them automatically:
 
 1. `AuthenticateSession`: signs out other devices after a password change.
-2. `EnsureUserIsActive`: signs out a deactivated user, a user whose school is suspended, or a user who breaks the school rule (no school but not super admin).
-3. `RequirePasswordChange`: while a password change is required, only `password.change`, `password.change.update`, `logout` and the terms/privacy pages are reachable.
-4. `RequireLegalAcceptance`: until the current terms and privacy notice are accepted (everyone except the super admin), only `legal.accept`, `legal.accept.store`, `logout` and the terms/privacy pages are reachable.
-5. `RequireSchoolApproval`: a teacher waiting for (or declined by) a school admin only reaches `school.waiting`, `school.choose`, `school.choose.store`, `logout` and the terms pages.
-6. `SetCurrentSchool`: school-owned data follows the signed-in user's school; never set for a teacher waiting for approval.
+2. `SupportModeGuard`: in support mode, ends it after 60 minutes, turns sign-out into "exit support", and blocks password change, accepting terms and claims.
+3. `EnsureUserIsActive`: signs out a deactivated user, a user whose school is suspended, or a user who breaks the school rule (no school but not super admin).
+4. `RequirePasswordChange`: while a password change is required, only `password.change`, `password.change.update`, `logout` and the terms/privacy pages are reachable.
+5. `RequireLegalAcceptance`: until the current terms and privacy notice are accepted (everyone except the super admin), only `legal.accept`, `legal.accept.store`, `logout` and the terms/privacy pages are reachable.
+6. `RequireSchoolApproval`: a teacher waiting for (or declined by) a school admin only reaches `school.waiting`, `school.choose`, `school.choose.store`, `logout` and the terms pages.
+7. `SetCurrentSchool`: school-owned data follows the signed-in user's school; never set for a teacher waiting for approval.
 
 ## Routes
 
@@ -79,6 +81,8 @@ Added to the `web` middleware group, so every route gets them automatically:
 | GET | `/admin/schools/{school}` | `admin.schools.show` | Permission: `schools.view-any` | `web`, `auth`, `permission:schools.view-any` | School detail: facts, setup, teachers, claims, status and plan |
 | GET | `/admin/schools/{school}/merge/{into}` | `admin.schools.merge` | Permission: `schools.merge` | `web`, `auth`, `permission:schools.merge` | Merge preview: what moves, warnings, blockers |
 | POST | `/admin/schools/{school}/merge/{into}` | `admin.schools.merge.store` | Permission: `schools.merge` | `web`, `auth`, `permission:schools.merge` | Merge with a reason; the duplicate is soft-deleted and marked merged |
+| GET | `/admin/users/{user}/support` | `admin.support.confirm` | Permission: `support.impersonate` | `web`, `auth`, `permission:support.impersonate` | Support mode confirm screen (reason required) |
+| POST | `/admin/users/{user}/support` | `admin.support.start` | Permission: `support.impersonate` | `web`, `auth`, `permission:support.impersonate` | Sign in as an active teacher/school admin; logged in `support_sessions` and the audit log |
 | POST | `/admin/schools/{school}/plan` | `admin.schools.plan` | Permission: `schools.change-plan` | `web`, `auth`, `permission:schools.change-plan` | Change plan (none/school) via `ChangeSchoolPlan` |
 | GET | `/admin/schools/{school}/suspend` | `admin.schools.suspend.confirm` | Permission: `schools.change-status` | `web`, `auth`, `permission:schools.change-status` | Confirm screen; shows how many teachers will be signed out |
 | POST | `/admin/schools/{school}/suspend` | `admin.schools.suspend` | Permission: `schools.change-status` | `web`, `auth`, `permission:schools.change-status` | Suspend with a required reason (audit log) |
@@ -118,6 +122,7 @@ Added to the `web` middleware group, so every route gets them automatically:
 | GET | `/signup/school/{school}/join` | `signup.school.confirm` | Guest | `web`, `guest` | Confirm screen before joining (school, place, colleague count); needs a verified signup; 404 for suspended schools; claimed schools can't be joined yet |
 | GET | `/signup/school/new` | `signup.school.create` | Guest | `web`, `guest` | Add-your-school form; needs a verified signup |
 | GET | `/signup/school/search` | `signup.school.search` | Guest | `web`, `guest`, `throttle:signup-search` | Live search (county + name, max 20, no suspended schools); needs a verified signup; 60 per minute per IP |
+| POST | `/support/exit` | `support.exit` | Signed in | `web`, `auth` | Leave support mode (404 when not in support mode) |
 | GET | `/terms` | `legal.terms` | Public | `web` | Terms of use |
 | GET | `/ui-kit` | `ui-kit.index` | Local only | `web`, `local.only` | Component showcase |
 | POST | `/ui-kit/demo-save` | `ui-kit.demo-save` | Local only | `web`, `local.only` | Demo for the save-with-retry pattern |

@@ -10,6 +10,7 @@ use App\Enums\JoinRequestStatus;
 use App\Enums\Permission;
 use App\Models\SchoolClaim;
 use App\Models\SchoolJoinRequest;
+use App\Models\SupportSession;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -34,6 +35,11 @@ class HomeController extends Controller
             'colleagues' => $school ? $countColleagues->handle($school, except: $user) : 0,
             'pendingClaim' => RequestSchoolClaim::pendingFor($user),
             'decidedClaim' => RequestSchoolClaim::recentDecisionFor($user),
+            'supportVisit' => SupportSession::query()
+                ->where('user_id', $user->id)
+                ->where('started_at', '>=', now()->subDays(7))
+                ->latest('started_at')
+                ->first(['id', 'started_at']),
             'pendingJoinRequests' => $user->checkPermissionTo(Permission::SchoolMembersApprove->value)
                 ? SchoolJoinRequest::query()->where('status', JoinRequestStatus::Pending->value)->count()
                 : 0,

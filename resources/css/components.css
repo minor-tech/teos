@@ -681,3 +681,20 @@ a.teos-list-row:focus-visible {
     background: rgb(var(--teos-accent-rgb));
     border-radius: 999px;
 }
+
+/* Support mode banner: impossible to miss */
+.teos-support-banner {
+    position: sticky;
+    top: 0;
+    z-index: 1040;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    padding-top: calc(0.5rem + env(safe-area-inset-top));
+    font-weight: 600;
+    color: rgb(31, 41, 51);
+    background: rgb(var(--teos-accent-rgb));
+}

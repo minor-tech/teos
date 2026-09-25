@@ -43,6 +43,12 @@
                 <span class="text-muted small">
                     {{ $teacher->last_login_at ? __('admin.schools.last_sign_in', ['when' => \Illuminate\Support\Carbon::parse($teacher->last_login_at)->diffForHumans()]) : __('admin.schools.never_signed_in') }}
                 </span>
+                {{-- Simple check for the button; the policy decides when it is used. --}}
+                @if ($teacher->is_active && $school->status !== \App\Enums\SchoolStatus::Suspended && ! $teacher->roles->contains('name', \App\Enums\Role::SuperAdmin->value))
+                    <span class="mt-2">
+                        <x-button variant="outline-secondary" size="sm" :href="route('admin.support.confirm', $teacher)">{{ __('admin.support.sign_in_as') }}</x-button>
+                    </span>
+                @endif
             </div>
         @empty
             <p class="text-muted">{{ __('admin.schools.no_teachers') }}</p>

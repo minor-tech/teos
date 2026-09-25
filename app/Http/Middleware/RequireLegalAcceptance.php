@@ -6,6 +6,7 @@ namespace App\Http\Middleware;
 
 use App\Actions\Legal\RecordAcceptance;
 use App\Models\User;
+use App\Support\SupportMode;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -27,6 +28,7 @@ class RequireLegalAcceptance
         if ($user === null
             || $request->routeIs(...self::ALLOWED_ROUTES)
             || $user->isSuperAdmin()
+            || SupportMode::active()
             || RecordAcceptance::hasAcceptedCurrent($user)) {
             return $next($request);
         }

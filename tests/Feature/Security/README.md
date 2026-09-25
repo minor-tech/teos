@@ -25,3 +25,4 @@ Sprint 0.2 "Done when": all security tests pass and the route coverage test is i
 | Forgot password: same answer for every number, no SMS to super admins or unusable accounts, other devices signed out | `Auth/PasswordResetTest` |
 | Join requests: waiting teachers see no school data; only the same school's admin decides; other schools' requests answer 404 | `Schools/JoinRequestsTest` |
 | Merging schools moves every school-owned model (a test fails if one is missing from the list) | `Admin/MergeSchoolsTest` |
+| Support mode: super admin only, reason required, 60-minute limit, password/terms/claims blocked, every action logged with support_by | `Admin/SupportModeTest` |

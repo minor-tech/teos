@@ -177,3 +177,12 @@ Decisions Kelvoh has made along the way, newest sprint at the bottom. One line e
 - **"Similar schools in this county"** on each console school page (same close-name check as signup), with a merge link.
 - **`App\Support\SchoolOwnedModels`** lists every school-owned model; a test fails if a `BelongsToSchool` model is missing, so later data (classes, learners, marks) is never left behind.
 - **New permission `schools.merge`** for the super admin. Run `teos:sync-permissions`.
+
+### Batch 5: support mode
+- **The super admin can sign in as an active teacher or school admin** of a working school (not super admins, deactivated users or suspended schools; never nested), from the teacher's row on the console school page. A reason is required.
+- **A bright banner on every page** with Exit; the top bar's Sign out becomes Exit support; signing out in support mode only ends support.
+- **Blocked in support mode:** password change, accepting terms, sending or cancelling a claim (the user's own decisions). The forced password-change and new-terms screens are skipped so support sees the app as the user does. Everything else is allowed.
+- **Logged:** `support_sessions` (who, whom, reason, start, end, how it ended, IP) plus `support.started` / `support.ended` audit rows; every audit row written during support carries `support_by`. Account switches are not recorded as normal sign-ins.
+- **Support ends automatically after 60 minutes.**
+- **The user is told:** "TEOS support signed in to your account on … to help you" on their home for 7 days.
+- **New permission `support.impersonate`** for the super admin. Run `teos:sync-permissions`.

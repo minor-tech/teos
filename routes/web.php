@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\ConsoleController;
 use App\Http\Controllers\Admin\SchoolController;
 use App\Http\Controllers\Admin\SchoolMergeController;
 use App\Http\Controllers\Admin\SchoolStatusController;
+use App\Http\Controllers\Admin\SupportController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordChangeController;
 use App\Http\Controllers\Auth\PasswordResetController;
@@ -64,6 +65,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/legal/accept', [LegalController::class, 'showAccept'])->name('legal.accept');
     Route::post('/legal/accept', [LegalController::class, 'accept'])->name('legal.accept.store');
 
+    // Only does something in support mode (404 otherwise).
+    Route::post('/support/exit', [SupportController::class, 'exit'])->name('support.exit');
+
     Route::get('/school/waiting', [SchoolMembershipController::class, 'waiting'])->name('school.waiting');
     Route::get('/school/choose', [SchoolMembershipController::class, 'choose'])->name('school.choose');
     Route::post('/school/choose', [SchoolMembershipController::class, 'storeChoice'])->name('school.choose.store');
@@ -105,6 +109,11 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:schools.merge')->group(function () {
             Route::get('/schools/{school}/merge/{into}', [SchoolMergeController::class, 'preview'])->whereNumber(['school', 'into'])->name('schools.merge');
             Route::post('/schools/{school}/merge/{into}', [SchoolMergeController::class, 'merge'])->whereNumber(['school', 'into'])->name('schools.merge.store');
+        });
+
+        Route::middleware('permission:support.impersonate')->group(function () {
+            Route::get('/users/{user}/support', [SupportController::class, 'confirm'])->whereNumber('user')->name('support.confirm');
+            Route::post('/users/{user}/support', [SupportController::class, 'start'])->whereNumber('user')->name('support.start');
         });
 
         Route::post('/schools/{school}/plan', [SchoolStatusController::class, 'plan'])
