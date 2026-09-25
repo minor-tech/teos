@@ -5,6 +5,7 @@
 
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordChangeController;
+use App\Http\Controllers\HomeController;
 use App\Http\Controllers\SignupController;
 use App\Http\Controllers\UiKitController;
 use Illuminate\Support\Facades\Route;
@@ -29,13 +30,14 @@ Route::middleware('guest')->group(function () {
 
     Route::get('/signup/school', [SignupController::class, 'showSchool'])->name('signup.school');
     Route::get('/signup/school/new', [SignupController::class, 'showCreateSchool'])->name('signup.school.create');
+    Route::get('/signup/school/{school}/join', [SignupController::class, 'confirmJoin'])->whereNumber('school')->name('signup.school.confirm');
     Route::get('/signup/school/search', [SignupController::class, 'searchSchools'])
         ->middleware('throttle:signup-search')
         ->name('signup.school.search');
 });
 
 Route::middleware('auth')->group(function () {
-    Route::view('/', 'home')->name('home');
+    Route::get('/', HomeController::class)->name('home');
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
 
     Route::get('/password/change', [PasswordChangeController::class, 'edit'])->name('password.change');

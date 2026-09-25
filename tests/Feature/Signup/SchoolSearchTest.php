@@ -5,6 +5,8 @@
 namespace Tests\Feature\Signup;
 
 use App\Models\School;
+use App\Models\User;
+use Illuminate\Support\Facades\DB;
 use Tests\Support\CreatesPendingSignups;
 use Tests\TestCase;
 
@@ -28,7 +30,13 @@ class SchoolSearchTest extends TestCase
 
         $results = $this->search('Nairobi City', 'kamu');
 
-        $this->assertSame([['id' => $kamukunji->id, 'name' => 'Kamukunji Junior School', 'sub_county' => 'Kamukunji']], $results);
+        $this->assertSame([[
+            'id' => $kamukunji->id,
+            'name' => 'Kamukunji Junior School',
+            'sub_county' => 'Kamukunji',
+            'colleagues' => trans_choice('signup.colleagues', 0),
+            'url' => route('signup.school.confirm', $kamukunji),
+        ]], $results);
     }
 
     public function test_it_matches_short_forms_of_the_name(): void
@@ -37,6 +45,34 @@ class SchoolSearchTest extends TestCase
         School::factory()->create(['name' => 'Kamukunji Junior School', 'county' => 'Nairobi City']);
 
         $this->assertCount(1, $this->search('Nairobi City', 'Kamukunji J.S.'));
+    }
+
+    public function test_results_show_how_many_colleagues_use_teos(): void
+    {
+        $this->pendingSignupInSession();
+        $school = School::factory()->create(['name' => 'Kamukunji Junior School', 'county' => 'Nairobi City']);
+        User::factory()->count(3)->create(['school_id' => $school->id]);
+        User::factory()->inactive()->create(['school_id' => $school->id]);
+
+        $this->assertSame(trans_choice('signup.colleagues', 3, ['count' => 3]), $this->search('Nairobi City', 'kamu')[0]['colleagues']);
+    }
+
+    public function test_colleague_counts_use_one_query_however_many_schools_match(): void
+    {
+        $this->pendingSignupInSession();
+        $queriesFor = function (int $schools): int {
+            School::query()->delete();
+            School::factory()->count($schools)->sequence(fn ($sequence) => ['name' => "Riverside {$sequence->index} School", 'county' => 'Nakuru'])->create();
+
+            DB::flushQueryLog();
+            DB::enableQueryLog();
+            $this->search('Nakuru', 'river');
+            DB::disableQueryLog();
+
+            return count(DB::getQueryLog());
+        };
+
+        $this->assertSame($queriesFor(2), $queriesFor(12));
     }
 
     public function test_it_returns_at_most_20_schools(): void
@@ -90,7 +126,7 @@ class SchoolSearchTest extends TestCase
         $this->get('/signup/school?county=Nairobi+City&q=kamu')
             ->assertOk()
             ->assertSee('Kamukunji Junior School')
-            ->assertSee(route('signup.school.join'));
+            ->assertSee(route('signup.school.confirm', School::query()->sole()));
     }
 
     public function test_a_verified_phone_goes_straight_to_the_school_step(): void

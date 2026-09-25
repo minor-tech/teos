@@ -40,6 +40,11 @@ class CompleteSignup
             throw ValidationException::withMessages(['school_id' => __('signup.school_not_found')]);
         }
 
+        // A claimed school's admin approves new members; that flow arrives in Sprint 0.4.
+        if ($school->status === SchoolStatus::Claimed) {
+            throw ValidationException::withMessages(['school_id' => __('signup.school_managed')]);
+        }
+
         return DB::transaction(function () use ($signup, $school): User {
             $user = $this->createTeacher($signup, $school);
 

@@ -11,6 +11,7 @@ use App\Support\SchoolName;
 use Database\Factories\SchoolFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use InvalidArgumentException;
 
@@ -58,6 +59,14 @@ class School extends Model
             'status' => SchoolStatus::class,
             'plan' => SchoolPlan::class,
         ];
+    }
+
+    /**
+     * @return HasMany<User, $this>
+     */
+    public function users(): HasMany
+    {
+        return $this->hasMany(User::class);
     }
 
     protected static function booted(): void

@@ -4,6 +4,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\Schools\CountColleagues;
 use App\Actions\Schools\SearchSchools;
 use App\Actions\Signup\CompleteSignup;
 use App\Actions\Signup\SendSignupCode;
@@ -134,7 +135,24 @@ class SignupController extends Controller
                 'id' => $school->id,
                 'name' => $school->name,
                 'sub_county' => $school->sub_county,
+                'colleagues' => trans_choice('signup.colleagues', $school->colleagues_count, ['count' => $school->colleagues_count]),
+                'url' => route('signup.school.confirm', $school),
             ])->all(),
+        ]);
+    }
+
+    public function confirmJoin(Request $request, School $school, CountColleagues $countColleagues): View|RedirectResponse
+    {
+        if ($this->verifiedSignup($request) === null) {
+            return redirect()->route('signup')->with('warning', __('signup.expired'));
+        }
+
+        abort_if($school->status === SchoolStatus::Suspended, 404);
+
+        return view('signup.join', [
+            'school' => $school,
+            'colleagues' => $countColleagues->handle($school),
+            'managed' => $school->status === SchoolStatus::Claimed,
         ]);
     }
 
@@ -174,7 +192,12 @@ class SignupController extends Controller
             ],
             'suggestions' => $suggestionIds === []
                 ? collect()
-                : School::query()->whereKey($suggestionIds)->where('status', '!=', SchoolStatus::Suspended->value)->orderBy('name')->get(['id', 'name', 'sub_county']),
+                : School::query()
+                    ->whereKey($suggestionIds)
+                    ->where('status', '!=', SchoolStatus::Suspended->value)
+                    ->withCount(['users as colleagues_count' => fn ($query) => $query->where('is_active', true)])
+                    ->orderBy('name')
+                    ->get(['id', 'name', 'sub_county']),
             'blocked' => (bool) $request->session()->get(self::BLOCKED_KEY, false),
         ]);
     }

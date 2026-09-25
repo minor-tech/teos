@@ -30,9 +30,10 @@ export function initSchoolSearch() {
 
         schools.forEach((school) => {
             const $row = $(template.content.cloneNode(true));
-            $row.find('[data-field="id"]').val(school.id);
+            $row.find('[data-field="url"]').attr('href', school.url);
             $row.find('[data-field="name"]').text(school.name);
             $row.find('[data-field="sub_county"]').text(school.sub_county || '');
+            $row.find('[data-field="colleagues"]').text(school.colleagues);
             $results.append($row);
         });
     };

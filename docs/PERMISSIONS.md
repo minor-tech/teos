@@ -74,6 +74,7 @@ Added to the `web` middleware group, so every route gets them automatically:
 | GET | `/signup/school` | `signup.school` | Guest | `web`, `guest` | Choose your school; needs a verified signup in this session |
 | POST | `/signup/school/create` | `signup.school.store` | Guest | `web`, `guest`, `throttle:signup` | Adds a teacher-mode school and finishes signup; blocks same-name schools, asks about similar ones |
 | POST | `/signup/school/join` | `signup.school.join` | Guest | `web`, `guest`, `throttle:signup` | Joins an existing (not suspended) school and finishes signup |
+| GET | `/signup/school/{school}/join` | `signup.school.confirm` | Guest | `web`, `guest` | Confirm screen before joining (school, place, colleague count); needs a verified signup; 404 for suspended schools; claimed schools can't be joined yet |
 | GET | `/signup/school/new` | `signup.school.create` | Guest | `web`, `guest` | Add-your-school form; needs a verified signup |
 | GET | `/signup/school/search` | `signup.school.search` | Guest | `web`, `guest`, `throttle:signup-search` | Live search (county + name, max 20, no suspended schools); needs a verified signup; 60 per minute per IP |
 | GET | `/ui-kit` | `ui-kit.index` | Local only | `web`, `local.only` | Component showcase |

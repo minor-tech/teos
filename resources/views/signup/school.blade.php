@@ -42,7 +42,7 @@
 
         <div class="teos-school-results" data-teos-school-results aria-live="polite">
             @foreach ($results as $school)
-                @include('signup.partials.join-form', ['school' => $school])
+                @include('signup.partials.school-row', ['school' => $school])
             @endforeach
 
             @if ($searched && $results->isEmpty())
@@ -51,7 +51,7 @@
         </div>
 
         <template data-teos-school-row-template>
-            @include('signup.partials.join-form', ['school' => null])
+            @include('signup.partials.school-row', ['school' => null])
         </template>
 
         <div class="teos-empty-state mt-4">

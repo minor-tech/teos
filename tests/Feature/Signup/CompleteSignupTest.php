@@ -87,6 +87,54 @@ class CompleteSignupTest extends TestCase
             ->assertCookie(auth()->guard('web')->getRecallerName());
     }
 
+    public function test_the_confirm_screen_shows_the_school_and_its_colleagues(): void
+    {
+        $school = School::factory()->create(['name' => 'Kamukunji Junior School', 'county' => 'Nairobi City', 'sub_county' => 'Kamukunji']);
+        User::factory()->count(2)->create(['school_id' => $school->id]);
+        $this->pendingSignupInSession();
+
+        $this->get(route('signup.school.confirm', $school))
+            ->assertOk()
+            ->assertSee(__('signup.confirm_title', ['school' => 'Kamukunji Junior School']))
+            ->assertSee('Kamukunji · Nairobi City')
+            ->assertSee(trans_choice('signup.confirm_colleagues', 2, ['count' => 2]))
+            ->assertSee(__('signup.confirm_yes'));
+    }
+
+    public function test_the_confirm_screen_says_when_you_are_the_first(): void
+    {
+        $school = School::factory()->create();
+        $this->pendingSignupInSession();
+
+        $this->get(route('signup.school.confirm', $school))->assertSee(trans_choice('signup.confirm_colleagues', 0));
+    }
+
+    public function test_the_confirm_screen_needs_a_verified_signup_and_hides_suspended_schools(): void
+    {
+        $school = School::factory()->create();
+        $suspended = School::factory()->suspended()->create();
+
+        $this->get(route('signup.school.confirm', $school))->assertRedirect(route('signup'));
+
+        $this->pendingSignupInSession();
+        $this->get(route('signup.school.confirm', $suspended))->assertNotFound();
+    }
+
+    public function test_a_claimed_school_cannot_be_joined_yet(): void
+    {
+        $school = School::factory()->claimed()->create();
+        $this->pendingSignupInSession();
+
+        $this->get(route('signup.school.confirm', $school))
+            ->assertOk()
+            ->assertSee(__('signup.school_managed'))
+            ->assertDontSee(__('signup.confirm_yes'));
+
+        $this->postJson('/signup/school/join', ['school_id' => $school->id])
+            ->assertJsonValidationErrors(['school_id' => __('signup.school_managed')]);
+        $this->assertSame(0, User::query()->count());
+    }
+
     public function test_a_suspended_school_cannot_be_joined(): void
     {
         $school = School::factory()->suspended()->create();

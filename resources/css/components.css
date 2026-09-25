@@ -520,10 +520,6 @@ body {
     gap: 0.5rem;
 }
 
-.teos-school-row .teos-form-status:empty {
-    display: none;
-}
-
 .teos-school-row-btn {
     display: grid;
     grid-template-columns: 1fr auto;
@@ -537,6 +533,7 @@ body {
     background: rgb(var(--teos-bg-rgb));
     border: 1px solid rgb(var(--teos-border-rgb));
     border-radius: var(--teos-radius);
+    text-decoration: none;
 }
 
 .teos-school-row-btn:hover,
@@ -561,7 +558,7 @@ body {
 
 .teos-school-row-action {
     grid-column: 2;
-    grid-row: 1 / span 2;
+    grid-row: 1 / span 3;
     font-size: 0.875rem;
     font-weight: 600;
     color: rgb(var(--teos-primary-rgb));

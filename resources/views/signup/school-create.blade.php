@@ -12,7 +12,7 @@
                 <p class="fw-semibold">{{ $blocked ? __('signup.school_exists_intro') : __('signup.school_similar_intro') }}</p>
                 <div class="teos-school-results">
                     @foreach ($suggestions as $school)
-                        @include('signup.partials.join-form', ['school' => $school])
+                        @include('signup.partials.school-row', ['school' => $school])
                     @endforeach
                 </div>
             </div>
