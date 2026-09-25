@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Learner;
+use App\Models\Scan;
 use App\Models\SchoolClass;
 use App\Models\TeachingAssignment;
 
@@ -62,6 +63,7 @@ return [
         SchoolClass::class,
         Learner::class,
         TeachingAssignment::class,
+        Scan::class,
     ],
 
     /*
@@ -140,6 +142,16 @@ return [
 
     'scans' => [
         'max_retention_days' => 7,
+
+        // PLACEHOLDER (money, Kelvoh to decide): pages each teacher may scan per term.
+        'pages_per_term' => (int) env('TEOS_SCAN_PAGES_PER_TERM', 200),
+
+        // Photos in one scan, and the largest photo accepted (the browser shrinks photos first).
+        'max_pages' => 10,
+        'max_photo_kb' => 5120,
+
+        // The browser shrinks each photo to this many pixels on its longest side before upload.
+        'photo_max_side' => 1600,
     ],
 
     /*
@@ -147,17 +159,38 @@ return [
     | AI
     |--------------------------------------------------------------------------
     |
-    | All AI calls go through app/Services/Ai/ and read these values. The
-    | model and limits are not decided yet, so they stay null until set.
+    | All AI calls go through app/Services/Ai/ and read these values.
+    | Without an API key, scanning shows "isn't set up yet" instead of failing.
     |
     */
 
     'ai' => [
         'api_key' => env('ANTHROPIC_API_KEY'),
-        'model' => env('TEOS_AI_MODEL'),
+        'base_url' => env('TEOS_AI_BASE_URL', 'https://api.anthropic.com'),
+        'model' => env('TEOS_AI_MODEL', 'claude-opus-5'),
+
+        // How hard the model thinks: low | medium | high. Reading a list needs care, not deep reasoning.
+        'effort' => env('TEOS_AI_EFFORT', 'medium'),
+
         'max_output_tokens' => env('TEOS_AI_MAX_OUTPUT_TOKENS') !== null && env('TEOS_AI_MAX_OUTPUT_TOKENS') !== ''
             ? (int) env('TEOS_AI_MAX_OUTPUT_TOKENS')
-            : null,
+            : 16000,
+
+        'timeout_seconds' => 180,
+
+        // If the model declines a request for safety reasons, Anthropic re-runs it on its recommended fallback model.
+        'fallbacks' => (bool) env('TEOS_AI_FALLBACKS', true),
+
+        // PLACEHOLDER (money, Kelvoh to decide): when the month's AI spend reaches this, new scans wait until next month.
+        'monthly_budget_usd' => (float) env('TEOS_AI_MONTHLY_BUDGET_USD', 50),
+
+        // US dollars per million tokens (Anthropic's published prices), used to log each call's cost.
+        'prices' => [
+            'claude-opus-5' => ['input' => 5.00, 'output' => 25.00],
+            'claude-sonnet-5' => ['input' => 2.00, 'output' => 10.00],
+            'claude-haiku-4-5' => ['input' => 1.00, 'output' => 5.00],
+            'claude-opus-4-8' => ['input' => 5.00, 'output' => 25.00],
+        ],
     ],
 
 ];

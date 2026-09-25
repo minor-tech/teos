@@ -40,6 +40,7 @@ Defined in `App\Enums\Permission`, created by `php artisan teos:sync-permissions
 | `classes.manage-own` | | | ✅ own classes (teacher mode, workspace, unconfirmed) | | `SchoolClassPolicy` via `SaveClass` / `DeleteClass`; `TeachingAssignmentPolicy` (what they teach in their own classes) |
 | `learners.manage` | | ✅ own claimed school | | | `LearnerPolicy` via `SaveLearner` / `DeleteLearner` (all the school's learners) |
 | `learners.manage-own` | | | ✅ own learners (teacher mode, workspace, unconfirmed) | | `LearnerPolicy` via `SaveLearner` / `DeleteLearner` |
+| `scans.use` | | ✅ | ✅ | | `ScanPolicy::create` via `StartScan`; each scan is private to the teacher who took it (`ScanPolicy::view` / `update`, others answered 404). What a scan is for is checked too: a class list needs `LearnerPolicy::create` |
 | `schools.view-any` | ✅ | | | | `SchoolPolicy::viewAny` |
 | `schools.change-status` | ✅ | | | | `SchoolPolicy::changeStatus` via `ChangeSchoolStatus` |
 | `schools.change-plan` | ✅ | | | | `SchoolPolicy::changePlan` via `ChangeSchoolPlan` |
@@ -158,6 +159,14 @@ Added to the `web` middleware group, so every route gets them automatically:
 | GET | `/password/change` | `password.change` | Signed in | `web`, `auth` | Change password form |
 | PUT | `/password/change` | `password.change.update` | Signed in | `web`, `auth` | Needs the current password |
 | GET | `/privacy` | `legal.privacy` | Public | `web` | Privacy notice |
+| GET | `/scans` | `scans.index` | Permission: `scans.use` | `web`, `auth`, `permission:scans.use` | The teacher's own scans, 25 per page |
+| POST | `/scans` | `scans.store` | Permission: `scans.use` | `web`, `auth`, `permission:scans.use`, `throttle:scan-upload` | Send 1–10 photos (JPEG/PNG/WebP, 5 MB each; 6 uploads a minute per user) to be read (`StartScan`); refused while AI isn't set up, over the monthly budget or over the teacher's pages this term |
+| GET | `/scans/create` | `scans.create` | Permission: `scans.use` | `web`, `auth`, `permission:scans.use` | Take or pick photos (`?kind=class_list&class=`); says "isn't set up yet" without an AI key |
+| GET | `/scans/{scan}` | `scans.show` | Permission: `scans.use` | `web`, `auth`, `permission:scans.use` | "Reading…", then the review grid; another teacher's scan answers 404 |
+| DELETE | `/scans/{scan}` | `scans.destroy` | Permission: `scans.use` | `web`, `auth`, `permission:scans.use` | Cancel: photos and what was read are deleted |
+| POST | `/scans/{scan}/confirm` | `scans.confirm` | Permission: `scans.use` | `web`, `auth`, `permission:scans.use` | Save the reviewed rows (`SaveScan`, through the same action as typing them) |
+| POST | `/scans/{scan}/retry` | `scans.retry` | Permission: `scans.use` | `web`, `auth`, `permission:scans.use`, `throttle:scan-upload` | Read a failed scan again while its photos exist |
+| GET | `/scans/{scan}/status` | `scans.status` | Permission: `scans.use` | `web`, `auth`, `permission:scans.use` | JSON `{status, in_progress}` polled by the "Reading…" page |
 | GET | `/school/join` | `school.join` | Signed in | `web`, `auth` | A teacher in a personal workspace searches for their real school |
 | POST | `/school/join` | `school.join.store` | Signed in | `web`, `auth` | Join it: teacher mode at once; claimed as an unconfirmed member. Their own records come along |
 | GET | `/school/join-requests` | `school.join-requests` | Permission: `school.members.approve` | `web`, `auth`, `permission:school.members.approve` | The school admin's list of teachers asking to join (own school only) |

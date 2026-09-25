@@ -111,7 +111,7 @@ Status: ⬜ not started · 🟡 in progress · ✅ done (with date)
 
 ---
 
-### ⬜ Sprint 1.2 — AI scan pipeline and class list scan
+### ✅ Sprint 1.2 — AI scan pipeline and class list scan (done 2026-09-25; tested with a faked AI until the API key is added)
 **Goal:** the reusable "photograph → AI reads → teacher reviews → save" pipeline.
 
 **Batches**

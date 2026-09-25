@@ -343,3 +343,17 @@ Decisions made along the way, newest at the bottom: Kelvoh's own, and (from Phas
 - **Class rosters on the move/promote screens are not paginated:** a class is small and every learner needs a tick box.
 - **The setup checklist's "Add learners" step now opens "Add many at once".** Why: faster than one by one.
 - **What was read waits in the session** (rows only, never the file) until saved or cleared.
+
+### Sprint 1.2 — AI scan pipeline and class list scan (Claude)
+- **Model: `claude-opus-5`** (`TEOS_AI_MODEL`), effort `medium` (`TEOS_AI_EFFORT`). Why: Anthropic's recommended default model, and reading handwriting needs care rather than deep reasoning. `claude-sonnet-5` costs 2.5× less and can be set in `.env` if pilot readings are good enough.
+- **Answers are forced into a JSON schema** (structured outputs, `output_config.format`) and then checked by the feature's reader before anything is shown. Why: no free-text parsing, and a bad answer fails cleanly.
+- **Server-side refusal fallback is on** (`fallbacks: "default"`, `TEOS_AI_FALLBACKS`). Why: if the model declines a photo, Anthropic re-runs it on its recommended model in the same call instead of failing.
+- **Costs are logged in millionths of a US dollar** in `ai_calls` (every call, including failures), counting every attempt; a model not in the price list is priced like the most expensive listed, so cost is never under-reported.
+- **Monthly AI budget: a PLACEHOLDER of $50** (`TEOS_AI_MONTHLY_BUDGET_USD`); once reached, new scans are refused with "paused for the rest of this month" and the type/paste fallback.
+- **Scan allowance: 200 pages per teacher per term** (placeholder, as instructed). Pages count once read (or while being read); a scan that failed before reading doesn't count. "This term" starts at the start of the latest term that has begun (1 January without a calendar).
+- **Up to 10 photos per scan, 5 MB each, 6 uploads a minute.** The browser shrinks photos to 1600 px (JPEG) before upload; the server shrinks and turns them upright again, so uploads without JavaScript work too.
+- **Photos are deleted as soon as they are read.** A failed scan keeps its photos for "Try again" until the hourly `teos:prune-scans`, which deletes photos older than 7 days and also closes scans nobody reviewed within 7 days, deleting what was read (learner names).
+- **Busy AI (429/5xx/529, connection lost): tried again after 30 s and 2 min, then marked failed.** Other failures, refusals and bad answers fail at once with a clear message and three ways on: try again, take a new photo, or type the list.
+- **A scan is private to the teacher who took it** (others get 404, even the school admin); what was read is cleared once saved. New permission `scans.use` for teachers and school admins.
+- **Saving a scan goes through the same action as pasting a list** (`ImportLearners::save`), so the same checks and duplicate rules apply.
+- **Test photos are synthetic** (`tests/Fixtures/scans`, made-up names, typed and hand-style); every test fakes the AI, none calls Anthropic.

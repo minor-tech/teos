@@ -52,6 +52,8 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('signup-search', fn (Request $request) => Limit::perMinute(60)->by((string) $request->ip()));
         // Curriculum uploads are read in full on the server: a few a minute per teacher is plenty.
         RateLimiter::for('curriculum-upload', fn (Request $request) => Limit::perMinute(10)->by('user:'.$request->user()?->getAuthIdentifier()));
+        // Each scan upload is several photos and an AI call.
+        RateLimiter::for('scan-upload', fn (Request $request) => Limit::perMinute(6)->by('user:'.$request->user()?->getAuthIdentifier()));
         RateLimiter::for('learner-upload', fn (Request $request) => Limit::perMinute(10)->by('user:'.$request->user()?->getAuthIdentifier()));
 
         // At least 8 characters. No "leaked password" check: it calls an external service.

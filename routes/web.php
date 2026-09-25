@@ -22,6 +22,7 @@ use App\Http\Controllers\LearnerController;
 use App\Http\Controllers\LearnerImportController;
 use App\Http\Controllers\LearnerMoveController;
 use App\Http\Controllers\LegalController;
+use App\Http\Controllers\ScanController;
 use App\Http\Controllers\SchoolClaimController;
 use App\Http\Controllers\SchoolMembershipController;
 use App\Http\Controllers\SignupController;
@@ -132,6 +133,18 @@ Route::middleware('auth')->group(function () {
         Route::post('/learners/move', [LearnerMoveController::class, 'storeMove'])->name('learners.move.store');
         Route::get('/learners/promote', [LearnerMoveController::class, 'promote'])->name('learners.promote');
         Route::post('/learners/promote/{class}', [LearnerMoveController::class, 'storePromote'])->whereNumber('class')->name('learners.promote.store');
+    });
+
+    // Photograph -> AI reads -> teacher reviews -> save. Each scan is private to its teacher (ScanPolicy).
+    Route::middleware('permission:scans.use')->group(function () {
+        Route::get('/scans', [ScanController::class, 'index'])->name('scans.index');
+        Route::get('/scans/create', [ScanController::class, 'create'])->name('scans.create');
+        Route::post('/scans', [ScanController::class, 'store'])->middleware('throttle:scan-upload')->name('scans.store');
+        Route::get('/scans/{scan}', [ScanController::class, 'show'])->whereNumber('scan')->name('scans.show');
+        Route::delete('/scans/{scan}', [ScanController::class, 'destroy'])->whereNumber('scan')->name('scans.destroy');
+        Route::get('/scans/{scan}/status', [ScanController::class, 'status'])->whereNumber('scan')->name('scans.status');
+        Route::post('/scans/{scan}/confirm', [ScanController::class, 'confirm'])->whereNumber('scan')->name('scans.confirm');
+        Route::post('/scans/{scan}/retry', [ScanController::class, 'retry'])->whereNumber('scan')->middleware('throttle:scan-upload')->name('scans.retry');
     });
 
     Route::middleware('permission:school.members.approve')->group(function () {

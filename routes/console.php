@@ -7,3 +7,5 @@ use Illuminate\Support\Facades\Schedule;
 
 Schedule::command('teos:prune-pending-signups')->daily();
 Schedule::command('teos:prune-password-resets')->daily();
+// Scan photos are kept 7 days at most (usually deleted as soon as they're read).
+Schedule::command('teos:prune-scans')->hourly();

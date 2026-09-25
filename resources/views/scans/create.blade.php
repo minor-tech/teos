@@ -1,0 +1,83 @@
+{{-- resources/views/scans/create.blade.php --}}
+{{-- Take or pick photos; the browser shrinks them and uploads with progress and retry. Works without JavaScript too. --}}
+@extends('layouts.app')
+
+@section('title', __('scans.create_title.'.$kind->value))
+
+@section('content')
+    <div class="teos-narrow">
+        <p class="mb-1"><a href="{{ route('learners.import') }}">{{ __('scans.back_to_learners') }}</a></p>
+        <h1 class="teos-page-title">{{ __('scans.create_title.'.$kind->value) }}</h1>
+
+        @if (! $configured)
+            <x-alert type="info">{{ __('scans.errors.not_configured') }}</x-alert>
+            <div class="d-grid"><x-button variant="outline-primary" :href="route('learners.import', ['via' => 'paste', 'class' => $classId])">{{ __('scans.type_instead') }}</x-button></div>
+        @elseif (! $withinBudget)
+            <x-alert type="info">{{ __('scans.errors.over_budget') }}</x-alert>
+            <div class="d-grid"><x-button variant="outline-primary" :href="route('learners.import', ['via' => 'paste', 'class' => $classId])">{{ __('scans.type_instead') }}</x-button></div>
+        @elseif (! $canAddLearners)
+            <x-alert type="info">{{ __('scans.cannot_add_learners') }}</x-alert>
+        @elseif ($classes === [])
+            <x-empty-state :title="__('learners.empty')" :text="__('learners.needs_class')">
+                <div class="d-grid"><x-button :href="route('classes.create')">{{ __('learners.add_class') }}</x-button></div>
+            </x-empty-state>
+        @else
+            <p class="text-muted">{{ __('scans.create_intro.'.$kind->value) }}</p>
+            <ul class="small text-muted ps-3">
+                <li>{{ __('scans.tip_light') }}</li>
+                <li>{{ __('scans.tip_page') }}</li>
+            </ul>
+            <p class="small">{{ __('scans.allowance', ['remaining' => $remaining, 'total' => $perTerm]) }}</p>
+
+            <form
+                method="POST"
+                action="{{ route('scans.store') }}"
+                enctype="multipart/form-data"
+                data-teos-scan-form
+                data-max-pages="{{ (int) config('teos.scans.max_pages') }}"
+                data-max-side="{{ (int) config('teos.scans.photo_max_side') }}"
+                data-msg-too-many="{{ __('scans.too_many_photos', ['max' => (int) config('teos.scans.max_pages')]) }}"
+                data-msg-none="{{ __('scans.photos_required') }}"
+                data-msg-uploading="{{ __('scans.uploading') }}"
+                data-msg-network="{{ __('scans.upload_failed') }}"
+                data-msg-server="{{ __('ui.form.server_error') }}"
+                data-msg-too-many-tries="{{ __('ui.form.too_many_attempts') }}"
+                data-msg-retry="{{ __('ui.form.retry') }}"
+                data-msg-remove="{{ __('scans.remove_photo') }}"
+                data-msg-page="{{ __('scans.page') }}"
+            >
+                @csrf
+                <input type="hidden" name="kind" value="{{ $kind->value }}">
+                <div class="teos-form-status" data-teos-scan-status aria-live="polite">
+                    @error('photos')<x-alert type="danger">{{ $message }}</x-alert>@enderror
+                </div>
+
+                <x-select name="class_id" :label="__('learners.class')" :placeholder="__('learners.choose')" :options="$classes" :selected="$classId" required />
+
+                <div class="mb-3">
+                    <span class="form-label d-block">{{ __('scans.photos') }}</span>
+                    <div class="d-grid gap-2">
+                        <label class="btn btn-outline-primary mb-0">
+                            {{ __('scans.take_photo') }}
+                            <input type="file" accept="image/*" capture="environment" class="visually-hidden" data-teos-scan-input>
+                        </label>
+                        <label class="btn btn-outline-primary mb-0">
+                            {{ __('scans.choose_photos') }}
+                            <input type="file" name="photos[]" accept="image/jpeg,image/png,image/webp" multiple class="visually-hidden" data-teos-scan-input>
+                        </label>
+                    </div>
+                    <x-field-error for="photos" />
+                    <div class="teos-scan-pages mt-2" data-teos-scan-pages></div>
+                </div>
+
+                <div class="progress mb-3 d-none" role="progressbar" aria-label="{{ __('scans.uploading') }}" data-teos-scan-progress>
+                    <div class="progress-bar" style="width: 0%"></div>
+                </div>
+
+                <div class="d-grid"><x-button>{{ __('scans.read_photos') }}</x-button></div>
+            </form>
+
+            <p class="small text-muted mt-3">{{ __('scans.privacy_note') }}</p>
+        @endif
+    </div>
+@endsection

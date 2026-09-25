@@ -8,6 +8,8 @@ import { initPasswordReveal } from './shared/password-reveal';
 import { initSafeForms } from './shared/safe-form';
 import { initSchoolSearch } from './features/signup/school-search';
 import { initReviewGrids } from './shared/review-grid';
+import { initScanUpload } from './features/scans/upload';
+import { initScanStatus } from './features/scans/status';
 
 followSystemTheme();
 
@@ -16,4 +18,6 @@ $(() => {
     initPasswordReveal();
     initSchoolSearch();
     initReviewGrids();
+    initScanUpload();
+    initScanStatus();
 });

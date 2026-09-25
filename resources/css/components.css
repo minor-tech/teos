@@ -844,3 +844,23 @@ a.teos-list-row:focus-visible {
     height: 1.25rem;
     margin: 0;
 }
+
+/* Scan photos before upload: small numbered thumbnails */
+.teos-scan-pages {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr));
+    gap: 0.5rem;
+}
+
+.teos-scan-page {
+    margin: 0;
+    text-align: center;
+}
+
+.teos-scan-page img {
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+    border: 1px solid rgb(var(--teos-border-rgb));
+    border-radius: var(--teos-radius);
+}

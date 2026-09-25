@@ -1,0 +1,105 @@
+<?php
+
+// app/Actions/Scans/StartScan.php
+
+namespace App\Actions\Scans;
+
+use App\Enums\ScanKind;
+use App\Enums\ScanStatus;
+use App\Jobs\ReadScan;
+use App\Models\Learner;
+use App\Models\Scan;
+use App\Models\User;
+use App\Services\Ai\AiSpend;
+use App\Support\Learners\ManagedClasses;
+use App\Support\Scans\ScanAllowance;
+use App\Support\Scans\ScanImages;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
+
+/**
+ * A teacher sends photos to be read: checks what they're for, that scanning is set up and within
+ * the budget and the teacher's allowance, stores the photos privately and queues the reading.
+ */
+class StartScan
+{
+    /**
+     * @param  array<string, mixed>  $input  kind, class_id (class lists), photos[]
+     *
+     * @throws ValidationException
+     */
+    public function handle(User $actor, array $input): Scan
+    {
+        Gate::forUser($actor)->authorize('create', Scan::class);
+
+        $data = Validator::make($input, [
+            'kind' => ['required', Rule::enum(ScanKind::class)],
+            'photos' => ['required', 'array', 'min:1', 'max:'.(int) config('teos.scans.max_pages')],
+            'photos.*' => ['file', 'mimes:jpg,jpeg,png,webp', 'max:'.(int) config('teos.scans.max_photo_kb')],
+            'class_id' => ['nullable', 'integer'],
+        ], [
+            'photos.required' => __('scans.photos_required'),
+            'photos.max' => __('scans.too_many_photos', ['max' => (int) config('teos.scans.max_pages')]),
+            'photos.*.mimes' => __('scans.photo_type'),
+            'photos.*.max' => __('scans.photo_too_big'),
+        ])->validate();
+
+        $kind = ScanKind::from($data['kind']);
+        $context = $this->context($actor, $kind, $data);
+
+        if (! AiSpend::configured()) {
+            throw ValidationException::withMessages(['photos' => __('scans.errors.not_configured')]);
+        }
+
+        if (! AiSpend::withinBudget()) {
+            throw ValidationException::withMessages(['photos' => __('scans.errors.over_budget')]);
+        }
+
+        /** @var list<UploadedFile> $photos */
+        $photos = array_values($data['photos']);
+
+        if (ScanAllowance::remaining($actor) < count($photos)) {
+            throw ValidationException::withMessages(['photos' => __('scans.allowance_used', ['remaining' => ScanAllowance::remaining($actor), 'total' => ScanAllowance::perTerm()])]);
+        }
+
+        $scan = (new Scan)->forceFill([
+            'school_id' => $actor->school_id,
+            'user_id' => $actor->id,
+            'kind' => $kind->value,
+            'status' => ScanStatus::Waiting->value,
+            'context' => $context,
+            'pages' => count($photos),
+            'images' => array_map(fn (UploadedFile $photo) => ScanImages::store($photo, (int) $actor->school_id), $photos),
+        ]);
+        $scan->save();
+
+        ReadScan::dispatch($scan->id);
+
+        return $scan->refresh();
+    }
+
+    /**
+     * What the scan is for, checked for this kind.
+     *
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     *
+     * @throws ValidationException
+     */
+    private function context(User $actor, ScanKind $kind, array $data): array
+    {
+        return match ($kind) {
+            ScanKind::ClassList => (function () use ($actor, $data): array {
+                Gate::forUser($actor)->authorize('create', Learner::class);
+
+                $class = ManagedClasses::find($actor, $data['class_id'] ?? null)
+                    ?? throw ValidationException::withMessages(['class_id' => __('learners.class_invalid')]);
+
+                return ['class_id' => $class->id];
+            })(),
+        };
+    }
+}
