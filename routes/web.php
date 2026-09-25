@@ -13,6 +13,7 @@ use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LegalController;
 use App\Http\Controllers\SchoolClaimController;
+use App\Http\Controllers\SchoolMembershipController;
 use App\Http\Controllers\SignupController;
 use App\Http\Controllers\UiKitController;
 use Illuminate\Support\Facades\Route;
@@ -61,6 +62,16 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/legal/accept', [LegalController::class, 'showAccept'])->name('legal.accept');
     Route::post('/legal/accept', [LegalController::class, 'accept'])->name('legal.accept.store');
+
+    Route::get('/school/waiting', [SchoolMembershipController::class, 'waiting'])->name('school.waiting');
+    Route::get('/school/choose', [SchoolMembershipController::class, 'choose'])->name('school.choose');
+    Route::post('/school/choose', [SchoolMembershipController::class, 'storeChoice'])->name('school.choose.store');
+
+    Route::middleware('permission:school.members.approve')->group(function () {
+        Route::get('/school/join-requests', [SchoolMembershipController::class, 'requests'])->name('school.join-requests');
+        Route::post('/school/join-requests/{joinRequest}/approve', [SchoolMembershipController::class, 'approve'])->whereNumber('joinRequest')->name('school.join-requests.approve');
+        Route::post('/school/join-requests/{joinRequest}/decline', [SchoolMembershipController::class, 'decline'])->whereNumber('joinRequest')->name('school.join-requests.decline');
+    });
 
     Route::middleware('permission:schools.request-claim')->group(function () {
         Route::get('/school/claim', [SchoolClaimController::class, 'create'])->name('school.claim');

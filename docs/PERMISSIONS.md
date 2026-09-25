@@ -39,6 +39,7 @@ Defined in `App\Enums\Permission`, created by `php artisan teos:sync-permissions
 | `schools.change-plan` | ✅ | | | | `SchoolPolicy::changePlan` via `ChangeSchoolPlan` |
 | `schools.approve-claims` | ✅ | | | | `SchoolClaimPolicy::approve` / `reject` via `ApproveSchoolClaim` / `RejectSchoolClaim` |
 | `schools.request-claim` | | | ✅ own teacher-mode school | | `SchoolClaimPolicy::create` / `cancel` via `RequestSchoolClaim` / `CancelSchoolClaim` |
+| `school.members.approve` | | ✅ own school | | | `SchoolJoinRequestPolicy::decide` via `ApproveJoinRequest` / `DeclineJoinRequest` |
 | `users.view` | ✅ all | ✅ own school | | | `UserPolicy::view` |
 | `users.activate` | ✅ | ✅ own school, teachers and deputies | | | `UserPolicy::setActive` via `SetUserActive` |
 | `users.change-role` | ✅ school roles | ✅ own school, teacher and deputy roles | | | `UserPolicy::assignRole` / `removeRole` via `AssignRole` / `RemoveRole` |
@@ -60,7 +61,8 @@ Added to the `web` middleware group, so every route gets them automatically:
 2. `EnsureUserIsActive`: signs out a deactivated user, a user whose school is suspended, or a user who breaks the school rule (no school but not super admin).
 3. `RequirePasswordChange`: while a password change is required, only `password.change`, `password.change.update`, `logout` and the terms/privacy pages are reachable.
 4. `RequireLegalAcceptance`: until the current terms and privacy notice are accepted (everyone except the super admin), only `legal.accept`, `legal.accept.store`, `logout` and the terms/privacy pages are reachable.
-5. `SetCurrentSchool`: school-owned data follows the signed-in user's school.
+5. `RequireSchoolApproval`: a teacher waiting for (or declined by) a school admin only reaches `school.waiting`, `school.choose`, `school.choose.store`, `logout` and the terms pages.
+6. `SetCurrentSchool`: school-owned data follows the signed-in user's school; never set for a teacher waiting for approval.
 
 ## Routes
 
@@ -93,6 +95,12 @@ Added to the `web` middleware group, so every route gets them automatically:
 | GET | `/password/change` | `password.change` | Signed in | `web`, `auth` | Change password form |
 | PUT | `/password/change` | `password.change.update` | Signed in | `web`, `auth` | Needs the current password |
 | GET | `/privacy` | `legal.privacy` | Public | `web` | Privacy notice |
+| GET | `/school/choose` | `school.choose` | Signed in | `web`, `auth` | After a declined join request: search for another school |
+| POST | `/school/choose` | `school.choose.store` | Signed in | `web`, `auth` | Join a teacher-mode school, or ask to join a claimed one; only after a declined request |
+| GET | `/school/join-requests` | `school.join-requests` | Permission: `school.members.approve` | `web`, `auth`, `permission:school.members.approve` | The school admin's list of teachers asking to join (own school only) |
+| POST | `/school/join-requests/{joinRequest}/approve` | `school.join-requests.approve` | Permission: `school.members.approve` | `web`, `auth`, `permission:school.members.approve` | Approve; another school's request answers 404 |
+| POST | `/school/join-requests/{joinRequest}/decline` | `school.join-requests.decline` | Permission: `school.members.approve` | `web`, `auth`, `permission:school.members.approve` | Decline with a reason the teacher sees |
+| GET | `/school/waiting` | `school.waiting` | Signed in | `web`, `auth` | Waiting-for-approval (or declined) screen |
 | GET | `/school/claim` | `school.claim` | Permission: `schools.request-claim` | `web`, `auth`, `permission:schools.request-claim` | Ask to manage your own teacher-mode school; one pending request per teacher |
 | POST | `/school/claim` | `school.claim.store` | Permission: `schools.request-claim` | `web`, `auth`, `permission:schools.request-claim` | Sends the request (position, optional note) |
 | POST | `/school/claim/{claim}/cancel` | `school.claim.cancel` | Permission: `schools.request-claim` | `web`, `auth`, `permission:schools.request-claim` | Cancel your own pending request; someone else's claim answers 404 |

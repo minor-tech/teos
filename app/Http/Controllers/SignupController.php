@@ -195,7 +195,7 @@ class SignupController extends Controller
                 : School::query()
                     ->whereKey($suggestionIds)
                     ->where('status', '!=', SchoolStatus::Suspended->value)
-                    ->withCount(['users as colleagues_count' => fn ($query) => $query->where('is_active', true)])
+                    ->withCount(['users as colleagues_count' => fn ($query) => $query->where('is_active', true)->where('awaiting_approval', false)])
                     ->orderBy('name')
                     ->get(['id', 'name', 'sub_county']),
             'blocked' => (bool) $request->session()->get(self::BLOCKED_KEY, false),

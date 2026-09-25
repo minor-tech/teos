@@ -17,6 +17,7 @@ class CountColleagues
     {
         return $school->users()
             ->where('is_active', true)
+            ->where('awaiting_approval', false)
             ->when($except !== null, fn ($query) => $query->whereKeyNot($except->getKey()))
             ->count();
     }

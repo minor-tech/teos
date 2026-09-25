@@ -25,6 +25,7 @@ class ProtectedFieldsTest extends TestCase
         'status',
         'plan',
         'is_active',
+        'awaiting_approval',
         'must_change_password',
         'roles',
         'permissions',

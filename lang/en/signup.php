@@ -48,7 +48,8 @@ return [
     'confirm_colleagues' => "{0} You'll be the first teacher from this school on TEOS.|{1} 1 colleague from this school uses TEOS.|[2,*] :count colleagues from this school use TEOS.",
     'confirm_yes' => 'Yes, this is my school',
     'confirm_back' => 'Back',
-    'school_managed' => 'This school is managed by a school admin. Ask them to add you.',
+    'school_managed' => 'This school is managed by a school admin. They will approve you before you can use TEOS here.',
+    'ask_to_join' => 'Ask to join this school',
     'cant_find' => "Can't find your school?",
     'add_school' => 'Add your school',
 

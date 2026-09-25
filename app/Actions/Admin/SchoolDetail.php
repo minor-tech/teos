@@ -4,9 +4,11 @@
 
 namespace App\Actions\Admin;
 
+use App\Enums\JoinRequestStatus;
 use App\Models\AuditLog;
 use App\Models\School;
 use App\Models\SchoolClaim;
+use App\Models\SchoolJoinRequest;
 use App\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -17,12 +19,13 @@ use Illuminate\Support\Collection;
 class SchoolDetail
 {
     /**
-     * @return array{teachers: LengthAwarePaginator<int, User>, claims: Collection<int, SchoolClaim>, has_school_admin: bool}
+     * @return array{teachers: LengthAwarePaginator<int, User>, claims: Collection<int, SchoolClaim>, joinRequests: Collection<int, SchoolJoinRequest>, approved_teachers: int, has_school_admin: bool}
      */
     public function handle(School $school): array
     {
         $school->loadMissing('creator:id,name');
 
+        // The count on the page leaves out teachers waiting for approval; the list shows them with a badge.
         $teachers = $school->users()
             ->with('roles:id,name')
             ->addSelect([
@@ -43,9 +46,19 @@ class SchoolDetail
             ->limit(20)
             ->get();
 
+        $joinRequests = SchoolJoinRequest::acrossSchools()
+            ->with('user:id,name')
+            ->where('school_id', $school->id)
+            ->where('status', JoinRequestStatus::Pending->value)
+            ->oldest('id')
+            ->limit(20)
+            ->get();
+
         return [
             'teachers' => $teachers,
             'claims' => $claims,
+            'joinRequests' => $joinRequests,
+            'approved_teachers' => $school->users()->where('awaiting_approval', false)->count(),
             'has_school_admin' => $school->hasSchoolAdmin(),
         ];
     }

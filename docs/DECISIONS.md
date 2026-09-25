@@ -159,3 +159,12 @@ Decisions Kelvoh has made along the way, newest sprint at the bottom. One line e
 - **Claims in the console:** a Claims nav item with a waiting count; pending claims oldest first; a claim screen with a tap-to-call link so the super admin can check by phone.
 - **New permission `schools.approve-claims`** for the super admin. Run `teos:sync-permissions`.
 - **Roadmap change:** join requests for claimed schools (teacher asks, school admin approves) inserted as Sprint 0.4 Batch 3; merge, support mode and platform numbers move to Batches 4–6.
+
+### Batch 3: join requests for claimed schools
+- **Signing up to a claimed school creates the account "waiting for approval"** and a pending join request. The teacher can sign in but only reaches the waiting screen, the terms pages and sign-out; the current school is never set for them, so they see no school data.
+- **Only the school admins of that school approve or decline.** Declining needs a reason the teacher sees; the teacher can then choose another school (a teacher-mode school joins at once; a claimed one sends a new request). The super admin sees pending requests read-only on the console.
+- **The school admin sees a home card** ("N teachers are asking to join") linking to `/school/join-requests`, with tap-to-call.
+- **Approved teachers go straight in** and see "You've been approved" on home for 7 days. No SMS yet.
+- **Waiting teachers aren't counted** as colleagues or teachers anywhere.
+- **`users.awaiting_approval` defaults to false** (no backfill needed); the User model has the same default so a user created in the same request has it.
+- **New permission `school.members.approve`** for school admins. Run `teos:sync-permissions`.

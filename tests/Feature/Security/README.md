@@ -23,3 +23,4 @@ Sprint 0.2 "Done when": all security tests pass and the route coverage test is i
 | Terms and privacy accepted at signup and again after a version change (not the super admin) | `Legal/LegalAcceptanceTest` |
 | Signup: codes, limits, existing phones revealed only after verification | `Signup/*` |
 | Forgot password: same answer for every number, no SMS to super admins or unusable accounts, other devices signed out | `Auth/PasswordResetTest` |
+| Join requests: waiting teachers see no school data; only the same school's admin decides; other schools' requests answer 404 | `Schools/JoinRequestsTest` |

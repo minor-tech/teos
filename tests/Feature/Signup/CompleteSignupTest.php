@@ -11,6 +11,7 @@ use App\Http\Controllers\SignupController;
 use App\Models\AuditLog;
 use App\Models\PendingSignup;
 use App\Models\School;
+use App\Models\SchoolJoinRequest;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 use Tests\Support\CreatesPendingSignups;
@@ -120,19 +121,24 @@ class CompleteSignupTest extends TestCase
         $this->get(route('signup.school.confirm', $suspended))->assertNotFound();
     }
 
-    public function test_a_claimed_school_cannot_be_joined_yet(): void
+    public function test_joining_a_claimed_school_creates_a_waiting_account_and_a_request(): void
     {
-        $school = School::factory()->claimed()->create();
+        $school = School::factory()->claimed()->create(['name' => 'Kamukunji Junior School']);
         $this->pendingSignupInSession();
 
         $this->get(route('signup.school.confirm', $school))
             ->assertOk()
             ->assertSee(__('signup.school_managed'))
-            ->assertDontSee(__('signup.confirm_yes'));
+            ->assertSee(__('signup.ask_to_join'));
 
-        $this->postJson('/signup/school/join', ['school_id' => $school->id])
-            ->assertJsonValidationErrors(['school_id' => __('signup.school_managed')]);
-        $this->assertSame(0, User::query()->count());
+        $this->postJson('/signup/school/join', ['school_id' => $school->id])->assertOk();
+
+        $user = User::query()->where('phone', '+254712345678')->sole();
+        $this->assertAuthenticatedAs($user);
+        $this->assertSame($school->id, $user->school_id);
+        $this->assertTrue($user->awaiting_approval);
+        $this->assertSame(1, SchoolJoinRequest::acrossSchools()->where('user_id', $user->id)->where('status', 'pending')->count());
+        $this->get('/')->assertRedirect(route('school.waiting'));
     }
 
     public function test_a_suspended_school_cannot_be_joined(): void

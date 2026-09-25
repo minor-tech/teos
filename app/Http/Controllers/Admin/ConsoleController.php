@@ -29,7 +29,7 @@ class ConsoleController extends Controller
                 ->limit(10)
                 ->get(['id', 'name', 'county', 'created_at']),
             'newSchoolsCount' => School::query()->where('created_at', '>=', $weekAgo)->count(),
-            'newTeachersCount' => User::query()->whereNotNull('school_id')->where('created_at', '>=', $weekAgo)->count(),
+            'newTeachersCount' => User::query()->whereNotNull('school_id')->where('awaiting_approval', false)->where('created_at', '>=', $weekAgo)->count(),
         ]);
     }
 }

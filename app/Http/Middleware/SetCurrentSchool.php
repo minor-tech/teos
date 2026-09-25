@@ -23,7 +23,8 @@ class SetCurrentSchool
         /** @var User|null $user */
         $user = $request->user();
 
-        if ($user?->school_id !== null) {
+        // A teacher waiting for approval gets no school data.
+        if ($user?->school_id !== null && ! $user->awaiting_approval) {
             $this->currentSchool->set($user->school_id);
         }
 

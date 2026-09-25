@@ -25,7 +25,7 @@
     <section class="teos-section">
         <h2 class="teos-section-title">{{ __('admin.schools.setup') }}</h2>
         <p class="mb-1">{{ $has_school_admin ? __('admin.schools.has_admin') : __('admin.schools.no_admin') }}</p>
-        <p class="mb-1">{{ trans_choice('admin.schools.teachers', $teachers->total(), ['count' => $teachers->total()]) }}</p>
+        <p class="mb-1">{{ trans_choice('admin.schools.teachers', $approved_teachers, ['count' => $approved_teachers]) }}</p>
         <p class="text-muted small">{{ __('admin.schools.setup_more') }}</p>
     </section>
 
@@ -38,6 +38,7 @@
                     {{ $teacher->phone_display }}
                     · {{ $teacher->roles->map(fn ($role) => \App\Enums\Role::from($role->name)->label())->implode(', ') }}
                     @unless ($teacher->is_active) · <span class="text-danger">{{ __('admin.schools.inactive') }}</span> @endunless
+                    @if ($teacher->awaiting_approval) · <span class="badge text-bg-warning">{{ __('schools.join.waiting_badge') }}</span> @endif
                 </span>
                 <span class="text-muted small">
                     {{ $teacher->last_login_at ? __('admin.schools.last_sign_in', ['when' => \Illuminate\Support\Carbon::parse($teacher->last_login_at)->diffForHumans()]) : __('admin.schools.never_signed_in') }}
@@ -48,6 +49,18 @@
         @endforelse
         <div class="mt-2">{{ $teachers->onEachSide(1)->links() }}</div>
     </section>
+
+    @if ($joinRequests->isNotEmpty())
+        <section class="teos-section">
+            <h2 class="teos-section-title">{{ __('schools.join.console_title') }}</h2>
+            @foreach ($joinRequests as $joinRequest)
+                <div class="teos-list-row">
+                    <span>{{ $joinRequest->user->name }} · {{ $joinRequest->created_at->diffForHumans() }}</span>
+                </div>
+            @endforeach
+            <p class="text-muted small">{{ __('schools.join.console_help') }}</p>
+        </section>
+    @endif
 
     <section class="teos-section">
         <h2 class="teos-section-title">{{ __('admin.schools.claims_title') }}</h2>

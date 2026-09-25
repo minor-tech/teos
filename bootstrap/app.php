@@ -4,6 +4,7 @@ use App\Http\Middleware\EnsureUserIsActive;
 use App\Http\Middleware\LocalOnly;
 use App\Http\Middleware\RequireLegalAcceptance;
 use App\Http\Middleware\RequirePasswordChange;
+use App\Http\Middleware\RequireSchoolApproval;
 use App\Http\Middleware\SetCurrentSchool;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -32,11 +33,12 @@ return Application::configure(basePath: dirname(__DIR__))
             EnsureUserIsActive::class,
             RequirePasswordChange::class,
             RequireLegalAcceptance::class,
+            RequireSchoolApproval::class,
             SetCurrentSchool::class,
         ]);
 
         // Route model binding must see the current school, so these run before SubstituteBindings.
-        foreach ([EnsureUserIsActive::class, RequirePasswordChange::class, RequireLegalAcceptance::class, SetCurrentSchool::class] as $class) {
+        foreach ([EnsureUserIsActive::class, RequirePasswordChange::class, RequireLegalAcceptance::class, RequireSchoolApproval::class, SetCurrentSchool::class] as $class) {
             $middleware->prependToPriorityList(before: SubstituteBindings::class, prepend: $class);
         }
 

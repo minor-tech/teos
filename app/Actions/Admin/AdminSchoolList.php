@@ -26,7 +26,7 @@ class AdminSchoolList
 
         return School::query()
             ->withCount([
-                'users as teachers_count',
+                'users as teachers_count' => fn (Builder $query) => $query->where('awaiting_approval', false),
                 'claims as pending_claims_count' => fn (Builder $query) => $query->where('status', ClaimStatus::Pending->value),
             ])
             ->when($search !== '', function (Builder $query) use ($search): void {

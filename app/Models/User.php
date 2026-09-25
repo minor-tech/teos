@@ -32,6 +32,7 @@ use Spatie\Permission\Traits\HasRoles;
  * @property-read string|null $phone_display 07XXXXXXXX / 01XXXXXXXX
  * @property string|null $email
  * @property bool $is_active
+ * @property bool $awaiting_approval Waiting for a school admin to approve them (claimed schools)
  * @property bool $must_change_password
  * @property Carbon|null $password_changed_at
  * @property-read School|null $school
@@ -44,6 +45,15 @@ class User extends Authenticatable
     use HasFactory, HasRoles, Notifiable;
 
     /**
+     * Same defaults as the database, so a user created in this request has them too.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'awaiting_approval' => false,
+    ];
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>
@@ -54,6 +64,7 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'is_active' => 'boolean',
+            'awaiting_approval' => 'boolean',
             'must_change_password' => 'boolean',
             'password_changed_at' => 'datetime',
         ];

@@ -10,6 +10,16 @@
     @if ($school)
         <p>{{ trans_choice('home.colleagues', $colleagues, ['count' => $colleagues, 'school' => $school->name]) }}</p>
     @endif
+    @if ($recentlyApproved)
+        <x-alert type="success">{{ __('schools.join.approved_card', ['school' => $school?->name]) }}</x-alert>
+    @endif
+
+    @if ($pendingJoinRequests > 0)
+        <a href="{{ route('school.join-requests') }}" class="teos-list-row">
+            <span class="fw-semibold">{{ trans_choice('schools.join.admin_card', $pendingJoinRequests, ['count' => $pendingJoinRequests]) }}</span>
+        </a>
+    @endif
+
     @if ($decidedClaim)
         <x-alert :type="$decidedClaim->status === \App\Enums\ClaimStatus::Approved ? 'success' : 'warning'">
             {{ $decidedClaim->status === \App\Enums\ClaimStatus::Approved

@@ -6,6 +6,7 @@ namespace App\Actions\Signup;
 
 use App\Actions\Legal\RecordAcceptance;
 use App\Actions\Schools\FindDuplicateSchools;
+use App\Actions\Schools\RequestToJoinSchool;
 use App\Enums\Role;
 use App\Enums\SchoolStatus;
 use App\Enums\SchoolType;
@@ -30,6 +31,7 @@ class CompleteSignup
     public function __construct(
         private FindDuplicateSchools $findDuplicates,
         private RecordAcceptance $recordAcceptance,
+        private RequestToJoinSchool $requestToJoin,
     ) {}
 
     /**
@@ -45,13 +47,16 @@ class CompleteSignup
             throw ValidationException::withMessages(['school_id' => __('signup.school_not_found')]);
         }
 
-        // A claimed school's admin approves new members; that flow arrives in Sprint 0.4.
-        if ($school->status === SchoolStatus::Claimed) {
-            throw ValidationException::withMessages(['school_id' => __('signup.school_managed')]);
-        }
-
         return DB::transaction(function () use ($signup, $school): User {
             $user = $this->createTeacher($signup, $school);
+
+            // A claimed school's admin approves new members first.
+            if ($school->status === SchoolStatus::Claimed) {
+                $this->requestToJoin->handle($user, $school);
+                Audit::record('user.signed_up', $user, $user, ['school' => 'requested']);
+
+                return $user;
+            }
 
             Audit::record('user.signed_up', $user, $user, ['school' => 'joined']);
 
