@@ -5,9 +5,9 @@
 namespace App\Policies;
 
 use App\Enums\Permission;
-use App\Enums\SchoolStatus;
 use App\Models\SchoolClass;
 use App\Models\User;
+use App\Policies\Concerns\SplitsSchoolAndOwnRecords;
 use Illuminate\Auth\Access\Response;
 
 /**
@@ -17,14 +17,14 @@ use Illuminate\Auth\Access\Response;
  */
 class SchoolClassPolicy
 {
+    use SplitsSchoolAndOwnRecords;
+
     /**
      * A school admin of a claimed school, managing all its classes.
      */
     public static function managesSchoolClasses(User $user): bool
     {
-        return $user->checkPermissionTo(Permission::ClassesManage->value)
-            && ! $user->awaiting_approval
-            && $user->school?->status === SchoolStatus::Claimed;
+        return self::managesForSchool($user, Permission::ClassesManage);
     }
 
     /**
@@ -32,11 +32,7 @@ class SchoolClassPolicy
      */
     public static function managesOwnClasses(User $user): bool
     {
-        if (! $user->checkPermissionTo(Permission::ClassesManageOwn->value) || $user->school === null) {
-            return false;
-        }
-
-        return $user->awaiting_approval || $user->school->is_personal || $user->school->status !== SchoolStatus::Claimed;
+        return self::managesOwn($user, Permission::ClassesManageOwn);
     }
 
     public function viewAny(User $user): bool

@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Learner;
 use App\Models\SchoolClass;
 
 // config/teos.php
@@ -58,6 +59,7 @@ return [
 
     'teacher_records' => [
         SchoolClass::class,
+        Learner::class,
     ],
 
     /*

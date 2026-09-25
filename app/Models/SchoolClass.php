@@ -9,6 +9,7 @@ use App\Models\Concerns\BelongsToSchool;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * A class: grade + optional stream + year ("Grade 7 East, 2026"). Called SchoolClass because
@@ -64,6 +65,16 @@ class SchoolClass extends Model
     public function classTeacher(): BelongsTo
     {
         return $this->belongsTo(User::class, 'class_teacher_id');
+    }
+
+    /**
+     * Learners placed in this class (one row per learner for the class's year).
+     *
+     * @return HasMany<LearnerClass, $this>
+     */
+    public function learnerClasses(): HasMany
+    {
+        return $this->hasMany(LearnerClass::class);
     }
 
     /**

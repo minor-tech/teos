@@ -31,6 +31,7 @@ class ClassController extends Controller
         return view('classes.index', [
             'classes' => SchoolClass::query()
                 ->with(['stream', 'classTeacher:id,name'])
+                ->withCount('learnerClasses')
                 ->orderByDesc('year')
                 ->orderBy('grade')
                 ->paginate((int) config('teos.pagination.per_page')),

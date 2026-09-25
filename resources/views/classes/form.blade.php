@@ -29,6 +29,7 @@
 
         @if ($class)
             <x-safe-form :action="route('classes.destroy', $class)" method="DELETE" class="mt-4">
+                <x-field-error for="class" class="d-block mb-2" />
                 <div class="d-grid"><x-button variant="outline-secondary">{{ __('classes.delete') }}</x-button></div>
             </x-safe-form>
         @endif

@@ -28,4 +28,6 @@ return [
     'deleted' => 'Class deleted.',
     'duplicate' => 'This class already exists.',
     'class_teacher_invalid' => 'Choose a teacher from your school.',
+    'has_learners' => 'This class has learners, so it can\'t be deleted. Move them to another class first.',
+    'learners' => '{0} No learners|{1} 1 learner|[2,*] :count learners',
 ];

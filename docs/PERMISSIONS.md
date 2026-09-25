@@ -37,6 +37,8 @@ Defined in `App\Enums\Permission`, created by `php artisan teos:sync-permissions
 | `calendar.manage` | ✅ | | | | `AcademicYearPolicy::manage` via `SaveAcademicYear` |
 | `classes.manage` | | ✅ own claimed school | | | `SchoolClassPolicy` via `SaveClass` / `DeleteClass` (all the school's classes) |
 | `classes.manage-own` | | | ✅ own classes (teacher mode, workspace, unconfirmed) | | `SchoolClassPolicy` via `SaveClass` / `DeleteClass` |
+| `learners.manage` | | ✅ own claimed school | | | `LearnerPolicy` via `SaveLearner` / `DeleteLearner` (all the school's learners) |
+| `learners.manage-own` | | | ✅ own learners (teacher mode, workspace, unconfirmed) | | `LearnerPolicy` via `SaveLearner` / `DeleteLearner` |
 | `schools.view-any` | ✅ | | | | `SchoolPolicy::viewAny` |
 | `schools.change-status` | ✅ | | | | `SchoolPolicy::changeStatus` via `ChangeSchoolStatus` |
 | `schools.change-plan` | ✅ | | | | `SchoolPolicy::changePlan` via `ChangeSchoolPlan` |
@@ -100,6 +102,12 @@ Added to the `web` middleware group, so every route gets them automatically:
 | DELETE | `/classes/{class}` | `classes.destroy` | Permission: `classes.manage-own\|classes.manage` | `web`, `auth`, `permission:classes.manage-own\|classes.manage` | Delete; another school's class answers 404 |
 | PUT | `/classes/{class}` | `classes.update` | Permission: `classes.manage-own\|classes.manage` | `web`, `auth`, `permission:classes.manage-own\|classes.manage` | Save changes |
 | GET | `/classes/{class}/edit` | `classes.edit` | Permission: `classes.manage-own\|classes.manage` | `web`, `auth`, `permission:classes.manage-own\|classes.manage` | Edit form |
+| GET | `/learners` | `learners.index` | Permission: `learners.manage-own\|learners.manage` | `web`, `auth`, `permission:learners.manage-own\|learners.manage` | Learner list, 25 per page, filter by class, search by name or admission number |
+| POST | `/learners` | `learners.store` | Permission: `learners.manage-own\|learners.manage` | `web`, `auth`, `permission:learners.manage-own\|learners.manage` | Add a learner (policy decides own vs school learner) |
+| GET | `/learners/create` | `learners.create` | Permission: `learners.manage-own\|learners.manage` | `web`, `auth`, `permission:learners.manage-own\|learners.manage` | Add-learner form |
+| DELETE | `/learners/{learner}` | `learners.destroy` | Permission: `learners.manage-own\|learners.manage` | `web`, `auth`, `permission:learners.manage-own\|learners.manage` | Delete a learner added by mistake; another school's learner answers 404 |
+| PUT | `/learners/{learner}` | `learners.update` | Permission: `learners.manage-own\|learners.manage` | `web`, `auth`, `permission:learners.manage-own\|learners.manage` | Save changes (including status and this year's class) |
+| GET | `/learners/{learner}/edit` | `learners.edit` | Permission: `learners.manage-own\|learners.manage` | `web`, `auth`, `permission:learners.manage-own\|learners.manage` | Edit form |
 | GET | `/legal/accept` | `legal.accept` | Signed in | `web`, `auth` | "We've updated our terms"; shown until the current versions are accepted (not for the super admin) |
 | POST | `/legal/accept` | `legal.accept.store` | Signed in | `web`, `auth` | Records acceptance of the current terms and privacy notice |
 | GET | `/login` | `login` | Guest | `web`, `guest` | Login form |

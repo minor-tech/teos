@@ -24,6 +24,7 @@
                 'year' => $class->year,
                 'teacher' => $class->classTeacher?->name ?? __('classes.no_class_teacher'),
             ]) }}</span>
+            <a class="small" href="{{ route('learners.index', ['class' => $class->id]) }}">{{ trans_choice('classes.learners', $class->learner_classes_count, ['count' => $class->learner_classes_count]) }}</a>
         </div>
     @empty
         <x-empty-state :title="__('classes.empty')" :text="$canCreate ? __('classes.empty_help') : null" />

@@ -15,6 +15,7 @@ use App\Http\Controllers\Auth\PasswordChangeController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\ClassController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\LearnerController;
 use App\Http\Controllers\LegalController;
 use App\Http\Controllers\SchoolClaimController;
 use App\Http\Controllers\SchoolMembershipController;
@@ -82,6 +83,15 @@ Route::middleware('auth')->group(function () {
         Route::get('/classes/{class}/edit', [ClassController::class, 'edit'])->whereNumber('class')->name('classes.edit');
         Route::put('/classes/{class}', [ClassController::class, 'update'])->whereNumber('class')->name('classes.update');
         Route::delete('/classes/{class}', [ClassController::class, 'destroy'])->whereNumber('class')->name('classes.destroy');
+    });
+
+    Route::middleware('permission:learners.manage-own|learners.manage')->group(function () {
+        Route::get('/learners', [LearnerController::class, 'index'])->name('learners.index');
+        Route::get('/learners/create', [LearnerController::class, 'create'])->name('learners.create');
+        Route::post('/learners', [LearnerController::class, 'store'])->name('learners.store');
+        Route::get('/learners/{learner}/edit', [LearnerController::class, 'edit'])->whereNumber('learner')->name('learners.edit');
+        Route::put('/learners/{learner}', [LearnerController::class, 'update'])->whereNumber('learner')->name('learners.update');
+        Route::delete('/learners/{learner}', [LearnerController::class, 'destroy'])->whereNumber('learner')->name('learners.destroy');
     });
 
     Route::middleware('permission:school.members.approve')->group(function () {

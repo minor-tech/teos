@@ -228,3 +228,13 @@ Decisions Kelvoh has made along the way, newest sprint at the bottom. One line e
 - **New permissions `classes.manage-own` (teacher) and `classes.manage` (school admin).** Run `teos:sync-permissions`. The classes routes accept either.
 - **Deleting a class** has no learner check yet; it comes with learners in Batch 5.
 - **Route coverage** now understands `\|` in `docs/PERMISSIONS.md` as "either permission".
+
+### Batch 5: learners (done before Batches 3–4, which wait for the curriculum source)
+- **Required:** admission number, first name, last name, gender, class. Middle name is optional. Status (active, transferred, left) starts as active and is changed on the edit screen.
+- **Gender is Male / Female,** as KNEC records it.
+- **Admission numbers are text,** so leading zeros are kept. They are unique per school in a claimed school, and per teacher for own learners (two teacher-mode colleagues can each have the same learner). The check ignores case and surrounding spaces.
+- **Same split as classes:** own learners in teacher-mode schools, workspaces and for unconfirmed members; the school admin manages all learners in a claimed school, and confirmed teachers only see them. Shared rule: `Policies\Concerns\SplitsSchoolAndOwnRecords`. New permissions `learners.manage-own` (teacher) and `learners.manage` (school admin).
+- **Class history:** one class per learner per year (`learner_classes`). Choosing a class of another year adds a row; choosing another class of the same year replaces that year's row. Moving learners and promoting classes stay in Sprint 1.1.
+- **Deleting:** a learner can be deleted (for mistakes) with their history; the normal way out is the status. A class with learners can't be deleted. Later sprints block deleting learners who have attendance or marks.
+- **Learners are teacher records:** they move with the teacher (with their classes) when the teacher joins their real school.
+- **Merging schools** is refused when the kept school will be claimed and both schools use the same admission number; the preview lists up to 5. Teacher-mode merges allow them (learners stay private per teacher).
