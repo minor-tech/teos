@@ -201,7 +201,7 @@ Status: ⬜ not started · 🟡 in progress · ✅ done (with date)
 
 ---
 
-### ⬜ Sprint 2.2 — Scan to fill
+### ✅ Sprint 2.2 — Scan to fill (done 2026-09-26; tested on synthetic sheets until real ones arrive)
 **Goal:** teachers never type a mark list again.
 
 **Batches**

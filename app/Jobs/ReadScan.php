@@ -8,6 +8,7 @@ use App\Enums\ScanStatus;
 use App\Models\Scan;
 use App\Services\Ai\AiClient;
 use App\Services\Ai\AiException;
+use App\Services\Ai\AiProvider;
 use App\Support\Scans\ScanImages;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
@@ -70,6 +71,9 @@ class ReadScan implements ShouldQueue
             'result' => $result,
             'error' => null,
             'read_at' => now(),
+            // For the accuracy log: who read it.
+            'provider' => AiProvider::current()->name,
+            'model' => mb_substr(AiProvider::current()->model, 0, 60),
         ])->save();
 
         ScanImages::delete($scan);

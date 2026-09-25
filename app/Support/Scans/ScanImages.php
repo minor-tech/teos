@@ -72,6 +72,7 @@ final class ScanImages
     {
         return match (strtolower(pathinfo($path, PATHINFO_EXTENSION))) {
             'png' => 'image/png',
+            'pdf' => 'application/pdf',
             'webp' => 'image/webp',
             default => 'image/jpeg',
         };

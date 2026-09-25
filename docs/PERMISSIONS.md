@@ -84,6 +84,7 @@ Added to the `web` middleware group, so every route gets them automatically:
 |---|---|---|---|---|---|
 | GET | `/` | `home` | Signed in | `web`, `auth` | Home: for teachers the Today screen (lesson now and next, what is waiting), plus notices; the super admin is sent to `/admin` |
 | GET | `/admin` | `admin.home` | Permission: `admin.console` | `web`, `auth`, `permission:admin.console` | Console home; the super admin's `/` redirects here |
+| GET | `/admin/scan-accuracy` | `admin.scan-accuracy` | Permission: `admin.console` | `web`, `auth`, `permission:admin.console` | Accuracy log: values read and corrected per kind of scan and reader (90 days) |
 | GET | `/admin/calendar` | `admin.calendar.index` | Permission: `calendar.manage` | `web`, `auth`, `permission:calendar.manage` | National calendar: years and terms |
 | POST | `/admin/calendar` | `admin.calendar.store` | Permission: `calendar.manage` | `web`, `auth`, `permission:calendar.manage` | Add a year with its three terms |
 | GET | `/admin/calendar/create` | `admin.calendar.create` | Permission: `calendar.manage` | `web`, `auth`, `permission:calendar.manage` | Add-a-year form |
@@ -116,9 +117,11 @@ Added to the `web` middleware group, so every route gets them automatically:
 | GET | `/assessments/{assessment}` | `assessments.show` | Permission: `assessments.manage` | `web`, `auth`, `permission:assessments.manage` | Enter results: marks grid, or rubric levels one sub-strand at a time; another school's answers 404 |
 | PUT | `/assessments/{assessment}` | `assessments.update` | Permission: `assessments.manage` | `web`, `auth`, `permission:assessments.manage` | Change name, type, date, out of (not below a mark entered), sub-strands (ones with levels stay) |
 | DELETE | `/assessments/{assessment}` | `assessments.destroy` | Permission: `assessments.manage` | `web`, `auth`, `permission:assessments.manage` | Delete, with its results |
+| GET | `/assessments/{assessment}/fill` | `assessments.fill` | Permission: `assessments.manage` | `web`, `auth`, `permission:assessments.manage` | Fill marks from paper: mark sheet photo, script cover photos, or a mark list file |
 | GET | `/assessments/{assessment}/edit` | `assessments.edit` | Permission: `assessments.manage` | `web`, `auth`, `permission:assessments.manage` | Change form |
 | PUT | `/assessments/{assessment}/levels` | `assessments.levels.update` | Permission: `assessments.manage` | `web`, `auth`, `permission:assessments.manage` | Save one sub-strand's levels (`SaveResults::levels`) |
 | PUT | `/assessments/{assessment}/marks` | `assessments.marks.update` | Permission: `assessments.manage` | `web`, `auth`, `permission:assessments.manage` | Save marks (`SaveResults::marks`): none above the maximum; absent learners |
+| POST | `/assessments/{assessment}/upload` | `assessments.upload` | Permission: `assessments.manage` | `web`, `auth`, `permission:assessments.manage`, `throttle:learner-upload` | A mark list (.xlsx/.csv read by TEOS; .pdf read by AI, Anthropic only; 5 MB) into the review (`UploadMarkList`) |
 | GET | `/assessments/{assessment}/results` | `assessments.results` | Permission: `assessments.manage` | `web`, `auth`, `permission:assessments.manage` | Worked-out results: %, levels, class average and range, level counts, positions if the school shows them |
 | GET | `/assignments` | `assignments.index` | Permission: `classes.manage-own\|classes.manage` | `web`, `auth`, `permission:classes.manage-own\|classes.manage` | "What I teach": managers see every class they manage; confirmed teachers only the classes they teach |
 | POST | `/assignments` | `assignments.store` | Permission: `classes.manage-own\|classes.manage` | `web`, `auth`, `permission:classes.manage-own\|classes.manage` | Set the learning areas one teacher teaches in one class (`TeachingAssignmentPolicy::create` via `SaveAssignments`) |

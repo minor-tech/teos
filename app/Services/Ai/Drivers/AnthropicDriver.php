@@ -24,7 +24,8 @@ class AnthropicDriver implements AiDriver
     {
         $content = [];
         foreach ($request->images as $image) {
-            $content[] = ['type' => 'image', 'source' => ['type' => 'base64', 'media_type' => $image['media_type'], 'data' => $image['data']]];
+            // A PDF mark list goes as a document; photos as images.
+            $content[] = ['type' => $image['media_type'] === 'application/pdf' ? 'document' : 'image', 'source' => ['type' => 'base64', 'media_type' => $image['media_type'], 'data' => $image['data']]];
         }
         $content[] = ['type' => 'text', 'text' => $request->prompt];
 

@@ -56,7 +56,8 @@
         </div>
     </section>
 
-    <div class="d-grid">
+    <div class="d-grid gap-2">
         <x-button variant="outline-primary" :href="route('admin.schools.index')">{{ __('admin.home.all_schools') }}</x-button>
+        <x-button variant="outline-secondary" :href="route('admin.scan-accuracy')">{{ __('admin.accuracy.link') }}</x-button>
     </div>
 @endsection

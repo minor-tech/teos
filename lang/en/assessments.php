@@ -84,6 +84,29 @@ return [
     'results_help_marks' => 'The % and level are worked out from each mark with your school\'s mapping.',
     'results_help_rubric' => 'The overall level is the average of the sub-strand levels (EE 4, ME 3, AE 2, BE 1).',
 
+    'mark_out_of' => 'Mark /:out_of',
+
+    'fill' => [
+        'title' => 'Fill marks from paper',
+        'back' => '← Back to the marks',
+        'mark_sheet' => 'Photo of the mark sheet',
+        'script_covers' => 'Photos of the script covers (one each)',
+        'file_title' => 'Or upload the mark list',
+        'file_label' => 'Excel (.xlsx) or CSV file',
+        'file_label_pdf' => 'Excel (.xlsx), CSV or PDF file',
+        'file_help' => 'Any layout with the admission number or name, and the mark.',
+        'read_file' => 'Read the file',
+        'review_note' => 'You check every mark before it is saved. Marks already entered stay unless you change them.',
+    ],
+
+    'upload' => [
+        'wrong_type' => 'Upload an Excel (.xlsx), CSV or PDF file.',
+        'no_learner_columns' => "We couldn't find the admission number or name column. Put column titles in the first row.",
+        'no_mark_column' => "We couldn't find the marks column. Title it \"Mark\" and try again.",
+        'pdf_not_supported' => "PDF mark lists can't be read with the current reading service. Save the list as Excel, or take a photo of it.",
+        'read' => 'Here is what we read. Check it, then save.',
+    ],
+
     'settings' => [
         'link' => 'Levels and positions',
         'title' => 'Levels and positions',

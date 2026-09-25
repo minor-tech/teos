@@ -7,6 +7,7 @@ namespace App\Http\Controllers;
 use App\Actions\Assessment\ManageAssessments;
 use App\Actions\Assessment\SaveAssessmentSettings;
 use App\Actions\Assessment\SaveResults;
+use App\Actions\Scans\UploadMarkList;
 use App\Enums\AssessmentType;
 use App\Enums\Level;
 use App\Enums\Scoring;
@@ -16,6 +17,7 @@ use App\Models\AssessmentLevel;
 use App\Models\SchoolClass;
 use App\Models\Strand;
 use App\Models\User;
+use App\Services\Ai\AiProvider;
 use App\Support\Assessment\AssessmentResults;
 use App\Support\Assessment\AssessmentSubjects;
 use App\Support\Assessment\LevelMapping;
@@ -185,6 +187,26 @@ class AssessmentController extends Controller
         $manage->delete($this->user($request), $assessment);
 
         return new FormSaved(__('assessments.deleted'), route('assessments.index'));
+    }
+
+    /**
+     * Fill the marks from paper: photograph a mark sheet or script covers, or upload a mark list.
+     */
+    public function fill(Request $request, Assessment $assessment): View
+    {
+        Gate::authorize('update', $assessment);
+
+        return view('assessments.fill', [
+            'assessment' => $assessment->load(['schoolClass.stream', 'learningArea']),
+            'pdfReadable' => AiProvider::current()->driver === 'anthropic',
+        ]);
+    }
+
+    public function upload(Request $request, Assessment $assessment, UploadMarkList $upload): FormSaved
+    {
+        $scan = $upload->handle($this->user($request), ['assessment_id' => $assessment->id, 'file' => $request->file('file')]);
+
+        return new FormSaved(__('assessments.upload.read'), route('scans.show', $scan), 'info');
     }
 
     public function settings(Request $request): View

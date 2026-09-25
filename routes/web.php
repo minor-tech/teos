@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\CalendarController;
 use App\Http\Controllers\Admin\ClaimController;
 use App\Http\Controllers\Admin\ConsoleController;
 use App\Http\Controllers\Admin\CurriculumController as AdminCurriculumController;
+use App\Http\Controllers\Admin\ScanAccuracyController;
 use App\Http\Controllers\Admin\SchoolController;
 use App\Http\Controllers\Admin\SchoolMergeController;
 use App\Http\Controllers\Admin\SchoolStatusController;
@@ -174,6 +175,8 @@ Route::middleware('auth')->group(function () {
         Route::put('/assessments/{assessment}/marks', [AssessmentController::class, 'saveMarks'])->whereNumber('assessment')->name('assessments.marks.update');
         Route::put('/assessments/{assessment}/levels', [AssessmentController::class, 'saveLevels'])->whereNumber('assessment')->name('assessments.levels.update');
         Route::get('/assessments/{assessment}/results', [AssessmentController::class, 'results'])->whereNumber('assessment')->name('assessments.results');
+        Route::get('/assessments/{assessment}/fill', [AssessmentController::class, 'fill'])->whereNumber('assessment')->name('assessments.fill');
+        Route::post('/assessments/{assessment}/upload', [AssessmentController::class, 'upload'])->whereNumber('assessment')->middleware('throttle:learner-upload')->name('assessments.upload');
     });
 
     // Daily registers: the class teacher and the class's teachers mark them (AttendanceRegisterPolicy).
@@ -230,6 +233,7 @@ Route::middleware('auth')->group(function () {
     // Super admin console. Each route checks its own permission.
     Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/', ConsoleController::class)->middleware('permission:admin.console')->name('home');
+        Route::get('/scan-accuracy', ScanAccuracyController::class)->middleware('permission:admin.console')->name('scan-accuracy');
 
         Route::middleware('permission:calendar.manage')->group(function () {
             Route::get('/calendar', [CalendarController::class, 'index'])->name('calendar.index');

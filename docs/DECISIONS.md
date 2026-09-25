@@ -441,3 +441,13 @@ Decisions made along the way, newest at the bottom: Kelvoh's own, and (from Phas
 - **Worked out automatically:** % and level per learner, class average (of %), highest and lowest mark, how many at each level; rubric: an overall level per learner = the average of its sub-strand levels (EE 4, ME 3, AE 2, BE 1; ≥3.5 EE, ≥2.5 ME, ≥1.5 AE).
 - **A learner with results, a learning area with assessments, and a sub-strand an assessment covers can't be deleted.**
 - **Bottom bar: Today · Attendance · Assessment · Planner · More.** Timetable moved to More (Today shows the lesson on now and the next one).
+
+### Sprint 2.2 — Scan to fill (Claude)
+- **Three ways to fill marks from paper, one review:** a photo of the mark sheet, one photo per script cover (up to 60 per scan; each counts against the scan allowance), or the mark list file. All end on the same review grid, listing every learner of the class, and save through the same action as the marks grid.
+- **Matching is done by TEOS, never sent to the AI:** admission number first (leading zeros ignored), then name (same words in any order); ambiguous or already-matched rows are left for the teacher and listed as "didn't match anyone". Only the photos and the maximum mark are sent.
+- **Highlighted for checking:** the reader wasn't sure (it's told to flag 1/7, 4/9, 3/8, 5/6 and rewritten marks), the mark isn't a number or is above the maximum, it would change a mark already entered, or no row matched the learner (their current mark is kept, not wiped).
+- **"38/50" is read as 38; "ABS", "absent", "A", "X" or "-" mean absent.**
+- **Excel/CSV mark lists are read by TEOS (no AI, no scan allowance):** admission number and name columns found as for class lists; the mark column is titled Mark/Marks/Score/Total/Points/Result or the assessment's name, otherwise the last mostly-numeric column. **PDF mark lists are read by AI only with a provider that reads PDFs (Anthropic);** otherwise the teacher is asked for Excel or a photo.
+- **Accuracy log:** each saved scan records who read it (provider and model, or "file") and how many values were read and changed by the teacher (class lists: each name part and gender; registers: each mark; mark lists: each mark). The super admin sees it per kind and model on "Scan accuracy" (last 90 days).
+- **The register matcher became a shared learner matcher** used by registers and mark lists.
+- **Real test (NVIDIA, 11B model) on the new synthetic photos:** the hand-style mark sheet (6 learners, with an ABS) and a script cover (41/50) were both read exactly right.
