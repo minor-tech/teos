@@ -201,3 +201,6 @@ Decisions Kelvoh has made along the way, newest sprint at the bottom. One line e
 - **Joining the real school later:** a home card "Join your school". Teacher-mode school: member at once; claimed school: unconfirmed member. Their own records move with them (`MoveTeacher`), their waiting claims are cancelled, and the empty workspace is marked merged and removed.
 - **Teacher records vs school records:** `config('teos.teacher_records')` lists models whose rows belong to a teacher and move with them (Sprint 0.5 adds classes, learners, marks). Claims and join requests are school records and stay.
 - **Database:** `schools.is_personal` (default false) and `schools.type` nullable. `users.awaiting_approval` now means "not yet confirmed" (column name kept).
+
+### Closing Sprint 0.4 (2026-09-25)
+- **Kelvoh chose to close Sprint 0.4 without the phone checks.** The database showed no approved claims, join requests, merges, support sessions or personal workspaces, so the phone checks for Batches 2–7 were **skipped**. These screens are covered only by the automated tests (420 passing); nobody has tried them on a real phone yet. Try them before real teachers use TEOS.
