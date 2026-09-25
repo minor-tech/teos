@@ -1,11 +1,13 @@
 <?php
 
+use App\Models\AttendanceRegister;
 use App\Models\Learner;
 use App\Models\Scan;
 use App\Models\SchoolClass;
 use App\Models\Task;
 use App\Models\TeachingAssignment;
 use App\Models\TimetableSlot;
+use App\Services\Reminders\Sources\AttendanceSource;
 use App\Services\Reminders\Sources\MorningSummarySource;
 use App\Services\Reminders\Sources\NextLessonSource;
 use App\Services\Reminders\Sources\ScansWaitingSource;
@@ -72,6 +74,7 @@ return [
         Scan::class,
         TimetableSlot::class,
         Task::class,
+        AttendanceRegister::class,
     ],
 
     /*
@@ -195,6 +198,7 @@ return [
             ScansWaitingSource::class,
             MorningSummarySource::class,
             TaskDueSource::class,
+            AttendanceSource::class,
         ],
     ],
 

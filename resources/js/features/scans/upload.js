@@ -104,7 +104,7 @@ function upload($form, pages) {
     }
 
     const data = new FormData();
-    $form.find('input[type="hidden"], select').each(function () {
+    $form.find('input[type="hidden"], input[type="date"], select').each(function () {
         if (this.name) {
             data.append(this.name, this.value);
         }

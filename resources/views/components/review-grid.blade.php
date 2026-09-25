@@ -22,6 +22,8 @@
     'rows',
     'name' => 'rows',
     'lineLabel' => null,
+    // false: every row is saved (a register), so rows have no tick box.
+    'selectable' => true,
 ])
 
 @php
@@ -49,15 +51,20 @@
 
         <div @class(['teos-review-row', 'has-problems' => $problems !== []]) data-teos-review-row>
             <div class="teos-review-row-head">
-                <div class="form-check mb-0">
-                    <input class="form-check-input" type="checkbox" name="{{ $name }}[{{ $index }}][include]" value="1" id="review-{{ $index }}-include" checked data-teos-review-include>
-                    <label class="form-check-label fw-semibold" for="review-{{ $index }}-include">
-                        {{ __('ui.review.row', ['number' => $index + 1]) }}
-                        @if (($row['line'] ?? null) !== null)
-                            <span class="text-muted fw-normal small">· {{ $lineLabel }} {{ $row['line'] }}</span>
-                        @endif
-                    </label>
-                </div>
+                @if ($selectable)
+                    <div class="form-check mb-0">
+                        <input class="form-check-input" type="checkbox" name="{{ $name }}[{{ $index }}][include]" value="1" id="review-{{ $index }}-include" checked data-teos-review-include>
+                        <label class="form-check-label fw-semibold" for="review-{{ $index }}-include">
+                            {{ __('ui.review.row', ['number' => $index + 1]) }}
+                            @if (($row['line'] ?? null) !== null)
+                                <span class="text-muted fw-normal small">· {{ $lineLabel }} {{ $row['line'] }}</span>
+                            @endif
+                        </label>
+                    </div>
+                @else
+                    <input type="hidden" name="{{ $name }}[{{ $index }}][include]" value="1">
+                    <span class="small text-muted">{{ $index + 1 }}</span>
+                @endif
                 @if ($problems !== [])
                     <span class="small text-danger">{{ __('ui.review.needs_fix') }}</span>
                 @elseif ($doubtful !== [])

@@ -12,6 +12,7 @@ use App\Http\Controllers\Admin\SchoolMergeController;
 use App\Http\Controllers\Admin\SchoolStatusController;
 use App\Http\Controllers\Admin\SupportController;
 use App\Http\Controllers\AssignmentController;
+use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordChangeController;
 use App\Http\Controllers\Auth\PasswordResetController;
@@ -156,6 +157,16 @@ Route::middleware('auth')->group(function () {
         Route::get('/timetable/edit', [TimetableController::class, 'edit'])->name('timetable.edit');
         Route::put('/timetable/days/{day}', [TimetableController::class, 'updateDay'])->whereNumber('day')->name('timetable.days.update');
         Route::post('/timetable/days/{day}/copy', [TimetableController::class, 'copyDay'])->whereNumber('day')->name('timetable.days.copy');
+    });
+
+    // Daily registers: the class teacher and the class's teachers mark them (AttendanceRegisterPolicy).
+    Route::middleware('permission:attendance.mark')->group(function () {
+        Route::get('/attendance', [AttendanceController::class, 'index'])->name('attendance.index');
+        Route::get('/attendance/{class}', [AttendanceController::class, 'show'])->whereNumber('class')->name('attendance.show');
+        Route::put('/attendance/{class}', [AttendanceController::class, 'update'])->whereNumber('class')->name('attendance.update');
+        Route::get('/attendance/{class}/summary', [AttendanceController::class, 'summary'])->whereNumber('class')->name('attendance.summary');
+        Route::get('/attendance/{class}/print', [AttendanceController::class, 'print'])->whereNumber('class')->name('attendance.print');
+        Route::get('/attendance/{class}/export', [AttendanceController::class, 'export'])->whereNumber('class')->name('attendance.export');
     });
 
     // The teacher's own planner (tasks are private: TaskPolicy).

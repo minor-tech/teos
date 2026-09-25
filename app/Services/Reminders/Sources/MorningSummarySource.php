@@ -59,7 +59,7 @@ class MorningSummarySource implements ReminderSource
                 }
             }
 
-            foreach (TodayList::pending($user, $now) as $item) {
+            foreach (TodayList::pending($user, $now, registers: false) as $item) {
                 $lines[] = $item['text'];
             }
 

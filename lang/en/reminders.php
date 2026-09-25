@@ -31,6 +31,7 @@ return [
     'scan_ready' => 'Your :kind is ready to check',
     'scan_ready_help' => 'Nothing is saved until you check it.',
     'summary_title' => 'Your day: :date',
+    'attendance' => ":class register isn't marked yet",
     'task_due_at' => ':title at :time',
     'task_due_today' => 'Due today: :title',
 

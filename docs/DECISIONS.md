@@ -388,3 +388,15 @@ Decisions made along the way, newest at the bottom: Kelvoh's own, and (from Phas
 - **Task reminders (in-app): at the task's time, or at 07:00 on the day for a task without a time,** every day (not only school days: it's the teacher's own planning).
 - **The Today screen shows the number of tasks due today or overdue;** the morning email lists them too.
 - **Bottom bar: Today · Timetable · Planner · Learners · More.** New permission `planner.own` for teachers and school admins; tasks are private to their teacher.
+
+### Sprint 1.6 — One-tap attendance (Claude)
+- **Register screen:** one row per learner with four big buttons (P A L E); everyone starts present, "Everyone present" resets all; live counts. Saved through the shared safe form, so marks stay on screen with "Try again" if the connection drops.
+- **Who marks:** the class teacher; any teacher who teaches the class (teaching assignment); the class's owner (teacher mode); a claimed school's admin. New permission `attendance.mark` for teachers and school admins.
+- **Which days:** Monday–Friday (Kelvoh: no weekends, even at a school that sets Saturday lessons), not in the future, in the class's year, inside the *current* term's dates and not at half-term. **During the holidays no register can be marked or corrected** (there is no current term). **Without any national calendar loaded, every past weekday is allowed** so the pilot isn't blocked while the Ministry term dates are pending.
+- **Every change after the first save is recorded** (learner, from, to, who, when) and shown under the register; the first save records who marked it and when.
+- **Totals** (this week / month / term): per learner P/A/L/E, attendance rate = (present + late) ÷ days marked, per-day counts, school days not yet marked. **Absence streak: 3 or more absences in a row** (on marked days) is highlighted.
+- **Printed register:** one class, one month, A4 landscape, learners down, days across, letters P/A/L/E (blank = not marked), totals per learner and present/absent per day, with the school name and class teacher. **Export is CSV** (opens in Excel), same layout.
+- **Paper register scan:** the teacher picks the class and the day; only the photo and the day number go to the AI (never the class list). What was read is matched on TEOS's side by admission number (leading zeros ignored), then by name; learners the photo didn't show stay "present" but are highlighted, and unmatched rows are listed. Saved through the same action as the screen register.
+- **Reminder and Today item go only to the class teacher** (or the owner of a class without one), not to every teacher of the class. Why: one person is responsible; no spam. Registers are left out of the 06:30 email (nothing can be marked yet).
+- **A learner in any register can't be deleted** (their status changes instead).
+- **Bottom bar: Today · Attendance · Timetable · Planner · More;** Learners moved to More.

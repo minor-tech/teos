@@ -47,6 +47,7 @@ return [
 
     'saved' => ':name saved.',
     'deleted' => 'Learner deleted.',
+    'has_attendance' => 'This learner is in attendance registers, so they can\'t be deleted. Change their status instead.',
     'duplicate' => 'Another learner already has this admission number.',
     'class_invalid' => 'Choose one of your classes.',
 

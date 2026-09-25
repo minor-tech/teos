@@ -169,7 +169,7 @@ Status: ⬜ not started · 🟡 in progress · ✅ done (with date)
 
 ---
 
-### ⬜ Sprint 1.6 — One-tap attendance
+### ✅ Sprint 1.6 — One-tap attendance (done 2026-09-25)
 **Goal:** a class register in seconds.
 
 **Batches**

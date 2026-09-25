@@ -6,17 +6,17 @@
 
 @section('content')
     <div class="teos-narrow">
-        <p class="mb-1"><a href="{{ route('learners.import') }}">{{ __('scans.back_to_learners') }}</a></p>
+        <p class="mb-1"><a href="{{ $fallbackUrl }}">{{ __('scans.back.'.$kind->value) }}</a></p>
         <h1 class="teos-page-title">{{ __('scans.create_title.'.$kind->value) }}</h1>
 
         @if (! $configured)
             <x-alert type="info">{{ __('scans.errors.not_configured') }}</x-alert>
-            <div class="d-grid"><x-button variant="outline-primary" :href="route('learners.import', ['via' => 'paste', 'class' => $classId])">{{ __('scans.type_instead') }}</x-button></div>
+            <div class="d-grid"><x-button variant="outline-primary" :href="$fallbackUrl">{{ __('scans.instead.'.$kind->value) }}</x-button></div>
         @elseif (! $withinBudget)
             <x-alert type="info">{{ __('scans.errors.over_budget') }}</x-alert>
-            <div class="d-grid"><x-button variant="outline-primary" :href="route('learners.import', ['via' => 'paste', 'class' => $classId])">{{ __('scans.type_instead') }}</x-button></div>
-        @elseif (! $canAddLearners)
-            <x-alert type="info">{{ __('scans.cannot_add_learners') }}</x-alert>
+            <div class="d-grid"><x-button variant="outline-primary" :href="$fallbackUrl">{{ __('scans.instead.'.$kind->value) }}</x-button></div>
+        @elseif (! $canUse)
+            <x-alert type="info">{{ __('scans.cannot_use.'.$kind->value) }}</x-alert>
         @elseif ($classes === [])
             <x-empty-state :title="__('learners.empty')" :text="__('learners.needs_class')">
                 <div class="d-grid"><x-button :href="route('classes.create')">{{ __('learners.add_class') }}</x-button></div>
@@ -53,6 +53,9 @@
                 </div>
 
                 <x-select name="class_id" :label="__('learners.class')" :placeholder="__('learners.choose')" :options="$classes" :selected="$classId" required />
+                @if ($kind === \App\Enums\ScanKind::Register)
+                    <x-input name="date" type="date" :label="__('scans.register_day')" :value="$date" max="{{ now()->toDateString() }}" required />
+                @endif
 
                 <div class="mb-3">
                     <span class="form-label d-block">{{ __('scans.photos') }}</span>

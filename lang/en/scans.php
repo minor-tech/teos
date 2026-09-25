@@ -5,20 +5,39 @@
 return [
     'my_scans' => 'My scans',
     'none' => 'No scans yet.',
-    'back_to_learners' => '← Add many learners',
     'pages' => '{1} 1 page|[2,*] :count pages',
     'page' => 'Page',
 
     'kind' => [
         'class_list' => 'Class list photo',
+        'register' => 'Paper register photo',
     ],
 
     'create_title' => [
         'class_list' => 'Photo of a class list',
+        'register' => 'Photo of a paper register',
     ],
     'create_intro' => [
         'class_list' => 'Take a photo of a printed or handwritten class list. TEOS reads it, and you check every learner before anything is saved.',
+        'register' => 'Take a photo of the paper register. TEOS reads the marks for the day you choose, and you check them before anything is saved.',
     ],
+    'back' => [
+        'class_list' => '← Add many learners',
+        'register' => '← Register',
+    ],
+    'instead' => [
+        'class_list' => 'Type or paste the list instead',
+        'register' => 'Mark the register on screen instead',
+    ],
+    'cannot_use' => [
+        'class_list' => 'In your school, the school admin adds learners.',
+        'register' => 'You don\'t mark registers.',
+    ],
+    'register_day' => 'Which day?',
+    'register_review_title' => 'Check the register',
+    'register_review_intro' => ':class, :date.',
+    'register_review_help' => 'Everyone the photo didn\'t show clearly is highlighted (and left as present). Nothing is saved until you save.',
+    'unmatched' => 'These rows on the photo didn\'t match anyone in the class: :names.',
     'tip_light' => 'Lay the page flat in good light and fill the photo with it.',
     'tip_page' => 'One photo per page; up to 10 pages.',
     'allowance' => 'You have :remaining of :total scan pages left this term.',
@@ -31,7 +50,6 @@ return [
     'uploading' => 'Sending your photos…',
     'upload_failed' => "Couldn't send the photos. Check your connection and try again. Your photos are still here.",
     'type_instead' => 'Type or paste the list instead',
-    'cannot_add_learners' => 'In your school, the school admin adds learners.',
 
     'photos_required' => 'Add at least one photo.',
     'too_many_photos' => 'Up to :max photos at a time.',
@@ -65,12 +83,12 @@ return [
     ],
 
     'errors' => [
-        'not_configured' => "Scanning isn't set up yet. You can type or paste the list instead.",
-        'over_budget' => 'Scanning is paused for the rest of this month. You can type or paste the list instead.',
-        'unavailable' => 'The reading service is busy right now. Try again in a few minutes, or type the list instead.',
-        'refused' => "This photo couldn't be read. Try a clearer photo, or type the list instead.",
-        'invalid' => "We couldn't make sense of this photo. Try a clearer photo, or type the list instead.",
-        'failed' => 'Something went wrong while reading. Try again, or type the list instead.',
+        'not_configured' => "Scanning isn't set up yet. You can enter it by hand instead.",
+        'over_budget' => 'Scanning is paused for the rest of this month. You can enter it by hand instead.',
+        'unavailable' => 'The reading service is busy right now. Try again in a few minutes, or enter it by hand instead.',
+        'refused' => "This photo couldn't be read. Try a clearer photo, or enter it by hand instead.",
+        'invalid' => "We couldn't make sense of this photo. Try a clearer photo, or enter it by hand instead.",
+        'failed' => 'Something went wrong while reading. Try again, or enter it by hand instead.',
         'photos_gone' => 'The photos are no longer here. Please take a new photo.',
         'trying_again' => 'The reading service is busy; trying again shortly…',
     ],

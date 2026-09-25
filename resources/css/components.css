@@ -1005,3 +1005,103 @@ a.teos-list-row:focus-visible {
 .teos-week-day.is-today h2 {
     color: rgb(var(--teos-primary-rgb));
 }
+
+/* Register: one row per learner, four big P/A/L/E buttons; present is the default */
+.teos-register-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.25rem 0.5rem;
+    padding: 0.375rem 0;
+    border-bottom: 1px solid rgb(var(--teos-border-rgb));
+}
+
+.teos-register-name {
+    flex: 1 1 8rem;
+    min-width: 0;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.teos-register-choices {
+    display: flex;
+    gap: 0.25rem;
+}
+
+.teos-mark {
+    width: 2.5rem;
+    min-height: 2.5rem;
+    font-weight: 700;
+    color: rgb(var(--teos-muted-rgb));
+    border: 1px solid rgb(var(--teos-border-rgb));
+}
+
+.btn-check:checked + .teos-mark-present {
+    color: rgb(var(--teos-on-fill-rgb));
+    background: rgb(var(--teos-success-rgb));
+    border-color: rgb(var(--teos-success-rgb));
+}
+
+.btn-check:checked + .teos-mark-absent {
+    color: rgb(var(--teos-on-fill-rgb));
+    background: rgb(var(--teos-danger-rgb));
+    border-color: rgb(var(--teos-danger-rgb));
+}
+
+.btn-check:checked + .teos-mark-late {
+    color: rgb(31, 41, 51);
+    background: rgb(var(--teos-accent-rgb));
+    border-color: rgb(var(--teos-accent-rgb));
+}
+
+.btn-check:checked + .teos-mark-excused {
+    color: rgb(var(--teos-on-fill-rgb));
+    background: rgb(var(--teos-primary-rgb));
+    border-color: rgb(var(--teos-primary-rgb));
+}
+
+/* Printed monthly register: its own A4 landscape page */
+@page register {
+    size: A4 landscape;
+    margin: 10mm;
+}
+
+.teos-print {
+    page: register;
+    padding: 1rem;
+    color: #000;
+    background: #fff;
+}
+
+.teos-print-table {
+    width: 100%;
+    font-size: 0.6875rem;
+    border-collapse: collapse;
+}
+
+.teos-print-table th,
+.teos-print-table td {
+    padding: 0.125rem 0.1875rem;
+    text-align: center;
+    border: 1px solid #555;
+}
+
+.teos-print-table .teos-print-name {
+    text-align: left;
+    white-space: nowrap;
+}
+
+.teos-print-table .is-absent {
+    font-weight: 700;
+}
+
+@media print {
+    .teos-no-print {
+        display: none !important;
+    }
+
+    .teos-print {
+        padding: 0;
+    }
+}

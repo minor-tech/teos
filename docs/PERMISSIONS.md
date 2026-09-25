@@ -38,9 +38,10 @@ Defined in `App\Enums\Permission`, created by `php artisan teos:sync-permissions
 | `curriculum.manage` | ✅ | | | | `LearningAreaPolicy::manage` via `ManageCurriculum` (national list; bulk load is the `teos:import-curriculum` command) |
 | `classes.manage` | | ✅ own claimed school | | | `SchoolClassPolicy` via `SaveClass` / `DeleteClass` (all the school's classes); `TeachingAssignmentPolicy` via `SaveAssignments` / `RemoveAssignment` (assign the school's teachers) |
 | `classes.manage-own` | | | ✅ own classes (teacher mode, workspace, unconfirmed) | | `SchoolClassPolicy` via `SaveClass` / `DeleteClass`; `TeachingAssignmentPolicy` (what they teach in their own classes) |
-| `learners.manage` | | ✅ own claimed school | | | `LearnerPolicy` via `SaveLearner` / `DeleteLearner` (all the school's learners) |
+| `learners.manage` | | ✅ own claimed school | | | `LearnerPolicy` via `SaveLearner` / `DeleteLearner` (all the school's learners; a learner in any register can't be deleted) |
 | `learners.manage-own` | | | ✅ own learners (teacher mode, workspace, unconfirmed) | | `LearnerPolicy` via `SaveLearner` / `DeleteLearner` |
 | `scans.use` | | ✅ | ✅ | | `ScanPolicy::create` via `StartScan`; each scan is private to the teacher who took it (`ScanPolicy::view` / `update`, others answered 404). What a scan is for is checked too: a class list needs `LearnerPolicy::create` |
+| `attendance.mark` | | ✅ own claimed school (all classes) | ✅ classes they own, are class teacher of, or teach | | `AttendanceRegisterPolicy::mark` via `SaveRegister`; another school's class answers 404 |
 | `planner.own` | | ✅ own tasks | ✅ own tasks | | `TaskPolicy` via `ManageTasks`; tasks are private to their teacher (others answered 404) |
 | `school-day.manage` | | ✅ own claimed school | ✅ teacher-mode school or workspace (not unconfirmed) | | `SaveSchoolDay::allowed` (lesson times shared by the school); others see them read-only |
 | `timetable.own` | | | ✅ own timetable | | `TimetableSlotPolicy::create` via `SaveTimetableDay`; a lesson can only hold one of the teacher's own teaching assignments |
@@ -121,6 +122,12 @@ Added to the `web` middleware group, so every route gets them automatically:
 | POST | `/curriculum/{learningArea}/items` | `curriculum.items.store` | Permission: `classes.manage-own\|classes.manage` | `web`, `auth`, `permission:classes.manage-own\|classes.manage` | Add a strand, or a sub-strand (with `strand_id`); anyone at the school |
 | PUT | `/curriculum/{learningArea}/items` | `curriculum.items.update` | Permission: `classes.manage-own\|classes.manage` | `web`, `auth`, `permission:classes.manage-own\|classes.manage` | Rename/renumber (`item` = `area`, `strand-ID`, `sub-ID`); only who added it or a school admin (`LearningAreaPolicy::change`) |
 | DELETE | `/curriculum/{learningArea}/items` | `curriculum.items.destroy` | Permission: `classes.manage-own\|classes.manage` | `web`, `auth`, `permission:classes.manage-own\|classes.manage` | Delete; same rule as edit; refused while the learning area is used in teaching assignments |
+| GET | `/attendance` | `attendance.index` | Permission: `attendance.mark` | `web`, `auth`, `permission:attendance.mark` | The classes whose registers the user keeps, with today's state |
+| GET | `/attendance/{class}` | `attendance.show` | Permission: `attendance.mark` | `web`, `auth`, `permission:attendance.mark` | One class's register for a day (`?date=`); `AttendanceRegisterPolicy::mark` |
+| PUT | `/attendance/{class}` | `attendance.update` | Permission: `attendance.mark` | `web`, `auth`, `permission:attendance.mark` | Save the register (`SaveRegister`): weekdays of the current term only, not in the future; changes recorded with who and when |
+| GET | `/attendance/{class}/export` | `attendance.export` | Permission: `attendance.mark` | `web`, `auth`, `permission:attendance.mark` | The month's register as CSV (`?month=YYYY-MM`) |
+| GET | `/attendance/{class}/print` | `attendance.print` | Permission: `attendance.mark` | `web`, `auth`, `permission:attendance.mark` | The month's register laid out for A4 landscape (`?month=YYYY-MM`) |
+| GET | `/attendance/{class}/summary` | `attendance.summary` | Permission: `attendance.mark` | `web`, `auth`, `permission:attendance.mark` | Totals for this week, month or term: per day, per learner, absence streaks |
 | GET | `/classes` | `classes.index` | Permission: `classes.manage-own\|classes.manage` | `web`, `auth`, `permission:classes.manage-own\|classes.manage` | Class list (own classes in teacher mode; the whole school's in a claimed school) |
 | POST | `/classes` | `classes.store` | Permission: `classes.manage-own\|classes.manage` | `web`, `auth`, `permission:classes.manage-own\|classes.manage` | Add a class (policy decides own vs school class) |
 | GET | `/classes/create` | `classes.create` | Permission: `classes.manage-own\|classes.manage` | `web`, `auth`, `permission:classes.manage-own\|classes.manage` | Add-class form |

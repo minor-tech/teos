@@ -7,14 +7,18 @@ namespace App\Actions\Scans;
 use App\Enums\ScanKind;
 use App\Enums\ScanStatus;
 use App\Jobs\ReadScan;
+use App\Models\AttendanceRegister;
 use App\Models\Learner;
 use App\Models\Scan;
 use App\Models\User;
 use App\Services\Ai\AiSpend;
+use App\Support\Attendance\ClassRoll;
+use App\Support\Attendance\RegisterDays;
 use App\Support\Learners\ManagedClasses;
 use App\Support\Scans\ScanAllowance;
 use App\Support\Scans\ScanImages;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
@@ -27,7 +31,7 @@ use Illuminate\Validation\ValidationException;
 class StartScan
 {
     /**
-     * @param  array<string, mixed>  $input  kind, class_id (class lists), photos[]
+     * @param  array<string, mixed>  $input  kind, class_id, date (registers), photos[]
      *
      * @throws ValidationException
      */
@@ -40,6 +44,7 @@ class StartScan
             'photos' => ['required', 'array', 'min:1', 'max:'.(int) config('teos.scans.max_pages')],
             'photos.*' => ['file', 'mimes:jpg,jpeg,png,webp', 'max:'.(int) config('teos.scans.max_photo_kb')],
             'class_id' => ['nullable', 'integer'],
+            'date' => ['nullable', 'date_format:Y-m-d'],
         ], [
             'photos.required' => __('scans.photos_required'),
             'photos.max' => __('scans.too_many_photos', ['max' => (int) config('teos.scans.max_pages')]),
@@ -99,6 +104,18 @@ class StartScan
                     ?? throw ValidationException::withMessages(['class_id' => __('learners.class_invalid')]);
 
                 return ['class_id' => $class->id];
+            })(),
+            ScanKind::Register => (function () use ($actor, $data): array {
+                $class = ClassRoll::classesFor($actor)->find((int) ($data['class_id'] ?? 0))
+                    ?? throw ValidationException::withMessages(['class_id' => __('learners.class_invalid')]);
+                Gate::forUser($actor)->authorize('mark', [AttendanceRegister::class, $class]);
+
+                $date = Carbon::createFromFormat('Y-m-d', (string) ($data['date'] ?? now()->toDateString()))->startOfDay();
+                if (($problem = app(RegisterDays::class)->problem($class, $date)) !== null) {
+                    throw ValidationException::withMessages(['date' => $problem]);
+                }
+
+                return ['class_id' => $class->id, 'date' => $date->toDateString()];
             })(),
         };
     }
