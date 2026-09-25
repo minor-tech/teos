@@ -6,6 +6,7 @@ namespace Tests\Feature\Assessment;
 
 use App\Enums\Role;
 use App\Models\Assessment;
+use App\Models\KnecUpload;
 use App\Models\Learner;
 use App\Models\LearningArea;
 use App\Models\SbaDeadline;
@@ -200,5 +201,61 @@ class SbaTrackerTest extends TestCase
         $learners = Learner::acrossSchools()->pluck('id');
         $this->putJson(route('assessments.marks.update', $sba), ['marks' => $learners->mapWithKeys(fn ($id) => [$id => '10'])->all()])->assertOk();
         $this->get('/')->assertDontSee(trans_choice('today.sba_missing', 1, ['count' => 1, 'date' => '14 Oct']));
+    }
+
+    public function test_the_keying_sheet_and_csv_list_every_sba_score_by_admission_number(): void
+    {
+        $this->signInAsTeacher();
+        [$class, $area, [$amani, $brian, $chebet], $sub] = $this->setUpClass();
+        $this->deadline();
+
+        $first = $this->sba($class, $area);
+        $this->putJson(route('assessments.marks.update', $first), ['marks' => [$amani->id => '15', $brian->id => '7.5'], 'absent' => [$chebet->id]])->assertOk();
+        $second = $this->sba($class, $area, ['name' => 'SBA 2', 'scoring' => 'rubric', 'out_of' => null, 'sub_strand_ids' => [$sub->id]]);
+        $this->putJson(route('assessments.levels.update', $second), ['sub_strand_id' => $sub->id, 'levels' => [$amani->id => 'ME']])->assertOk();
+
+        $this->get(route('sba.show', [$class, $area]))->assertSee(route('sba.keying-sheet', [$class, $area]));
+        $this->get(route('sba.keying-sheet', [$class, $area]))->assertOk()
+            ->assertSee(__('sba.keying.placeholder'))
+            ->assertSeeInOrder(['0001', 'Amani Otieno', '15/20 EE', 'ME', '0002', 'Brian Kiprop', '7.5/20 AE', '0003', 'Chebet Wanjiru', 'ABS']);
+
+        $csv = $this->get(route('sba.export', [$class, $area]))->assertOk()->assertDownload('sba-grade-7-east-test-area.csv')->streamedContent();
+        $this->assertSame([
+            "\u{FEFF}\"Admission number\",Learner,\"SBA 1\",\"SBA 2\"",
+            '0001,"Amani Otieno","15/20 EE",ME',
+            '0002,"Brian Kiprop","7.5/20 AE",',
+            '0003,"Chebet Wanjiru",ABS,',
+        ], explode("\n", trim($csv)));
+    }
+
+    public function test_marking_uploaded_to_knec_makes_it_done_and_stops_reminders(): void
+    {
+        $teacher = $this->signInAsTeacher();
+        [$class, $area] = $this->setUpClass();
+        $deadline = $this->deadline(['required_assessments' => 1, 'due_on' => '2026-10-14']);
+
+        $this->putJson(route('sba.uploaded', [$class, $area]), ['uploaded_on' => '2026-09-29'])->assertStatus(422)->assertJsonValidationErrors('uploaded_on');
+        $this->putJson(route('sba.uploaded', [$class, $area]), ['uploaded_on' => '2026-09-27', 'school_id' => 99])
+            ->assertOk()->assertJson(['redirect' => route('sba.show', [$class, $area])]);
+
+        $upload = KnecUpload::acrossSchools()->sole();
+        $this->assertSame([$teacher->school_id, $class->id, $deadline->id, '2026-09-27', $teacher->id], [$upload->school_id, $upload->school_class_id, $upload->sba_deadline_id, $upload->uploaded_on->toDateString(), $upload->uploaded_by]);
+
+        // Marking again changes the date; there is still one.
+        $this->putJson(route('sba.uploaded', [$class, $area]), ['uploaded_on' => '2026-09-28'])->assertOk();
+        $this->assertSame('2026-09-28', KnecUpload::acrossSchools()->sole()->uploaded_on->toDateString());
+
+        $this->get(route('sba.index'))->assertSee(__('sba.upload.badge'));
+        $this->get(route('sba.show', [$class, $area]))->assertSee(__('sba.upload.done_on', ['date' => '28 Sep 2026']));
+        $this->assertSame(0, app(ReminderEngine::class)->run(Carbon::parse('2026-10-07 07:00')));
+
+        // A colleague can't mark it.
+        $this->switchTo($this->userWithRole(Role::Teacher, ['school_id' => $teacher->school_id]));
+        $this->deleteJson(route('sba.uploaded.destroy', [$class, $area]))->assertNotFound();
+
+        $this->switchTo($teacher);
+        $this->deleteJson(route('sba.uploaded.destroy', [$class, $area]))->assertOk();
+        $this->assertSame(0, KnecUpload::acrossSchools()->count());
+        $this->assertSame(1, app(ReminderEngine::class)->run(Carbon::parse('2026-10-12 07:00')));
     }
 }

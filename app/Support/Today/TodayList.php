@@ -111,7 +111,7 @@ final class TodayList
         $subjects = array_filter(
             SbaTracker::forUser($user, $now),
             fn (array $subject) => $subject['deadline'] !== null
-                && $subject['missing_count'] > 0
+                && $subject['needs_attention']
                 && $subject['deadline']->due_on->gte($now->copy()->startOfDay())
                 && $subject['deadline']->due_on->lte($now->copy()->addDays(self::SBA_DAYS_AHEAD)),
         );

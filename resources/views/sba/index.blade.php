@@ -14,7 +14,9 @@
             <a href="{{ route('sba.show', [$subject['class'], $subject['area']]) }}" @class(['teos-list-row', 'teos-sba-late' => $subject['deadline']?->due_on->isPast() && ! $subject['done']])>
                 <span class="d-flex justify-content-between align-items-start gap-2">
                     <span class="fw-semibold">{{ $subject['class']->name }} · {{ $subject['area']->name }}</span>
-                    @if ($subject['done'])
+                    @if ($subject['uploaded'])
+                        <span class="badge text-bg-success">{{ __('sba.upload.badge') }}</span>
+                    @elseif ($subject['done'])
                         <span class="badge text-bg-success">{{ __('sba.all_in') }}</span>
                     @elseif ($subject['missing_count'] > 0)
                         <span class="badge text-bg-warning">{{ trans_choice('sba.missing_badge', $subject['missing_count'], ['count' => $subject['missing_count']]) }}</span>

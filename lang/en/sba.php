@@ -26,6 +26,30 @@ return [
     'nothing_yet' => 'Nothing to check until there is an SBA assessment.',
     'reminder' => '{1} :subject: 1 learner missing an SBA score (due :date)|[2,*] :subject: :count learners missing an SBA score (due :date)',
 
+    'back_subject' => '← Back',
+
+    'keying' => [
+        'title' => 'SBA scores: :class · :area',
+        'open' => 'Keying sheet (print)',
+        'export' => 'Download CSV',
+        'name' => 'Learner',
+        'keyed' => 'Keyed ✓',
+        'absent' => 'ABS',
+        'legend' => 'Marks as "mark/out of" and the level (EE, ME, AE, BE); ABS = absent; blank = no score yet.',
+        'placeholder' => 'PLACEHOLDER layout: learners in admission-number order. It will follow the KNEC portal screens once they are checked.',
+    ],
+
+    'upload' => [
+        'title' => 'KNEC portal',
+        'date' => 'Date keyed into the KNEC portal',
+        'mark' => 'Mark as uploaded to KNEC',
+        'saved' => 'Marked as uploaded to KNEC.',
+        'done_on' => 'Uploaded to KNEC on :date.',
+        'undo' => 'Not uploaded after all',
+        'removed' => 'No longer marked as uploaded.',
+        'badge' => 'Uploaded to KNEC',
+    ],
+
     'admin' => [
         'title' => 'KNEC SBA deadlines',
         'back' => '← SBA deadlines',

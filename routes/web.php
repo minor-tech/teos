@@ -181,6 +181,10 @@ Route::middleware('auth')->group(function () {
         // The SBA tracker: what is missing, per class and learning area, against KNEC deadlines.
         Route::get('/sba', [SbaController::class, 'index'])->name('sba.index');
         Route::get('/sba/{class}/{learningArea}', [SbaController::class, 'show'])->whereNumber(['class', 'learningArea'])->name('sba.show');
+        Route::get('/sba/{class}/{learningArea}/keying-sheet', [SbaController::class, 'keyingSheet'])->whereNumber(['class', 'learningArea'])->name('sba.keying-sheet');
+        Route::get('/sba/{class}/{learningArea}/export', [SbaController::class, 'export'])->whereNumber(['class', 'learningArea'])->name('sba.export');
+        Route::put('/sba/{class}/{learningArea}/uploaded', [SbaController::class, 'markUploaded'])->whereNumber(['class', 'learningArea'])->name('sba.uploaded');
+        Route::delete('/sba/{class}/{learningArea}/uploaded', [SbaController::class, 'unmarkUploaded'])->whereNumber(['class', 'learningArea'])->name('sba.uploaded.destroy');
         Route::post('/assessments/{assessment}/upload', [AssessmentController::class, 'upload'])->whereNumber('assessment')->middleware('throttle:learner-upload')->name('assessments.upload');
     });
 

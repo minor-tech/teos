@@ -230,7 +230,7 @@ Status: ⬜ not started · 🟡 in progress · ✅ done (with date)
 
 ---
 
-### ⬜ Sprint 2.4 — KNEC-ready export
+### ✅ Sprint 2.4 — KNEC-ready export (done 2026-09-26; keying sheet layout is a PLACEHOLDER until the KNEC portal screens are checked)
 **Goal:** the KNEC portal upload takes minutes.
 
 **Batches**

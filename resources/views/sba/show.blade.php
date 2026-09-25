@@ -48,5 +48,22 @@
                 </div>
             @endforeach
         @endif
+
+        <h2 class="h6 mt-4">{{ __('sba.upload.title') }}</h2>
+        <div class="d-grid gap-2 mb-3">
+            <x-button variant="outline-primary" :href="route('sba.keying-sheet', [$subject['class'], $subject['area']])">{{ __('sba.keying.open') }}</x-button>
+            <x-button variant="outline-secondary" :href="route('sba.export', [$subject['class'], $subject['area']])">{{ __('sba.keying.export') }}</x-button>
+        </div>
+        @if ($subject['uploaded'])
+            <p class="fw-semibold text-success">{{ __('sba.upload.done_on', ['date' => $subject['uploaded']->uploaded_on->translatedFormat('j M Y')]) }}</p>
+            <x-safe-form :action="route('sba.uploaded.destroy', [$subject['class'], $subject['area']])" method="DELETE">
+                <div class="d-grid"><x-button variant="outline-secondary">{{ __('sba.upload.undo') }}</x-button></div>
+            </x-safe-form>
+        @else
+            <x-safe-form :action="route('sba.uploaded', [$subject['class'], $subject['area']])" method="PUT">
+                <x-input name="uploaded_on" type="date" :label="__('sba.upload.date')" :value="now()->toDateString()" :max="now()->toDateString()" required />
+                <div class="d-grid"><x-button>{{ __('sba.upload.mark') }}</x-button></div>
+            </x-safe-form>
+        @endif
     </div>
 @endsection

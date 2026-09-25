@@ -17,7 +17,7 @@ use Illuminate\Support\Carbon;
 /**
  * "Grade 7 East Mathematics: 12 learners missing an SBA score (due 14 Oct)", at 07:00, seven days
  * and two days before a KNEC deadline. Only to the teacher of that class and learning area (or the
- * class owner when nobody is set), and only when learners are still missing a score.
+ * class owner when nobody is set), and only when learners are still missing a score and it isn't marked uploaded to KNEC.
  */
 class SbaDeadlineSource implements ReminderSource
 {
@@ -69,7 +69,7 @@ class SbaDeadlineSource implements ReminderSource
             $subject = SbaTracker::subject($pair->schoolClass, $pair->learningArea, $upcoming);
             $deadline = $subject['deadline'];
 
-            if ($deadline === null || ! $deadlines->contains('id', $deadline->id) || $subject['missing_count'] === 0) {
+            if ($deadline === null || ! $deadlines->contains('id', $deadline->id) || ! $subject['needs_attention']) {
                 continue;
             }
 

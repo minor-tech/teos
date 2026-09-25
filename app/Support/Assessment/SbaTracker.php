@@ -4,10 +4,12 @@
 
 namespace App\Support\Assessment;
 
+use App\Actions\Assessment\MarkKnecUpload;
 use App\Enums\AssessmentType;
 use App\Models\Assessment;
 use App\Models\AssessmentLevel;
 use App\Models\AssessmentMark;
+use App\Models\KnecUpload;
 use App\Models\Learner;
 use App\Models\LearningArea;
 use App\Models\SbaDeadline;
@@ -22,6 +24,7 @@ use Illuminate\Support\Collection;
  * What is missing for SBA, per class and learning area: the KNEC deadline that applies next (published
  * by the super admin), the SBA assessments made so far, and each learner's missing scores. A learner
  * has a score when they have a mark (not absent) or at least one rubric level in that assessment.
+ * Once the teacher marks it "uploaded to KNEC" for that deadline, it is done.
  */
 final class SbaTracker
 {
@@ -50,7 +53,8 @@ final class SbaTracker
      * @return array{
      *     class: SchoolClass, area: LearningArea, deadline: SbaDeadline|null,
      *     assessments: Collection<int, Assessment>, required: int, more_needed: int,
-     *     learners: Collection<int, Learner>, missing: array<int, list<Assessment>>, missing_count: int, done: bool,
+     *     learners: Collection<int, Learner>, missing: array<int, list<Assessment>>, missing_count: int,
+     *     uploaded: KnecUpload|null, done: bool, needs_attention: bool,
      * }
      */
     public static function subject(SchoolClass $class, LearningArea $area, ?Collection $deadlines = null): array
@@ -77,6 +81,7 @@ final class SbaTracker
         }
 
         $required = $deadline?->required_assessments ?? 0;
+        $uploaded = MarkKnecUpload::find($class, $area, $deadline);
         $moreNeeded = max(0, $required - $assessments->count());
 
         return [
@@ -90,7 +95,10 @@ final class SbaTracker
             'missing' => $missing,
             // Everyone is missing a score while assessments are still to be made.
             'missing_count' => $moreNeeded > 0 ? $learners->count() : count($missing),
-            'done' => $moreNeeded === 0 && $missing === [] && $assessments->isNotEmpty(),
+            'uploaded' => $uploaded,
+            'done' => $uploaded !== null || ($moreNeeded === 0 && $missing === [] && $assessments->isNotEmpty()),
+            // Worth a reminder: scores still missing and not yet keyed into the KNEC portal.
+            'needs_attention' => $uploaded === null && ($moreNeeded > 0 ? $learners->isNotEmpty() : $missing !== []),
         ];
     }
 
