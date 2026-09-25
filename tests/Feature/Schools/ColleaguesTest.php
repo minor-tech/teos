@@ -44,7 +44,8 @@ class ColleaguesTest extends TestCase
     {
         $this->signInAsSuperAdmin();
 
-        $this->get('/')->assertOk()->assertDontSee('colleague');
+        $this->get('/')->assertRedirect(route('admin.home'));
+        $this->get('/admin')->assertOk()->assertDontSee('colleague');
     }
 
     public function test_the_count_uses_single_and_plural_wording(): void

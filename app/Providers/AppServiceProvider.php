@@ -11,6 +11,7 @@ use App\Support\CurrentSchool;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
@@ -41,6 +42,8 @@ class AppServiceProvider extends ServiceProvider
         $this->configureModels();
 
         Event::subscribe(RecordAuditLog::class);
+
+        Paginator::useBootstrapFive();
 
         // Backstop for signup routes on top of the per-phone and per-IP limits in the actions.
         RateLimiter::for('signup', fn (Request $request) => Limit::perMinute(30)->by((string) $request->ip()));

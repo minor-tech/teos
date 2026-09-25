@@ -208,6 +208,6 @@ class SchoolClaimTest extends TestCase
 
         $this->app['auth']->forgetGuards();
         $this->signInAsSuperAdmin();
-        $this->get('/')->assertOk()->assertDontSee(__('schools.claim.invite_card'));
+        $this->get('/admin')->assertOk()->assertDontSee(__('schools.claim.invite_card'));
     }
 }

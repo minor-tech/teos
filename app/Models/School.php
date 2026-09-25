@@ -4,13 +4,16 @@
 
 namespace App\Models;
 
+use App\Enums\Role;
 use App\Enums\SchoolPlan;
 use App\Enums\SchoolStatus;
 use App\Enums\SchoolType;
+use App\Models\Scopes\SchoolScope;
 use App\Support\SchoolName;
 use Database\Factories\SchoolFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use InvalidArgumentException;
@@ -67,6 +70,30 @@ class School extends Model
     public function users(): HasMany
     {
         return $this->hasMany(User::class);
+    }
+
+    /**
+     * All of this school's claims. School itself is not school-filtered, so this relation
+     * bypasses the claim filter on purpose; only super admin code uses it.
+     *
+     * @return HasMany<SchoolClaim, $this>
+     */
+    public function claims(): HasMany
+    {
+        return $this->hasMany(SchoolClaim::class)->withoutGlobalScope(SchoolScope::class);
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function hasSchoolAdmin(): bool
+    {
+        return $this->users()->whereHas('roles', fn ($query) => $query->where('name', Role::SchoolAdmin->value))->exists();
     }
 
     protected static function booted(): void

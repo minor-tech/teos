@@ -74,10 +74,11 @@ class RecordAuditLog
 
     public function onSchoolStatusChanged(SchoolStatusChanged $event): void
     {
-        Audit::record('school.status_changed', $event->actor, $event->school, [
+        Audit::record('school.status_changed', $event->actor, $event->school, array_filter([
             'from' => $event->from->value,
             'to' => $event->to->value,
-        ]);
+            'reason' => $event->reason,
+        ], fn ($value) => $value !== null));
     }
 
     public function onSchoolPlanChanged(SchoolPlanChanged $event): void

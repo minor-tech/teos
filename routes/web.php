@@ -3,6 +3,9 @@
 // routes/web.php
 // Every route needs a row in docs/PERMISSIONS.md.
 
+use App\Http\Controllers\Admin\ConsoleController;
+use App\Http\Controllers\Admin\SchoolController;
+use App\Http\Controllers\Admin\SchoolStatusController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordChangeController;
 use App\Http\Controllers\Auth\PasswordResetController;
@@ -62,6 +65,27 @@ Route::middleware('auth')->group(function () {
         Route::get('/school/claim', [SchoolClaimController::class, 'create'])->name('school.claim');
         Route::post('/school/claim', [SchoolClaimController::class, 'store'])->name('school.claim.store');
         Route::post('/school/claim/{claim}/cancel', [SchoolClaimController::class, 'cancel'])->whereNumber('claim')->name('school.claim.cancel');
+    });
+
+    // Super admin console. Each route checks its own permission.
+    Route::prefix('admin')->name('admin.')->group(function () {
+        Route::get('/', ConsoleController::class)->middleware('permission:admin.console')->name('home');
+
+        Route::middleware('permission:schools.view-any')->group(function () {
+            Route::get('/schools', [SchoolController::class, 'index'])->name('schools.index');
+            Route::get('/schools/{school}', [SchoolController::class, 'show'])->whereNumber('school')->name('schools.show');
+        });
+
+        Route::middleware('permission:schools.change-status')->group(function () {
+            Route::get('/schools/{school}/suspend', [SchoolStatusController::class, 'confirmSuspend'])->whereNumber('school')->name('schools.suspend.confirm');
+            Route::post('/schools/{school}/suspend', [SchoolStatusController::class, 'suspend'])->whereNumber('school')->name('schools.suspend');
+            Route::post('/schools/{school}/unsuspend', [SchoolStatusController::class, 'unsuspend'])->whereNumber('school')->name('schools.unsuspend');
+        });
+
+        Route::post('/schools/{school}/plan', [SchoolStatusController::class, 'plan'])
+            ->middleware('permission:schools.change-plan')
+            ->whereNumber('school')
+            ->name('schools.plan');
     });
 
     Route::get('/password/change', [PasswordChangeController::class, 'edit'])->name('password.change');

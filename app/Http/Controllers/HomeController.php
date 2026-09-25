@@ -8,16 +8,22 @@ use App\Actions\Schools\CountColleagues;
 use App\Actions\Schools\RequestSchoolClaim;
 use App\Models\SchoolClaim;
 use App\Models\User;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 class HomeController extends Controller
 {
-    public function __invoke(Request $request, CountColleagues $countColleagues): View
+    public function __invoke(Request $request, CountColleagues $countColleagues): View|RedirectResponse
     {
         /** @var User $user */
         $user = $request->user();
+
+        if ($user->isSuperAdmin()) {
+            return redirect()->route('admin.home');
+        }
+
         $school = $user->school;
 
         return view('home', [

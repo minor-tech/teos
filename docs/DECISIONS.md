@@ -139,3 +139,15 @@ Decisions Kelvoh has made along the way, newest sprint at the bottom. One line e
 - **After a reset the teacher is signed in without "Keep me signed in"** (the reset may be done on a borrowed phone).
 - **One shared code service (`App\Services\Sms\OneTimeCode`)** for signup and reset; shared messages in `lang/en/otp.php`.
 - **Fix:** the audit log now marks a sign-in as "remembered" only when the "Keep me signed in" cookie did it (it used to mark signup sign-ins too).
+
+## Sprint 0.4 — Super admin console (2026-09-25)
+
+### Batch 1: console, schools list and detail, demo data
+- **The console lives at `/admin`;** the super admin's `/` goes there. Console home shows pending claims, schools created in the last 7 days, and this week's new teachers and schools. Full platform numbers come in Batch 5.
+- **First real navigation (super admin only):** Home and Schools, with text labels and small inline icons (no icon package). Claims and Support are added in later batches. Teachers keep placeholder slots.
+- **New permission `admin.console`** for the console home. Run `teos:sync-permissions`.
+- **Schools list:** newest first, search by name, filter by county and status, 25 per page, teacher and pending-claim counts in one query.
+- **School detail:** facts, setup (school admin yes/no, teachers; classes and learners from 0.5), teachers with last sign-in (one query), claims (read-only until Batch 2), status and plan.
+- **Status is only suspended/unsuspended by hand.** Suspending needs a reason (in the audit log) and signs the school's users out. Unsuspending goes back to claimed if the school has a school admin, otherwise teacher mode. "Claimed" is set only by approving a claim.
+- **Pagination uses Bootstrap 5 styles** (Laravel's default is Tailwind).
+- **`teos:demo-data` (local only):** 8 "[Demo] …" schools (one suspended, one near-duplicate pair), 27 teachers on phones +2547009xxxxx, 3 pending claims; one password for all demo teachers, asked for and never printed. `--remove` deletes only users who are in demo schools *and* in the demo phone range, so a real teacher with a similar number is safe.

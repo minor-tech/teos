@@ -25,12 +25,13 @@ class ChangeSchoolStatusAndPlanTest extends TestCase
         $admin = $this->userWithRole(Role::SuperAdmin);
         $school = School::factory()->create();
 
-        app(ChangeSchoolStatus::class)->handle($admin, $school, SchoolStatus::Suspended);
+        app(ChangeSchoolStatus::class)->suspend($admin, $school, 'Duplicate of another school');
 
         $this->assertSame(SchoolStatus::Suspended, $school->fresh()->status);
         Event::assertDispatched(SchoolStatusChanged::class, fn (SchoolStatusChanged $event) => $event->actor->is($admin)
             && $event->from === SchoolStatus::TeacherMode
-            && $event->to === SchoolStatus::Suspended);
+            && $event->to === SchoolStatus::Suspended
+            && $event->reason === 'Duplicate of another school');
     }
 
     public function test_the_super_admin_can_change_a_schools_plan(): void
@@ -50,7 +51,8 @@ class ChangeSchoolStatusAndPlanTest extends TestCase
         Event::fake([SchoolStatusChanged::class]);
         $admin = $this->userWithRole(Role::SuperAdmin);
 
-        app(ChangeSchoolStatus::class)->handle($admin, School::factory()->create(), SchoolStatus::TeacherMode);
+        // Unsuspending a school that isn't suspended changes nothing.
+        app(ChangeSchoolStatus::class)->unsuspend($admin, School::factory()->create());
 
         Event::assertNotDispatched(SchoolStatusChanged::class);
     }
@@ -74,7 +76,7 @@ class ChangeSchoolStatusAndPlanTest extends TestCase
 
         $this->expectException(AuthorizationException::class);
 
-        app(ChangeSchoolStatus::class)->handle($user, $user->school, SchoolStatus::Claimed);
+        app(ChangeSchoolStatus::class)->suspend($user, $user->school, 'Trying');
     }
 
     #[DataProvider('otherRoles')]
