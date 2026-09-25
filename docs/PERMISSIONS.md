@@ -38,6 +38,7 @@ Defined in `App\Enums\Permission`, created by `php artisan teos:sync-permissions
 | `schools.change-status` | ✅ | | | | `SchoolPolicy::changeStatus` via `ChangeSchoolStatus` |
 | `schools.change-plan` | ✅ | | | | `SchoolPolicy::changePlan` via `ChangeSchoolPlan` |
 | `schools.approve-claims` | ✅ | | | | `SchoolClaimPolicy::approve` / `reject` via `ApproveSchoolClaim` / `RejectSchoolClaim` |
+| `schools.merge` | ✅ | | | | `SchoolPolicy::merge` via `MergeSchools` |
 | `schools.request-claim` | | | ✅ own teacher-mode school | | `SchoolClaimPolicy::create` / `cancel` via `RequestSchoolClaim` / `CancelSchoolClaim` |
 | `school.members.approve` | | ✅ own school | | | `SchoolJoinRequestPolicy::decide` via `ApproveJoinRequest` / `DeclineJoinRequest` |
 | `users.view` | ✅ all | ✅ own school | | | `UserPolicy::view` |
@@ -76,6 +77,8 @@ Added to the `web` middleware group, so every route gets them automatically:
 | POST | `/admin/claims/{claim}/reject` | `admin.claims.reject` | Permission: `schools.approve-claims` | `web`, `auth`, `permission:schools.approve-claims` | Turn down with a reason the teacher sees |
 | GET | `/admin/schools` | `admin.schools.index` | Permission: `schools.view-any` | `web`, `auth`, `permission:schools.view-any` | Schools list: search, county and status filters, 25 per page |
 | GET | `/admin/schools/{school}` | `admin.schools.show` | Permission: `schools.view-any` | `web`, `auth`, `permission:schools.view-any` | School detail: facts, setup, teachers, claims, status and plan |
+| GET | `/admin/schools/{school}/merge/{into}` | `admin.schools.merge` | Permission: `schools.merge` | `web`, `auth`, `permission:schools.merge` | Merge preview: what moves, warnings, blockers |
+| POST | `/admin/schools/{school}/merge/{into}` | `admin.schools.merge.store` | Permission: `schools.merge` | `web`, `auth`, `permission:schools.merge` | Merge with a reason; the duplicate is soft-deleted and marked merged |
 | POST | `/admin/schools/{school}/plan` | `admin.schools.plan` | Permission: `schools.change-plan` | `web`, `auth`, `permission:schools.change-plan` | Change plan (none/school) via `ChangeSchoolPlan` |
 | GET | `/admin/schools/{school}/suspend` | `admin.schools.suspend.confirm` | Permission: `schools.change-status` | `web`, `auth`, `permission:schools.change-status` | Confirm screen; shows how many teachers will be signed out |
 | POST | `/admin/schools/{school}/suspend` | `admin.schools.suspend` | Permission: `schools.change-status` | `web`, `auth`, `permission:schools.change-status` | Suspend with a required reason (audit log) |

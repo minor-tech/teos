@@ -19,6 +19,7 @@ enum Permission: string
     case SchoolsChangePlan = 'schools.change-plan';
     case SchoolsRequestClaim = 'schools.request-claim';
     case SchoolsApproveClaims = 'schools.approve-claims';
+    case SchoolsMerge = 'schools.merge';
 
     case SchoolMembersApprove = 'school.members.approve';
 
@@ -38,6 +39,7 @@ enum Permission: string
                 self::SchoolsChangeStatus,
                 self::SchoolsChangePlan,
                 self::SchoolsApproveClaims,
+                self::SchoolsMerge,
                 self::UsersView,
                 self::UsersActivate,
                 self::UsersChangeRole,

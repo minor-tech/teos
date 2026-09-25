@@ -4,6 +4,7 @@
 
 namespace App\Actions\Admin;
 
+use App\Actions\Schools\FindDuplicateSchools;
 use App\Enums\JoinRequestStatus;
 use App\Models\AuditLog;
 use App\Models\School;
@@ -18,8 +19,10 @@ use Illuminate\Support\Collection;
  */
 class SchoolDetail
 {
+    public function __construct(private FindDuplicateSchools $findDuplicates) {}
+
     /**
-     * @return array{teachers: LengthAwarePaginator<int, User>, claims: Collection<int, SchoolClaim>, joinRequests: Collection<int, SchoolJoinRequest>, approved_teachers: int, has_school_admin: bool}
+     * @return array{similar: Collection<int, School>, teachers: LengthAwarePaginator<int, User>, claims: Collection<int, SchoolClaim>, joinRequests: Collection<int, SchoolJoinRequest>, approved_teachers: int, has_school_admin: bool}
      */
     public function handle(School $school): array
     {
@@ -54,7 +57,14 @@ class SchoolDetail
             ->limit(20)
             ->get();
 
+        $duplicates = $this->findDuplicates->handle($school->name, $school->county);
+        $similar = $duplicates['exact']->merge($duplicates['close'])
+            ->reject(fn (School $other) => $other->is($school))
+            ->unique('id')
+            ->values();
+
         return [
+            'similar' => $similar,
             'teachers' => $teachers,
             'claims' => $claims,
             'joinRequests' => $joinRequests,

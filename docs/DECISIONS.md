@@ -168,3 +168,12 @@ Decisions Kelvoh has made along the way, newest sprint at the bottom. One line e
 - **Waiting teachers aren't counted** as colleagues or teachers anywhere.
 - **`users.awaiting_approval` defaults to false** (no backfill needed); the User model has the same default so a user created in the same request has it.
 - **New permission `school.members.approve`** for school admins. Run `teos:sync-permissions`.
+
+### Batch 4: merging duplicate schools
+- **A duplicate is merged into the school to keep:** all users and every school-owned record move; the duplicate is soft-deleted and marked `merged_into_id`, so it disappears from search and signup but stays for history. Audit rows are not rewritten.
+- **Status rules:** if either school is claimed, the kept school is claimed (school admins come along) and any waiting claims on both schools are turned down ("This school was merged"). If the kept school ends up in teacher mode, waiting teachers become members. Suspended schools can't be merged (unsuspend first); a school can't be merged into itself.
+- **KNEC code:** copied when only the duplicate had one; when both differ, the kept school's code stays and the other is recorded in the audit log.
+- **Preview first:** counts of what moves, warnings (different counties, both claimed, different KNEC codes), blockers; a reason is required. No undo button, but the `school.merged` audit row lists every moved user and record id.
+- **"Similar schools in this county"** on each console school page (same close-name check as signup), with a merge link.
+- **`App\Support\SchoolOwnedModels`** lists every school-owned model; a test fails if a `BelongsToSchool` model is missing, so later data (classes, learners, marks) is never left behind.
+- **New permission `schools.merge`** for the super admin. Run `teos:sync-permissions`.

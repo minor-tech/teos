@@ -24,6 +24,11 @@ class SchoolPolicy
         return $actor->checkPermissionTo(Permission::SchoolsChangeStatus->value);
     }
 
+    public function merge(User $actor): bool
+    {
+        return $actor->checkPermissionTo(Permission::SchoolsMerge->value);
+    }
+
     public function changePlan(User $actor, School $school): bool
     {
         return $actor->checkPermissionTo(Permission::SchoolsChangePlan->value);

@@ -6,6 +6,7 @@
 use App\Http\Controllers\Admin\ClaimController;
 use App\Http\Controllers\Admin\ConsoleController;
 use App\Http\Controllers\Admin\SchoolController;
+use App\Http\Controllers\Admin\SchoolMergeController;
 use App\Http\Controllers\Admin\SchoolStatusController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordChangeController;
@@ -99,6 +100,11 @@ Route::middleware('auth')->group(function () {
             Route::get('/claims/{claim}', [ClaimController::class, 'show'])->whereNumber('claim')->name('claims.show');
             Route::post('/claims/{claim}/approve', [ClaimController::class, 'approve'])->whereNumber('claim')->name('claims.approve');
             Route::post('/claims/{claim}/reject', [ClaimController::class, 'reject'])->whereNumber('claim')->name('claims.reject');
+        });
+
+        Route::middleware('permission:schools.merge')->group(function () {
+            Route::get('/schools/{school}/merge/{into}', [SchoolMergeController::class, 'preview'])->whereNumber(['school', 'into'])->name('schools.merge');
+            Route::post('/schools/{school}/merge/{into}', [SchoolMergeController::class, 'merge'])->whereNumber(['school', 'into'])->name('schools.merge.store');
         });
 
         Route::post('/schools/{school}/plan', [SchoolStatusController::class, 'plan'])

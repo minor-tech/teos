@@ -81,6 +81,23 @@
         @endforelse
     </section>
 
+    @if ($similar->isNotEmpty())
+        <section class="teos-section">
+            <h2 class="teos-section-title">{{ __('admin.merge.similar_title') }}</h2>
+            <p class="text-muted small">{{ __('admin.merge.similar_help') }}</p>
+            @foreach ($similar as $other)
+                <div class="teos-list-row">
+                    <span class="fw-semibold">{{ $other->name }}</span>
+                    <span class="text-muted small">{{ collect([$other->sub_county, $other->county])->filter()->implode(' · ') }}</span>
+                    <span class="d-flex flex-wrap gap-2 mt-2">
+                        <x-button variant="outline-primary" size="sm" :href="route('admin.schools.show', $other)">{{ __('admin.merge.open') }}</x-button>
+                        <x-button variant="outline-secondary" size="sm" :href="route('admin.schools.merge', [$other, $school])">{{ __('admin.merge.merge_into_this') }}</x-button>
+                    </span>
+                </div>
+            @endforeach
+        </section>
+    @endif
+
     <section class="teos-section">
         <h2 class="teos-section-title">{{ __('admin.schools.status_title') }}</h2>
         @if ($school->status === \App\Enums\SchoolStatus::Suspended)

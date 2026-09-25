@@ -31,6 +31,7 @@ use InvalidArgumentException;
  * @property string|null $knec_code
  * @property string $name_normalized Filled on save, for search and duplicate checks
  * @property int|null $created_by The user who added the school (set by CompleteSignup, never by a request)
+ * @property int|null $merged_into_id Set when this duplicate was merged into another school
  */
 class School extends Model
 {
@@ -89,6 +90,14 @@ class School extends Model
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
+    }
+
+    /**
+     * @return BelongsTo<School, $this>
+     */
+    public function mergedInto(): BelongsTo
+    {
+        return $this->belongsTo(School::class, 'merged_into_id')->withTrashed();
     }
 
     public function hasSchoolAdmin(): bool
