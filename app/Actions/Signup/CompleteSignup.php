@@ -5,6 +5,7 @@
 namespace App\Actions\Signup;
 
 use App\Actions\Legal\RecordAcceptance;
+use App\Actions\Schools\CreatePersonalWorkspace;
 use App\Actions\Schools\FindDuplicateSchools;
 use App\Actions\Schools\RequestToJoinSchool;
 use App\Enums\Role;
@@ -32,6 +33,7 @@ class CompleteSignup
         private FindDuplicateSchools $findDuplicates,
         private RecordAcceptance $recordAcceptance,
         private RequestToJoinSchool $requestToJoin,
+        private CreatePersonalWorkspace $createWorkspace,
     ) {}
 
     /**
@@ -41,7 +43,11 @@ class CompleteSignup
     {
         $this->ensureReady($signup);
 
-        $school = School::query()->whereKey($schoolId)->where('status', '!=', SchoolStatus::Suspended->value)->first();
+        $school = School::query()
+            ->whereKey($schoolId)
+            ->where('is_personal', false)
+            ->where('status', '!=', SchoolStatus::Suspended->value)
+            ->first();
 
         if ($school === null) {
             throw ValidationException::withMessages(['school_id' => __('signup.school_not_found')]);
@@ -59,6 +65,31 @@ class CompleteSignup
             }
 
             Audit::record('user.signed_up', $user, $user, ['school' => 'joined']);
+
+            return $user;
+        });
+    }
+
+    /**
+     * "Start on my own for now": a personal workspace in the county the teacher searched in.
+     *
+     * @throws ValidationException
+     */
+    public function startOnMyOwn(PendingSignup $signup, string $county): User
+    {
+        $this->ensureReady($signup);
+
+        if (! in_array($county, config('teos.counties'), true)) {
+            throw ValidationException::withMessages(['county' => __('signup.own_needs_county')]);
+        }
+
+        return DB::transaction(function () use ($signup, $county): User {
+            $workspace = $this->createWorkspace->handle($signup->name, $county);
+            $user = $this->createTeacher($signup, $workspace);
+            $workspace->forceFill(['created_by' => $user->id])->save();
+
+            Audit::record('school.created', $user, $workspace, ['personal' => true]);
+            Audit::record('user.signed_up', $user, $user, ['school' => 'own']);
 
             return $user;
         });

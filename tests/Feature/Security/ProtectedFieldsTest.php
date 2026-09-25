@@ -23,6 +23,7 @@ class ProtectedFieldsTest extends TestCase
         'school_id',
         'created_by',
         'merged_into_id',
+        'is_personal',
         'status',
         'plan',
         'is_active',

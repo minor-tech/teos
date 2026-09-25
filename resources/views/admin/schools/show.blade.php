@@ -6,7 +6,7 @@
 @section('content')
     <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
         <h1 class="teos-page-title mb-0">{{ $school->name }}</h1>
-        @include('admin.schools.partials.status-badge', ['status' => $school->status])
+        @include('admin.schools.partials.status-badge', ['status' => $school->status, 'personal' => $school->is_personal])
     </div>
 
     <section class="teos-section">
@@ -14,7 +14,7 @@
         <dl class="teos-facts">
             <dt>{{ __('admin.schools.county') }}</dt><dd>{{ $school->county }}</dd>
             <dt>{{ __('admin.schools.sub_county') }}</dt><dd>{{ $school->sub_county ?? __('admin.schools.unknown') }}</dd>
-            <dt>{{ __('admin.schools.type') }}</dt><dd>{{ $school->type->label() }}</dd>
+            <dt>{{ __('admin.schools.type') }}</dt><dd>{{ $school->type?->label() ?? __('admin.schools.personal_badge') }}</dd>
             <dt>{{ __('admin.schools.knec_code') }}</dt><dd>{{ $school->knec_code ?? __('admin.schools.unknown') }}</dd>
             <dt>{{ __('admin.schools.plan') }}</dt><dd>{{ $school->plan->label() }}</dd>
             <dt>{{ __('admin.schools.added_by') }}</dt><dd>{{ $school->creator?->name ?? __('admin.schools.unknown') }}</dd>

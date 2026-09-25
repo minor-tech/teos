@@ -27,7 +27,7 @@ class SchoolClaimPolicy
             return Response::denyAsNotFound();
         }
 
-        return $school->status === SchoolStatus::TeacherMode
+        return $school->status === SchoolStatus::TeacherMode && ! $school->is_personal
             ? Response::allow()
             : Response::deny(__('schools.claim.not_available'));
     }

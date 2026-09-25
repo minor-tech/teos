@@ -4,27 +4,34 @@
 
 namespace App\Models\Scopes;
 
+use App\Models\Concerns\BelongsToSchool;
 use App\Support\CurrentSchool;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Scope;
 
 /**
- * Limits school-owned models to the current school.
+ * Limits school-owned models to the current school, and to the current user's own records when
+ * "own records only" is set (teacher-mode schools, personal workspaces, unconfirmed members).
  * Fails closed: with no current school, the query returns nothing.
  */
 class SchoolScope implements Scope
 {
     public function apply(Builder $builder, Model $model): void
     {
-        $schoolId = app(CurrentSchool::class)->id();
+        $current = app(CurrentSchool::class);
 
-        if ($schoolId === null) {
+        if (! $current->has()) {
             $builder->whereRaw('1 = 0');
 
             return;
         }
 
-        $builder->where($model->qualifyColumn('school_id'), $schoolId);
+        $builder->where($model->qualifyColumn('school_id'), $current->id());
+
+        if ($current->ownerOnly()) {
+            /** @var Model&BelongsToSchool $model */
+            $builder->where($model->qualifyColumn($model->ownerColumn()), $current->ownerId());
+        }
     }
 }

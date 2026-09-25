@@ -64,8 +64,7 @@ Added to the `web` middleware group, so every route gets them automatically:
 3. `EnsureUserIsActive`: signs out a deactivated user, a user whose school is suspended, or a user who breaks the school rule (no school but not super admin).
 4. `RequirePasswordChange`: while a password change is required, only `password.change`, `password.change.update`, `logout` and the terms/privacy pages are reachable.
 5. `RequireLegalAcceptance`: until the current terms and privacy notice are accepted (everyone except the super admin), only `legal.accept`, `legal.accept.store`, `logout` and the terms/privacy pages are reachable.
-6. `RequireSchoolApproval`: a teacher waiting for (or declined by) a school admin only reaches `school.waiting`, `school.choose`, `school.choose.store`, `logout` and the terms pages.
-7. `SetCurrentSchool`: school-owned data follows the signed-in user's school; never set for a teacher waiting for approval.
+6. `SetCurrentSchool`: school-owned data follows the signed-in user's school. Own records only in teacher-mode schools, personal workspaces and for unconfirmed members; the whole school for school admins and confirmed members of claimed schools.
 
 ## Routes
 
@@ -102,12 +101,11 @@ Added to the `web` middleware group, so every route gets them automatically:
 | GET | `/password/change` | `password.change` | Signed in | `web`, `auth` | Change password form |
 | PUT | `/password/change` | `password.change.update` | Signed in | `web`, `auth` | Needs the current password |
 | GET | `/privacy` | `legal.privacy` | Public | `web` | Privacy notice |
-| GET | `/school/choose` | `school.choose` | Signed in | `web`, `auth` | After a declined join request: search for another school |
-| POST | `/school/choose` | `school.choose.store` | Signed in | `web`, `auth` | Join a teacher-mode school, or ask to join a claimed one; only after a declined request |
+| GET | `/school/join` | `school.join` | Signed in | `web`, `auth` | A teacher in a personal workspace searches for their real school |
+| POST | `/school/join` | `school.join.store` | Signed in | `web`, `auth` | Join it: teacher mode at once; claimed as an unconfirmed member. Their own records come along |
 | GET | `/school/join-requests` | `school.join-requests` | Permission: `school.members.approve` | `web`, `auth`, `permission:school.members.approve` | The school admin's list of teachers asking to join (own school only) |
 | POST | `/school/join-requests/{joinRequest}/approve` | `school.join-requests.approve` | Permission: `school.members.approve` | `web`, `auth`, `permission:school.members.approve` | Approve; another school's request answers 404 |
 | POST | `/school/join-requests/{joinRequest}/decline` | `school.join-requests.decline` | Permission: `school.members.approve` | `web`, `auth`, `permission:school.members.approve` | Decline with a reason the teacher sees |
-| GET | `/school/waiting` | `school.waiting` | Signed in | `web`, `auth` | Waiting-for-approval (or declined) screen |
 | GET | `/school/claim` | `school.claim` | Permission: `schools.request-claim` | `web`, `auth`, `permission:schools.request-claim` | Ask to manage your own teacher-mode school; one pending request per teacher |
 | POST | `/school/claim` | `school.claim.store` | Permission: `schools.request-claim` | `web`, `auth`, `permission:schools.request-claim` | Sends the request (position, optional note) |
 | POST | `/school/claim/{claim}/cancel` | `school.claim.cancel` | Permission: `schools.request-claim` | `web`, `auth`, `permission:schools.request-claim` | Cancel your own pending request; someone else's claim answers 404 |
@@ -118,6 +116,7 @@ Added to the `web` middleware group, so every route gets them automatically:
 | POST | `/signup/verify/resend` | `signup.verify.resend` | Guest | `web`, `guest`, `throttle:signup` | New code after 60 seconds, within the SMS limits |
 | GET | `/signup/school` | `signup.school` | Guest | `web`, `guest` | Choose your school; needs a verified signup in this session |
 | POST | `/signup/school/create` | `signup.school.store` | Guest | `web`, `guest`, `throttle:signup` | Adds a teacher-mode school and finishes signup; blocks same-name schools, asks about similar ones |
+| POST | `/signup/school/own` | `signup.school.own` | Guest | `web`, `guest`, `throttle:signup` | "Start on my own for now": a personal workspace in the chosen county |
 | POST | `/signup/school/join` | `signup.school.join` | Guest | `web`, `guest`, `throttle:signup` | Joins an existing (not suspended) school and finishes signup |
 | GET | `/signup/school/{school}/join` | `signup.school.confirm` | Guest | `web`, `guest` | Confirm screen before joining (school, place, colleague count); needs a verified signup; 404 for suspended schools; claimed schools can't be joined yet |
 | GET | `/signup/school/new` | `signup.school.create` | Guest | `web`, `guest` | Add-your-school form; needs a verified signup |

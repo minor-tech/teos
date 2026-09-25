@@ -48,6 +48,7 @@ Route::middleware('guest')->group(function () {
         Route::post('/signup/verify/resend', [SignupController::class, 'resend'])->name('signup.verify.resend');
         Route::post('/signup/school/join', [SignupController::class, 'join'])->name('signup.school.join');
         Route::post('/signup/school/create', [SignupController::class, 'createSchool'])->name('signup.school.store');
+        Route::post('/signup/school/own', [SignupController::class, 'startOnMyOwn'])->name('signup.school.own');
     });
 
     Route::get('/signup/school', [SignupController::class, 'showSchool'])->name('signup.school');
@@ -68,9 +69,9 @@ Route::middleware('auth')->group(function () {
     // Only does something in support mode (404 otherwise).
     Route::post('/support/exit', [SupportController::class, 'exit'])->name('support.exit');
 
-    Route::get('/school/waiting', [SchoolMembershipController::class, 'waiting'])->name('school.waiting');
-    Route::get('/school/choose', [SchoolMembershipController::class, 'choose'])->name('school.choose');
-    Route::post('/school/choose', [SchoolMembershipController::class, 'storeChoice'])->name('school.choose.store');
+    // A teacher in a personal workspace joins their real school.
+    Route::get('/school/join', [SchoolMembershipController::class, 'join'])->name('school.join');
+    Route::post('/school/join', [SchoolMembershipController::class, 'storeJoin'])->name('school.join.store');
 
     Route::middleware('permission:school.members.approve')->group(function () {
         Route::get('/school/join-requests', [SchoolMembershipController::class, 'requests'])->name('school.join-requests');

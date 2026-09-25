@@ -32,6 +32,7 @@
                 ['active_this_week', __('admin.numbers.active_this_week'), null],
                 ['schools', __('admin.numbers.schools'), __('admin.numbers.schools_split', ['teacher_mode' => $numbers['teacher_mode'], 'claimed' => $numbers['claimed'], 'suspended' => $numbers['suspended']])],
                 ['new_teachers', __('admin.numbers.new_teachers'), trans_choice('admin.numbers.new_schools', $numbers['new_schools'], ['count' => $numbers['new_schools']])],
+                ['personal_workspaces', __('admin.numbers.personal_workspaces'), null],
                 ['support_sessions', __('admin.numbers.support_sessions'), null],
             ] as [$key, $label, $note])
                 <div class="col-6">

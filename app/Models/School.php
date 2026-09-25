@@ -25,13 +25,14 @@ use InvalidArgumentException;
  * @property string $name
  * @property string $county
  * @property string|null $sub_county
- * @property SchoolType $type
+ * @property SchoolType|null $type Null for a personal workspace
  * @property SchoolStatus $status
  * @property SchoolPlan $plan
  * @property string|null $knec_code
  * @property string $name_normalized Filled on save, for search and duplicate checks
  * @property int|null $created_by The user who added the school (set by CompleteSignup, never by a request)
  * @property int|null $merged_into_id Set when this duplicate was merged into another school
+ * @property bool $is_personal A private workspace for one teacher (never searchable or claimable)
  */
 class School extends Model
 {
@@ -51,6 +52,7 @@ class School extends Model
     protected $attributes = [
         'status' => 'teacher_mode',
         'plan' => 'none',
+        'is_personal' => false,
     ];
 
     /**
@@ -62,6 +64,7 @@ class School extends Model
             'type' => SchoolType::class,
             'status' => SchoolStatus::class,
             'plan' => SchoolPlan::class,
+            'is_personal' => 'boolean',
         ];
     }
 

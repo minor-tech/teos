@@ -92,7 +92,10 @@ export function initSchoolSearch() {
     };
 
     $form.on('input', '[name="q"]', schedule);
-    $form.on('change', '[name="county"]', search);
+    $form.on('change', '[name="county"]', () => {
+        $('[data-teos-own-county]').val($form.find('[name="county"]').val());
+        search();
+    });
     $form.on('submit', (event) => {
         event.preventDefault();
         clearTimeout(timer);

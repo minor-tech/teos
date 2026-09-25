@@ -22,6 +22,7 @@ class ConsoleController extends Controller
             'numbers' => $numbers,
             'pendingClaims' => $numbers['pending_claims'],
             'newSchools' => School::query()
+                ->where('is_personal', false)
                 ->where('created_at', '>=', now()->subDays(7))
                 ->latest('id')
                 ->limit(10)

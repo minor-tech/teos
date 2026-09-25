@@ -22,10 +22,11 @@ class SchoolController extends Controller
                 $request->string('q')->toString(),
                 $request->string('county')->toString(),
                 $request->string('status')->toString(),
+                $request->boolean('personal'),
             ),
             'counties' => config('teos.counties'),
             'statuses' => collect(SchoolStatus::cases())->mapWithKeys(fn (SchoolStatus $status) => [$status->value => $status->label()])->all(),
-            'filters' => $request->only(['q', 'county', 'status']),
+            'filters' => $request->only(['q', 'county', 'status', 'personal']),
         ]);
     }
 

@@ -31,6 +31,7 @@ class PlatformNumbers
      *     active_this_week: int,
      *     new_teachers: int,
      *     new_schools: int,
+     *     personal_workspaces: int,
      *     pending_claims: int,
      *     support_sessions: int
      * }
@@ -39,7 +40,7 @@ class PlatformNumbers
     {
         $weekAgo = now()->subDays(7);
         $teachers = User::query()->whereNotNull('school_id')->where('awaiting_approval', false);
-        $schoolsByStatus = School::query()->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status');
+        $schoolsByStatus = School::query()->where('is_personal', false)->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status');
 
         return [
             'teachers' => (clone $teachers)->where('is_active', true)->count(),
@@ -55,7 +56,8 @@ class PlatformNumbers
                 ->distinct()
                 ->count('actor_id'),
             'new_teachers' => (clone $teachers)->where('created_at', '>=', $weekAgo)->count(),
-            'new_schools' => School::query()->where('created_at', '>=', $weekAgo)->count(),
+            'new_schools' => School::query()->where('is_personal', false)->where('created_at', '>=', $weekAgo)->count(),
+            'personal_workspaces' => School::query()->where('is_personal', true)->count(),
             'pending_claims' => SchoolClaim::acrossSchools()->where('status', ClaimStatus::Pending->value)->count(),
             'support_sessions' => SupportSession::query()->where('started_at', '>=', now()->subDays(30))->count(),
         ];

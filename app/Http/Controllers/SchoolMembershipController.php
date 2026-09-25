@@ -5,8 +5,8 @@
 namespace App\Http\Controllers;
 
 use App\Actions\Schools\ApproveJoinRequest;
-use App\Actions\Schools\ChooseAnotherSchool;
 use App\Actions\Schools\DeclineJoinRequest;
+use App\Actions\Schools\JoinRealSchool;
 use App\Actions\Schools\SearchSchools;
 use App\Enums\JoinRequestStatus;
 use App\Enums\SchoolStatus;
@@ -19,36 +19,28 @@ use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 /**
- * Joining a claimed school: the waiting teacher's side and the school admin's side.
+ * School membership: a workspace teacher joining their real school, and the school admin
+ * confirming or removing new teachers.
  */
 class SchoolMembershipController extends Controller
 {
-    public function waiting(Request $request): View|RedirectResponse
+    public function join(Request $request, SearchSchools $searchSchools): View|RedirectResponse
     {
-        $user = $this->user($request);
-
-        if (! $user->awaiting_approval) {
+        if (! JoinRealSchool::canJoin($this->user($request))) {
             return redirect()->route('home');
-        }
-
-        return view('schools.waiting', ['joinRequest' => SchoolJoinRequest::latestFor($user)]);
-    }
-
-    public function choose(Request $request, SearchSchools $searchSchools): View|RedirectResponse
-    {
-        $user = $this->user($request);
-
-        if (! ChooseAnotherSchool::canChoose($user)) {
-            return redirect()->route('school.waiting');
         }
 
         $county = $request->string('county')->toString();
         $term = $request->string('q')->toString();
         $selected = $request->integer('school') > 0
-            ? School::query()->whereKey($request->integer('school'))->where('status', '!=', SchoolStatus::Suspended->value)->first()
+            ? School::query()
+                ->whereKey($request->integer('school'))
+                ->where('is_personal', false)
+                ->where('status', '!=', SchoolStatus::Suspended->value)
+                ->first()
             : null;
 
-        return view('schools.choose', [
+        return view('schools.join', [
             'counties' => config('teos.counties'),
             'county' => $county,
             'term' => $term,
@@ -58,15 +50,18 @@ class SchoolMembershipController extends Controller
         ]);
     }
 
-    public function storeChoice(Request $request, ChooseAnotherSchool $chooseSchool): FormSaved
+    public function storeJoin(Request $request, JoinRealSchool $joinSchool): FormSaved
     {
         $request->validate(['school_id' => ['required', 'integer']]);
 
-        $user = $chooseSchool->handle($this->user($request), $request->integer('school_id'));
+        $user = $joinSchool->handle($this->user($request), $request->integer('school_id'));
 
-        return $user->awaiting_approval
-            ? new FormSaved(__('schools.join.requested'), route('school.waiting'))
-            : new FormSaved(__('schools.join.joined', ['school' => $user->school?->name]), route('home'));
+        return new FormSaved(
+            $user->awaiting_approval
+                ? __('schools.join.joined_unconfirmed', ['school' => $user->school?->name])
+                : __('schools.join.joined', ['school' => $user->school?->name]),
+            route('home'),
+        );
     }
 
     public function requests(Request $request): View

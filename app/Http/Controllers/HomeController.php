@@ -32,7 +32,7 @@ class HomeController extends Controller
 
         return view('home', [
             'school' => $school,
-            'colleagues' => $school ? $countColleagues->handle($school, except: $user) : 0,
+            'colleagues' => $school && ! $school->is_personal ? $countColleagues->handle($school, except: $user) : 0,
             'pendingClaim' => RequestSchoolClaim::pendingFor($user),
             'decidedClaim' => RequestSchoolClaim::recentDecisionFor($user),
             'supportVisit' => SupportSession::query()
@@ -46,6 +46,13 @@ class HomeController extends Controller
             'recentlyApproved' => ($latest = SchoolJoinRequest::latestFor($user)) !== null
                 && $latest->status === JoinRequestStatus::Approved
                 && $latest->decided_at?->gte(now()->subDays(7)),
+            'recentlyRemoved' => $latest !== null
+                && $latest->status === JoinRequestStatus::Declined
+                && $latest->decided_at?->gte(now()->subDays(7))
+                ? $latest
+                : null,
+            'unconfirmed' => $user->awaiting_approval,
+            'personal' => (bool) $school?->is_personal,
             'canClaim' => $school !== null && Gate::forUser($user)->allows('create', [SchoolClaim::class, $school]),
         ]);
     }

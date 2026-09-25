@@ -20,7 +20,7 @@ class AdminSchoolList
     /**
      * @return LengthAwarePaginator<int, School>
      */
-    public function handle(?string $search, ?string $county, ?string $status): LengthAwarePaginator
+    public function handle(?string $search, ?string $county, ?string $status, bool $personal = false): LengthAwarePaginator
     {
         $search = trim((string) $search);
 
@@ -29,6 +29,8 @@ class AdminSchoolList
                 'users as teachers_count' => fn (Builder $query) => $query->where('awaiting_approval', false),
                 'claims as pending_claims_count' => fn (Builder $query) => $query->where('status', ClaimStatus::Pending->value),
             ])
+            // Personal workspaces are listed separately (filter), never mixed with real schools.
+            ->where('is_personal', $personal)
             ->when($search !== '', function (Builder $query) use ($search): void {
                 $query->where(function (Builder $query) use ($search): void {
                     $query->where('name', 'like', '%'.$this->escapeLike($search).'%');

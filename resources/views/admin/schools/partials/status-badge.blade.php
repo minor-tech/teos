@@ -8,3 +8,6 @@
 @endphp
 
 <span class="badge {{ $class }}">{{ $status->label() }}</span>
+@if (! empty($personal))
+    <span class="badge text-bg-accent">{{ __('admin.schools.personal_badge') }}</span>
+@endif

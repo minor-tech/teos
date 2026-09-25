@@ -16,6 +16,7 @@
                 <x-select name="status" :label="__('admin.schools.status')" :placeholder="__('admin.schools.any_status')" :options="$statuses" :selected="$filters['status'] ?? ''" />
             </div>
         </div>
+        <x-checkbox name="personal" :label="__('admin.schools.show_personal')" :checked="! empty($filters['personal'])" />
         <div class="d-grid">
             <x-button variant="outline-primary">{{ __('admin.schools.filter') }}</x-button>
         </div>
@@ -25,7 +26,7 @@
         <a href="{{ route('admin.schools.show', $school) }}" class="teos-list-row">
             <span class="d-flex justify-content-between align-items-start gap-2">
                 <span class="fw-semibold">{{ $school->name }}</span>
-                @include('admin.schools.partials.status-badge', ['status' => $school->status])
+                @include('admin.schools.partials.status-badge', ['status' => $school->status, 'personal' => $school->is_personal])
             </span>
             <span class="text-muted small">
                 {{ collect([$school->sub_county, $school->county])->filter()->implode(' · ') }}

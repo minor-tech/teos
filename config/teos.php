@@ -45,6 +45,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Teacher records
+    |--------------------------------------------------------------------------
+    |
+    | School-owned models whose rows belong to one teacher (the owner column,
+    | see BelongsToSchool::ownerColumn()) and move with that teacher when they
+    | change school. Sprint 0.5 adds classes, learners, etc. here.
+    |
+    */
+
+    'teacher_records' => [],
+
+    /*
+    |--------------------------------------------------------------------------
     | Terms and privacy notice
     |--------------------------------------------------------------------------
     |

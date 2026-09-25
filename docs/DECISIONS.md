@@ -192,3 +192,12 @@ Decisions Kelvoh has made along the way, newest sprint at the bottom. One line e
 - **Scans used shows "From Sprint 1.2"** rather than a misleading 0.
 - **No cache for now;** one count query per number. Add a short cache in Sprint 3.0 if the numbers get slow.
 - **Parallel tests are no faster on this PC** (67.6 s vs about 66 s), so `composer test` stays a normal run.
+
+### Batch 7: instant join and personal workspaces (replaces the Batch 3 approval flow)
+- **Joining a claimed school is instant.** Until the school admin confirms them, the teacher uses TEOS but sees only their own records (home says so). The admin page is "New teachers to confirm", with Confirm and Remove. The waiting screen, its blocking check and "Choose another school" are gone.
+- **"Own records only" is one central rule:** `CurrentSchool` can carry an owner, `SchoolScope` then adds "and it's mine", and each school-owned model names its owner column (`ownerColumn()`, default `user_id`). It applies in teacher-mode schools, personal workspaces and to unconfirmed members; school admins and confirmed members of claimed schools see the whole school.
+- **Removed by a school admin:** the teacher moves to a personal workspace with their own records and sees the reason.
+- **Personal workspaces:** "Start on my own for now" at signup creates a private "school" ("Amina's classes") in the county they searched in. Never searchable, never in duplicate checks, never claimable, no colleagues; shown on the console with a badge and filter, counted separately.
+- **Joining the real school later:** a home card "Join your school". Teacher-mode school: member at once; claimed school: unconfirmed member. Their own records move with them (`MoveTeacher`), their waiting claims are cancelled, and the empty workspace is marked merged and removed.
+- **Teacher records vs school records:** `config('teos.teacher_records')` lists models whose rows belong to a teacher and move with them (Sprint 0.5 adds classes, learners, marks). Claims and join requests are school records and stay.
+- **Database:** `schools.is_personal` (default false) and `schools.type` nullable. `users.awaiting_approval` now means "not yet confirmed" (column name kept).

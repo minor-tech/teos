@@ -121,7 +121,7 @@ class CompleteSignupTest extends TestCase
         $this->get(route('signup.school.confirm', $suspended))->assertNotFound();
     }
 
-    public function test_joining_a_claimed_school_creates_a_waiting_account_and_a_request(): void
+    public function test_joining_a_claimed_school_is_instant_but_unconfirmed(): void
     {
         $school = School::factory()->claimed()->create(['name' => 'Kamukunji Junior School']);
         $this->pendingSignupInSession();
@@ -131,14 +131,23 @@ class CompleteSignupTest extends TestCase
             ->assertSee(__('signup.school_managed'))
             ->assertSee(__('signup.ask_to_join'));
 
-        $this->postJson('/signup/school/join', ['school_id' => $school->id])->assertOk();
+        $this->postJson('/signup/school/join', ['school_id' => $school->id])->assertOk()->assertJson(['redirect' => route('home')]);
 
         $user = User::query()->where('phone', '+254712345678')->sole();
         $this->assertAuthenticatedAs($user);
         $this->assertSame($school->id, $user->school_id);
         $this->assertTrue($user->awaiting_approval);
         $this->assertSame(1, SchoolJoinRequest::acrossSchools()->where('user_id', $user->id)->where('status', 'pending')->count());
-        $this->get('/')->assertRedirect(route('school.waiting'));
+        $this->get('/')->assertOk()->assertSee(__('schools.join.unconfirmed_notice'));
+    }
+
+    public function test_a_personal_workspace_cannot_be_joined_from_signup(): void
+    {
+        $workspace = School::factory()->create(['is_personal' => true]);
+        $this->pendingSignupInSession();
+
+        $this->get(route('signup.school.confirm', $workspace))->assertNotFound();
+        $this->postJson('/signup/school/join', ['school_id' => $workspace->id])->assertJsonValidationErrors('school_id');
     }
 
     public function test_a_suspended_school_cannot_be_joined(): void

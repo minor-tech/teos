@@ -37,6 +37,7 @@ class SearchSchools
             ->select(['id', 'name', 'county', 'sub_county'])
             ->withCount(['users as colleagues_count' => fn (Builder $query) => $query->where('is_active', true)->where('awaiting_approval', false)])
             ->where('county', $county)
+            ->where('is_personal', false)
             ->where('status', '!=', SchoolStatus::Suspended->value)
             ->where(function (Builder $query) use ($term, $normalised): void {
                 $query->where('name', 'like', '%'.$this->escapeLike($term).'%');

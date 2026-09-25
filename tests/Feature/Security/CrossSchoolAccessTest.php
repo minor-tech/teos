@@ -29,8 +29,10 @@ class CrossSchoolAccessTest extends TestCase
 
         SchoolNote::createTable();
 
-        $this->schoolA = School::factory()->create();
-        $this->schoolB = School::factory()->create();
+        // Claimed schools: confirmed members see the whole school, so this tests the school boundary.
+        // "Own records only" (teacher-mode schools, workspaces, unconfirmed members) has its own tests.
+        $this->schoolA = School::factory()->claimed()->create();
+        $this->schoolB = School::factory()->claimed()->create();
 
         Route::middleware(['web', 'auth'])->group(function () {
             // Route model binding goes through the school filter, like every future school page.

@@ -24,6 +24,7 @@ class FindDuplicateSchools
         $candidates = School::query()
             ->select(['id', 'name', 'name_normalized', 'county', 'sub_county', 'status'])
             ->where('county', $county)
+            ->where('is_personal', false)
             ->orderBy('name')
             ->get();
 
