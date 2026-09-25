@@ -6,6 +6,7 @@
 use App\Http\Controllers\Admin\CalendarController;
 use App\Http\Controllers\Admin\ClaimController;
 use App\Http\Controllers\Admin\ConsoleController;
+use App\Http\Controllers\Admin\CurriculumController;
 use App\Http\Controllers\Admin\SchoolController;
 use App\Http\Controllers\Admin\SchoolMergeController;
 use App\Http\Controllers\Admin\SchoolStatusController;
@@ -116,6 +117,14 @@ Route::middleware('auth')->group(function () {
             Route::post('/calendar', [CalendarController::class, 'store'])->name('calendar.store');
             Route::get('/calendar/{year}/edit', [CalendarController::class, 'edit'])->whereNumber('year')->name('calendar.edit');
             Route::put('/calendar/{year}', [CalendarController::class, 'update'])->whereNumber('year')->name('calendar.update');
+        });
+
+        Route::middleware('permission:curriculum.manage')->group(function () {
+            Route::get('/curriculum', [CurriculumController::class, 'index'])->name('curriculum.index');
+            Route::post('/curriculum', [CurriculumController::class, 'store'])->name('curriculum.store');
+            Route::get('/curriculum/{area}', [CurriculumController::class, 'show'])->whereNumber('area')->name('curriculum.show');
+            Route::post('/curriculum/{area}/items', [CurriculumController::class, 'storeItem'])->whereNumber('area')->name('curriculum.items.store');
+            Route::put('/curriculum/{area}/items', [CurriculumController::class, 'updateItem'])->whereNumber('area')->name('curriculum.items.update');
         });
 
         Route::middleware('permission:schools.view-any')->group(function () {

@@ -244,3 +244,12 @@ Decisions Kelvoh has made along the way, newest sprint at the bottom. One line e
 - **The timetable step shows "coming soon"** until Sprint 1.3 builds it.
 - **Shown to whoever can add classes** (own-records teachers, claimed-school admins); confirmed teachers in a claimed school and the super admin never see it.
 - **Disappears by itself** once classes and learners exist (two quick "exists" queries). No dismiss button, so no new column or route.
+
+### Batch 3: learning areas, strands, sub-strands (structure only)
+- **No curriculum content in the code.** The tables start empty; Kelvoh loads the real list from his source with `php artisan teos:import-curriculum file.csv` (`--dry-run` to check first). Tests use made-up names only.
+- **CSV, not Excel** (no new package). Template: `docs/curriculum-template.csv` with columns `grade, learning_area, strand_number, strand, sub_strand_number, sub_strand`. One row per sub-strand; a strand without sub-strands leaves the last two empty. Excel's byte-order mark is accepted.
+- **All or nothing:** every line is checked first (grade 7–9, required names, numbers like 1.0 / 1.1, the same number always with the same name); any error lists the line numbers and nothing is saved.
+- **Re-running is safe:** learning areas match by grade + name (ignoring case), strands and sub-strands by number; a new name for the same number renames it. Nothing is ever deleted by an import.
+- **Numbers are text as KICD writes them** ("1.0", "1.1"); order follows the file.
+- **One national list,** kept by the super admin (new permission `curriculum.manage`): Curriculum on the console to browse by grade and correct single entries (add, rename, renumber). No delete yet. Per-school edits and delete are in `docs/IDEAS.md`.
+- **Lesson allocations are not stored** here; they come with Sprint 4.1.

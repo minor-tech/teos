@@ -16,6 +16,8 @@ enum Permission: string
 
     case CalendarManage = 'calendar.manage';
 
+    case CurriculumManage = 'curriculum.manage';
+
     case ClassesManageOwn = 'classes.manage-own';
     case ClassesManage = 'classes.manage';
 
@@ -46,6 +48,7 @@ enum Permission: string
             Role::SuperAdmin => [
                 self::AdminConsole,
                 self::CalendarManage,
+                self::CurriculumManage,
                 self::SchoolsViewAny,
                 self::SchoolsChangeStatus,
                 self::SchoolsChangePlan,

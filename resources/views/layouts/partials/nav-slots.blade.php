@@ -15,6 +15,7 @@
                 'count' => once(fn () => \App\Models\SchoolClaim::acrossSchools()->where('status', \App\Enums\ClaimStatus::Pending->value)->count()),
             ],
             ['route' => 'admin.calendar.index', 'active' => 'admin.calendar.*', 'icon' => 'calendar', 'label' => __('calendar.nav')],
+            ['route' => 'admin.curriculum.index', 'active' => 'admin.curriculum.*', 'icon' => 'curriculum', 'label' => __('curriculum.nav')],
         ]
         : ($user && once(fn () => $user->checkPermissionTo(\App\Enums\Permission::ClassesManageOwn->value) || $user->checkPermissionTo(\App\Enums\Permission::ClassesManage->value))
             ? [

@@ -35,6 +35,7 @@ Defined in `App\Enums\Permission`, created by `php artisan teos:sync-permissions
 |---|---|---|---|---|---|
 | `admin.console` | ✅ | | | | Route middleware on `/admin` |
 | `calendar.manage` | ✅ | | | | `AcademicYearPolicy::manage` via `SaveAcademicYear` |
+| `curriculum.manage` | ✅ | | | | `LearningAreaPolicy::manage` via `ManageCurriculum` (national list; bulk load is the `teos:import-curriculum` command) |
 | `classes.manage` | | ✅ own claimed school | | | `SchoolClassPolicy` via `SaveClass` / `DeleteClass` (all the school's classes) |
 | `classes.manage-own` | | | ✅ own classes (teacher mode, workspace, unconfirmed) | | `SchoolClassPolicy` via `SaveClass` / `DeleteClass` |
 | `learners.manage` | | ✅ own claimed school | | | `LearnerPolicy` via `SaveLearner` / `DeleteLearner` (all the school's learners) |
@@ -82,6 +83,11 @@ Added to the `web` middleware group, so every route gets them automatically:
 | GET | `/admin/calendar/create` | `admin.calendar.create` | Permission: `calendar.manage` | `web`, `auth`, `permission:calendar.manage` | Add-a-year form |
 | PUT | `/admin/calendar/{year}` | `admin.calendar.update` | Permission: `calendar.manage` | `web`, `auth`, `permission:calendar.manage` | Save a year's terms |
 | GET | `/admin/calendar/{year}/edit` | `admin.calendar.edit` | Permission: `calendar.manage` | `web`, `auth`, `permission:calendar.manage` | Edit a year's terms |
+| GET | `/admin/curriculum` | `admin.curriculum.index` | Permission: `curriculum.manage` | `web`, `auth`, `permission:curriculum.manage` | Learning areas of one grade |
+| POST | `/admin/curriculum` | `admin.curriculum.store` | Permission: `curriculum.manage` | `web`, `auth`, `permission:curriculum.manage` | Add a learning area |
+| GET | `/admin/curriculum/{area}` | `admin.curriculum.show` | Permission: `curriculum.manage` | `web`, `auth`, `permission:curriculum.manage` | A learning area's strands and sub-strands; `?edit=` opens the correction form |
+| POST | `/admin/curriculum/{area}/items` | `admin.curriculum.items.store` | Permission: `curriculum.manage` | `web`, `auth`, `permission:curriculum.manage` | Add a strand, or a sub-strand (with `strand_id`) |
+| PUT | `/admin/curriculum/{area}/items` | `admin.curriculum.items.update` | Permission: `curriculum.manage` | `web`, `auth`, `permission:curriculum.manage` | Rename or renumber the learning area, a strand or a sub-strand (`item` = `area`, `strand-ID`, `sub-ID`) |
 | GET | `/admin/claims` | `admin.claims.index` | Permission: `schools.approve-claims` | `web`, `auth`, `permission:schools.approve-claims` | Claims list: pending oldest first; filter by status |
 | GET | `/admin/claims/{claim}` | `admin.claims.show` | Permission: `schools.approve-claims` | `web`, `auth`, `permission:schools.approve-claims` | Claim detail with tap-to-call phone |
 | POST | `/admin/claims/{claim}/approve` | `admin.claims.approve` | Permission: `schools.approve-claims` | `web`, `auth`, `permission:schools.approve-claims` | Claimant becomes school admin, school becomes claimed, other pending claims turned down |

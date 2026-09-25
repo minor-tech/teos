@@ -1,0 +1,53 @@
+<?php
+
+// lang/en/curriculum.php
+
+return [
+    'nav' => 'Curriculum',
+    'title' => 'Curriculum',
+    'intro' => 'The Junior School learning areas, strands and sub-strands every school uses. Load them with the import command; correct single entries here.',
+    'grade_tab' => 'Grade :number',
+    'strands' => '{0} No strands|{1} 1 strand|[2,*] :count strands',
+    'empty' => 'No learning areas for this grade yet',
+    'empty_help' => 'Load them from the curriculum file with: php artisan teos:import-curriculum file.csv',
+    'add_area' => 'Add a learning area',
+    'area_name' => 'Learning area name',
+    'add' => 'Add',
+    'back' => 'All learning areas',
+    'rename' => 'Rename',
+    'edit' => 'Edit',
+    'editing' => 'Correct this entry',
+    'number' => 'Number',
+    'number_help' => 'As in the curriculum design, for example 1.0 for a strand, 1.1 for a sub-strand.',
+    'name' => 'Name',
+    'save' => 'Save',
+    'cancel' => 'Cancel',
+    'no_strands' => 'No strands yet.',
+    'add_strand' => 'Add a strand',
+    'add_sub_strand' => 'Add a sub-strand',
+    'strand' => 'Strand',
+    'choose' => 'Choose…',
+
+    'saved' => 'Saved.',
+    'area_taken' => 'This grade already has a learning area with this name.',
+    'number_taken' => 'This number is already used here.',
+    'strand_invalid' => 'Choose a strand of this learning area.',
+    'item_invalid' => 'That entry was not found. Reload the page and try again.',
+
+    'import' => [
+        'no_file' => 'File not found: :path',
+        'bad_header' => 'The first row must be exactly: :columns',
+        'empty' => 'The file has no rows.',
+        'line' => 'Line :line: :problem',
+        'bad_grade' => 'grade must be 7, 8 or 9.',
+        'missing' => 'learning_area and strand are required.',
+        'too_long' => ':column is longer than :max characters.',
+        'bad_number' => ':column must be a number like 1.0 or 1.1.',
+        'sub_strand_pair' => 'fill both sub_strand_number and sub_strand, or neither.',
+        'strand_conflict' => 'strand :number has a different name on an earlier line.',
+        'sub_strand_conflict' => 'sub-strand :number has a different name on an earlier line.',
+        'failed' => 'Nothing was saved. Fix these lines and run the command again:',
+        'dry_run' => 'Dry run: nothing was saved.',
+        'done' => 'Curriculum saved.',
+    ],
+];
