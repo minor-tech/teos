@@ -16,16 +16,16 @@ class SchoolPolicy
 {
     public function viewAny(User $actor): bool
     {
-        return $actor->hasPermissionTo(Permission::SchoolsViewAny->value);
+        return $actor->checkPermissionTo(Permission::SchoolsViewAny->value);
     }
 
     public function changeStatus(User $actor, School $school): bool
     {
-        return $actor->hasPermissionTo(Permission::SchoolsChangeStatus->value);
+        return $actor->checkPermissionTo(Permission::SchoolsChangeStatus->value);
     }
 
     public function changePlan(User $actor, School $school): bool
     {
-        return $actor->hasPermissionTo(Permission::SchoolsChangePlan->value);
+        return $actor->checkPermissionTo(Permission::SchoolsChangePlan->value);
     }
 }

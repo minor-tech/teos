@@ -87,3 +87,55 @@ Decisions Kelvoh has made along the way, newest sprint at the bottom. One line e
 - **Our every-request checks run before Laravel resolves route records** (`prependToPriorityList` before `SubstituteBindings` in `bootstrap/app.php`). Without this, school pages would look up records before the current school is known and always answer 404.
 - **A test checks every model in `app/Models`:** none may make `school_id`, `status`, `plan`, `is_active`, `must_change_password`, `roles` or `permissions` mass-assignable.
 - **`tests/Feature/Security/README.md` maps each security rule to the test that proves it.**
+
+## Sprint 0.3 — Teacher-first accounts (2026-09-25)
+
+### Batch 1: signup and phone verification
+- **SMS provider not chosen yet.** One `SmsSender` interface; the `log` driver writes SMS to the log (never for production). The real provider plugs in later.
+- **SMS limits:** 3 codes per phone per hour, 5 per day; 10 signup attempts per IP per hour; 500 SMS per day across TEOS (`TEOS_SMS_DAILY_CAP`). A backstop of 30 requests per minute per IP on the signup form routes shows the 429 page.
+- **Signup is a pending signup until the school is chosen** (Batch 2); it lives server-side for 60 minutes, its id only in the session. Expired ones are deleted daily (`teos:prune-pending-signups`).
+- **Code:** 6 digits, valid 10 minutes, stored hashed, 5 wrong tries cancel it, a new code after 60 seconds.
+- **A phone that already has an account is revealed only after its code is verified,** then the person is sent to sign in.
+- **TSC number:** optional, digits only, up to 10, stored as text, not unique (until Kelvoh confirms the real format).
+- **One password field with a Show button** (no retyping). Same rules as elsewhere.
+- **No email at signup.**
+- **Forgot password by SMS:** still in `docs/IDEAS.md`; ask again at the end of Sprint 0.3.
+- **Terms and privacy:** a placeholder draft for Kelvoh's review in Batch 4.
+
+### Batch 2: find or create your school
+- **Privacy (applies from Sprint 0.5):** in a teacher-mode school each teacher's own records (classes, learners, marks) are private to that teacher; the school link only groups colleagues. In a claimed school a school admin approves who joins, and only approved members see shared school data (approval screens in 0.4). School-owned records will carry an owner as well as a school.
+- **Search:** county first, then at least 2 letters of the name; up to 20 results; suspended schools hidden; only for a verified signup in the session; 60 searches per minute per IP. Works without JavaScript too.
+- **Duplicates:** names are compared in the same county after simplifying (lowercase, no punctuation, ignoring `school, junior, secondary, primary, comprehensive, jss, js, mixed, day, boarding, the` — editable in `config/teos.php`). Same simplified name: blocked, with "join it instead". Close name (contains, or 1–2 letters different): "Did you mean…?", can still add after confirming. A KNEC code already in use: blocked.
+- **New school fields:** name, county, sub-county (optional), type (public/private, required), KNEC code (optional, stored uppercase). New schools start in teacher mode with no plan; `created_by` records who added it.
+- **Finishing signup:** creates the user with the `teacher` role, TSC number and phone-verified time, deletes the pending signup, signs the teacher in with "Keep me signed in", and lands on home with a welcome message.
+
+### Batch 3: join flow and colleagues
+- **A confirm screen before joining** a school (school, place, colleague count), so a mis-tap doesn't put a teacher in the wrong school. "Did you mean…?" suggestions lead to the same screen.
+- **Colleague count** (active users in the school, not counting yourself) shows in search results, on the confirm screen and on the teacher's home. Only a number, never names. None on the super admin's home.
+- **Claimed schools can't be joined yet** ("managed by a school admin, ask them to add you"); the request-and-approve flow comes in Sprint 0.4.
+- **Changing school after signup** is not self-service; logged in `docs/IDEAS.md` for Sprint 0.4.
+
+### Batch 4: terms and privacy
+- **Placeholder drafts** in `resources/legal/en/` (`terms-v1-draft.md`, `privacy-v1-draft.md`), marked "DRAFT: not yet reviewed by a lawyer" on every page. Facts TEOS can't know are left as `[TO CONFIRM]` for Kelvoh (company name, address, contacts, providers, retention, ODPC registration).
+- **One consent checkbox** at signup step 1 (before any SMS is sent), never ticked by default, linking to both documents and saying learner data is held on the school's behalf. Two acceptance rows are stored (one per document, with version, time and IP).
+- **Versions** live in `config/teos.php` (`v1-draft`). Changing one makes every signed-in user except the super admin accept again before continuing; signing out and reading the documents stay possible. Everyone who accepts the draft will be asked again when the final text arrives (Sprint 3.0).
+- **The super admin is never asked.**
+- **Documents are Markdown per language**, rendered with Laravel's built-in Markdown (raw HTML escaped); public at `/terms` and `/privacy`.
+
+### Batch 5: school claims
+- **A teacher can ask to manage their own school** while it's in teacher mode. The form asks for their position (principal, deputy principal, other staff) and an optional note; the super admin checks the request (e.g. by phone) and approves or rejects it in Sprint 0.4. Nothing changes at the school until then.
+- **One pending request per teacher;** several teachers may ask for the same school; a teacher can cancel their own pending request.
+- **A claim is visible only to the teacher who made it and the super admin;** anyone else gets 404.
+- **New permission `schools.request-claim`** for the teacher role. Run `php artisan teos:sync-permissions` after deploying.
+- **No alert to the super admin yet;** the 0.4 console will show pending claims.
+- **Policies use Spatie's `checkPermissionTo()`,** which answers "no" when a permission hasn't been created yet, instead of `hasPermissionTo()`, which crashes the page.
+- **Forgot password by SMS becomes Sprint 0.3 Batch 6.**
+
+### Batch 6: forgot password
+- **Forgot password by SMS code:** phone → code → new password → signed in on home; every other device is signed out and a forced password change is cleared.
+- **Same answer for every number** ("If this number has a TEOS account, we've sent a code") and the same screens; for a number without a usable account no SMS is sent and every code is "not right".
+- **No SMS reset for super admins** (SIM-swap risk), deactivated users, suspended schools or accounts not set up. A super admin reset command is in `docs/IDEAS.md`.
+- **Limits:** the same code rules as signup (10 minutes, 5 tries, 60 seconds between codes); SMS limits per phone and the daily cap are shared with signup; 10 resets per IP per hour; a reset must be finished within 30 minutes; expired resets deleted daily.
+- **After a reset the teacher is signed in without "Keep me signed in"** (the reset may be done on a borrowed phone).
+- **One shared code service (`App\Services\Sms\OneTimeCode`)** for signup and reset; shared messages in `lang/en/otp.php`.
+- **Fix:** the audit log now marks a sign-in as "remembered" only when the "Keep me signed in" cookie did it (it used to mark signup sign-ins too).

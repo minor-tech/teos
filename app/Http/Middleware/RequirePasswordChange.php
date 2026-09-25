@@ -16,7 +16,7 @@ use Symfony\Component\HttpFoundation\Response;
 class RequirePasswordChange
 {
     /** @var list<string> */
-    private const ALLOWED_ROUTES = ['password.change', 'password.change.update', 'logout'];
+    private const ALLOWED_ROUTES = ['password.change', 'password.change.update', 'logout', 'legal.terms', 'legal.privacy'];
 
     public function handle(Request $request, Closure $next): Response
     {

@@ -7,6 +7,7 @@
     'help' => null,
     'error' => null,
     'id' => null,
+    'revealable' => false,
 ])
 
 @php
@@ -17,6 +18,7 @@
 
 <div class="mb-3">
     <label for="{{ $id }}" class="form-label">{{ $label }}</label>
+    @if ($revealable)<div class="input-group">@endif
     <input
         type="{{ $type }}"
         name="{{ $name }}"
@@ -25,6 +27,19 @@
         @if ($help) aria-describedby="{{ $id }}-help" @endif
         {{ $attributes->class(['form-control', 'is-invalid' => $message]) }}
     >
+    @if ($revealable)
+        {{-- A password field with a Show/Hide button instead of typing it twice. --}}
+        <button
+            type="button"
+            class="btn btn-outline-secondary"
+            data-teos-reveal="{{ $id }}"
+            data-label-show="{{ __('ui.show') }}"
+            data-label-hide="{{ __('ui.hide') }}"
+            aria-controls="{{ $id }}"
+            aria-pressed="false"
+        >{{ __('ui.show') }}</button>
+        </div>
+    @endif
     <x-field-error :for="$key" :message="$message" />
     @if ($help)
         <div id="{{ $id }}-help" class="form-text">{{ $help }}</div>

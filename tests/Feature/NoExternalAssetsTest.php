@@ -4,8 +4,10 @@
 
 namespace Tests\Feature;
 
+use App\Enums\Role;
+use App\Http\Controllers\SignupController;
 use App\Http\Controllers\UiKitController;
-use App\Models\User;
+use App\Models\PendingSignup;
 use Illuminate\Routing\Route as RoutingRoute;
 use Illuminate\Support\Facades\Route;
 use PHPUnit\Framework\AssertionFailedError;
@@ -29,7 +31,19 @@ class NoExternalAssetsTest extends TestCase
 
         $this->assertNotEmpty($uris);
 
-        $user = User::factory()->create();
+        // A teacher, so pages that need a permission (e.g. /school/claim) load too.
+        $user = $this->userWithRole(Role::Teacher);
+
+        // Pages that need a signup in progress (e.g. /signup/school) get a verified one.
+        $signup = new PendingSignup;
+        $signup->forceFill([
+            'name' => 'Test',
+            'phone' => '+254700000001',
+            'password' => 'secret-pass-1',
+            'phone_verified_at' => now(),
+            'expires_at' => now()->addHour(),
+        ])->save();
+        $this->withSession([SignupController::SESSION_KEY => $signup->id]);
 
         foreach ($uris as $uri) {
             // Guest pages load as a guest; signed-in pages redirect guests, so try those signed in.
@@ -38,6 +52,13 @@ class NoExternalAssetsTest extends TestCase
 
             if ($response->isRedirect()) {
                 $response = $this->actingAs($user)->get($uri);
+            }
+
+            // Still redirecting (e.g. /signup/verify once the phone is verified): check where it leads.
+            if ($response->isRedirect()) {
+                $this->app['auth']->forgetGuards();
+                $response = $this->followingRedirects()->get($uri);
+                $this->followRedirects = false;
             }
 
             $this->assertTrue($response->isSuccessful(), "The page [{$uri}] did not load (status {$response->getStatusCode()}).");

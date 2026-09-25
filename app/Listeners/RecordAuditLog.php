@@ -15,6 +15,7 @@ use App\Support\Audit;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\Logout;
 use Illuminate\Events\Dispatcher;
+use Illuminate\Support\Facades\Auth;
 
 /**
  * Turns security events into audit rows. Registered in AppServiceProvider.
@@ -27,8 +28,8 @@ class RecordAuditLog
         /** @var User $user */
         $user = $event->user;
 
-        // Anything other than the sign-in form is an automatic "Keep me signed in" sign-in.
-        $remembered = ! request()->routeIs('login.store');
+        // True only when the "Keep me signed in" cookie signed the user in.
+        $remembered = Auth::guard($event->guard)->viaRemember();
 
         Audit::record('user.login', $user, $user, $remembered ? ['remembered' => true] : []);
     }

@@ -45,6 +45,70 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Terms and privacy notice
+    |--------------------------------------------------------------------------
+    |
+    | The text lives in resources/legal/{locale}/{document}-{version}.md.
+    | Changing a version makes every signed-in user (except the super admin)
+    | accept the new text before continuing.
+    |
+    */
+
+    'legal' => [
+        'terms_version' => 'v1-draft',
+        'privacy_version' => 'v1-draft',
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Schools
+    |--------------------------------------------------------------------------
+    |
+    | Words ignored when comparing school names for search and duplicate
+    | checks (App\Support\SchoolName). Edit freely; no code change needed.
+    |
+    */
+
+    'schools' => [
+        'ignored_name_words' => [
+            'school', 'junior', 'secondary', 'primary', 'comprehensive',
+            'jss', 'js', 'mixed', 'day', 'boarding', 'the',
+        ],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | SMS
+    |--------------------------------------------------------------------------
+    |
+    | "log" writes each SMS to the Laravel log instead of sending it (local
+    | development, until a provider is chosen). Never use "log" in production.
+    |
+    */
+
+    'sms' => [
+        'driver' => env('TEOS_SMS_DRIVER', 'log'),
+        'per_phone_per_hour' => 3,
+        'per_phone_per_day' => 5,
+        'daily_cap' => (int) env('TEOS_SMS_DAILY_CAP', 500),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Signup
+    |--------------------------------------------------------------------------
+    */
+
+    'signup' => [
+        'pending_minutes' => 60,
+        'code_minutes' => 10,
+        'max_code_attempts' => 5,
+        'resend_seconds' => 60,
+        'max_per_ip_per_hour' => 10,
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Scans
     |--------------------------------------------------------------------------
     |

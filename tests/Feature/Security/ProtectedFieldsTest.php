@@ -21,6 +21,7 @@ class ProtectedFieldsTest extends TestCase
     /** Fields a request must never be able to set. */
     private const PROTECTED_FIELDS = [
         'school_id',
+        'created_by',
         'status',
         'plan',
         'is_active',

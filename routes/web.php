@@ -5,8 +5,16 @@
 
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordChangeController;
+use App\Http\Controllers\Auth\PasswordResetController;
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\LegalController;
+use App\Http\Controllers\SchoolClaimController;
+use App\Http\Controllers\SignupController;
 use App\Http\Controllers\UiKitController;
 use Illuminate\Support\Facades\Route;
+
+Route::get('/terms', [LegalController::class, 'terms'])->name('legal.terms');
+Route::get('/privacy', [LegalController::class, 'privacy'])->name('legal.privacy');
 
 // Plain-text health check for hosting monitors; no HTML and no external assets.
 Route::get('/up', fn () => response('OK', 200, ['Content-Type' => 'text/plain']))->name('health');
@@ -14,11 +22,47 @@ Route::get('/up', fn () => response('OK', 200, ['Content-Type' => 'text/plain'])
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'create'])->name('login');
     Route::post('/login', [LoginController::class, 'store'])->name('login.store');
+
+    Route::get('/signup', [SignupController::class, 'create'])->name('signup');
+    Route::get('/signup/verify', [SignupController::class, 'showVerify'])->name('signup.verify');
+
+    Route::get('/password/forgot', [PasswordResetController::class, 'create'])->name('password.forgot');
+    Route::get('/password/forgot/verify', [PasswordResetController::class, 'showVerify'])->name('password.forgot.verify');
+    Route::get('/password/forgot/new', [PasswordResetController::class, 'showNew'])->name('password.forgot.new');
+
+    Route::middleware('throttle:signup')->group(function () {
+        Route::post('/password/forgot', [PasswordResetController::class, 'store'])->name('password.forgot.store');
+        Route::post('/password/forgot/verify', [PasswordResetController::class, 'verify'])->name('password.forgot.verify.check');
+        Route::post('/password/forgot/verify/resend', [PasswordResetController::class, 'resend'])->name('password.forgot.verify.resend');
+        Route::post('/password/forgot/new', [PasswordResetController::class, 'update'])->name('password.forgot.update');
+
+        Route::post('/signup', [SignupController::class, 'store'])->name('signup.store');
+        Route::post('/signup/verify', [SignupController::class, 'verify'])->name('signup.verify.check');
+        Route::post('/signup/verify/resend', [SignupController::class, 'resend'])->name('signup.verify.resend');
+        Route::post('/signup/school/join', [SignupController::class, 'join'])->name('signup.school.join');
+        Route::post('/signup/school/create', [SignupController::class, 'createSchool'])->name('signup.school.store');
+    });
+
+    Route::get('/signup/school', [SignupController::class, 'showSchool'])->name('signup.school');
+    Route::get('/signup/school/new', [SignupController::class, 'showCreateSchool'])->name('signup.school.create');
+    Route::get('/signup/school/{school}/join', [SignupController::class, 'confirmJoin'])->whereNumber('school')->name('signup.school.confirm');
+    Route::get('/signup/school/search', [SignupController::class, 'searchSchools'])
+        ->middleware('throttle:signup-search')
+        ->name('signup.school.search');
 });
 
 Route::middleware('auth')->group(function () {
-    Route::view('/', 'home')->name('home');
+    Route::get('/', HomeController::class)->name('home');
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
+
+    Route::get('/legal/accept', [LegalController::class, 'showAccept'])->name('legal.accept');
+    Route::post('/legal/accept', [LegalController::class, 'accept'])->name('legal.accept.store');
+
+    Route::middleware('permission:schools.request-claim')->group(function () {
+        Route::get('/school/claim', [SchoolClaimController::class, 'create'])->name('school.claim');
+        Route::post('/school/claim', [SchoolClaimController::class, 'store'])->name('school.claim.store');
+        Route::post('/school/claim/{claim}/cancel', [SchoolClaimController::class, 'cancel'])->whereNumber('claim')->name('school.claim.cancel');
+    });
 
     Route::get('/password/change', [PasswordChangeController::class, 'edit'])->name('password.change');
     Route::put('/password/change', [PasswordChangeController::class, 'update'])->name('password.change.update');

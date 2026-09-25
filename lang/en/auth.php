@@ -27,6 +27,23 @@ return [
 
     'logout' => 'Sign out',
 
+    'reset' => [
+        'link' => 'Forgot password?',
+        'title' => 'Forgot your password?',
+        'intro' => 'Enter your phone number. If it has a TEOS account, we will send you a code to choose a new password.',
+        'send_code' => 'Send code',
+        'back_to_login' => 'Back to sign in',
+        'code_sent_if_account' => "If this number has a TEOS account, we've sent a code.",
+        'code_intro' => 'If :phone has a TEOS account, we sent it a 6-digit code. It expires in :minutes minutes.',
+        'verified' => 'Code accepted. Choose a new password.',
+        'new_title' => 'Choose a new password',
+        'save' => 'Save and sign in',
+        'done' => 'Your password has been changed and you are signed in.',
+        'expired' => 'This reset has expired. Please start again.',
+        'too_many' => 'Too many resets from this network. Try again in :minutes minutes.',
+        'sms_message' => "Your TEOS password reset code is :code. It expires in :minutes minutes. If you didn't ask for this, ignore this message.",
+    ],
+
     'change_password' => [
         'title' => 'Change password',
         'current_password' => 'Current password',

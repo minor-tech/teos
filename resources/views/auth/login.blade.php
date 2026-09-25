@@ -26,9 +26,20 @@
             />
             <x-checkbox name="remember" :label="__('auth.login.remember')" :checked="true" />
 
+            <p class="mb-3"><a href="{{ route('password.forgot') }}">{{ __('auth.reset.link') }}</a></p>
+
             <div class="d-grid">
                 <x-button>{{ __('auth.login.submit') }}</x-button>
             </div>
         </x-safe-form>
+
+        <p class="mt-4 text-center">
+            <a href="{{ route('signup') }}">{{ __('signup.create_account') }}</a>
+        </p>
+
+        <p class="mt-3 text-center small">
+            <a href="{{ route('legal.terms') }}">{{ __('legal.terms_link') }}</a> ·
+            <a href="{{ route('legal.privacy') }}">{{ __('legal.privacy_link') }}</a>
+        </p>
     </div>
 @endsection

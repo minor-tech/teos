@@ -15,6 +15,7 @@ enum Permission: string
     case SchoolsViewAny = 'schools.view-any';
     case SchoolsChangeStatus = 'schools.change-status';
     case SchoolsChangePlan = 'schools.change-plan';
+    case SchoolsRequestClaim = 'schools.request-claim';
 
     case UsersView = 'users.view';
     case UsersActivate = 'users.activate';
@@ -39,7 +40,9 @@ enum Permission: string
                 self::UsersActivate,
                 self::UsersChangeRole,
             ],
-            Role::Teacher => [],
+            Role::Teacher => [
+                self::SchoolsRequestClaim,
+            ],
             Role::DeputyPrincipal => [],
         };
     }

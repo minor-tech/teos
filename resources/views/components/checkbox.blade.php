@@ -1,7 +1,7 @@
 {{-- resources/views/components/checkbox.blade.php --}}
 @props([
     'name',
-    'label',
+    'label' => null,
     'value' => '1',
     'checked' => false,
     'id' => null,
@@ -23,7 +23,7 @@
             @checked((string) old($key, $checked ? $value : null) === (string) $value)
             {{ $attributes->class(['form-check-input', 'is-invalid' => $message]) }}
         >
-        <label for="{{ $id }}" class="form-check-label">{{ $label }}</label>
+        <label for="{{ $id }}" class="form-check-label">@if ($slot->isNotEmpty()){{ $slot }}@else{{ $label }}@endif</label>
     </div>
     <x-field-error :for="$key" :message="$message" class="d-block" />
 </div>

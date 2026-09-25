@@ -19,3 +19,7 @@ Sprint 0.2 "Done when": all security tests pass and the route coverage test is i
 | Roles and permissions come from code; deputy-principal has none | `Roles/SyncPermissionsTest` |
 | Audit log: sign-ins, failures, password, roles, activation, school changes; rows can't change | `Audit/LoginAuditTest`, `Audit/AdminActionAuditTest`, `Audit/AuditLogImmutableTest` |
 | No page loads anything from an external host | `NoExternalAssetsTest` |
+| School claims: own teacher-mode school only, one pending per teacher, someone else's claim answers 404 | `Schools/SchoolClaimTest` |
+| Terms and privacy accepted at signup and again after a version change (not the super admin) | `Legal/LegalAcceptanceTest` |
+| Signup: codes, limits, existing phones revealed only after verification | `Signup/*` |
+| Forgot password: same answer for every number, no SMS to super admins or unusable accounts, other devices signed out | `Auth/PasswordResetTest` |

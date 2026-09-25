@@ -7,6 +7,8 @@ return [
     'skip_to_content' => 'Skip to main content',
     'close' => 'Close',
     'loading' => 'Loading…',
+    'show' => 'Show',
+    'hide' => 'Hide',
 
     'nav' => [
         'main' => 'Main navigation',

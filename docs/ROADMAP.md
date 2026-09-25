@@ -43,7 +43,7 @@ Status: ⬜ not started · 🟡 in progress · ✅ done (with date)
 
 ---
 
-### ⬜ Sprint 0.3 — Teacher-first accounts
+### ✅ Sprint 0.3 — Teacher-first accounts (done 2026-09-25)
 **Goal:** a teacher can start using TEOS alone in under two minutes.
 
 **Batches**
