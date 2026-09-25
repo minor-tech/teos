@@ -37,6 +37,7 @@ Defined in `App\Enums\Permission`, created by `php artisan teos:sync-permissions
 | `schools.view-any` | ✅ | | | | `SchoolPolicy::viewAny` |
 | `schools.change-status` | ✅ | | | | `SchoolPolicy::changeStatus` via `ChangeSchoolStatus` |
 | `schools.change-plan` | ✅ | | | | `SchoolPolicy::changePlan` via `ChangeSchoolPlan` |
+| `schools.approve-claims` | ✅ | | | | `SchoolClaimPolicy::approve` / `reject` via `ApproveSchoolClaim` / `RejectSchoolClaim` |
 | `schools.request-claim` | | | ✅ own teacher-mode school | | `SchoolClaimPolicy::create` / `cancel` via `RequestSchoolClaim` / `CancelSchoolClaim` |
 | `users.view` | ✅ all | ✅ own school | | | `UserPolicy::view` |
 | `users.activate` | ✅ | ✅ own school, teachers and deputies | | | `UserPolicy::setActive` via `SetUserActive` |
@@ -67,6 +68,10 @@ Added to the `web` middleware group, so every route gets them automatically:
 |---|---|---|---|---|---|
 | GET | `/` | `home` | Signed in | `web`, `auth` | Placeholder home |
 | GET | `/admin` | `admin.home` | Permission: `admin.console` | `web`, `auth`, `permission:admin.console` | Console home; the super admin's `/` redirects here |
+| GET | `/admin/claims` | `admin.claims.index` | Permission: `schools.approve-claims` | `web`, `auth`, `permission:schools.approve-claims` | Claims list: pending oldest first; filter by status |
+| GET | `/admin/claims/{claim}` | `admin.claims.show` | Permission: `schools.approve-claims` | `web`, `auth`, `permission:schools.approve-claims` | Claim detail with tap-to-call phone |
+| POST | `/admin/claims/{claim}/approve` | `admin.claims.approve` | Permission: `schools.approve-claims` | `web`, `auth`, `permission:schools.approve-claims` | Claimant becomes school admin, school becomes claimed, other pending claims turned down |
+| POST | `/admin/claims/{claim}/reject` | `admin.claims.reject` | Permission: `schools.approve-claims` | `web`, `auth`, `permission:schools.approve-claims` | Turn down with a reason the teacher sees |
 | GET | `/admin/schools` | `admin.schools.index` | Permission: `schools.view-any` | `web`, `auth`, `permission:schools.view-any` | Schools list: search, county and status filters, 25 per page |
 | GET | `/admin/schools/{school}` | `admin.schools.show` | Permission: `schools.view-any` | `web`, `auth`, `permission:schools.view-any` | School detail: facts, setup, teachers, claims, status and plan |
 | POST | `/admin/schools/{school}/plan` | `admin.schools.plan` | Permission: `schools.change-plan` | `web`, `auth`, `permission:schools.change-plan` | Change plan (none/school) via `ChangeSchoolPlan` |

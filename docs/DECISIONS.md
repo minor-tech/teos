@@ -151,3 +151,11 @@ Decisions Kelvoh has made along the way, newest sprint at the bottom. One line e
 - **Status is only suspended/unsuspended by hand.** Suspending needs a reason (in the audit log) and signs the school's users out. Unsuspending goes back to claimed if the school has a school admin, otherwise teacher mode. "Claimed" is set only by approving a claim.
 - **Pagination uses Bootstrap 5 styles** (Laravel's default is Tailwind).
 - **`teos:demo-data` (local only):** 8 "[Demo] …" schools (one suspended, one near-duplicate pair), 27 teachers on phones +2547009xxxxx, 3 pending claims; one password for all demo teachers, asked for and never printed. `--remove` deletes only users who are in demo schools *and* in the demo phone range, so a real teacher with a similar number is safe.
+
+### Batch 2: approving and turning down claims
+- **Approving a claim** (one transaction): the claimant gets the school-admin role and keeps the teacher role; the school becomes claimed; other pending claims for the school are turned down automatically ("Another claim for this school was approved"). Only for a pending claim on a teacher-mode school. This is the only way a school becomes claimed.
+- **Turning down needs a reason,** which the teacher sees. They can ask again.
+- **The teacher sees the outcome on home for 7 days** (in-app only; no SMS until reminders/SMS are set up).
+- **Claims in the console:** a Claims nav item with a waiting count; pending claims oldest first; a claim screen with a tap-to-call link so the super admin can check by phone.
+- **New permission `schools.approve-claims`** for the super admin. Run `teos:sync-permissions`.
+- **Roadmap change:** join requests for claimed schools (teacher asks, school admin approves) inserted as Sprint 0.4 Batch 3; merge, support mode and platform numbers move to Batches 4–6.

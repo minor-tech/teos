@@ -3,6 +3,7 @@
 // routes/web.php
 // Every route needs a row in docs/PERMISSIONS.md.
 
+use App\Http\Controllers\Admin\ClaimController;
 use App\Http\Controllers\Admin\ConsoleController;
 use App\Http\Controllers\Admin\SchoolController;
 use App\Http\Controllers\Admin\SchoolStatusController;
@@ -80,6 +81,13 @@ Route::middleware('auth')->group(function () {
             Route::get('/schools/{school}/suspend', [SchoolStatusController::class, 'confirmSuspend'])->whereNumber('school')->name('schools.suspend.confirm');
             Route::post('/schools/{school}/suspend', [SchoolStatusController::class, 'suspend'])->whereNumber('school')->name('schools.suspend');
             Route::post('/schools/{school}/unsuspend', [SchoolStatusController::class, 'unsuspend'])->whereNumber('school')->name('schools.unsuspend');
+        });
+
+        Route::middleware('permission:schools.approve-claims')->group(function () {
+            Route::get('/claims', [ClaimController::class, 'index'])->name('claims.index');
+            Route::get('/claims/{claim}', [ClaimController::class, 'show'])->whereNumber('claim')->name('claims.show');
+            Route::post('/claims/{claim}/approve', [ClaimController::class, 'approve'])->whereNumber('claim')->name('claims.approve');
+            Route::post('/claims/{claim}/reject', [ClaimController::class, 'reject'])->whereNumber('claim')->name('claims.reject');
         });
 
         Route::post('/schools/{school}/plan', [SchoolStatusController::class, 'plan'])

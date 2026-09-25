@@ -10,6 +10,14 @@
     @if ($school)
         <p>{{ trans_choice('home.colleagues', $colleagues, ['count' => $colleagues, 'school' => $school->name]) }}</p>
     @endif
+    @if ($decidedClaim)
+        <x-alert :type="$decidedClaim->status === \App\Enums\ClaimStatus::Approved ? 'success' : 'warning'">
+            {{ $decidedClaim->status === \App\Enums\ClaimStatus::Approved
+                ? __('schools.claim.approved_card', ['school' => $decidedClaim->school->name])
+                : __('schools.claim.rejected_card', ['school' => $decidedClaim->school->name, 'reason' => $decidedClaim->decision_reason]) }}
+        </x-alert>
+    @endif
+
     @if ($pendingClaim)
         <div class="card mb-3">
             <div class="card-body">

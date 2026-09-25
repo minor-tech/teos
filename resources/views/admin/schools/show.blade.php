@@ -52,7 +52,7 @@
     <section class="teos-section">
         <h2 class="teos-section-title">{{ __('admin.schools.claims_title') }}</h2>
         @forelse ($claims as $claim)
-            <div class="teos-list-row">
+            <a href="{{ route('admin.claims.show', $claim->id) }}" class="teos-list-row">
                 <span>{{ __('admin.schools.claim_line', [
                     'name' => $claim->user->name,
                     'position' => $claim->position->label(),
@@ -62,7 +62,7 @@
                 @if ($claim->note)
                     <span class="text-muted small">{{ $claim->note }}</span>
                 @endif
-            </div>
+            </a>
         @empty
             <p class="text-muted">{{ __('admin.schools.no_claims') }}</p>
         @endforelse

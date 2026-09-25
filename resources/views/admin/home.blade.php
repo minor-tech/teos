@@ -9,14 +9,9 @@
     <section class="teos-section">
         <h2 class="teos-section-title">{{ __('admin.home.attention') }}</h2>
 
-        <div class="card mb-3">
-            <div class="card-body">
-                <p class="fw-semibold mb-1">{{ trans_choice('admin.home.pending_claims', $pendingClaims, ['count' => $pendingClaims]) }}</p>
-                @if ($pendingClaims > 0)
-                    <p class="text-muted small mb-0">{{ __('admin.home.claims_coming') }}</p>
-                @endif
-            </div>
-        </div>
+        <a href="{{ route('admin.claims.index') }}" class="teos-list-row">
+            <span class="fw-semibold">{{ trans_choice('admin.home.pending_claims', $pendingClaims, ['count' => $pendingClaims]) }}</span>
+        </a>
 
         <h3 class="h6 fw-bold">{{ __('admin.home.new_schools_title') }}</h3>
         @forelse ($newSchools as $school)

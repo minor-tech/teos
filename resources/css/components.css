@@ -661,3 +661,23 @@ a.teos-list-row:focus-visible {
     background: rgb(var(--teos-surface-rgb));
     border-radius: var(--teos-radius);
 }
+
+/* Count on a navigation icon (e.g. claims waiting) */
+.teos-nav-icon {
+    position: relative;
+    display: inline-flex;
+}
+
+.teos-nav-count {
+    position: absolute;
+    top: -0.35rem;
+    right: -0.6rem;
+    min-width: 1.1rem;
+    padding: 0 0.3rem;
+    font-size: 0.6875rem;
+    line-height: 1.1rem;
+    text-align: center;
+    color: rgb(31, 41, 51);
+    background: rgb(var(--teos-accent-rgb));
+    border-radius: 999px;
+}

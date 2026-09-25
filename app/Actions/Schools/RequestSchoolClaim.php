@@ -55,6 +55,20 @@ class RequestSchoolClaim
     }
 
     /**
+     * The teacher's claim decided in the last 7 days, shown once on their home.
+     */
+    public static function recentDecisionFor(User $teacher): ?SchoolClaim
+    {
+        return SchoolClaim::acrossSchools()
+            ->with('school:id,name')
+            ->where('user_id', $teacher->id)
+            ->whereIn('status', [ClaimStatus::Approved->value, ClaimStatus::Rejected->value])
+            ->where('decided_at', '>=', now()->subDays(7))
+            ->latest('decided_at')
+            ->first();
+    }
+
+    /**
      * The teacher's pending claim, if any (in any school, so the one-pending rule can't be dodged).
      */
     public static function pendingFor(User $teacher): ?SchoolClaim

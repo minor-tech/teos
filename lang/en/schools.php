@@ -36,6 +36,8 @@ return [
         'invite_card' => 'Do you run this school? Ask to manage it on TEOS.',
         'invite_action' => 'Ask to manage this school',
         'pending_card' => 'Your request to manage :school is waiting for approval.',
+        'approved_card' => "You're now the school admin of :school.",
+        'rejected_card' => 'Your request to manage :school was not approved: :reason',
 
         'position' => [
             'principal' => 'Principal',

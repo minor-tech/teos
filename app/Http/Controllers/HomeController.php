@@ -30,6 +30,7 @@ class HomeController extends Controller
             'school' => $school,
             'colleagues' => $school ? $countColleagues->handle($school, except: $user) : 0,
             'pendingClaim' => RequestSchoolClaim::pendingFor($user),
+            'decidedClaim' => RequestSchoolClaim::recentDecisionFor($user),
             'canClaim' => $school !== null && Gate::forUser($user)->allows('create', [SchoolClaim::class, $school]),
         ]);
     }

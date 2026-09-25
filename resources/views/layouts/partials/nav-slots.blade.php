@@ -5,6 +5,14 @@
         ? [
             ['route' => 'admin.home', 'active' => 'admin.home', 'icon' => 'home', 'label' => __('admin.nav.home')],
             ['route' => 'admin.schools.index', 'active' => 'admin.schools.*', 'icon' => 'school', 'label' => __('admin.nav.schools')],
+            [
+                'route' => 'admin.claims.index',
+                'active' => 'admin.claims.*',
+                'icon' => 'claims',
+                'label' => __('admin.nav.claims'),
+                // once(): the nav is drawn twice (top bar and bottom bar) but counts once per request.
+                'count' => once(fn () => \App\Models\SchoolClaim::acrossSchools()->where('status', \App\Enums\ClaimStatus::Pending->value)->count()),
+            ],
         ]
         : [];
 @endphp
@@ -17,7 +25,12 @@
                 @class(['teos-nav-link', 'is-active' => request()->routeIs($item['active'])])
                 @if (request()->routeIs($item['active'])) aria-current="page" @endif
             >
-                <x-icon :name="$item['icon']" />
+                <span class="teos-nav-icon">
+                    <x-icon :name="$item['icon']" />
+                    @if (($item['count'] ?? 0) > 0)
+                        <span class="teos-nav-count" aria-label="{{ trans_choice('admin.nav.waiting', $item['count'], ['count' => $item['count']]) }}">{{ $item['count'] }}</span>
+                    @endif
+                </span>
                 <span>{{ $item['label'] }}</span>
             </a>
         </li>

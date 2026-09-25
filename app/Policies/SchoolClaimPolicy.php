@@ -32,6 +32,30 @@ class SchoolClaimPolicy
             : Response::deny(__('schools.claim.not_available'));
     }
 
+    public function approve(User $user, SchoolClaim $claim): Response
+    {
+        if (! $user->checkPermissionTo(Permission::SchoolsApproveClaims->value)) {
+            return Response::deny();
+        }
+
+        if (! $claim->isPending()) {
+            return Response::deny(__('schools.claim.not_pending'));
+        }
+
+        return $claim->school->status === SchoolStatus::TeacherMode
+            ? Response::allow()
+            : Response::deny(__('admin.claims.school_not_available'));
+    }
+
+    public function reject(User $user, SchoolClaim $claim): Response
+    {
+        if (! $user->checkPermissionTo(Permission::SchoolsApproveClaims->value)) {
+            return Response::deny();
+        }
+
+        return $claim->isPending() ? Response::allow() : Response::deny(__('schools.claim.not_pending'));
+    }
+
     public function cancel(User $user, SchoolClaim $claim): Response
     {
         if ($claim->user_id !== $user->id) {
