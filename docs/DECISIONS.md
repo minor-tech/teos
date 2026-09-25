@@ -473,3 +473,8 @@ Decisions made along the way, newest at the bottom: Kelvoh's own, and (from Phas
 - **Learner page:** attendance for the year (rate = present + late over marked days, as on the attendance summary), then per learning area the strand levels and every mark in date order with % and level, flagged "Falling" when it applies. Opened from "Who needs help", the results page and the SBA missing list.
 - **Who sees a learner's progress:** the learner's owner, a claimed school's admin, or whoever owns, is class teacher of, or teaches the learner's current class (as for registers). Another school's learner answers 404.
 - **Print:** the same record on A4 from the browser ("Save as PDF" gives a file). No server-side PDF (no new package).
+
+### Phase 2 — demo data (Claude)
+- **`teos:demo-data` now covers every Phase 2 screen:** in each teacher's first class (DEMO learners only), three CATs with some learners falling and one absent, an SBA with scores missing and an SBA rubric project over the DEMO sub-strands (the tracker, results, "Who needs help" and learner pages), and in a second learning area two complete SBAs marked uploaded to KNEC. A mark sheet scan ready to check (one doubtful mark, one row matching nobody) and a saved one with accuracy counts. Mwangaza has its own DEMO marks-to-level mapping with positions shown.
+- **Two DEMO SBA deadlines** ("DEMO — …", 10 and 40 days ahead) are added once for every school; they are removed with `--remove`.
+- **`--remove` also deletes results a developer entered for DEMO learners**, as it already did for their attendance marks, so no demo learner is left behind.
