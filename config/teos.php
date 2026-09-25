@@ -11,6 +11,7 @@ use App\Models\TimetableSlot;
 use App\Services\Reminders\Sources\AttendanceSource;
 use App\Services\Reminders\Sources\MorningSummarySource;
 use App\Services\Reminders\Sources\NextLessonSource;
+use App\Services\Reminders\Sources\SbaDeadlineSource;
 use App\Services\Reminders\Sources\ScansWaitingSource;
 use App\Services\Reminders\Sources\TaskDueSource;
 
@@ -200,6 +201,7 @@ return [
             'attendance_time' => '10:00',
             'scans_waiting' => true,
             'task_due' => true,
+            'sba_deadline' => true,
             'morning_summary' => true,
             'morning_summary_time' => '06:30',
             'quiet_start' => '18:00',
@@ -217,6 +219,7 @@ return [
             MorningSummarySource::class,
             TaskDueSource::class,
             AttendanceSource::class,
+            SbaDeadlineSource::class,
         ],
     ],
 

@@ -13,7 +13,10 @@
                 <div class="d-grid"><x-button :href="route('assignments.create')">{{ __('timetable.choose_teaching') }}</x-button></div>
             </x-empty-state>
         @else
-            <div class="d-grid mb-3"><x-button :href="route('assessments.create', array_filter(['subject' => $subject]))">{{ __('assessments.new') }}</x-button></div>
+            <div class="d-grid gap-2 mb-3">
+                <x-button :href="route('assessments.create', array_filter(['subject' => $subject]))">{{ __('assessments.new') }}</x-button>
+                <x-button variant="outline-secondary" :href="route('sba.index')">{{ __('sba.link') }}</x-button>
+            </div>
 
             <form method="GET" action="{{ route('assessments.index') }}" class="mb-3">
                 <x-select name="subject" :label="__('assessments.subject')" :placeholder="__('assessments.all_subjects')" :options="$subjects" :selected="$subject" data-teos-submit-on-change />

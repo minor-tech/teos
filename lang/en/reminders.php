@@ -17,6 +17,7 @@ return [
         'attendance' => 'Register not marked',
         'scans_waiting' => 'Scans ready to check',
         'task_due' => 'Planner tasks due',
+        'sba_deadline' => 'SBA deadlines',
         'morning_summary' => 'Morning summary email',
     ],
     'help' => [
@@ -24,6 +25,7 @@ return [
         'attendance' => "A reminder in TEOS when a class register isn't marked by the time you choose.",
         'scans_waiting' => 'A reminder in TEOS when a scan has been read and is waiting for you to check it.',
         'task_due' => 'A reminder in TEOS when a task in your planner is due.',
+        'sba_deadline' => 'A reminder in TEOS a week and two days before a KNEC SBA deadline, if learners are still missing a score.',
         'morning_summary' => "An email on school mornings with today's lessons and what is waiting.",
     ],
 

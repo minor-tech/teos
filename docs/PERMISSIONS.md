@@ -35,6 +35,7 @@ Defined in `App\Enums\Permission`, created by `php artisan teos:sync-permissions
 |---|---|---|---|---|---|
 | `admin.console` | ✅ | | | | Route middleware on `/admin` |
 | `calendar.manage` | ✅ | | | | `AcademicYearPolicy::manage` via `SaveAcademicYear` |
+| `sba.deadlines.manage` | ✅ | | | | Route middleware; `ManageSbaDeadlines` checks it again. KNEC SBA deadlines published to every school (official KNEC dates only) |
 | `curriculum.manage` | ✅ | | | | `LearningAreaPolicy::manage` via `ManageCurriculum` (national list; bulk load is the `teos:import-curriculum` command) |
 | `classes.manage` | | ✅ own claimed school | | | `SchoolClassPolicy` via `SaveClass` / `DeleteClass` (all the school's classes); `TeachingAssignmentPolicy` via `SaveAssignments` / `RemoveAssignment` (assign the school's teachers) |
 | `classes.manage-own` | | | ✅ own classes (teacher mode, workspace, unconfirmed) | | `SchoolClassPolicy` via `SaveClass` / `DeleteClass`; `TeachingAssignmentPolicy` (what they teach in their own classes) |
@@ -85,6 +86,12 @@ Added to the `web` middleware group, so every route gets them automatically:
 | GET | `/` | `home` | Signed in | `web`, `auth` | Home: for teachers the Today screen (lesson now and next, what is waiting), plus notices; the super admin is sent to `/admin` |
 | GET | `/admin` | `admin.home` | Permission: `admin.console` | `web`, `auth`, `permission:admin.console` | Console home; the super admin's `/` redirects here |
 | GET | `/admin/scan-accuracy` | `admin.scan-accuracy` | Permission: `admin.console` | `web`, `auth`, `permission:admin.console` | Accuracy log: values read and corrected per kind of scan and reader (90 days) |
+| GET | `/admin/sba-deadlines` | `admin.sba-deadlines.index` | Permission: `sba.deadlines.manage` | `web`, `auth`, `permission:sba.deadlines.manage` | KNEC SBA deadlines, latest first, 25 per page |
+| POST | `/admin/sba-deadlines` | `admin.sba-deadlines.store` | Permission: `sba.deadlines.manage` | `web`, `auth`, `permission:sba.deadlines.manage` | Add a deadline (`ManageSbaDeadlines`) |
+| GET | `/admin/sba-deadlines/create` | `admin.sba-deadlines.create` | Permission: `sba.deadlines.manage` | `web`, `auth`, `permission:sba.deadlines.manage` | Add-a-deadline form: title, grade or all, learning area or all, due date, SBA scores needed, notes |
+| PUT | `/admin/sba-deadlines/{deadline}` | `admin.sba-deadlines.update` | Permission: `sba.deadlines.manage` | `web`, `auth`, `permission:sba.deadlines.manage` | Change a deadline |
+| DELETE | `/admin/sba-deadlines/{deadline}` | `admin.sba-deadlines.destroy` | Permission: `sba.deadlines.manage` | `web`, `auth`, `permission:sba.deadlines.manage` | Delete a deadline |
+| GET | `/admin/sba-deadlines/{deadline}/edit` | `admin.sba-deadlines.edit` | Permission: `sba.deadlines.manage` | `web`, `auth`, `permission:sba.deadlines.manage` | Change form |
 | GET | `/admin/calendar` | `admin.calendar.index` | Permission: `calendar.manage` | `web`, `auth`, `permission:calendar.manage` | National calendar: years and terms |
 | POST | `/admin/calendar` | `admin.calendar.store` | Permission: `calendar.manage` | `web`, `auth`, `permission:calendar.manage` | Add a year with its three terms |
 | GET | `/admin/calendar/create` | `admin.calendar.create` | Permission: `calendar.manage` | `web`, `auth`, `permission:calendar.manage` | Add-a-year form |
@@ -123,6 +130,8 @@ Added to the `web` middleware group, so every route gets them automatically:
 | PUT | `/assessments/{assessment}/marks` | `assessments.marks.update` | Permission: `assessments.manage` | `web`, `auth`, `permission:assessments.manage` | Save marks (`SaveResults::marks`): none above the maximum; absent learners |
 | POST | `/assessments/{assessment}/upload` | `assessments.upload` | Permission: `assessments.manage` | `web`, `auth`, `permission:assessments.manage`, `throttle:learner-upload` | A mark list (.xlsx/.csv read by TEOS; .pdf read by AI, Anthropic only; 5 MB) into the review (`UploadMarkList`) |
 | GET | `/assessments/{assessment}/results` | `assessments.results` | Permission: `assessments.manage` | `web`, `auth`, `permission:assessments.manage` | Worked-out results: %, levels, class average and range, level counts, positions if the school shows them |
+| GET | `/sba` | `sba.index` | Permission: `assessments.manage` | `web`, `auth`, `permission:assessments.manage` | SBA tracker: per class and learning area taught this year, the KNEC deadline that applies, SBA assessments given and learners missing a score; soonest deadline first |
+| GET | `/sba/{class}/{learningArea}` | `sba.show` | Permission: `assessments.manage` | `web`, `auth`, `permission:assessments.manage` | One class and learning area: who is missing which SBA score; another school's answers 404, a class or area they don't teach 403 |
 | GET | `/assignments` | `assignments.index` | Permission: `classes.manage-own\|classes.manage` | `web`, `auth`, `permission:classes.manage-own\|classes.manage` | "What I teach": managers see every class they manage; confirmed teachers only the classes they teach |
 | POST | `/assignments` | `assignments.store` | Permission: `classes.manage-own\|classes.manage` | `web`, `auth`, `permission:classes.manage-own\|classes.manage` | Set the learning areas one teacher teaches in one class (`TeachingAssignmentPolicy::create` via `SaveAssignments`) |
 | GET | `/assignments/create` | `assignments.create` | Permission: `classes.manage-own\|classes.manage` | `web`, `auth`, `permission:classes.manage-own\|classes.manage` | Pick class (and teacher in a claimed school), then tick learning areas of that grade |

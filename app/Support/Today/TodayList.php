@@ -6,20 +6,26 @@ namespace App\Support\Today;
 
 use App\Enums\ScanStatus;
 use App\Models\AttendanceRegister;
+use App\Models\SbaDeadline;
 use App\Models\Scan;
 use App\Models\Task;
 use App\Models\User;
+use App\Support\Assessment\SbaTracker;
 use App\Support\Attendance\ClassRoll;
 use App\Support\Attendance\RegisterDays;
 use Illuminate\Support\Carbon;
 
 /**
  * What a teacher still has to do, for the Today screen and the morning summary email: scans waiting
- * for review, planner tasks due today or overdue, and today's registers not marked (class teachers). Only what
+ * for review, planner tasks due today or overdue, SBA deadlines in the next two weeks with learners missing a
+ * score, and today's registers not marked (class teachers). Only what
  * needs action; nothing is listed just to fill the screen.
  */
 final class TodayList
 {
+    /** SBA deadlines this close show on Today. */
+    public const SBA_DAYS_AHEAD = 14;
+
     /**
      * @param  bool  $registers  include today's unmarked registers (not in the early-morning email)
      * @return list<array{key: string, text: string, url: string}>
@@ -77,6 +83,49 @@ final class TodayList
             ];
         }
 
+        $sba = self::sbaMissing($user, $now);
+        if ($sba !== null) {
+            $items[] = $sba;
+        }
+
         return $items;
+    }
+
+    /**
+     * One line for every class and learning area with learners missing an SBA score before a
+     * deadline in the next two weeks. Nothing is checked when no deadline is that close.
+     *
+     * @return array{key: string, text: string, url: string}|null
+     */
+    private static function sbaMissing(User $user, Carbon $now): ?array
+    {
+        $close = SbaDeadline::query()
+            ->whereDate('due_on', '>=', $now->toDateString())
+            ->whereDate('due_on', '<=', $now->copy()->addDays(self::SBA_DAYS_AHEAD)->toDateString())
+            ->exists();
+
+        if (! $close) {
+            return null;
+        }
+
+        $subjects = array_filter(
+            SbaTracker::forUser($user, $now),
+            fn (array $subject) => $subject['deadline'] !== null
+                && $subject['missing_count'] > 0
+                && $subject['deadline']->due_on->gte($now->copy()->startOfDay())
+                && $subject['deadline']->due_on->lte($now->copy()->addDays(self::SBA_DAYS_AHEAD)),
+        );
+
+        if ($subjects === []) {
+            return null;
+        }
+
+        $next = min(array_map(fn (array $subject) => $subject['deadline']->due_on, $subjects));
+
+        return [
+            'key' => 'sba',
+            'text' => trans_choice('today.sba_missing', count($subjects), ['count' => count($subjects), 'date' => $next->translatedFormat('j M')]),
+            'url' => route('sba.index'),
+        ];
     }
 }

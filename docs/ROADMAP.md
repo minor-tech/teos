@@ -216,7 +216,7 @@ Status: ⬜ not started · 🟡 in progress · ✅ done (with date)
 
 ---
 
-### ⬜ Sprint 2.3 — SBA tracker
+### ✅ Sprint 2.3 — SBA tracker (done 2026-09-26; no official KNEC deadlines entered yet)
 **Goal:** no more KNEC deadline panic.
 
 **Batches**

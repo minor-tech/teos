@@ -451,3 +451,11 @@ Decisions made along the way, newest at the bottom: Kelvoh's own, and (from Phas
 - **Accuracy log:** each saved scan records who read it (provider and model, or "file") and how many values were read and changed by the teacher (class lists: each name part and gender; registers: each mark; mark lists: each mark). The super admin sees it per kind and model on "Scan accuracy" (last 90 days).
 - **The register matcher became a shared learner matcher** used by registers and mark lists.
 - **Real test (NVIDIA, 11B model) on the new synthetic photos:** the hand-style mark sheet (6 learners, with an ABS) and a script cover (41/50) were both read exactly right.
+
+### Sprint 2.3 — SBA tracker (Claude)
+- **SBA = assessments of type "SBA".** A learner has an SBA score in one when they have a mark (not absent) or at least one rubric level. CATs, exams and projects don't count.
+- **Deadlines are published only by the super admin** (new permission `sba.deadlines.manage`), on "SBA deadlines" in the console: title, grade (or all), learning area by name (or all, matched ignoring case, since each school has its own learning area rows), due date, how many SBA scores each learner needs, notes. **No KNEC dates or requirements are filled in by TEOS** — the list is empty until Kelvoh adds official ones; tests use SAMPLE dates.
+- **One screen, "SBA tracker"** (from Assessment): each class + learning area taught this year, soonest deadline first, with SBA assessments given, "N more SBA assessments to give" and learners missing a score. While assessments are still to be given, every learner counts as missing. Tapping a row lists who is missing which assessment. A deadline stays on screen 14 days after it passes (marked red if scores are still missing).
+- **Reminders at 07:00, 7 days and 2 days before a deadline** ("Grade 8 East Integrated Science: 12 learners missing an SBA score (due 14 Oct)"), only to the teacher of that class and learning area (or the class owner), only when learners are still missing a score. New reminder type "SBA deadlines", on by default, can be switched off.
+- **Today** shows one line when a deadline within 14 days has learners missing ("SBA: 2 classes still have learners missing a score").
+- A claimed school's admin sees every class in the tracker (as for assessments) but is only reminded for what they teach.

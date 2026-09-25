@@ -1160,3 +1160,7 @@ a.teos-list-row:focus-visible {
     background: rgb(var(--teos-danger-rgb));
     border-color: rgb(var(--teos-danger-rgb));
 }
+/* SBA tracker: a deadline has passed and scores are still missing. */
+.teos-sba-late {
+    border-left: 3px solid rgb(var(--teos-danger-rgb));
+}
