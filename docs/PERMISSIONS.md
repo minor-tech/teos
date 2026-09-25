@@ -36,6 +36,7 @@ Defined in `App\Enums\Permission`, created by `php artisan teos:sync-permissions
 | `schools.view-any` | ✅ | | | | `SchoolPolicy::viewAny` |
 | `schools.change-status` | ✅ | | | | `SchoolPolicy::changeStatus` via `ChangeSchoolStatus` |
 | `schools.change-plan` | ✅ | | | | `SchoolPolicy::changePlan` via `ChangeSchoolPlan` |
+| `schools.request-claim` | | | ✅ own teacher-mode school | | `SchoolClaimPolicy::create` / `cancel` via `RequestSchoolClaim` / `CancelSchoolClaim` |
 | `users.view` | ✅ all | ✅ own school | | | `UserPolicy::view` |
 | `users.activate` | ✅ | ✅ own school, teachers and deputies | | | `UserPolicy::setActive` via `SetUserActive` |
 | `users.change-role` | ✅ school roles | ✅ own school, teacher and deputy roles | | | `UserPolicy::assignRole` / `removeRole` via `AssignRole` / `RemoveRole` |
@@ -46,6 +47,8 @@ Rules in `UserPolicy` on top of the permission:
 - Nobody activates, deactivates or changes roles for themselves.
 - Nobody manages a super admin.
 - A school admin cannot manage another school admin.
+
+Rules in `SchoolClaimPolicy`: a claim is visible only to the teacher who made it and the super admin; another teacher's claim (even at the same school) answers **404**.
 
 ## Checks on every web request
 
@@ -70,6 +73,9 @@ Added to the `web` middleware group, so every route gets them automatically:
 | GET | `/password/change` | `password.change` | Signed in | `web`, `auth` | Change password form |
 | PUT | `/password/change` | `password.change.update` | Signed in | `web`, `auth` | Needs the current password |
 | GET | `/privacy` | `legal.privacy` | Public | `web` | Privacy notice |
+| GET | `/school/claim` | `school.claim` | Permission: `schools.request-claim` | `web`, `auth`, `permission:schools.request-claim` | Ask to manage your own teacher-mode school; one pending request per teacher |
+| POST | `/school/claim` | `school.claim.store` | Permission: `schools.request-claim` | `web`, `auth`, `permission:schools.request-claim` | Sends the request (position, optional note) |
+| POST | `/school/claim/{claim}/cancel` | `school.claim.cancel` | Permission: `schools.request-claim` | `web`, `auth`, `permission:schools.request-claim` | Cancel your own pending request; someone else's claim answers 404 |
 | GET | `/signup` | `signup` | Guest | `web`, `guest` | Signup form (step 1) |
 | POST | `/signup` | `signup.store` | Guest | `web`, `guest`, `throttle:signup` | Starts a pending signup and sends the code. Limits: 10 per IP per hour; SMS limits per phone and daily cap |
 | GET | `/signup/verify` | `signup.verify` | Guest | `web`, `guest` | Code form; needs a pending signup in this session |

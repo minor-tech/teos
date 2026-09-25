@@ -64,7 +64,7 @@ class UserPolicy
             return Response::denyAsNotFound();
         }
 
-        if (! $actor->hasPermissionTo($permission->value)) {
+        if (! $actor->checkPermissionTo($permission->value)) {
             return Response::deny();
         }
 

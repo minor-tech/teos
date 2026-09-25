@@ -4,10 +4,10 @@
 
 namespace Tests\Feature;
 
+use App\Enums\Role;
 use App\Http\Controllers\SignupController;
 use App\Http\Controllers\UiKitController;
 use App\Models\PendingSignup;
-use App\Models\User;
 use Illuminate\Routing\Route as RoutingRoute;
 use Illuminate\Support\Facades\Route;
 use PHPUnit\Framework\AssertionFailedError;
@@ -31,7 +31,8 @@ class NoExternalAssetsTest extends TestCase
 
         $this->assertNotEmpty($uris);
 
-        $user = User::factory()->create();
+        // A teacher, so pages that need a permission (e.g. /school/claim) load too.
+        $user = $this->userWithRole(Role::Teacher);
 
         // Pages that need a signup in progress (e.g. /signup/school) get a verified one.
         $signup = new PendingSignup;

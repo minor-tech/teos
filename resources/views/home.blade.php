@@ -10,5 +10,23 @@
     @if ($school)
         <p>{{ trans_choice('home.colleagues', $colleagues, ['count' => $colleagues, 'school' => $school->name]) }}</p>
     @endif
+    @if ($pendingClaim)
+        <div class="card mb-3">
+            <div class="card-body">
+                <p class="mb-2">{{ __('schools.claim.pending_card', ['school' => $school?->name]) }}</p>
+                <x-safe-form :action="route('school.claim.cancel', $pendingClaim)">
+                    <x-button variant="outline-secondary" size="sm">{{ __('schools.claim.cancel') }}</x-button>
+                </x-safe-form>
+            </div>
+        </div>
+    @elseif ($canClaim)
+        <div class="card mb-3">
+            <div class="card-body">
+                <p class="mb-2">{{ __('schools.claim.invite_card') }}</p>
+                <x-button variant="outline-primary" size="sm" :href="route('school.claim')">{{ __('schools.claim.invite_action') }}</x-button>
+            </div>
+        </div>
+    @endif
+
     <x-empty-state :title="__('home.coming_soon')" />
 @endsection

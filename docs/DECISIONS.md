@@ -121,3 +121,12 @@ Decisions Kelvoh has made along the way, newest sprint at the bottom. One line e
 - **Versions** live in `config/teos.php` (`v1-draft`). Changing one makes every signed-in user except the super admin accept again before continuing; signing out and reading the documents stay possible. Everyone who accepts the draft will be asked again when the final text arrives (Sprint 3.0).
 - **The super admin is never asked.**
 - **Documents are Markdown per language**, rendered with Laravel's built-in Markdown (raw HTML escaped); public at `/terms` and `/privacy`.
+
+### Batch 5: school claims
+- **A teacher can ask to manage their own school** while it's in teacher mode. The form asks for their position (principal, deputy principal, other staff) and an optional note; the super admin checks the request (e.g. by phone) and approves or rejects it in Sprint 0.4. Nothing changes at the school until then.
+- **One pending request per teacher;** several teachers may ask for the same school; a teacher can cancel their own pending request.
+- **A claim is visible only to the teacher who made it and the super admin;** anyone else gets 404.
+- **New permission `schools.request-claim`** for the teacher role. Run `php artisan teos:sync-permissions` after deploying.
+- **No alert to the super admin yet;** the 0.4 console will show pending claims.
+- **Policies use Spatie's `checkPermissionTo()`,** which answers "no" when a permission hasn't been created yet, instead of `hasPermissionTo()`, which crashes the page.
+- **Forgot password by SMS becomes Sprint 0.3 Batch 6.**

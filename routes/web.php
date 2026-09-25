@@ -7,6 +7,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordChangeController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LegalController;
+use App\Http\Controllers\SchoolClaimController;
 use App\Http\Controllers\SignupController;
 use App\Http\Controllers\UiKitController;
 use Illuminate\Support\Facades\Route;
@@ -46,6 +47,12 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/legal/accept', [LegalController::class, 'showAccept'])->name('legal.accept');
     Route::post('/legal/accept', [LegalController::class, 'accept'])->name('legal.accept.store');
+
+    Route::middleware('permission:schools.request-claim')->group(function () {
+        Route::get('/school/claim', [SchoolClaimController::class, 'create'])->name('school.claim');
+        Route::post('/school/claim', [SchoolClaimController::class, 'store'])->name('school.claim.store');
+        Route::post('/school/claim/{claim}/cancel', [SchoolClaimController::class, 'cancel'])->whereNumber('claim')->name('school.claim.cancel');
+    });
 
     Route::get('/password/change', [PasswordChangeController::class, 'edit'])->name('password.change');
     Route::put('/password/change', [PasswordChangeController::class, 'update'])->name('password.change.update');
