@@ -253,3 +253,14 @@ Decisions Kelvoh has made along the way, newest sprint at the bottom. One line e
 - **Numbers are text as KICD writes them** ("1.0", "1.1"); order follows the file.
 - **One national list,** kept by the super admin (new permission `curriculum.manage`): Curriculum on the console to browse by grade and correct single entries (add, rename, renumber). No delete yet. Per-school edits and delete are in `docs/IDEAS.md`.
 - **Lesson allocations are not stored** here; they come with Sprint 4.1.
+
+### Batch 4: teacher assignments
+- **One teacher per learning area per class** (unique on class + learning area). In a claimed school, assigning another teacher takes it over; the form shows "now: <name>" next to areas someone else teaches.
+- **Same permissions as classes** (`classes.manage-own`, `classes.manage`); assignments are part of setting up a class. No new permission.
+- **Pick a class, then tick several learning areas at once.** Only that grade's learning areas are listed and accepted. Saving sets exactly the ticked list for that teacher in that class (unticked ones they had are removed). No JavaScript: the class (and teacher, in a claimed school) are chosen with a plain GET step.
+- **Owner follows the class owner:** an own-class assignment belongs to the teacher and moves with them; in a claimed school it belongs with the school's classes.
+- **Who sees what:** own-records teachers and claimed-school admins see every class they manage ("What I teach", nav "Teaching"); confirmed teachers in a claimed school see only the classes and learning areas they teach, read-only.
+- **Deleting a class removes its assignments** (database cascade); the `class.deleted` audit row lists them.
+- **Setup checklist** gains step 2 "Choose what you teach": classes → what you teach → learners → timetable (coming soon).
+- **`SchoolTeachers`** is the one query for "confirmed, active teachers and admins of a school" (class teacher and assignments).
+- **Unique key changed from the plan:** (class, learning area) instead of (class, learning area, owner). A class has one owner, so this is the same rule in teacher mode and stricter (correct) with several school admins.

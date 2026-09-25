@@ -21,6 +21,7 @@
             ? [
                 ['route' => 'home', 'active' => 'home', 'icon' => 'home', 'label' => __('admin.nav.home')],
                 ['route' => 'classes.index', 'active' => 'classes.*', 'icon' => 'classes', 'label' => __('classes.nav')],
+                ['route' => 'assignments.index', 'active' => 'assignments.*', 'icon' => 'curriculum', 'label' => __('assignments.nav')],
                 ['route' => 'learners.index', 'active' => 'learners.*', 'icon' => 'learners', 'label' => __('learners.nav')],
             ]
             : []);

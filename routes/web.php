@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\SchoolController;
 use App\Http\Controllers\Admin\SchoolMergeController;
 use App\Http\Controllers\Admin\SchoolStatusController;
 use App\Http\Controllers\Admin\SupportController;
+use App\Http\Controllers\AssignmentController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordChangeController;
 use App\Http\Controllers\Auth\PasswordResetController;
@@ -84,6 +85,11 @@ Route::middleware('auth')->group(function () {
         Route::get('/classes/{class}/edit', [ClassController::class, 'edit'])->whereNumber('class')->name('classes.edit');
         Route::put('/classes/{class}', [ClassController::class, 'update'])->whereNumber('class')->name('classes.update');
         Route::delete('/classes/{class}', [ClassController::class, 'destroy'])->whereNumber('class')->name('classes.destroy');
+
+        Route::get('/assignments', [AssignmentController::class, 'index'])->name('assignments.index');
+        Route::get('/assignments/create', [AssignmentController::class, 'create'])->name('assignments.create');
+        Route::post('/assignments', [AssignmentController::class, 'store'])->name('assignments.store');
+        Route::delete('/assignments/{assignment}', [AssignmentController::class, 'destroy'])->whereNumber('assignment')->name('assignments.destroy');
     });
 
     Route::middleware('permission:learners.manage-own|learners.manage')->group(function () {

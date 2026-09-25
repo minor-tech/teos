@@ -36,8 +36,8 @@ Defined in `App\Enums\Permission`, created by `php artisan teos:sync-permissions
 | `admin.console` | ✅ | | | | Route middleware on `/admin` |
 | `calendar.manage` | ✅ | | | | `AcademicYearPolicy::manage` via `SaveAcademicYear` |
 | `curriculum.manage` | ✅ | | | | `LearningAreaPolicy::manage` via `ManageCurriculum` (national list; bulk load is the `teos:import-curriculum` command) |
-| `classes.manage` | | ✅ own claimed school | | | `SchoolClassPolicy` via `SaveClass` / `DeleteClass` (all the school's classes) |
-| `classes.manage-own` | | | ✅ own classes (teacher mode, workspace, unconfirmed) | | `SchoolClassPolicy` via `SaveClass` / `DeleteClass` |
+| `classes.manage` | | ✅ own claimed school | | | `SchoolClassPolicy` via `SaveClass` / `DeleteClass` (all the school's classes); `TeachingAssignmentPolicy` via `SaveAssignments` / `RemoveAssignment` (assign the school's teachers) |
+| `classes.manage-own` | | | ✅ own classes (teacher mode, workspace, unconfirmed) | | `SchoolClassPolicy` via `SaveClass` / `DeleteClass`; `TeachingAssignmentPolicy` (what they teach in their own classes) |
 | `learners.manage` | | ✅ own claimed school | | | `LearnerPolicy` via `SaveLearner` / `DeleteLearner` (all the school's learners) |
 | `learners.manage-own` | | | ✅ own learners (teacher mode, workspace, unconfirmed) | | `LearnerPolicy` via `SaveLearner` / `DeleteLearner` |
 | `schools.view-any` | ✅ | | | | `SchoolPolicy::viewAny` |
@@ -102,6 +102,10 @@ Added to the `web` middleware group, so every route gets them automatically:
 | GET | `/admin/schools/{school}/suspend` | `admin.schools.suspend.confirm` | Permission: `schools.change-status` | `web`, `auth`, `permission:schools.change-status` | Confirm screen; shows how many teachers will be signed out |
 | POST | `/admin/schools/{school}/suspend` | `admin.schools.suspend` | Permission: `schools.change-status` | `web`, `auth`, `permission:schools.change-status` | Suspend with a required reason (audit log) |
 | POST | `/admin/schools/{school}/unsuspend` | `admin.schools.unsuspend` | Permission: `schools.change-status` | `web`, `auth`, `permission:schools.change-status` | Back to claimed (has a school admin) or teacher mode |
+| GET | `/assignments` | `assignments.index` | Permission: `classes.manage-own\|classes.manage` | `web`, `auth`, `permission:classes.manage-own\|classes.manage` | "What I teach": managers see every class they manage; confirmed teachers only the classes they teach |
+| POST | `/assignments` | `assignments.store` | Permission: `classes.manage-own\|classes.manage` | `web`, `auth`, `permission:classes.manage-own\|classes.manage` | Set the learning areas one teacher teaches in one class (`TeachingAssignmentPolicy::create` via `SaveAssignments`) |
+| GET | `/assignments/create` | `assignments.create` | Permission: `classes.manage-own\|classes.manage` | `web`, `auth`, `permission:classes.manage-own\|classes.manage` | Pick class (and teacher in a claimed school), then tick learning areas of that grade |
+| DELETE | `/assignments/{assignment}` | `assignments.destroy` | Permission: `classes.manage-own\|classes.manage` | `web`, `auth`, `permission:classes.manage-own\|classes.manage` | Remove one assignment; another school's answers 404 |
 | GET | `/classes` | `classes.index` | Permission: `classes.manage-own\|classes.manage` | `web`, `auth`, `permission:classes.manage-own\|classes.manage` | Class list (own classes in teacher mode; the whole school's in a claimed school) |
 | POST | `/classes` | `classes.store` | Permission: `classes.manage-own\|classes.manage` | `web`, `auth`, `permission:classes.manage-own\|classes.manage` | Add a class (policy decides own vs school class) |
 | GET | `/classes/create` | `classes.create` | Permission: `classes.manage-own\|classes.manage` | `web`, `auth`, `permission:classes.manage-own\|classes.manage` | Add-class form |

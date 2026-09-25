@@ -6,13 +6,15 @@ namespace App\Support;
 
 use App\Models\Learner;
 use App\Models\SchoolClass;
+use App\Models\TeachingAssignment;
 use App\Models\User;
 use Illuminate\Support\Facades\Gate;
 
 /**
- * The "get started" steps on the teacher home: add your classes -> add learners -> set your timetable.
- * Shown to whoever can add classes (own-records teachers, claimed-school admins) until classes and
- * learners exist. Counts follow the school filter, so a teacher's own records are what count.
+ * The "get started" steps on the teacher home: add your classes -> choose what you teach ->
+ * add learners -> set your timetable. Shown to whoever can add classes (own-records teachers,
+ * claimed-school admins) until the first three are done. Counts follow the school filter,
+ * so a teacher's own records are what count.
  */
 final class SetupChecklist
 {
@@ -25,19 +27,29 @@ final class SetupChecklist
             return null;
         }
 
-        $hasClasses = SchoolClass::query()->exists();
-        $hasLearners = $hasClasses && Learner::query()->exists();
+        $done = [
+            'classes' => $hasClasses = SchoolClass::query()->exists(),
+            'assignments' => $hasClasses && TeachingAssignment::query()->exists(),
+            'learners' => $hasClasses && Learner::query()->exists(),
+        ];
 
-        if ($hasClasses && $hasLearners) {
+        if (! in_array(false, $done, true)) {
             return null;
         }
 
-        $canAddLearners = Gate::forUser($user)->allows('create', Learner::class);
-
-        return [
-            ['key' => 'classes', 'done' => $hasClasses, 'next' => ! $hasClasses, 'href' => route('classes.create'), 'soon' => false],
-            ['key' => 'learners', 'done' => false, 'next' => $hasClasses, 'href' => $canAddLearners ? route('learners.create') : null, 'soon' => false],
-            ['key' => 'timetable', 'done' => false, 'next' => false, 'href' => null, 'soon' => true],
+        $next = array_search(false, $done, true);
+        $links = [
+            'classes' => route('classes.create'),
+            'assignments' => route('assignments.create'),
+            'learners' => Gate::forUser($user)->allows('create', Learner::class) ? route('learners.create') : null,
         ];
+
+        $steps = [];
+        foreach ($done as $key => $isDone) {
+            $steps[] = ['key' => $key, 'done' => $isDone, 'next' => $key === $next, 'href' => $links[$key], 'soon' => false];
+        }
+        $steps[] = ['key' => 'timetable', 'done' => false, 'next' => false, 'href' => null, 'soon' => true];
+
+        return $steps;
     }
 }

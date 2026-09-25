@@ -2,6 +2,7 @@
 
 use App\Models\Learner;
 use App\Models\SchoolClass;
+use App\Models\TeachingAssignment;
 
 // config/teos.php
 
@@ -60,6 +61,7 @@ return [
     'teacher_records' => [
         SchoolClass::class,
         Learner::class,
+        TeachingAssignment::class,
     ],
 
     /*

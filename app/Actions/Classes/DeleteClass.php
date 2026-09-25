@@ -6,6 +6,7 @@ namespace App\Actions\Classes;
 
 use App\Models\LearnerClass;
 use App\Models\SchoolClass;
+use App\Models\TeachingAssignment;
 use App\Models\User;
 use App\Support\Audit;
 use Illuminate\Support\Facades\Gate;
@@ -27,7 +28,12 @@ class DeleteClass
             throw ValidationException::withMessages(['class' => __('classes.has_learners')]);
         }
 
-        Audit::record('class.deleted', $actor, $class, ['name' => $class->loadMissing('stream')->name, 'year' => $class->year]);
+        // Its teaching assignments go with it (database cascade); the audit row lists them.
+        Audit::record('class.deleted', $actor, $class, array_filter([
+            'name' => $class->loadMissing('stream')->name,
+            'year' => $class->year,
+            'removed_assignments' => TeachingAssignment::acrossSchools()->where('school_class_id', $class->id)->get(['teacher_id', 'learning_area_id'])->toArray() ?: null,
+        ]));
 
         $class->delete();
     }

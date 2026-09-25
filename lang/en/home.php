@@ -12,6 +12,7 @@ return [
     'setup' => [
         'title' => 'Get started',
         'classes' => 'Add your classes',
+        'assignments' => 'Choose what you teach',
         'learners' => 'Add learners',
         'timetable' => 'Set your timetable',
         'start' => 'Start',

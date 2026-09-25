@@ -120,6 +120,7 @@ return [
             'stream' => '{0} No streams|{1} 1 stream|[2,*] :count streams',
             'school_class' => '{0} No classes|{1} 1 class|[2,*] :count classes',
             'learner' => '{0} No learners|{1} 1 learner|[2,*] :count learners',
+            'teaching_assignment' => '{0} No teaching assignments|{1} 1 teaching assignment|[2,*] :count teaching assignments',
         ],
         'warnings' => 'Check first',
         'warn_county' => 'The schools are in different counties (:from and :into).',

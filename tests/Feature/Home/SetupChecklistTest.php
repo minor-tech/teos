@@ -5,6 +5,7 @@
 namespace Tests\Feature\Home;
 
 use App\Enums\Role;
+use App\Models\LearningArea;
 use App\Models\School;
 use App\Models\SchoolClass;
 use Tests\TestCase;
@@ -36,7 +37,13 @@ class SetupChecklistTest extends TestCase
             ->assertSee(__('home.setup.soon'));
 
         $class = $this->addClass();
-        $this->get('/')->assertSee(__('home.setup.title'))->assertSee(route('learners.create'))->assertSee(__('home.setup.done'));
+        $this->get('/')->assertSee(__('home.setup.title'))->assertSee(route('assignments.create'))->assertSee(__('home.setup.done'));
+
+        // Made-up learning area (the real curriculum comes only from Kelvoh's source).
+        $area = new LearningArea;
+        $area->forceFill(['grade' => 7, 'name' => 'Test Area'])->save();
+        $this->postJson('/assignments', ['class_id' => $class->id, 'learning_area_ids' => [$area->id]])->assertOk();
+        $this->get('/')->assertSee(__('home.setup.title'))->assertSee(route('learners.create'));
 
         $this->addLearner($class);
         $this->get('/')->assertOk()->assertDontSee(__('home.setup.title'));

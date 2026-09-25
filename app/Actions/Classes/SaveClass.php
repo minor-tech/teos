@@ -5,13 +5,13 @@
 namespace App\Actions\Classes;
 
 use App\Enums\Grade;
-use App\Enums\Role;
 use App\Models\SchoolClass;
 use App\Models\Stream;
 use App\Models\User;
 use App\Policies\SchoolClassPolicy;
 use App\Support\Audit;
 use App\Support\CurrentSchool;
+use App\Support\SchoolTeachers;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Validator;
@@ -100,15 +100,7 @@ class SaveClass
             return null;
         }
 
-        $valid = User::query()
-            ->whereKey((int) $teacherId)
-            ->where('school_id', $admin->school_id)
-            ->where('is_active', true)
-            ->where('awaiting_approval', false)
-            ->whereHas('roles', fn ($query) => $query->whereIn('name', [Role::Teacher->value, Role::SchoolAdmin->value]))
-            ->exists();
-
-        if (! $valid) {
+        if (! SchoolTeachers::query($admin->school_id)->whereKey((int) $teacherId)->exists()) {
             throw ValidationException::withMessages(['class_teacher_id' => __('classes.class_teacher_invalid')]);
         }
 

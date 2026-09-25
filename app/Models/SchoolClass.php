@@ -78,6 +78,16 @@ class SchoolClass extends Model
     }
 
     /**
+     * Who teaches which learning area in this class.
+     *
+     * @return HasMany<TeachingAssignment, $this>
+     */
+    public function assignments(): HasMany
+    {
+        return $this->hasMany(TeachingAssignment::class);
+    }
+
+    /**
      * @return BelongsTo<User, $this>
      */
     public function owner(): BelongsTo

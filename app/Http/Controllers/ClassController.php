@@ -7,13 +7,13 @@ namespace App\Http\Controllers;
 use App\Actions\Classes\DeleteClass;
 use App\Actions\Classes\SaveClass;
 use App\Enums\Grade;
-use App\Enums\Role;
 use App\Http\Responses\FormSaved;
 use App\Models\SchoolClass;
 use App\Models\Stream;
 use App\Models\User;
 use App\Policies\SchoolClassPolicy;
 use App\Support\SchoolCalendar;
+use App\Support\SchoolTeachers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
@@ -88,16 +88,7 @@ class ClassController extends Controller
             'streams' => Stream::query()->orderBy('name')->pluck('name')->all(),
             'defaultYear' => $calendar->currentYear()?->year ?? now()->year,
             'schoolMode' => $schoolMode,
-            'teachers' => $schoolMode
-                ? User::query()
-                    ->where('school_id', $user->school_id)
-                    ->where('is_active', true)
-                    ->where('awaiting_approval', false)
-                    ->whereHas('roles', fn ($query) => $query->whereIn('name', [Role::Teacher->value, Role::SchoolAdmin->value]))
-                    ->orderBy('name')
-                    ->pluck('name', 'id')
-                    ->all()
-                : [],
+            'teachers' => $schoolMode ? SchoolTeachers::options($user->school_id) : [],
         ];
     }
 
