@@ -6,10 +6,12 @@ namespace App\Policies;
 
 use App\Enums\Permission;
 use App\Models\Assessment;
+use App\Models\Learner;
 use App\Models\LearningArea;
 use App\Models\SchoolClass;
 use App\Models\TeachingAssignment;
 use App\Models\User;
+use App\Support\Attendance\ClassRoll;
 use Illuminate\Auth\Access\Response;
 
 /**
@@ -48,6 +50,28 @@ class AssessmentPolicy
     public function delete(User $user, Assessment $assessment): Response
     {
         return $this->update($user, $assessment);
+    }
+
+    /**
+     * A learner's progress: who owns the learner, a claimed school's admin, or whoever owns, is class
+     * teacher of, or teaches the learner's current class.
+     */
+    public function viewProgress(User $user, Learner $learner): Response
+    {
+        if ($learner->school_id !== $user->school_id) {
+            return Response::denyAsNotFound();
+        }
+
+        if (! $this->viewAny($user)) {
+            return Response::deny();
+        }
+
+        $current = $learner->currentClass;
+        $allowed = $learner->owner_id === $user->id
+            || SchoolClassPolicy::managesSchoolClasses($user)
+            || ($current !== null && ClassRoll::classesFor($user, $current->year)->whereKey($current->school_class_id)->exists());
+
+        return $allowed ? Response::allow() : Response::deny();
     }
 
     public static function teaches(User $user, SchoolClass $class, LearningArea $area): bool

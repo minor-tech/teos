@@ -43,7 +43,7 @@
             @foreach ($subject['learners'] as $learner)
                 @continue(! isset($subject['missing'][$learner->id]))
                 <div class="teos-list-row">
-                    <span class="fw-semibold">{{ $learner->full_name }} <span class="text-muted small">· {{ $learner->admission_number }}</span></span>
+                    <a href="{{ route('progress.learner', $learner) }}" class="fw-semibold">{{ $learner->full_name }}</a> <span class="text-muted small">{{ $learner->admission_number }}</span>
                     <span class="small">{{ __('sba.missing_in', ['names' => implode(', ', array_map(fn ($assessment) => $assessment->name, $subject['missing'][$learner->id]))]) }}</span>
                 </div>
             @endforeach

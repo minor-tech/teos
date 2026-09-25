@@ -16,6 +16,7 @@
             <div class="d-grid gap-2 mb-3">
                 <x-button :href="route('assessments.create', array_filter(['subject' => $subject]))">{{ __('assessments.new') }}</x-button>
                 <x-button variant="outline-secondary" :href="route('sba.index')">{{ __('sba.link') }}</x-button>
+                <x-button variant="outline-secondary" :href="route('progress.index', array_filter(['subject' => $subject]))">{{ __('progress.link') }}</x-button>
             </div>
 
             <form method="GET" action="{{ route('assessments.index') }}" class="mb-3">

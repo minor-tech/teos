@@ -64,7 +64,7 @@
                     @endphp
                     <tr>
                         @if ($showPositions)<td>{{ $row['position'] }}</td>@endif
-                        <td>{{ $learner->full_name }}</td>
+                        <td><a href="{{ route('progress.learner', $learner) }}">{{ $learner->full_name }}</a></td>
                         @if ($marks)
                             <td class="text-end">{{ $row['absent'] ? __('assessments.absent_short') : ($row['mark'] ?? '—') }}</td>
                             <td class="text-end">{{ $row['percent'] ?? '' }}</td>

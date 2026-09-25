@@ -28,6 +28,7 @@ use App\Http\Controllers\LearnerMoveController;
 use App\Http\Controllers\LegalController;
 use App\Http\Controllers\MoreController;
 use App\Http\Controllers\PlannerController;
+use App\Http\Controllers\ProgressController;
 use App\Http\Controllers\ReminderController;
 use App\Http\Controllers\SbaController;
 use App\Http\Controllers\ScanController;
@@ -180,6 +181,9 @@ Route::middleware('auth')->group(function () {
         Route::get('/assessments/{assessment}/fill', [AssessmentController::class, 'fill'])->whereNumber('assessment')->name('assessments.fill');
         // The SBA tracker: what is missing, per class and learning area, against KNEC deadlines.
         Route::get('/sba', [SbaController::class, 'index'])->name('sba.index');
+        Route::get('/progress', [ProgressController::class, 'index'])->name('progress.index');
+        Route::get('/progress/learners/{learner}', [ProgressController::class, 'learner'])->whereNumber('learner')->name('progress.learner');
+        Route::get('/progress/learners/{learner}/print', [ProgressController::class, 'print'])->whereNumber('learner')->name('progress.print');
         Route::get('/sba/{class}/{learningArea}', [SbaController::class, 'show'])->whereNumber(['class', 'learningArea'])->name('sba.show');
         Route::get('/sba/{class}/{learningArea}/keying-sheet', [SbaController::class, 'keyingSheet'])->whereNumber(['class', 'learningArea'])->name('sba.keying-sheet');
         Route::get('/sba/{class}/{learningArea}/export', [SbaController::class, 'export'])->whereNumber(['class', 'learningArea'])->name('sba.export');

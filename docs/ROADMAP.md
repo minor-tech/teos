@@ -244,7 +244,7 @@ Status: ⬜ not started · 🟡 in progress · ✅ done (with date)
 
 ---
 
-### ⬜ Sprint 2.5 — Learner progress view
+### ✅ Sprint 2.5 — Learner progress view (done 2026-09-26)
 **Goal:** the teacher sees who needs help without digging.
 
 **Batches**

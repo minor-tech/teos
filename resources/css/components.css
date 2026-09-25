@@ -1164,3 +1164,21 @@ a.teos-list-row:focus-visible {
 .teos-sba-late {
     border-left: 3px solid rgb(var(--teos-danger-rgb));
 }
+
+/* Levels as coloured text (learner progress). */
+.teos-level-text {
+    font-weight: 600;
+}
+
+.teos-level-text-ee,
+.teos-level-text-me {
+    color: rgb(var(--teos-success-rgb));
+}
+
+.teos-level-text-ae {
+    color: rgb(var(--teos-warning-rgb));
+}
+
+.teos-level-text-be {
+    color: rgb(var(--teos-danger-rgb));
+}
