@@ -77,6 +77,24 @@ class SchoolCalendar
         return null;
     }
 
+    /**
+     * A day learners are in school as far as the national calendar knows: inside a term and not in
+     * half-term. Without any calendar yet, every day counts (TEOS can't know better).
+     * Weekends and the school's own days are checked separately (App\Support\Timetable\SchoolDay).
+     */
+    public function isTermDay(?Carbon $day = null): bool
+    {
+        $day = ($day ?? now())->copy()->startOfDay();
+
+        if (! $this->remember('has-terms', fn () => Term::query()->exists())) {
+            return true;
+        }
+
+        $term = $this->currentTerm($day);
+
+        return $term !== null && ! $term->isHalfTerm($day);
+    }
+
     private function day(?Carbon $today): string
     {
         return ($today ?? now())->toDateString();

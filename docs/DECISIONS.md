@@ -1,6 +1,6 @@
 # TEOS — Decisions
 
-Decisions Kelvoh has made along the way, newest sprint at the bottom. One line each, with the reason.
+Decisions made along the way, newest at the bottom: Kelvoh's own, and (from Phase 1) the ones Claude Code makes on his behalf, marked "(Claude)" so he can review and overrule them. One line each, with the reason.
 
 ## Sprint 0.1 — Project setup (2026-09-25)
 
@@ -283,3 +283,131 @@ Decisions Kelvoh has made along the way, newest sprint at the bottom. One line e
 
 ### Closing Sprint 0.5 (2026-09-25)
 - **Closed on Kelvoh's instruction** after Batch 7, with all tests passing. Migration 000019 and the phone checks for Batch 7 (and the Teaching screen) are still to be done by Kelvoh; see the Phase 0 summary.
+
+## Way of working (2026-09-25)
+- **Work runs one whole phase at a time** on one branch (`phase-<n>-<name>`), with a commit per sprint. Claude Code decides anything not blocked and logs it here; blockers (keys, curriculum/KNEC data, money, legal text) get marked placeholders. CLAUDE.md, AGENTS.md and ROADMAP.md updated. Kept "Laravel 13" in CLAUDE.md (the pasted text said 12; 13 is installed).
+
+## Phase 1 — The teacher's day (decided by Kelvoh, 2026-09-25)
+
+### General
+- **Curriculum is teacher-provided per school.** Nothing in Phase 1 depends on a central curriculum.
+- **Website only, no PWA/offline.** Every save that can fail keeps the input on screen with a retry button (the Sprint 0.1 form pattern).
+
+### Sprint 1.1 — Learners
+- **Excel import takes .xlsx and .csv**, detects common column names (Adm No, Admission Number, Name, Full Name, Gender, Sex…) and lets the teacher map columns in the preview when detection is unsure.
+- **A single "Full name" column is split** into first/middle/last automatically, shown in the preview for correction.
+- **Duplicate admission numbers within the school are skipped** and listed in the preview, never overwritten.
+
+### Sprint 1.2 — AI scan pipeline
+- **Anthropic API through Laravel's HTTP client** (no SDK package). Current vision-capable Claude model, name in `config/teos.php`. API key is an `.env` placeholder.
+- **Without a key, scanning shows "Scanning isn't set up yet"** instead of failing; tests use mocked responses.
+- **Scan allowance per teacher per term:** config value, placeholder 200 pages.
+- **Test images are synthetic** (typed and hand-style lists) made by Claude Code.
+- **The review screen is reusable** for mark sheets, script covers and registers in Phase 2.
+
+### Sprint 1.3 — My timetable
+- **Default school day:** 8:00 start, 40-minute lessons, 8 lessons, short break after lesson 2, longer break after lesson 4, lunch after lesson 6, Monday–Friday. Editable per school; any teacher at a teacher_mode school can set it, and it's shared with colleagues.
+- **A teacher's timetable only uses classes and learning areas from their teaching assignments.**
+
+### Sprint 1.4 — Today screen and reminders
+- **Channels: in-app and email.** SMS off (the engine can add it later). No web push.
+- **Default reminders on:** next lesson (10 minutes before, in-app only), attendance not marked by 10:00, scans waiting for review, planner tasks due. Email only for a daily morning summary, which the teacher can turn off.
+- **Quiet hours default 18:00–06:00**, no reminders sent.
+- **Reminders run on Laravel's scheduler and queue.** Cron and queue worker setup goes in the phase summary.
+
+### Sprint 1.5 — My planner
+- **Tasks only:** title, optional note, due date/time, optional class, repeat (none/daily/weekly/weekdays), done. No checklists.
+
+### Sprint 1.6 — One-tap attendance
+- **One daily register per class per school day**, not per lesson. The class teacher marks it; any teacher assigned to the class can mark or correct it; every change is recorded with who and when.
+- **Statuses: present, absent, late, excused.** Default present; the teacher taps only the exceptions.
+- **No register on weekends or outside the current term's dates.**
+- **Printable register:** one class, one month, learners down, days across, with totals, A4 landscape.
+- **Scanning a paper register** reuses the Sprint 1.2 pipeline and review screen.
+
+## Phase 1 — decisions Claude made for Kelvoh to review
+
+### Sprint 1.1 — Learners without typing (Claude)
+- **One review grid for everything TEOS reads for the teacher** (`<x-review-grid>`): pasted lists, spreadsheets, scans (1.2), paper registers (1.6) and later mark sheets. Why: one screen to learn, and one place to get "nothing saved without review" right.
+- **Pasted lines are read in any order:** the admission number is the first part containing a digit, the gender an M/F/Male/Female/Boy/Girl word, the rest is the name; list numbers ("1.", "12)") are dropped. Why: teachers paste whatever they have.
+- **Full names are split first word / middle words / last word.** A "surname is written first" tick box (paste and column screens) and a "swap first and last names" link on the review fix lists written surname-first. Why: both orders are common in Kenyan class lists.
+- **ALL-CAPS names become Title Case** ("AMANI OTIENO" → "Amani Otieno"); mixed-case names are kept as typed. Why: many school lists are typed in capitals.
+- **Gender columns also accept B/G (boy/girl).** Why: common on class lists.
+- **Duplicate check uses the same list as adding one learner:** a teacher's own list in teacher mode, the whole school in a claimed school. Why: in teacher mode a colleague's private learners aren't visible, so checking against them would block a teacher for no visible reason.
+- **Rows with a problem must be fixed or unticked before saving;** nothing is half-saved. Rows already on the list are shown as skipped. Why: predictable result, no silent loss.
+- **An import goes into one class** chosen first; any "Class" column in the file is ignored. Max 300 rows, 2 MB, 10 uploads a minute. Why: a teacher loads one class list at a time.
+- **Spreadsheet columns:** the header row is looked for in the first 10 rows (titles above it are fine); when the admission number and names are found by their headers, the review opens directly, otherwise the teacher picks the columns. "Surname" + "Other names" columns are combined. CSV with ";" and Windows-1252 encoding are accepted.
+- **No phone numbers are imported:** TEOS keeps no learner or parent phone numbers (no parent features yet).
+- **Moving learners** sets their class for the target class's year; earlier years stay as history.
+- **Promoting:** Grade 7/8 learners go to next year's class one grade up (an existing class, or a new one with the same stream and class teacher); unticked learners stay behind (repeating). Grade 9 learners are marked "Left" (no new "completed" status). Why: Junior School ends at Grade 9.
+- **Class rosters on the move/promote screens are not paginated:** a class is small and every learner needs a tick box.
+- **The setup checklist's "Add learners" step now opens "Add many at once".** Why: faster than one by one.
+- **What was read waits in the session** (rows only, never the file) until saved or cleared.
+
+### Sprint 1.2 — AI scan pipeline and class list scan (Claude)
+- **Model: `claude-opus-5`** (`TEOS_AI_MODEL`), effort `medium` (`TEOS_AI_EFFORT`). Why: Anthropic's recommended default model, and reading handwriting needs care rather than deep reasoning. `claude-sonnet-5` costs 2.5× less and can be set in `.env` if pilot readings are good enough.
+- **Answers are forced into a JSON schema** (structured outputs, `output_config.format`) and then checked by the feature's reader before anything is shown. Why: no free-text parsing, and a bad answer fails cleanly.
+- **Server-side refusal fallback is on** (`fallbacks: "default"`, `TEOS_AI_FALLBACKS`). Why: if the model declines a photo, Anthropic re-runs it on its recommended model in the same call instead of failing.
+- **Costs are logged in millionths of a US dollar** in `ai_calls` (every call, including failures), counting every attempt; a model not in the price list is priced like the most expensive listed, so cost is never under-reported.
+- **Monthly AI budget: a PLACEHOLDER of $50** (`TEOS_AI_MONTHLY_BUDGET_USD`); once reached, new scans are refused with "paused for the rest of this month" and the type/paste fallback.
+- **Scan allowance: 200 pages per teacher per term** (placeholder, as instructed). Pages count once read (or while being read); a scan that failed before reading doesn't count. "This term" starts at the start of the latest term that has begun (1 January without a calendar).
+- **Up to 10 photos per scan, 5 MB each, 6 uploads a minute.** The browser shrinks photos to 1600 px (JPEG) before upload; the server shrinks and turns them upright again, so uploads without JavaScript work too.
+- **Photos are deleted as soon as they are read.** A failed scan keeps its photos for "Try again" until the hourly `teos:prune-scans`, which deletes photos older than 7 days and also closes scans nobody reviewed within 7 days, deleting what was read (learner names).
+- **Busy AI (429/5xx/529, connection lost): tried again after 30 s and 2 min, then marked failed.** Other failures, refusals and bad answers fail at once with a clear message and three ways on: try again, take a new photo, or type the list.
+- **A scan is private to the teacher who took it** (others get 404, even the school admin); what was read is cleared once saved. New permission `scans.use` for teachers and school admins.
+- **Saving a scan goes through the same action as pasting a list** (`ImportLearners::save`), so the same checks and duplicate rules apply.
+- **Test photos are synthetic** (`tests/Fixtures/scans`, made-up names, typed and hand-style); every test fakes the AI, none calls Anthropic.
+
+### Sprint 1.3 — My timetable (Claude)
+- **Break lengths for the default day:** short break 10 min, long break 30 min, lunch 60 min (Kelvoh gave where the breaks go, not how long). The default day runs 08:00–15:00.
+- **The school day is stored on the school** (`schools.school_day`, empty = defaults) as start time, lesson length, number of lessons, three breaks (after which lesson, how long) and school days (Monday–Saturday). Lesson times are worked out from it, so changing the lesson length moves every time at once. Why: simplest thing a teacher can edit on a phone.
+- **All lessons are the same length.** Schools with different lengths per lesson are in `docs/IDEAS.md`.
+- **Who may change the school day:** in a claimed school only its school admin; in a teacher-mode school or workspace, any teacher there except one waiting for approval. New permissions `timetable.own` (teachers) and `school-day.manage` (teachers and school admins, narrowed by that rule).
+- **The timetable is set one day at a time,** with a dropdown per lesson listing only the teacher's own teaching assignments ("Grade 7 East · Mathematics"; empty = free), saved per day, then "copy this day to" other days. Why: a full week in about two minutes on a phone.
+- **Lessons beyond the school's number of lessons are ignored; a lesson on a day that isn't a school day is refused.**
+- **Deleting a class or learning area removes its lessons** from timetables.
+- **No clash checks between colleagues' personal timetables** (e.g. two teachers putting the same class in the same lesson). Why: these are personal timetables; clash checks come with the school timetable generator in Phase 4.
+- **Setup checklist:** "Set your timetable" is now a real step, for users who keep a timetable.
+
+### Sprint 1.4 — Today screen and reminders (Claude)
+- **Home is the Today screen for teachers:** the lesson on now and the next one, then a short "Waiting for you" list (scans to check; planner tasks and registers join in 1.5 and 1.6). When nothing waits it says so in one line; no charts. The tagline and "coming soon" placeholder are gone.
+- **New bottom bar for teachers: Today · Timetable · Learners · More** (Planner and Attendance join in 1.5/1.6). A school admin who doesn't teach sees Classes instead of Timetable. **"More"** lists everything else (classes, teaching, curriculum, scans, lesson times, reminders, school, account, sign out), showing only what the user can open.
+- **A bell in the top bar** shows unread in-app reminders; the Reminders page lists them (25 per page), opening one marks it read. Read reminders are deleted after 30 days, unread after 90 (`teos:prune-reminders`).
+- **One engine, pluggable sources** (`config('teos.reminders.sources')`): each source says what is due; the engine applies the teacher's settings, quiet hours and "never twice" (`reminder_logs`), then sends queued Laravel notifications. Adding SMS later = one more channel.
+- **The engine runs every minute; a reminder whose minute was missed is still sent up to 5 minutes late, never after.** Why: a slow scheduler shouldn't drop reminders, and a late "next lesson" reminder is useless.
+- **Lesson and attendance reminders only on the school's days, in term and not at half-term** (national calendar). Without any calendar loaded, every school day counts.
+- **"Scans waiting" is sent once per scan, 15 minutes after it was read** (the teacher is often still on the page).
+- **The morning summary email is skipped when there is nothing to say** (no lessons and nothing waiting) and on non-school days. It goes to an address chosen in reminder settings, else the account email; teachers without either don't get it (the settings page says so). The address in settings is only for reminders; it doesn't change the login email.
+- **"How early" choices for the lesson reminder: 5, 10, 15, 20 or 30 minutes.**
+
+### Sprint 1.5 — My planner (Claude)
+- **Adding a task needs only a title;** it's due today unless a date is picked. Time, note, class and repeat sit under "Note, class, repeat". Why: under 10 seconds to add.
+- **A repeating task makes its next task when it's ticked done** (daily +1 day, weekdays = next Monday–Friday day, weekly +7 days); unticking takes that next task away again if it hasn't been ticked. Why: no endless list of future copies, and a mistaken tick is easy to undo.
+- **Open tasks are listed by due date, grouped** Overdue / Today / Tomorrow / then by date (25 per page); tasks done in the last 7 days sit in a folded "Done this week" list.
+- **The class on a task is one the teacher owns, is class teacher of, or teaches.**
+- **Task reminders (in-app): at the task's time, or at 07:00 on the day for a task without a time,** every day (not only school days: it's the teacher's own planning).
+- **The Today screen shows the number of tasks due today or overdue;** the morning email lists them too.
+- **Bottom bar: Today · Timetable · Planner · Learners · More.** New permission `planner.own` for teachers and school admins; tasks are private to their teacher.
+
+### Sprint 1.6 — One-tap attendance (Claude)
+- **Register screen:** one row per learner with four big buttons (P A L E); everyone starts present, "Everyone present" resets all; live counts. Saved through the shared safe form, so marks stay on screen with "Try again" if the connection drops.
+- **Who marks:** the class teacher; any teacher who teaches the class (teaching assignment); the class's owner (teacher mode); a claimed school's admin. New permission `attendance.mark` for teachers and school admins.
+- **Which days:** Monday–Friday (Kelvoh: no weekends, even at a school that sets Saturday lessons), not in the future, in the class's year, inside the *current* term's dates and not at half-term. **During the holidays no register can be marked or corrected** (there is no current term). **Without any national calendar loaded, every past weekday is allowed** so the pilot isn't blocked while the Ministry term dates are pending.
+- **Every change after the first save is recorded** (learner, from, to, who, when) and shown under the register; the first save records who marked it and when.
+- **Totals** (this week / month / term): per learner P/A/L/E, attendance rate = (present + late) ÷ days marked, per-day counts, school days not yet marked. **Absence streak: 3 or more absences in a row** (on marked days) is highlighted.
+- **Printed register:** one class, one month, A4 landscape, learners down, days across, letters P/A/L/E (blank = not marked), totals per learner and present/absent per day, with the school name and class teacher. **Export is CSV** (opens in Excel), same layout.
+- **Paper register scan:** the teacher picks the class and the day; only the photo and the day number go to the AI (never the class list). What was read is matched on TEOS's side by admission number (leading zeros ignored), then by name; learners the photo didn't show stay "present" but are highlighted, and unmatched rows are listed. Saved through the same action as the screen register.
+- **Reminder and Today item go only to the class teacher** (or the owner of a class without one), not to every teacher of the class. Why: one person is responsible; no spam. Registers are left out of the 06:30 email (nothing can be marked yet).
+- **A learner in any register can't be deleted** (their status changes instead).
+- **Bottom bar: Today · Attendance · Timetable · Planner · More;** Learners moved to More.
+
+### AI providers (Kelvoh asked, 2026-09-26; choices by Claude)
+- **Three providers, switched by `TEOS_AI_PROVIDER`:** `nvidia` (default, Kelvoh), `gemini`, `anthropic`. Scanning is the same with each: same readers, same JSON checks, same review screen.
+- **One OpenAI-compatible driver covers NVIDIA and Gemini** (both offer `POST …/chat/completions`; Gemini at `generativelanguage.googleapis.com/v1beta/openai`). **A separate Anthropic driver** keeps Claude's own API (structured outputs, refusal fallback). Why: two drivers instead of three, and each provider's differences live in config.
+- **How the JSON answer is asked for is a per-provider setting:** Gemini and Anthropic enforce the JSON schema; NVIDIA's free vision models get the schema written into the instructions, and TEOS then finds the JSON even inside ```json fences or surrounding words. Why: schema enforcement isn't reliable across NVIDIA's free models. Either way, each reader checks every value before the review screen.
+- **NVIDIA model: `meta/llama-3.2-90b-vision-instruct`** (`TEOS_NVIDIA_MODEL`). It's the largest general vision model on NVIDIA's free endpoints (checked against their model list on 2026-09-26: also offered are `google/gemma-4-31b-it`, `llama-3.2-11b-vision`, `gemma-3-12b-it`, `nemotron-3-nano-omni`). It reads printed and handwritten text well. It takes **one photo per request**, so multi-page scans are read page by page and joined in page order (`TEOS_NVIDIA_IMAGES_PER_CALL=1`). To be confirmed against Gemma 4 on the sample photos once the key is in.
+- **Gemini model: `gemini-2.5-flash`** (`TEOS_GEMINI_MODEL`), fast and vision-capable, priced $0.30 / $2.50 per million tokens. The price list in `config/teos.php` should be checked against Google's page before billing starts.
+- **Anthropic default model is now `claude-sonnet-5`** (was `claude-opus-5`), 2.5× cheaper.
+- **Cost logging for every provider:** tokens always logged; estimated cost from the provider's price list; NVIDIA is marked free (cost 0). `ai_calls` now records the provider (migration 000025). `php artisan teos:ai-usage` shows calls and tokens per provider and model (last 30 days), to watch NVIDIA's free credits.
+- **Real-data safety switch `TEOS_AI_REAL_DATA_ALLOWED` (default false).** While false: a "Test mode: use sample images only, no real learner data" banner on every scan screen, and **in production scanning is refused** (with the manual fallback offered). Why: free tiers (NVIDIA's free endpoints, Gemini without billing) may use what they're sent; learner data must not go there. **Set it to true only once Gemini billing is on or a paid provider (Anthropic) is used.**
+- **Default max output tokens is now 8000** (was 16000): enough for a class of 60 as JSON, and within what NVIDIA's free models accept.

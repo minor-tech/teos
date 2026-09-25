@@ -33,6 +33,7 @@ use InvalidArgumentException;
  * @property int|null $created_by The user who added the school (set by CompleteSignup, never by a request)
  * @property int|null $merged_into_id Set when this duplicate was merged into another school
  * @property bool $is_personal A private workspace for one teacher (never searchable or claimable)
+ * @property array<string, mixed>|null $school_day Lesson times and school days (App\Support\Timetable\SchoolDay); null = defaults
  */
 class School extends Model
 {
@@ -65,6 +66,7 @@ class School extends Model
             'status' => SchoolStatus::class,
             'plan' => SchoolPlan::class,
             'is_personal' => 'boolean',
+            'school_day' => 'array',
         ];
     }
 

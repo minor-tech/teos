@@ -7,6 +7,10 @@ import { followSystemTheme } from './shared/theme';
 import { initPasswordReveal } from './shared/password-reveal';
 import { initSafeForms } from './shared/safe-form';
 import { initSchoolSearch } from './features/signup/school-search';
+import { initReviewGrids } from './shared/review-grid';
+import { initScanUpload } from './features/scans/upload';
+import { initScanStatus } from './features/scans/status';
+import { initRegister } from './features/attendance/register';
 
 followSystemTheme();
 
@@ -14,4 +18,8 @@ $(() => {
     initSafeForms();
     initPasswordReveal();
     initSchoolSearch();
+    initReviewGrids();
+    initScanUpload();
+    initScanStatus();
+    initRegister();
 });

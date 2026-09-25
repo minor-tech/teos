@@ -24,6 +24,15 @@ enum Permission: string
     case LearnersManageOwn = 'learners.manage-own';
     case LearnersManage = 'learners.manage';
 
+    case ScansUse = 'scans.use';
+
+    case TimetableOwn = 'timetable.own';
+    case SchoolDayManage = 'school-day.manage';
+
+    case PlannerOwn = 'planner.own';
+
+    case AttendanceMark = 'attendance.mark';
+
     case SchoolsViewAny = 'schools.view-any';
     case SchoolsChangeStatus = 'schools.change-status';
     case SchoolsChangePlan = 'schools.change-plan';
@@ -62,6 +71,10 @@ enum Permission: string
             Role::SchoolAdmin => [
                 self::ClassesManage,
                 self::LearnersManage,
+                self::ScansUse,
+                self::SchoolDayManage,
+                self::PlannerOwn,
+                self::AttendanceMark,
                 self::SchoolMembersApprove,
                 self::UsersView,
                 self::UsersActivate,
@@ -70,6 +83,11 @@ enum Permission: string
             Role::Teacher => [
                 self::ClassesManageOwn,
                 self::LearnersManageOwn,
+                self::ScansUse,
+                self::TimetableOwn,
+                self::SchoolDayManage,
+                self::PlannerOwn,
+                self::AttendanceMark,
                 self::SchoolsRequestClaim,
             ],
             Role::DeputyPrincipal => [],

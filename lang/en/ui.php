@@ -24,4 +24,14 @@ return [
         'too_many_attempts' => 'Too many tries. Wait a minute, then try again. What you typed is still here.',
         'invalid' => 'Please check the highlighted fields.',
     ],
+
+    // The shared review grid (<x-review-grid>).
+    'review' => [
+        'row' => 'Row :number',
+        'line' => 'line',
+        'skipped' => 'Skipped',
+        'needs_fix' => 'Needs a fix',
+        'check_highlighted' => 'Check the highlighted boxes',
+        'doubtful' => 'check this',
+    ],
 ];

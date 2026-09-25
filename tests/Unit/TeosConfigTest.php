@@ -17,8 +17,16 @@ class TeosConfigTest extends TestCase
 
     public function test_ai_settings_are_read_from_config(): void
     {
-        $this->assertArrayHasKey('api_key', config('teos.ai'));
-        $this->assertArrayHasKey('model', config('teos.ai'));
+        $this->assertSame('nvidia', config('teos.ai.provider'), 'NVIDIA is the default provider.');
+        $this->assertFalse(config('teos.ai.real_data_allowed'), 'Test mode is on until real data is allowed.');
         $this->assertArrayHasKey('max_output_tokens', config('teos.ai'));
+
+        foreach (['nvidia', 'gemini', 'anthropic'] as $provider) {
+            foreach (['driver', 'api_key', 'base_url', 'model', 'json', 'images_per_call', 'free', 'prices'] as $key) {
+                $this->assertArrayHasKey($key, config('teos.ai.providers.'.$provider), "{$provider}.{$key}");
+            }
+        }
+
+        $this->assertSame('claude-sonnet-5', config('teos.ai.providers.anthropic.model'));
     }
 }

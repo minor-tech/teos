@@ -12,6 +12,7 @@ use App\Http\Controllers\Admin\SchoolMergeController;
 use App\Http\Controllers\Admin\SchoolStatusController;
 use App\Http\Controllers\Admin\SupportController;
 use App\Http\Controllers\AssignmentController;
+use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordChangeController;
 use App\Http\Controllers\Auth\PasswordResetController;
@@ -19,10 +20,17 @@ use App\Http\Controllers\ClassController;
 use App\Http\Controllers\CurriculumController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LearnerController;
+use App\Http\Controllers\LearnerImportController;
+use App\Http\Controllers\LearnerMoveController;
 use App\Http\Controllers\LegalController;
+use App\Http\Controllers\MoreController;
+use App\Http\Controllers\PlannerController;
+use App\Http\Controllers\ReminderController;
+use App\Http\Controllers\ScanController;
 use App\Http\Controllers\SchoolClaimController;
 use App\Http\Controllers\SchoolMembershipController;
 use App\Http\Controllers\SignupController;
+use App\Http\Controllers\TimetableController;
 use App\Http\Controllers\UiKitController;
 use Illuminate\Support\Facades\Route;
 
@@ -75,6 +83,16 @@ Route::middleware('auth')->group(function () {
     // Only does something in support mode (404 otherwise).
     Route::post('/support/exit', [SupportController::class, 'exit'])->name('support.exit');
 
+    // In-app reminders and reminder settings: always the signed-in user's own.
+    Route::get('/reminders', [ReminderController::class, 'index'])->name('reminders.index');
+    Route::post('/reminders/read', [ReminderController::class, 'readAll'])->name('reminders.read-all');
+    Route::get('/reminders/settings', [ReminderController::class, 'settings'])->name('reminders.settings');
+    Route::put('/reminders/settings', [ReminderController::class, 'updateSettings'])->name('reminders.settings.update');
+    Route::get('/reminders/{id}/open', [ReminderController::class, 'open'])->whereUuid('id')->name('reminders.open');
+
+    // Everything that doesn't fit the bottom bar.
+    Route::get('/more', MoreController::class)->name('more');
+
     // A teacher in a personal workspace joins their real school.
     Route::get('/school/join', [SchoolMembershipController::class, 'join'])->name('school.join');
     Route::post('/school/join', [SchoolMembershipController::class, 'storeJoin'])->name('school.join.store');
@@ -113,6 +131,71 @@ Route::middleware('auth')->group(function () {
         Route::get('/learners/{learner}/edit', [LearnerController::class, 'edit'])->whereNumber('learner')->name('learners.edit');
         Route::put('/learners/{learner}', [LearnerController::class, 'update'])->whereNumber('learner')->name('learners.update');
         Route::delete('/learners/{learner}', [LearnerController::class, 'destroy'])->whereNumber('learner')->name('learners.destroy');
+
+        // Many learners at once: paste or upload, check on the review screen, save.
+        Route::get('/learners/import', [LearnerImportController::class, 'start'])->name('learners.import');
+        Route::delete('/learners/import', [LearnerImportController::class, 'cancel'])->name('learners.import.cancel');
+        Route::post('/learners/import/paste', [LearnerImportController::class, 'paste'])->name('learners.import.paste');
+        Route::post('/learners/import/upload', [LearnerImportController::class, 'upload'])->middleware('throttle:learner-upload')->name('learners.import.upload');
+        Route::get('/learners/import/template', [LearnerImportController::class, 'template'])->name('learners.import.template');
+        Route::get('/learners/import/columns', [LearnerImportController::class, 'columns'])->name('learners.import.columns');
+        Route::post('/learners/import/columns', [LearnerImportController::class, 'storeColumns'])->name('learners.import.columns.store');
+        Route::get('/learners/import/review', [LearnerImportController::class, 'review'])->name('learners.import.review');
+        Route::post('/learners/import/swap-names', [LearnerImportController::class, 'swapNames'])->name('learners.import.swap-names');
+        Route::post('/learners/import/confirm', [LearnerImportController::class, 'confirm'])->name('learners.import.confirm');
+
+        Route::get('/learners/move', [LearnerMoveController::class, 'move'])->name('learners.move');
+        Route::post('/learners/move', [LearnerMoveController::class, 'storeMove'])->name('learners.move.store');
+        Route::get('/learners/promote', [LearnerMoveController::class, 'promote'])->name('learners.promote');
+        Route::post('/learners/promote/{class}', [LearnerMoveController::class, 'storePromote'])->whereNumber('class')->name('learners.promote.store');
+    });
+
+    // The teacher's own timetable.
+    Route::middleware('permission:timetable.own')->group(function () {
+        Route::get('/timetable', [TimetableController::class, 'today'])->name('timetable.today');
+        Route::get('/timetable/week', [TimetableController::class, 'week'])->name('timetable.week');
+        Route::get('/timetable/edit', [TimetableController::class, 'edit'])->name('timetable.edit');
+        Route::put('/timetable/days/{day}', [TimetableController::class, 'updateDay'])->whereNumber('day')->name('timetable.days.update');
+        Route::post('/timetable/days/{day}/copy', [TimetableController::class, 'copyDay'])->whereNumber('day')->name('timetable.days.copy');
+    });
+
+    // Daily registers: the class teacher and the class's teachers mark them (AttendanceRegisterPolicy).
+    Route::middleware('permission:attendance.mark')->group(function () {
+        Route::get('/attendance', [AttendanceController::class, 'index'])->name('attendance.index');
+        Route::get('/attendance/{class}', [AttendanceController::class, 'show'])->whereNumber('class')->name('attendance.show');
+        Route::put('/attendance/{class}', [AttendanceController::class, 'update'])->whereNumber('class')->name('attendance.update');
+        Route::get('/attendance/{class}/summary', [AttendanceController::class, 'summary'])->whereNumber('class')->name('attendance.summary');
+        Route::get('/attendance/{class}/print', [AttendanceController::class, 'print'])->whereNumber('class')->name('attendance.print');
+        Route::get('/attendance/{class}/export', [AttendanceController::class, 'export'])->whereNumber('class')->name('attendance.export');
+    });
+
+    // The teacher's own planner (tasks are private: TaskPolicy).
+    Route::middleware('permission:planner.own')->group(function () {
+        Route::get('/planner', [PlannerController::class, 'index'])->name('planner.index');
+        Route::get('/planner/week', [PlannerController::class, 'week'])->name('planner.week');
+        Route::post('/planner/tasks', [PlannerController::class, 'store'])->name('planner.tasks.store');
+        Route::get('/planner/tasks/{task}/edit', [PlannerController::class, 'edit'])->whereNumber('task')->name('planner.tasks.edit');
+        Route::put('/planner/tasks/{task}', [PlannerController::class, 'update'])->whereNumber('task')->name('planner.tasks.update');
+        Route::delete('/planner/tasks/{task}', [PlannerController::class, 'destroy'])->whereNumber('task')->name('planner.tasks.destroy');
+        Route::post('/planner/tasks/{task}/toggle', [PlannerController::class, 'toggle'])->whereNumber('task')->name('planner.tasks.toggle');
+    });
+
+    // The school day (lesson times), shared by the school; who may change it is decided by SaveSchoolDay::allowed().
+    Route::middleware('permission:school-day.manage')->group(function () {
+        Route::get('/school-day', [TimetableController::class, 'schoolDay'])->name('school-day.edit');
+        Route::put('/school-day', [TimetableController::class, 'updateSchoolDay'])->name('school-day.update');
+    });
+
+    // Photograph -> AI reads -> teacher reviews -> save. Each scan is private to its teacher (ScanPolicy).
+    Route::middleware('permission:scans.use')->group(function () {
+        Route::get('/scans', [ScanController::class, 'index'])->name('scans.index');
+        Route::get('/scans/create', [ScanController::class, 'create'])->name('scans.create');
+        Route::post('/scans', [ScanController::class, 'store'])->middleware('throttle:scan-upload')->name('scans.store');
+        Route::get('/scans/{scan}', [ScanController::class, 'show'])->whereNumber('scan')->name('scans.show');
+        Route::delete('/scans/{scan}', [ScanController::class, 'destroy'])->whereNumber('scan')->name('scans.destroy');
+        Route::get('/scans/{scan}/status', [ScanController::class, 'status'])->whereNumber('scan')->name('scans.status');
+        Route::post('/scans/{scan}/confirm', [ScanController::class, 'confirm'])->whereNumber('scan')->name('scans.confirm');
+        Route::post('/scans/{scan}/retry', [ScanController::class, 'retry'])->whereNumber('scan')->middleware('throttle:scan-upload')->name('scans.retry');
     });
 
     Route::middleware('permission:school.members.approve')->group(function () {

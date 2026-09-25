@@ -38,8 +38,13 @@ Defined in `App\Enums\Permission`, created by `php artisan teos:sync-permissions
 | `curriculum.manage` | ✅ | | | | `LearningAreaPolicy::manage` via `ManageCurriculum` (national list; bulk load is the `teos:import-curriculum` command) |
 | `classes.manage` | | ✅ own claimed school | | | `SchoolClassPolicy` via `SaveClass` / `DeleteClass` (all the school's classes); `TeachingAssignmentPolicy` via `SaveAssignments` / `RemoveAssignment` (assign the school's teachers) |
 | `classes.manage-own` | | | ✅ own classes (teacher mode, workspace, unconfirmed) | | `SchoolClassPolicy` via `SaveClass` / `DeleteClass`; `TeachingAssignmentPolicy` (what they teach in their own classes) |
-| `learners.manage` | | ✅ own claimed school | | | `LearnerPolicy` via `SaveLearner` / `DeleteLearner` (all the school's learners) |
+| `learners.manage` | | ✅ own claimed school | | | `LearnerPolicy` via `SaveLearner` / `DeleteLearner` (all the school's learners; a learner in any register can't be deleted) |
 | `learners.manage-own` | | | ✅ own learners (teacher mode, workspace, unconfirmed) | | `LearnerPolicy` via `SaveLearner` / `DeleteLearner` |
+| `scans.use` | | ✅ | ✅ | | `ScanPolicy::create` via `StartScan`; each scan is private to the teacher who took it (`ScanPolicy::view` / `update`, others answered 404). What a scan is for is checked too: a class list needs `LearnerPolicy::create` |
+| `attendance.mark` | | ✅ own claimed school (all classes) | ✅ classes they own, are class teacher of, or teach | | `AttendanceRegisterPolicy::mark` via `SaveRegister`; another school's class answers 404 |
+| `planner.own` | | ✅ own tasks | ✅ own tasks | | `TaskPolicy` via `ManageTasks`; tasks are private to their teacher (others answered 404) |
+| `school-day.manage` | | ✅ own claimed school | ✅ teacher-mode school or workspace (not unconfirmed) | | `SaveSchoolDay::allowed` (lesson times shared by the school); others see them read-only |
+| `timetable.own` | | | ✅ own timetable | | `TimetableSlotPolicy::create` via `SaveTimetableDay`; a lesson can only hold one of the teacher's own teaching assignments |
 | `schools.view-any` | ✅ | | | | `SchoolPolicy::viewAny` |
 | `schools.change-status` | ✅ | | | | `SchoolPolicy::changeStatus` via `ChangeSchoolStatus` |
 | `schools.change-plan` | ✅ | | | | `SchoolPolicy::changePlan` via `ChangeSchoolPlan` |
@@ -76,7 +81,7 @@ Added to the `web` middleware group, so every route gets them automatically:
 
 | Method | URI | Route name | Who can access | Middleware | Policy / notes |
 |---|---|---|---|---|---|
-| GET | `/` | `home` | Signed in | `web`, `auth` | Placeholder home |
+| GET | `/` | `home` | Signed in | `web`, `auth` | Home: for teachers the Today screen (lesson now and next, what is waiting), plus notices; the super admin is sent to `/admin` |
 | GET | `/admin` | `admin.home` | Permission: `admin.console` | `web`, `auth`, `permission:admin.console` | Console home; the super admin's `/` redirects here |
 | GET | `/admin/calendar` | `admin.calendar.index` | Permission: `calendar.manage` | `web`, `auth`, `permission:calendar.manage` | National calendar: years and terms |
 | POST | `/admin/calendar` | `admin.calendar.store` | Permission: `calendar.manage` | `web`, `auth`, `permission:calendar.manage` | Add a year with its three terms |
@@ -117,6 +122,12 @@ Added to the `web` middleware group, so every route gets them automatically:
 | POST | `/curriculum/{learningArea}/items` | `curriculum.items.store` | Permission: `classes.manage-own\|classes.manage` | `web`, `auth`, `permission:classes.manage-own\|classes.manage` | Add a strand, or a sub-strand (with `strand_id`); anyone at the school |
 | PUT | `/curriculum/{learningArea}/items` | `curriculum.items.update` | Permission: `classes.manage-own\|classes.manage` | `web`, `auth`, `permission:classes.manage-own\|classes.manage` | Rename/renumber (`item` = `area`, `strand-ID`, `sub-ID`); only who added it or a school admin (`LearningAreaPolicy::change`) |
 | DELETE | `/curriculum/{learningArea}/items` | `curriculum.items.destroy` | Permission: `classes.manage-own\|classes.manage` | `web`, `auth`, `permission:classes.manage-own\|classes.manage` | Delete; same rule as edit; refused while the learning area is used in teaching assignments |
+| GET | `/attendance` | `attendance.index` | Permission: `attendance.mark` | `web`, `auth`, `permission:attendance.mark` | The classes whose registers the user keeps, with today's state |
+| GET | `/attendance/{class}` | `attendance.show` | Permission: `attendance.mark` | `web`, `auth`, `permission:attendance.mark` | One class's register for a day (`?date=`); `AttendanceRegisterPolicy::mark` |
+| PUT | `/attendance/{class}` | `attendance.update` | Permission: `attendance.mark` | `web`, `auth`, `permission:attendance.mark` | Save the register (`SaveRegister`): weekdays of the current term only, not in the future; changes recorded with who and when |
+| GET | `/attendance/{class}/export` | `attendance.export` | Permission: `attendance.mark` | `web`, `auth`, `permission:attendance.mark` | The month's register as CSV (`?month=YYYY-MM`) |
+| GET | `/attendance/{class}/print` | `attendance.print` | Permission: `attendance.mark` | `web`, `auth`, `permission:attendance.mark` | The month's register laid out for A4 landscape (`?month=YYYY-MM`) |
+| GET | `/attendance/{class}/summary` | `attendance.summary` | Permission: `attendance.mark` | `web`, `auth`, `permission:attendance.mark` | Totals for this week, month or term: per day, per learner, absence streaks |
 | GET | `/classes` | `classes.index` | Permission: `classes.manage-own\|classes.manage` | `web`, `auth`, `permission:classes.manage-own\|classes.manage` | Class list (own classes in teacher mode; the whole school's in a claimed school) |
 | POST | `/classes` | `classes.store` | Permission: `classes.manage-own\|classes.manage` | `web`, `auth`, `permission:classes.manage-own\|classes.manage` | Add a class (policy decides own vs school class) |
 | GET | `/classes/create` | `classes.create` | Permission: `classes.manage-own\|classes.manage` | `web`, `auth`, `permission:classes.manage-own\|classes.manage` | Add-class form |
@@ -126,6 +137,20 @@ Added to the `web` middleware group, so every route gets them automatically:
 | GET | `/learners` | `learners.index` | Permission: `learners.manage-own\|learners.manage` | `web`, `auth`, `permission:learners.manage-own\|learners.manage` | Learner list, 25 per page, filter by class, search by name or admission number |
 | POST | `/learners` | `learners.store` | Permission: `learners.manage-own\|learners.manage` | `web`, `auth`, `permission:learners.manage-own\|learners.manage` | Add a learner (policy decides own vs school learner) |
 | GET | `/learners/create` | `learners.create` | Permission: `learners.manage-own\|learners.manage` | `web`, `auth`, `permission:learners.manage-own\|learners.manage` | Add-learner form |
+| GET | `/learners/import` | `learners.import` | Permission: `learners.manage-own\|learners.manage` | `web`, `auth`, `permission:learners.manage-own\|learners.manage` | Add many: paste or upload (`LearnerPolicy::create`); a list waiting for review opens that instead |
+| DELETE | `/learners/import` | `learners.import.cancel` | Permission: `learners.manage-own\|learners.manage` | `web`, `auth`, `permission:learners.manage-own\|learners.manage` | Clear the list waiting for review |
+| GET | `/learners/import/columns` | `learners.import.columns` | Permission: `learners.manage-own\|learners.manage` | `web`, `auth`, `permission:learners.manage-own\|learners.manage` | "Which column is which?" when a spreadsheet's columns weren't recognised |
+| POST | `/learners/import/columns` | `learners.import.columns.store` | Permission: `learners.manage-own\|learners.manage` | `web`, `auth`, `permission:learners.manage-own\|learners.manage` | Use the chosen columns; nothing saved |
+| POST | `/learners/import/confirm` | `learners.import.confirm` | Permission: `learners.manage-own\|learners.manage` | `web`, `auth`, `permission:learners.manage-own\|learners.manage` | Save the ticked rows into the chosen class (`ImportLearners::save`); admission numbers already on the list are skipped, never overwritten |
+| POST | `/learners/import/paste` | `learners.import.paste` | Permission: `learners.manage-own\|learners.manage` | `web`, `auth`, `permission:learners.manage-own\|learners.manage` | Read a typed/pasted list (max 300 lines) into the review; nothing saved |
+| GET | `/learners/import/review` | `learners.import.review` | Permission: `learners.manage-own\|learners.manage` | `web`, `auth`, `permission:learners.manage-own\|learners.manage` | The review grid: fix, untick, save |
+| POST | `/learners/import/swap-names` | `learners.import.swap-names` | Permission: `learners.manage-own\|learners.manage` | `web`, `auth`, `permission:learners.manage-own\|learners.manage` | Read full names as surname-first (or back) |
+| GET | `/learners/import/template` | `learners.import.template` | Permission: `learners.manage-own\|learners.manage` | `web`, `auth`, `permission:learners.manage-own\|learners.manage` | Download the empty Excel template |
+| POST | `/learners/import/upload` | `learners.import.upload` | Permission: `learners.manage-own\|learners.manage` | `web`, `auth`, `permission:learners.manage-own\|learners.manage`, `throttle:learner-upload` | Read an .xlsx/.csv (max 2 MB, 300 learners, 10 a minute per user); nothing saved |
+| GET | `/learners/move` | `learners.move` | Permission: `learners.manage-own\|learners.manage` | `web`, `auth`, `permission:learners.manage-own\|learners.manage` | Pick a class and tick learners to move |
+| POST | `/learners/move` | `learners.move.store` | Permission: `learners.manage-own\|learners.manage` | `web`, `auth`, `permission:learners.manage-own\|learners.manage` | Move them into another of the user's classes (`LearnerPolicy::update` for each) |
+| GET | `/learners/promote` | `learners.promote` | Permission: `learners.manage-own\|learners.manage` | `web`, `auth`, `permission:learners.manage-own\|learners.manage` | Pick a class to promote to next year |
+| POST | `/learners/promote/{class}` | `learners.promote.store` | Permission: `learners.manage-own\|learners.manage` | `web`, `auth`, `permission:learners.manage-own\|learners.manage` | Ticked learners go to next year's class one grade up (existing or new, same stream); Grade 9 learners are marked as left; another school's class answers 404 |
 | DELETE | `/learners/{learner}` | `learners.destroy` | Permission: `learners.manage-own\|learners.manage` | `web`, `auth`, `permission:learners.manage-own\|learners.manage` | Delete a learner added by mistake; another school's learner answers 404 |
 | PUT | `/learners/{learner}` | `learners.update` | Permission: `learners.manage-own\|learners.manage` | `web`, `auth`, `permission:learners.manage-own\|learners.manage` | Save changes (including status and this year's class) |
 | GET | `/learners/{learner}/edit` | `learners.edit` | Permission: `learners.manage-own\|learners.manage` | `web`, `auth`, `permission:learners.manage-own\|learners.manage` | Edit form |
@@ -134,6 +159,7 @@ Added to the `web` middleware group, so every route gets them automatically:
 | GET | `/login` | `login` | Guest | `web`, `guest` | Login form |
 | POST | `/login` | `login.store` | Guest | `web`, `guest` | Rate-limited in `AttemptLogin`: 5 failed tries/min per account+IP, 20 per IP |
 | POST | `/logout` | `logout` | Signed in | `web`, `auth` | Allowed even while a password change is required |
+| GET | `/more` | `more` | Signed in | `web`, `auth` | Links that don't fit the bottom bar; each shown only when the user can open it |
 | GET | `/password/forgot` | `password.forgot` | Guest | `web`, `guest` | Forgot password: phone number |
 | POST | `/password/forgot` | `password.forgot.store` | Guest | `web`, `guest`, `throttle:signup` | Same answer for every number; code sent only to a usable account (not super admins, deactivated users or suspended schools); 10 per IP per hour; shared SMS limits |
 | GET | `/password/forgot/new` | `password.forgot.new` | Guest | `web`, `guest` | New password form; needs a verified code in this session |
@@ -143,12 +169,34 @@ Added to the `web` middleware group, so every route gets them automatically:
 | POST | `/password/forgot/verify/resend` | `password.forgot.verify.resend` | Guest | `web`, `guest`, `throttle:signup` | New code after 60 seconds |
 | GET | `/password/change` | `password.change` | Signed in | `web`, `auth` | Change password form |
 | PUT | `/password/change` | `password.change.update` | Signed in | `web`, `auth` | Needs the current password |
+| GET | `/planner` | `planner.index` | Permission: `planner.own` | `web`, `auth`, `permission:planner.own` | Quick add, open tasks by due date (25 per page), tasks done this week |
+| POST | `/planner/tasks` | `planner.tasks.store` | Permission: `planner.own` | `web`, `auth`, `permission:planner.own` | Add a task (only a title needed; due today by default) |
+| DELETE | `/planner/tasks/{task}` | `planner.tasks.destroy` | Permission: `planner.own` | `web`, `auth`, `permission:planner.own` | Delete; another teacher's task answers 404 |
+| PUT | `/planner/tasks/{task}` | `planner.tasks.update` | Permission: `planner.own` | `web`, `auth`, `permission:planner.own` | Change a task; the class must be one the teacher works with |
+| GET | `/planner/tasks/{task}/edit` | `planner.tasks.edit` | Permission: `planner.own` | `web`, `auth`, `permission:planner.own` | Change-task form |
+| POST | `/planner/tasks/{task}/toggle` | `planner.tasks.toggle` | Permission: `planner.own` | `web`, `auth`, `permission:planner.own` | Done / not done; a repeating task makes (or takes back) its next one |
+| GET | `/planner/week` | `planner.week` | Permission: `planner.own` | `web`, `auth`, `permission:planner.own` | A week (`?week=` any date in it): each day's lessons beside its tasks |
 | GET | `/privacy` | `legal.privacy` | Public | `web` | Privacy notice |
+| GET | `/reminders` | `reminders.index` | Signed in | `web`, `auth` | The user's own in-app reminders, 25 per page |
+| POST | `/reminders/read` | `reminders.read-all` | Signed in | `web`, `auth` | Mark all the user's reminders read |
+| GET | `/reminders/settings` | `reminders.settings` | Signed in | `web`, `auth` | Which reminders, how early, quiet hours, summary email address |
+| PUT | `/reminders/settings` | `reminders.settings.update` | Signed in | `web`, `auth` | Save them (`SaveReminderSettings`, the user's own only) |
+| GET | `/reminders/{id}/open` | `reminders.open` | Signed in | `web`, `auth` | Mark one reminder read and go to its TEOS page; another user's reminder answers 404 |
+| GET | `/scans` | `scans.index` | Permission: `scans.use` | `web`, `auth`, `permission:scans.use` | The teacher's own scans, 25 per page |
+| POST | `/scans` | `scans.store` | Permission: `scans.use` | `web`, `auth`, `permission:scans.use`, `throttle:scan-upload` | Send 1–10 photos (JPEG/PNG/WebP, 5 MB each; 6 uploads a minute per user) to be read (`StartScan`); refused while AI isn't set up, over the monthly budget or over the teacher's pages this term |
+| GET | `/scans/create` | `scans.create` | Permission: `scans.use` | `web`, `auth`, `permission:scans.use` | Take or pick photos (`?kind=class_list&class=`); says "isn't set up yet" without an AI key |
+| GET | `/scans/{scan}` | `scans.show` | Permission: `scans.use` | `web`, `auth`, `permission:scans.use` | "Reading…", then the review grid; another teacher's scan answers 404 |
+| DELETE | `/scans/{scan}` | `scans.destroy` | Permission: `scans.use` | `web`, `auth`, `permission:scans.use` | Cancel: photos and what was read are deleted |
+| POST | `/scans/{scan}/confirm` | `scans.confirm` | Permission: `scans.use` | `web`, `auth`, `permission:scans.use` | Save the reviewed rows (`SaveScan`, through the same action as typing them) |
+| POST | `/scans/{scan}/retry` | `scans.retry` | Permission: `scans.use` | `web`, `auth`, `permission:scans.use`, `throttle:scan-upload` | Read a failed scan again while its photos exist |
+| GET | `/scans/{scan}/status` | `scans.status` | Permission: `scans.use` | `web`, `auth`, `permission:scans.use` | JSON `{status, in_progress}` polled by the "Reading…" page |
 | GET | `/school/join` | `school.join` | Signed in | `web`, `auth` | A teacher in a personal workspace searches for their real school |
 | POST | `/school/join` | `school.join.store` | Signed in | `web`, `auth` | Join it: teacher mode at once; claimed as an unconfirmed member. Their own records come along |
 | GET | `/school/join-requests` | `school.join-requests` | Permission: `school.members.approve` | `web`, `auth`, `permission:school.members.approve` | The school admin's list of teachers asking to join (own school only) |
 | POST | `/school/join-requests/{joinRequest}/approve` | `school.join-requests.approve` | Permission: `school.members.approve` | `web`, `auth`, `permission:school.members.approve` | Approve; another school's request answers 404 |
 | POST | `/school/join-requests/{joinRequest}/decline` | `school.join-requests.decline` | Permission: `school.members.approve` | `web`, `auth`, `permission:school.members.approve` | Decline with a reason the teacher sees |
+| GET | `/school-day` | `school-day.edit` | Permission: `school-day.manage` | `web`, `auth`, `permission:school-day.manage` | The school's lesson times; a form only for whoever `SaveSchoolDay::allowed` lets change them |
+| PUT | `/school-day` | `school-day.update` | Permission: `school-day.manage` | `web`, `auth`, `permission:school-day.manage` | Save start time, lesson length, lessons, breaks and school days (`SaveSchoolDay`, 403 for others) |
 | GET | `/school/claim` | `school.claim` | Permission: `schools.request-claim` | `web`, `auth`, `permission:schools.request-claim` | Ask to manage your own teacher-mode school; one pending request per teacher |
 | POST | `/school/claim` | `school.claim.store` | Permission: `schools.request-claim` | `web`, `auth`, `permission:schools.request-claim` | Sends the request (position, optional note) |
 | POST | `/school/claim/{claim}/cancel` | `school.claim.cancel` | Permission: `schools.request-claim` | `web`, `auth`, `permission:schools.request-claim` | Cancel your own pending request; someone else's claim answers 404 |
@@ -166,6 +214,11 @@ Added to the `web` middleware group, so every route gets them automatically:
 | GET | `/signup/school/search` | `signup.school.search` | Guest | `web`, `guest`, `throttle:signup-search` | Live search (county + name, max 20, no suspended schools); needs a verified signup; 60 per minute per IP |
 | POST | `/support/exit` | `support.exit` | Signed in | `web`, `auth` | Leave support mode (404 when not in support mode) |
 | GET | `/terms` | `legal.terms` | Public | `web` | Terms of use |
+| GET | `/timetable` | `timetable.today` | Permission: `timetable.own` | `web`, `auth`, `permission:timetable.own` | Today's lessons with times; the lesson on now and the next marked |
+| PUT | `/timetable/days/{day}` | `timetable.days.update` | Permission: `timetable.own` | `web`, `auth`, `permission:timetable.own` | Set one day's lessons (`SaveTimetableDay`): only the teacher's own assignments; only school days |
+| POST | `/timetable/days/{day}/copy` | `timetable.days.copy` | Permission: `timetable.own` | `web`, `auth`, `permission:timetable.own` | Copy a day over other school days |
+| GET | `/timetable/edit` | `timetable.edit` | Permission: `timetable.own` | `web`, `auth`, `permission:timetable.own` | Set the timetable one day at a time (`?day=1`–`6`) |
+| GET | `/timetable/week` | `timetable.week` | Permission: `timetable.own` | `web`, `auth`, `permission:timetable.own` | The week: lessons down, days across |
 | GET | `/ui-kit` | `ui-kit.index` | Local only | `web`, `local.only` | Component showcase |
 | POST | `/ui-kit/demo-save` | `ui-kit.demo-save` | Local only | `web`, `local.only` | Demo for the save-with-retry pattern |
 | GET | `/ui-kit/errors/{code}` | `ui-kit.error-page` | Local only | `web`, `local.only` | Previews the 403, 404, 419, 429 and 500 pages; other codes return 404 |

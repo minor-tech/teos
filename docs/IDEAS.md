@@ -16,3 +16,7 @@ Ideas outside the current sprint. One line each; Kelvoh decides if and when they
 - Delete curriculum entries on the console (only while nothing uses them; assignments and assessments will).
 - Offer the super admin's central curriculum (if one is ever loaded) as a starting list a school can copy in one tap.
 - Add `ext-zip` to composer.json's platform requirements so a server without it fails at install, not at the first curriculum upload.
+- Lessons of different lengths in one day (e.g. a double or a shorter last lesson) in the school day settings (Sprint 1.3).
+- Correct last term's registers during the holidays (Sprint 1.6 allows only the current term's dates).
+- A Saturday register for schools that teach on Saturdays (Sprint 1.6 follows "no register on weekends").
+- The attendance reminder and "not marked" item for subject teachers too, if class teachers are often away (Sprint 1.6 reminds only the class teacher).

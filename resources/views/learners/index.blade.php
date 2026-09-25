@@ -12,9 +12,14 @@
         </x-empty-state>
     @else
         @if ($canCreate)
-            <div class="d-grid mb-3">
-                <x-button :href="route('learners.create', array_filter(['class' => $classId]))">{{ __('learners.add') }}</x-button>
+            <div class="d-grid gap-2 mb-2">
+                <x-button :href="route('learners.import', array_filter(['class' => $classId]))">{{ __('learners.add_many') }}</x-button>
+                <x-button variant="outline-primary" :href="route('learners.create', array_filter(['class' => $classId]))">{{ __('learners.add') }}</x-button>
             </div>
+            <p class="small mb-3">
+                <a href="{{ route('learners.move', array_filter(['class' => $classId])) }}">{{ __('learners.move_link') }}</a>
+                · <a href="{{ route('learners.promote', array_filter(['class' => $classId])) }}">{{ __('learners.promote_link') }}</a>
+            </p>
         @endif
 
         <form method="GET" action="{{ route('learners.index') }}" class="mb-3">

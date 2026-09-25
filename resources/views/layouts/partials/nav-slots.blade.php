@@ -18,12 +18,19 @@
             ['route' => 'admin.curriculum.index', 'active' => 'admin.curriculum.*', 'icon' => 'curriculum', 'label' => __('curriculum.nav')],
         ]
         : ($user && once(fn () => $user->checkPermissionTo(\App\Enums\Permission::ClassesManageOwn->value) || $user->checkPermissionTo(\App\Enums\Permission::ClassesManage->value))
-            ? [
-                ['route' => 'home', 'active' => 'home', 'icon' => 'home', 'label' => __('admin.nav.home')],
-                ['route' => 'classes.index', 'active' => 'classes.*', 'icon' => 'classes', 'label' => __('classes.nav')],
-                ['route' => 'assignments.index', 'active' => 'assignments.*', 'icon' => 'curriculum', 'label' => __('assignments.nav')],
-                ['route' => 'learners.index', 'active' => 'learners.*', 'icon' => 'learners', 'label' => __('learners.nav')],
-            ]
+            ? array_values(array_filter([
+                ['route' => 'home', 'active' => 'home', 'icon' => 'home', 'label' => __('today.nav')],
+                once(fn () => $user->checkPermissionTo(\App\Enums\Permission::AttendanceMark->value))
+                    ? ['route' => 'attendance.index', 'active' => 'attendance.*', 'icon' => 'attendance', 'label' => __('attendance.nav')]
+                    : null,
+                once(fn () => $user->checkPermissionTo(\App\Enums\Permission::TimetableOwn->value))
+                    ? ['route' => 'timetable.today', 'active' => ['timetable.*', 'school-day.*'], 'icon' => 'calendar', 'label' => __('timetable.nav')]
+                    : ['route' => 'classes.index', 'active' => 'classes.*', 'icon' => 'classes', 'label' => __('classes.nav')],
+                once(fn () => $user->checkPermissionTo(\App\Enums\Permission::PlannerOwn->value))
+                    ? ['route' => 'planner.index', 'active' => 'planner.*', 'icon' => 'planner', 'label' => __('planner.nav')]
+                    : null,
+                ['route' => 'more', 'active' => ['more', 'classes.*', 'assignments.*', 'learners.*', 'curriculum.*', 'scans.*', 'reminders.*'], 'icon' => 'more', 'label' => __('more.nav')],
+            ]))
             : []);
 @endphp
 

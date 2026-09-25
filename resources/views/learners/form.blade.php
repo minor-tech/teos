@@ -28,6 +28,7 @@
         @if ($learner)
             <x-safe-form :action="route('learners.destroy', $learner)" method="DELETE" class="mt-4">
                 <p class="text-muted small">{{ __('learners.delete_help') }}</p>
+                <x-field-error for="learner" class="d-block mb-2" />
                 <div class="d-grid"><x-button variant="outline-secondary">{{ __('learners.delete') }}</x-button></div>
             </x-safe-form>
         @endif

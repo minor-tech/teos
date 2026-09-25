@@ -20,7 +20,7 @@ class HomePageTest extends TestCase
         $this->get('/')
             ->assertOk()
             ->assertSee(__('home.greeting', ['name' => $user->name]))
-            ->assertSee(__('home.coming_soon'));
+            ->assertSee(__('today.all_clear'));
     }
 
     public function test_home_page_uses_the_shared_layout(): void
