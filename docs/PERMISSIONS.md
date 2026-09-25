@@ -35,6 +35,8 @@ Defined in `App\Enums\Permission`, created by `php artisan teos:sync-permissions
 |---|---|---|---|---|---|
 | `admin.console` | ✅ | | | | Route middleware on `/admin` |
 | `calendar.manage` | ✅ | | | | `AcademicYearPolicy::manage` via `SaveAcademicYear` |
+| `classes.manage` | | ✅ own claimed school | | | `SchoolClassPolicy` via `SaveClass` / `DeleteClass` (all the school's classes) |
+| `classes.manage-own` | | | ✅ own classes (teacher mode, workspace, unconfirmed) | | `SchoolClassPolicy` via `SaveClass` / `DeleteClass` |
 | `schools.view-any` | ✅ | | | | `SchoolPolicy::viewAny` |
 | `schools.change-status` | ✅ | | | | `SchoolPolicy::changeStatus` via `ChangeSchoolStatus` |
 | `schools.change-plan` | ✅ | | | | `SchoolPolicy::changePlan` via `ChangeSchoolPlan` |
@@ -92,6 +94,12 @@ Added to the `web` middleware group, so every route gets them automatically:
 | GET | `/admin/schools/{school}/suspend` | `admin.schools.suspend.confirm` | Permission: `schools.change-status` | `web`, `auth`, `permission:schools.change-status` | Confirm screen; shows how many teachers will be signed out |
 | POST | `/admin/schools/{school}/suspend` | `admin.schools.suspend` | Permission: `schools.change-status` | `web`, `auth`, `permission:schools.change-status` | Suspend with a required reason (audit log) |
 | POST | `/admin/schools/{school}/unsuspend` | `admin.schools.unsuspend` | Permission: `schools.change-status` | `web`, `auth`, `permission:schools.change-status` | Back to claimed (has a school admin) or teacher mode |
+| GET | `/classes` | `classes.index` | Permission: `classes.manage-own\|classes.manage` | `web`, `auth`, `permission:classes.manage-own\|classes.manage` | Class list (own classes in teacher mode; the whole school's in a claimed school) |
+| POST | `/classes` | `classes.store` | Permission: `classes.manage-own\|classes.manage` | `web`, `auth`, `permission:classes.manage-own\|classes.manage` | Add a class (policy decides own vs school class) |
+| GET | `/classes/create` | `classes.create` | Permission: `classes.manage-own\|classes.manage` | `web`, `auth`, `permission:classes.manage-own\|classes.manage` | Add-class form |
+| DELETE | `/classes/{class}` | `classes.destroy` | Permission: `classes.manage-own\|classes.manage` | `web`, `auth`, `permission:classes.manage-own\|classes.manage` | Delete; another school's class answers 404 |
+| PUT | `/classes/{class}` | `classes.update` | Permission: `classes.manage-own\|classes.manage` | `web`, `auth`, `permission:classes.manage-own\|classes.manage` | Save changes |
+| GET | `/classes/{class}/edit` | `classes.edit` | Permission: `classes.manage-own\|classes.manage` | `web`, `auth`, `permission:classes.manage-own\|classes.manage` | Edit form |
 | GET | `/legal/accept` | `legal.accept` | Signed in | `web`, `auth` | "We've updated our terms"; shown until the current versions are accepted (not for the super admin) |
 | POST | `/legal/accept` | `legal.accept.store` | Signed in | `web`, `auth` | Records acceptance of the current terms and privacy notice |
 | GET | `/login` | `login` | Guest | `web`, `guest` | Login form |

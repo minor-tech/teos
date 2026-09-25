@@ -216,3 +216,15 @@ Decisions Kelvoh has made along the way, newest sprint at the bottom. One line e
 - **Shared school settings:** `BelongsToSchool::ownerColumn()` may return null, meaning the whole school sees that model even in teacher mode (grades, streams, learning areas later); teacher records keep an owner.
 - **New permission `calendar.manage`** for the super admin. Run `teos:sync-permissions`.
 - **Fix:** the audit helper only reads `school_id` from records that have that column.
+
+### Batch 2: grades, streams, classes
+- **Grades are fixed at 7, 8 and 9** (a code enum, not a table). Junior School only.
+- **Streams are a shared school setting** (no owner): typed freely with suggestions, reused ignoring case, never duplicated. Renaming and deleting streams is in `docs/IDEAS.md`.
+- **A class is grade + optional stream + year** ("Grade 7 East, 2026"). The year defaults to the current calendar year, or this year when no calendar exists.
+- **Classes are teacher records** (owner column `owner_id`) and move with the teacher when they join their real school.
+- **Teacher-mode schools, workspaces and unconfirmed members:** each teacher adds their own classes and is automatically their class teacher. Two teachers may each have their own "Grade 7 East".
+- **Claimed schools:** only the school admin adds, edits and deletes classes and picks the class teacher, who must be a confirmed, active teacher or admin of that school (or nobody). Confirmed teachers see the school's classes but cannot change them. Each class exists once per school.
+- **Merging schools** moves the classes and merges streams by name; moving a teacher remaps their streams into the new school.
+- **New permissions `classes.manage-own` (teacher) and `classes.manage` (school admin).** Run `teos:sync-permissions`. The classes routes accept either.
+- **Deleting a class** has no learner check yet; it comes with learners in Batch 5.
+- **Route coverage** now understands `\|` in `docs/PERMISSIONS.md` as "either permission".

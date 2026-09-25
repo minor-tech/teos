@@ -11,9 +11,11 @@ use App\Events\SchoolStatusChanged;
 use App\Models\School;
 use App\Models\SchoolClaim;
 use App\Models\SchoolJoinRequest;
+use App\Models\Stream;
 use App\Models\User;
 use App\Support\Audit;
 use App\Support\SchoolOwnedModels;
+use App\Support\StreamRemapper;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
@@ -81,8 +83,15 @@ class MergeSchools
             $movedUsers = $from->users()->pluck('id')->all();
             User::query()->whereKey($movedUsers)->update(['school_id' => $into->id]);
 
+            // Streams: same name reused at the kept school, others moved.
+            StreamRemapper::mergeStreams($from, $into);
+
             $movedRecords = [];
             foreach (SchoolOwnedModels::all() as $model) {
+                if ($model === Stream::class) {
+                    continue;
+                }
+
                 $ids = $model::acrossSchools()->where('school_id', $from->id)->pluck('id')->all();
                 $model::acrossSchools()->whereKey($ids)->update(['school_id' => $into->id]);
                 $movedRecords[class_basename($model)] = $ids;

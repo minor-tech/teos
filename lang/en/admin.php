@@ -117,6 +117,8 @@ return [
         'records' => [
             'school_claim' => '{0} No claims|{1} 1 claim|[2,*] :count claims',
             'school_join_request' => '{0} No join requests|{1} 1 join request|[2,*] :count join requests',
+            'stream' => '{0} No streams|{1} 1 stream|[2,*] :count streams',
+            'school_class' => '{0} No classes|{1} 1 class|[2,*] :count classes',
         ],
         'warnings' => 'Check first',
         'warn_county' => 'The schools are in different counties (:from and :into).',

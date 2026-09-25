@@ -10,6 +10,7 @@ use App\Models\SchoolClaim;
 use App\Models\User;
 use App\Support\Audit;
 use App\Support\SchoolOwnedModels;
+use App\Support\StreamRemapper;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -40,6 +41,8 @@ class MoveTeacher
                     $moved[class_basename($model)] = $ids;
                 }
             }
+
+            StreamRemapper::remapClasses($moved['SchoolClass'] ?? [], $to);
 
             $teacher->forceFill(['school_id' => $to->id, 'awaiting_approval' => $unconfirmed])->save();
 

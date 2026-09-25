@@ -13,6 +13,7 @@ use App\Http\Controllers\Admin\SupportController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordChangeController;
 use App\Http\Controllers\Auth\PasswordResetController;
+use App\Http\Controllers\ClassController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LegalController;
 use App\Http\Controllers\SchoolClaimController;
@@ -73,6 +74,15 @@ Route::middleware('auth')->group(function () {
     // A teacher in a personal workspace joins their real school.
     Route::get('/school/join', [SchoolMembershipController::class, 'join'])->name('school.join');
     Route::post('/school/join', [SchoolMembershipController::class, 'storeJoin'])->name('school.join.store');
+
+    Route::middleware('permission:classes.manage-own|classes.manage')->group(function () {
+        Route::get('/classes', [ClassController::class, 'index'])->name('classes.index');
+        Route::get('/classes/create', [ClassController::class, 'create'])->name('classes.create');
+        Route::post('/classes', [ClassController::class, 'store'])->name('classes.store');
+        Route::get('/classes/{class}/edit', [ClassController::class, 'edit'])->whereNumber('class')->name('classes.edit');
+        Route::put('/classes/{class}', [ClassController::class, 'update'])->whereNumber('class')->name('classes.update');
+        Route::delete('/classes/{class}', [ClassController::class, 'destroy'])->whereNumber('class')->name('classes.destroy');
+    });
 
     Route::middleware('permission:school.members.approve')->group(function () {
         Route::get('/school/join-requests', [SchoolMembershipController::class, 'requests'])->name('school.join-requests');
