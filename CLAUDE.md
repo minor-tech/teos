@@ -123,6 +123,7 @@ Stop and wait only if work truly cannot continue without me.
 - Every sprint in the phase committed, tests passing, route coverage test passing
 - Migrations run by me and checked
 - `docs/PERMISSIONS.md` updated
+- `php artisan teos:demo-data` updated so every new screen has realistic demo data (every row registered for `--remove`)
 - Works on a phone at 360px
 - Every sprint's "Done when" items in `docs/ROADMAP.md` are true (or blocked only by a listed "Needs from Kelvoh" item)
 - Each sprint marked ✅ in `docs/ROADMAP.md` with the date

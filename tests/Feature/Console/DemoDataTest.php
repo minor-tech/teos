@@ -4,12 +4,33 @@
 
 namespace Tests\Feature\Console;
 
-use App\Enums\ClaimStatus;
+use App\Enums\AttendanceStatus;
+use App\Enums\LearnerStatus;
 use App\Enums\Role;
+use App\Enums\ScanStatus;
 use App\Enums\SchoolStatus;
+use App\Models\AiCall;
+use App\Models\AttendanceChange;
+use App\Models\AttendanceMark;
+use App\Models\AttendanceRegister;
+use App\Models\AuditLog;
+use App\Models\Learner;
+use App\Models\LearnerClass;
+use App\Models\LearningArea;
+use App\Models\Scan;
 use App\Models\School;
 use App\Models\SchoolClaim;
+use App\Models\SchoolClass;
+use App\Models\Strand;
+use App\Models\SubStrand;
+use App\Models\Task;
+use App\Models\TeachingAssignment;
+use App\Models\Term;
+use App\Models\TimetableSlot;
 use App\Models\User;
+use App\Support\Demo\DemoBuilder;
+use Illuminate\Notifications\DatabaseNotification;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Testing\PendingCommand;
@@ -19,74 +40,228 @@ class DemoDataTest extends TestCase
 {
     private const PASSWORD = 'demo-pass-123';
 
-    private function create(): PendingCommand
+    /** Tables the demo data fills; after --remove only the developer's own rows may remain. */
+    private const TABLES = [
+        'schools', 'users', 'school_classes', 'learners', 'learner_classes', 'learning_areas', 'strands', 'sub_strands',
+        'teaching_assignments', 'timetable_slots', 'attendance_registers', 'attendance_marks', 'attendance_changes',
+        'tasks', 'notifications', 'scans', 'ai_calls', 'school_claims', 'streams', 'terms', 'academic_years',
+    ];
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // A Monday in term 3, so there is attendance history up to yesterday.
+        $this->travelTo(Carbon::parse('2026-09-28 10:00'));
+        $this->syncPermissions();
+    }
+
+    private function demo(array $options = [], bool $asksPassword = true): PendingCommand
     {
         $this->app['env'] = 'local';
+        $command = $this->artisan('teos:demo-data', $options);
 
-        return $this->artisan('teos:demo-data')
-            ->expectsQuestion('Password for all demo teachers (at least 8 characters)', self::PASSWORD)
-            ->doesntExpectOutputToContain(self::PASSWORD);
+        return $asksPassword
+            ? $command->expectsQuestion('Password for all demo teachers (at least 8 characters)', self::PASSWORD)->doesntExpectOutputToContain(self::PASSWORD)
+            : $command;
+    }
+
+    /**
+     * A teacher the developer made, with a class, a learner and a task of their own.
+     */
+    private function ownTeacher(string $phone, string $stream = 'North'): User
+    {
+        $school = School::factory()->create(['name' => 'My School '.$phone]);
+        $teacher = $this->userWithRole(Role::Teacher, ['school_id' => $school->id, 'phone' => $phone]);
+        $class = (new SchoolClass)->forceFill(['school_id' => $school->id, 'owner_id' => $teacher->id, 'year' => 2026, 'grade' => 7, 'stream_id' => null, 'class_teacher_id' => $teacher->id]);
+        $class->save();
+        $learner = (new Learner)->forceFill(['school_id' => $school->id, 'owner_id' => $teacher->id, 'admission_number' => 'MINE-'.$phone, 'first_name' => 'Own', 'last_name' => 'Learner', 'gender' => 'female', 'status' => 'active']);
+        $learner->save();
+        (new LearnerClass)->forceFill(['learner_id' => $learner->id, 'school_class_id' => $class->id, 'year' => 2026])->save();
+        (new Task)->forceFill(['school_id' => $school->id, 'user_id' => $teacher->id, 'title' => 'My own task', 'due_on' => '2026-09-28', 'repeat' => 'none'])->save();
+
+        return $teacher;
+    }
+
+    /**
+     * @return array<string, int>
+     */
+    private function counts(): array
+    {
+        return collect(self::TABLES)->mapWithKeys(fn (string $table) => [$table => DB::table($table)->count()])->all();
+    }
+
+    private function signInFresh(User $user): void
+    {
+        $this->app['env'] = 'testing';
+        $this->app['auth']->forgetGuards();
+        $this->flushSession();
+        $this->actingAs($user->fresh());
     }
 
     public function test_it_refuses_outside_the_local_environment(): void
     {
-        $this->artisan('teos:demo-data')
-            ->expectsOutputToContain('APP_ENV=local')
-            ->assertFailed();
+        $this->artisan('teos:demo-data')->expectsOutputToContain('APP_ENV=local')->assertFailed();
+        $this->artisan('teos:demo-data', ['--remove' => true])->assertFailed();
+        $this->artisan('teos:demo-data', ['--existing' => true])->assertFailed();
 
         $this->assertSame(0, School::query()->count());
     }
 
-    public function test_it_creates_schools_teachers_and_claims(): void
+    public function test_the_standalone_demo_covers_every_feature(): void
     {
-        $this->create()->expectsOutputToContain('Created 8 demo schools, 27 teachers and 3 pending claims.')->assertSuccessful();
+        $this->demo()->assertSuccessful();
 
-        $this->assertSame(8, School::query()->where('name', 'like', '[Demo] %')->count());
-        $this->assertSame(27, User::role(Role::Teacher->value)->count());
-        $this->assertSame(3, SchoolClaim::acrossSchools()->where('status', ClaimStatus::Pending->value)->count());
+        $mwangaza = School::query()->where('name', DemoBuilder::SCHOOL_PREFIX.'Mwangaza Junior School')->sole();
+        $this->assertSame(SchoolStatus::Claimed, $mwangaza->status);
+        $this->assertNotNull($mwangaza->school_day);
+        $this->assertSame(4, $mwangaza->users()->count());
+        $principal = $mwangaza->users()->where('name', 'Grace Wanjiru')->sole();
+        $this->assertTrue($principal->hasRole(Role::SchoolAdmin->value) && $principal->hasRole(Role::Teacher->value));
+        $this->assertTrue(Hash::check(self::PASSWORD, $principal->password));
+
         $this->assertSame(1, School::query()->where('status', SchoolStatus::Suspended->value)->count());
+        $this->assertEqualsCanonicalizing(['approved', 'pending', 'rejected'], SchoolClaim::acrossSchools()->pluck('status')->map->value->all());
 
-        $teacher = User::query()->where('phone', '+254700900001')->sole();
-        $this->assertTrue(Hash::check(self::PASSWORD, $teacher->password));
-        $this->assertTrue($teacher->hasValidSchool());
-        $this->assertSame(0, User::query()->whereNotLike('phone', '+2547009%')->count());
+        // Every feature has data, in every state that matters.
+        $this->assertGreaterThan(0, Term::query()->count());
+        $this->assertTrue(Learner::acrossSchools()->where('status', LearnerStatus::Transferred->value)->exists());
+        $this->assertTrue(Learner::acrossSchools()->where('status', LearnerStatus::Left->value)->exists());
+        $this->assertTrue(LearnerClass::query()->where('year', 2025)->exists(), 'class history');
+        $this->assertGreaterThan(0, LearningArea::acrossSchools()->where('name', 'like', 'DEMO %')->count());
+        $this->assertGreaterThan(0, Strand::query()->count());
+        $this->assertGreaterThan(0, SubStrand::query()->count());
+        $this->assertGreaterThan(0, TeachingAssignment::acrossSchools()->count());
+        $this->assertGreaterThan(0, TimetableSlot::acrossSchools()->count());
+        $this->assertGreaterThan(0, AttendanceRegister::acrossSchools()->count());
+        $this->assertEqualsCanonicalizing(array_map(fn ($status) => $status->value, AttendanceStatus::cases()), AttendanceMark::query()->distinct()->pluck('status')->map->value->all());
+        $this->assertGreaterThan(0, AttendanceChange::query()->count());
+        $this->assertTrue(Task::acrossSchools()->whereNotNull('done_at')->exists() && Task::acrossSchools()->whereNull('done_at')->exists() && Task::acrossSchools()->whereNotNull('previous_id')->exists());
+        $this->assertTrue(DatabaseNotification::query()->whereNull('read_at')->exists() && DatabaseNotification::query()->whereNotNull('read_at')->exists());
+        $this->assertEqualsCanonicalizing(['reading', 'ready', 'saved', 'failed'], Scan::acrossSchools()->distinct()->pluck('status')->map->value->all());
+        $this->assertGreaterThan(0, AiCall::query()->count());
+        $this->assertTrue(AuditLog::query()->where('action', 'user.login')->exists() && AuditLog::query()->where('action', 'user.login_failed')->exists());
+        $this->assertNotNull($principal->fresh()->reminder_settings);
+
+        // Every screen opens with the data, for a teacher, the school admin and the super admin.
+        $this->signInFresh($principal);
+        $class = SchoolClass::acrossSchools()->where('class_teacher_id', $principal->id)->sole();
+        $ready = Scan::acrossSchools()->where('user_id', $principal->id)->where('status', ScanStatus::Ready->value)->sole();
+        foreach ([
+            '/', route('attendance.index'), route('attendance.show', $class), route('attendance.summary', [$class, 'period' => 'term']),
+            route('attendance.print', $class), route('timetable.today'), route('timetable.week'), route('timetable.edit'),
+            route('planner.index'), route('planner.week'), route('learners.index'), route('classes.index'), route('assignments.index'),
+            route('curriculum.index'), route('scans.index'), route('scans.show', $ready), route('reminders.index'),
+            route('reminders.settings'), route('school-day.edit'), route('more'),
+        ] as $url) {
+            $this->get($url)->assertOk();
+        }
+        $this->get('/')->assertSee(__('today.to_do'))->assertSee(__('timetable.next'));
+
+        $this->signInFresh(User::role(Role::SuperAdmin->value)->first() ?? $this->userWithRole(Role::SuperAdmin));
+        foreach ([route('admin.home'), route('admin.schools.index'), route('admin.claims.index'), route('admin.schools.show', $mwangaza)] as $url) {
+            $this->get($url)->assertOk();
+        }
     }
 
-    public function test_a_demo_teacher_can_sign_in(): void
+    public function test_existing_fills_every_teacher_without_changing_their_own_data(): void
     {
-        $this->create()->assertSuccessful();
-        $this->app['env'] = 'testing';
+        $amina = $this->ownTeacher('+254711000001');
+        $brian = $this->ownTeacher('+254711000002');
 
-        $this->postJson('/login', ['login' => '0700900001', 'password' => self::PASSWORD])->assertOk();
-        $this->get('/')->assertOk();
+        $this->demo(['--existing' => true])->expectsOutputToContain('Added demo records for 2 existing teachers')->assertSuccessful();
+
+        foreach ([$amina, $brian] as $teacher) {
+            $this->assertSame(4, SchoolClass::acrossSchools()->where('owner_id', $teacher->id)->count(), 'their own class, two DEMO classes, and last year\'s Grade 7 for the class history');
+            $this->assertSame(1, Learner::acrossSchools()->where('owner_id', $teacher->id)->where('admission_number', 'not like', DemoBuilder::ADMISSION_PREFIX.'%')->count());
+            $this->assertGreaterThan(50, Learner::acrossSchools()->where('owner_id', $teacher->id)->count());
+            $this->assertGreaterThan(0, TimetableSlot::acrossSchools()->where('teacher_id', $teacher->id)->count());
+            $this->assertGreaterThan(0, AttendanceRegister::acrossSchools()->where('marked_by', $teacher->id)->count());
+            $this->assertGreaterThan(1, Task::acrossSchools()->where('user_id', $teacher->id)->count());
+            $this->assertGreaterThan(0, Scan::acrossSchools()->where('user_id', $teacher->id)->count());
+            $this->assertGreaterThan(0, DatabaseNotification::query()->where('notifiable_id', $teacher->id)->count());
+            $this->assertNull($teacher->fresh()->reminder_settings, 'Their own settings are left alone.');
+            $this->assertSame('My School '.$teacher->phone, $teacher->school->fresh()->name);
+        }
     }
 
-    public function test_running_it_twice_does_not_duplicate(): void
+    public function test_teacher_option_fills_only_that_teacher(): void
     {
-        $this->create()->assertSuccessful();
+        $amina = $this->ownTeacher('+254711000001');
+        $brian = $this->ownTeacher('+254711000002');
 
-        $this->artisan('teos:demo-data')->expectsOutputToContain('already exists')->assertSuccessful();
+        $this->demo(['--teacher' => '0711000001'], asksPassword: false)->assertSuccessful();
 
-        $this->assertSame(8, School::query()->count());
+        $this->assertGreaterThan(1, SchoolClass::acrossSchools()->where('owner_id', $amina->id)->count());
+        $this->assertSame(1, SchoolClass::acrossSchools()->where('owner_id', $brian->id)->count());
+        $this->assertSame(0, School::query()->where('name', 'like', DemoBuilder::SCHOOL_PREFIX.'%')->count(), 'No standalone schools with --teacher.');
+
+        $this->demo(['--teacher' => '0799999999'], asksPassword: false)->expectsOutputToContain('No teacher account')->assertFailed();
     }
 
-    public function test_remove_deletes_only_demo_data(): void
+    public function test_a_same_named_class_is_reused_and_only_gets_demo_learners(): void
     {
-        $superAdmin = $this->userWithRole(Role::SuperAdmin);
-        $realSchool = School::factory()->create(['name' => 'Real Junior School']);
-        // A real teacher whose number happens to be in the demo range must survive.
-        $realTeacher = $this->userWithRole(Role::Teacher, ['school_id' => $realSchool->id, 'phone' => '+254700999999']);
-        $this->create()->assertSuccessful();
+        $teacher = $this->ownTeacher('+254711000001');
+        $this->demo(['--teacher' => '0711000001'], asksPassword: false)->assertSuccessful();
+        $this->demo(['--remove' => true], asksPassword: false)->assertSuccessful();
 
-        $this->artisan('teos:demo-data', ['--remove' => true])
-            ->expectsOutputToContain('Removed 8 demo schools, 27 teachers and 3 claims.')
+        // The developer now has their own "Grade 7 DEMO" class.
+        $stream = DB::table('streams')->insertGetId(['school_id' => $teacher->school_id, 'name' => DemoBuilder::STREAM, 'created_at' => now(), 'updated_at' => now()]);
+        $mine = (new SchoolClass)->forceFill(['school_id' => $teacher->school_id, 'owner_id' => $teacher->id, 'year' => 2026, 'grade' => 7, 'stream_id' => $stream, 'class_teacher_id' => $teacher->id]);
+        $mine->save();
+
+        $this->demo(['--teacher' => '0711000001'], asksPassword: false)->assertSuccessful();
+
+        $this->assertSame(1, SchoolClass::acrossSchools()->where('owner_id', $teacher->id)->where('year', 2026)->where('grade', 7)->where('stream_id', $stream)->count());
+        $this->assertSame(28, LearnerClass::query()->where('school_class_id', $mine->id)->count());
+
+        $this->demo(['--remove' => true], asksPassword: false)->assertSuccessful();
+        $this->assertNotNull($mine->fresh(), 'The reused class is the developer\'s: it stays.');
+        $this->assertSame(0, LearnerClass::query()->where('school_class_id', $mine->id)->count());
+        $this->assertSame(1, DB::table('streams')->where('id', $stream)->count());
+    }
+
+    public function test_running_twice_creates_no_duplicates(): void
+    {
+        $this->ownTeacher('+254711000001');
+        $this->demo(['--existing' => true])->assertSuccessful();
+        $before = $this->counts();
+
+        $this->demo(['--existing' => true], asksPassword: false)
+            ->expectsOutputToContain('already there')
+            ->expectsOutputToContain('all done already')
             ->assertSuccessful();
+        $this->demo(['--teacher' => '0711000001'], asksPassword: false)->assertSuccessful();
 
-        $this->assertSame(0, School::withTrashed()->where('name', 'like', '[Demo]%')->count());
-        $this->assertSame(0, SchoolClaim::acrossSchools()->count());
-        $this->assertNotNull($superAdmin->fresh());
-        $this->assertNotNull($realSchool->fresh());
-        $this->assertNotNull($realTeacher->fresh());
-        $this->assertSame(0, DB::table('model_has_roles')->whereNotIn('model_id', User::query()->pluck('id'))->count());
+        $this->assertSame($before, $this->counts());
+    }
+
+    public function test_remove_deletes_every_demo_record_and_nothing_else(): void
+    {
+        $teacher = $this->ownTeacher('+254711000001');
+        $before = $this->counts();
+
+        $this->demo(['--existing' => true])->assertSuccessful();
+        $this->assertNotSame($before, $this->counts());
+
+        $this->demo(['--remove' => true], asksPassword: false)->assertSuccessful();
+
+        $this->assertSame($before, $this->counts());
+        $this->assertSame(0, DB::table('demo_records')->count());
+        $this->assertSame('My own task', Task::acrossSchools()->sole()->title);
+        $this->assertSame('MINE-+254711000001', Learner::acrossSchools()->sole()->admission_number);
+        $this->assertTrue($teacher->fresh()->hasRole(Role::Teacher->value));
+    }
+
+    public function test_fresh_removes_and_creates_again(): void
+    {
+        $this->demo()->assertSuccessful();
+        $firstMwangaza = School::query()->where('name', 'like', '%Mwangaza%')->sole()->id;
+        $before = $this->counts();
+
+        $this->demo(['--fresh' => true])->assertSuccessful();
+
+        $this->assertNotSame($firstMwangaza, School::query()->where('name', 'like', '%Mwangaza%')->sole()->id);
+        $this->assertSame($before, $this->counts());
     }
 }
