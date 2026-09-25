@@ -59,7 +59,7 @@ Status: ⬜ not started · 🟡 in progress · ✅ done (with date)
 
 ---
 
-### ⬜ Sprint 0.4 — Super admin console
+### 🟡 Sprint 0.4 — Super admin console
 **Goal:** Kelvoh can run the platform without touching the database.
 
 **Batches**

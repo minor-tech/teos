@@ -186,3 +186,9 @@ Decisions Kelvoh has made along the way, newest sprint at the bottom. One line e
 - **Support ends automatically after 60 minutes.**
 - **The user is told:** "TEOS support signed in to your account on … to help you" on their home for 7 days.
 - **New permission `support.impersonate`** for the super admin. Run `teos:sync-permissions`.
+
+### Batch 6: platform numbers
+- **Console home shows number tiles:** teachers (active, with a school, not waiting; deactivated shown separately), schools (split by teacher mode, claimed, suspended; merged schools not counted), active this week (teachers with a sign-in in the last 7 days, counted once), new teachers and schools this week, pending claims, and support sessions in the last 30 days. No charts.
+- **Scans used shows "From Sprint 1.2"** rather than a misleading 0.
+- **No cache for now;** one count query per number. Add a short cache in Sprint 3.0 if the numbers get slow.
+- **Parallel tests are no faster on this PC** (67.6 s vs about 66 s), so `composer test` stays a normal run.

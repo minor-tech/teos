@@ -698,3 +698,30 @@ a.teos-list-row:focus-visible {
     color: rgb(31, 41, 51);
     background: rgb(var(--teos-accent-rgb));
 }
+
+/* Number tiles (console) */
+.teos-number {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    height: 100%;
+    padding: 0.75rem;
+    background: rgb(var(--teos-surface-rgb));
+    border-radius: var(--teos-radius);
+}
+
+.teos-number-value {
+    font-size: 1.5rem;
+    font-weight: 800;
+    line-height: 1.1;
+    color: rgb(var(--teos-ink-rgb));
+}
+
+.teos-number-label {
+    font-weight: 600;
+}
+
+.teos-number-note {
+    font-size: 0.8125rem;
+    color: rgb(var(--teos-muted-rgb));
+}

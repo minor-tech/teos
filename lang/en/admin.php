@@ -16,9 +16,6 @@ return [
         'pending_claims' => '{0} No claims waiting|{1} 1 claim waiting for approval|[2,*] :count claims waiting for approval',
         'new_schools_title' => 'New schools this week',
         'no_new_schools' => 'No new schools this week.',
-        'this_week' => 'This week',
-        'new_teachers' => '{0} No new teachers|{1} 1 new teacher|[2,*] :count new teachers',
-        'new_schools' => '{0} No new schools|{1} 1 new school|[2,*] :count new schools',
         'all_schools' => 'All schools',
     ],
 
@@ -153,5 +150,19 @@ return [
         'already' => 'Exit support mode first.',
         'not_allowed' => 'You can only sign in as an active teacher or school admin of a working school.',
         'teacher_notice' => 'TEOS support signed in to your account on :date to help you.',
+    ],
+
+    'numbers' => [
+        'title' => 'Platform numbers',
+        'teachers' => 'Teachers',
+        'deactivated' => '{0} none deactivated|[1,*] + :count deactivated',
+        'active_this_week' => 'Active this week',
+        'schools' => 'Schools',
+        'schools_split' => ':teacher_mode teacher mode · :claimed claimed · :suspended suspended',
+        'new_teachers' => 'New teachers this week',
+        'new_schools' => '{0} no new schools|{1} + 1 new school|[2,*] + :count new schools',
+        'support_sessions' => 'Support sessions (30 days)',
+        'scans' => 'Scans used',
+        'scans_later' => 'From Sprint 1.2',
     ],
 ];

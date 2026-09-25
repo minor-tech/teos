@@ -25,13 +25,31 @@
     </section>
 
     <section class="teos-section">
-        <h2 class="teos-section-title">{{ __('admin.home.this_week') }}</h2>
+        <h2 class="teos-section-title">{{ __('admin.numbers.title') }}</h2>
         <div class="row g-2">
+            @foreach ([
+                ['teachers', __('admin.numbers.teachers'), trans_choice('admin.numbers.deactivated', $numbers['deactivated'], ['count' => $numbers['deactivated']])],
+                ['active_this_week', __('admin.numbers.active_this_week'), null],
+                ['schools', __('admin.numbers.schools'), __('admin.numbers.schools_split', ['teacher_mode' => $numbers['teacher_mode'], 'claimed' => $numbers['claimed'], 'suspended' => $numbers['suspended']])],
+                ['new_teachers', __('admin.numbers.new_teachers'), trans_choice('admin.numbers.new_schools', $numbers['new_schools'], ['count' => $numbers['new_schools']])],
+                ['support_sessions', __('admin.numbers.support_sessions'), null],
+            ] as [$key, $label, $note])
+                <div class="col-6">
+                    <div class="teos-number">
+                        <span class="teos-number-value">{{ number_format($numbers[$key]) }}</span>
+                        <span class="teos-number-label">{{ $label }}</span>
+                        @if ($note)
+                            <span class="teos-number-note">{{ $note }}</span>
+                        @endif
+                    </div>
+                </div>
+            @endforeach
             <div class="col-6">
-                <div class="teos-stat">{{ trans_choice('admin.home.new_teachers', $newTeachersCount, ['count' => $newTeachersCount]) }}</div>
-            </div>
-            <div class="col-6">
-                <div class="teos-stat">{{ trans_choice('admin.home.new_schools', $newSchoolsCount, ['count' => $newSchoolsCount]) }}</div>
+                <div class="teos-number">
+                    <span class="teos-number-value">—</span>
+                    <span class="teos-number-label">{{ __('admin.numbers.scans') }}</span>
+                    <span class="teos-number-note">{{ __('admin.numbers.scans_later') }}</span>
+                </div>
             </div>
         </div>
     </section>
