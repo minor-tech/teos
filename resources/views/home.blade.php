@@ -6,6 +6,7 @@
 
 @section('content')
     <h1 class="teos-page-title">{{ __('home.greeting', ['name' => auth()->user()->name]) }}</h1>
+    @include('partials.calendar-line')
     <p class="text-muted">{{ __('home.tagline') }}</p>
     @if ($school && ! $personal)
         <p>{{ trans_choice('home.colleagues', $colleagues, ['count' => $colleagues, 'school' => $school->name]) }}</p>

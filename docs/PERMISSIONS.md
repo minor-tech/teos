@@ -34,6 +34,7 @@ Defined in `App\Enums\Permission`, created by `php artisan teos:sync-permissions
 | Permission | super-admin | school-admin | teacher | deputy-principal | Checked in |
 |---|---|---|---|---|---|
 | `admin.console` | ✅ | | | | Route middleware on `/admin` |
+| `calendar.manage` | ✅ | | | | `AcademicYearPolicy::manage` via `SaveAcademicYear` |
 | `schools.view-any` | ✅ | | | | `SchoolPolicy::viewAny` |
 | `schools.change-status` | ✅ | | | | `SchoolPolicy::changeStatus` via `ChangeSchoolStatus` |
 | `schools.change-plan` | ✅ | | | | `SchoolPolicy::changePlan` via `ChangeSchoolPlan` |
@@ -72,6 +73,11 @@ Added to the `web` middleware group, so every route gets them automatically:
 |---|---|---|---|---|---|
 | GET | `/` | `home` | Signed in | `web`, `auth` | Placeholder home |
 | GET | `/admin` | `admin.home` | Permission: `admin.console` | `web`, `auth`, `permission:admin.console` | Console home; the super admin's `/` redirects here |
+| GET | `/admin/calendar` | `admin.calendar.index` | Permission: `calendar.manage` | `web`, `auth`, `permission:calendar.manage` | National calendar: years and terms |
+| POST | `/admin/calendar` | `admin.calendar.store` | Permission: `calendar.manage` | `web`, `auth`, `permission:calendar.manage` | Add a year with its three terms |
+| GET | `/admin/calendar/create` | `admin.calendar.create` | Permission: `calendar.manage` | `web`, `auth`, `permission:calendar.manage` | Add-a-year form |
+| PUT | `/admin/calendar/{year}` | `admin.calendar.update` | Permission: `calendar.manage` | `web`, `auth`, `permission:calendar.manage` | Save a year's terms |
+| GET | `/admin/calendar/{year}/edit` | `admin.calendar.edit` | Permission: `calendar.manage` | `web`, `auth`, `permission:calendar.manage` | Edit a year's terms |
 | GET | `/admin/claims` | `admin.claims.index` | Permission: `schools.approve-claims` | `web`, `auth`, `permission:schools.approve-claims` | Claims list: pending oldest first; filter by status |
 | GET | `/admin/claims/{claim}` | `admin.claims.show` | Permission: `schools.approve-claims` | `web`, `auth`, `permission:schools.approve-claims` | Claim detail with tap-to-call phone |
 | POST | `/admin/claims/{claim}/approve` | `admin.claims.approve` | Permission: `schools.approve-claims` | `web`, `auth`, `permission:schools.approve-claims` | Claimant becomes school admin, school becomes claimed, other pending claims turned down |

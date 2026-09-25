@@ -51,7 +51,8 @@ final class Audit
     {
         return match (true) {
             $subject instanceof School => $subject->getKey(),
-            $subject instanceof Model => $subject->getAttribute('school_id'),
+            // Only records that have a school_id column (a calendar year, for example, has none).
+            $subject instanceof Model && array_key_exists('school_id', $subject->getAttributes()) => $subject->getAttribute('school_id'),
             default => null,
         };
     }

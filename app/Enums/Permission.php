@@ -14,6 +14,8 @@ enum Permission: string
 {
     case AdminConsole = 'admin.console';
 
+    case CalendarManage = 'calendar.manage';
+
     case SchoolsViewAny = 'schools.view-any';
     case SchoolsChangeStatus = 'schools.change-status';
     case SchoolsChangePlan = 'schools.change-plan';
@@ -37,6 +39,7 @@ enum Permission: string
         return match ($role) {
             Role::SuperAdmin => [
                 self::AdminConsole,
+                self::CalendarManage,
                 self::SchoolsViewAny,
                 self::SchoolsChangeStatus,
                 self::SchoolsChangePlan,

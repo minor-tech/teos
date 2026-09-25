@@ -204,3 +204,15 @@ Decisions Kelvoh has made along the way, newest sprint at the bottom. One line e
 
 ### Closing Sprint 0.4 (2026-09-25)
 - **Kelvoh chose to close Sprint 0.4 without the phone checks.** The database showed no approved claims, join requests, merges, support sessions or personal workspaces, so the phone checks for Batches 2–7 were **skipped**. These screens are covered only by the automated tests (420 passing); nobody has tried them on a real phone yet. Try them before real teachers use TEOS.
+
+## Sprint 0.5 — School structure (2026-09-25)
+
+### Batch 1: academic years and terms
+- **One national calendar,** kept by the super admin on the console (Calendar). Every school and workspace uses it; not school-owned. Per-school dates are in `docs/IDEAS.md` until a school needs them.
+- **No invented dates:** the calendar starts empty. Kelvoh enters the Ministry of Education term dates (and half-terms) each year.
+- **Each year has exactly 3 terms** with open/close dates and an optional half-term; checks refuse a term closing before it opens, a half-term outside its term or incomplete, and overlapping or out-of-order terms.
+- **"Current" is worked out from the dates,** not stored flags: the current term contains today; the current year contains today or is the latest started; between terms it is "School holidays: Term N opens on …".
+- **Home shows a line** ("Term 2, week 5", "half-term break", or holidays), only when a calendar exists.
+- **Shared school settings:** `BelongsToSchool::ownerColumn()` may return null, meaning the whole school sees that model even in teacher mode (grades, streams, learning areas later); teacher records keep an owner.
+- **New permission `calendar.manage`** for the super admin. Run `teos:sync-permissions`.
+- **Fix:** the audit helper only reads `school_id` from records that have that column.

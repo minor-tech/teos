@@ -13,6 +13,7 @@
                 // once(): the nav is drawn twice (top bar and bottom bar) but counts once per request.
                 'count' => once(fn () => \App\Models\SchoolClaim::acrossSchools()->where('status', \App\Enums\ClaimStatus::Pending->value)->count()),
             ],
+            ['route' => 'admin.calendar.index', 'active' => 'admin.calendar.*', 'icon' => 'calendar', 'label' => __('calendar.nav')],
         ]
         : [];
 @endphp

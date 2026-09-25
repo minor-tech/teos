@@ -8,6 +8,7 @@ use App\Listeners\RecordAuditLog;
 use App\Services\Sms\LogSmsSender;
 use App\Services\Sms\SmsSender;
 use App\Support\CurrentSchool;
+use App\Support\SchoolCalendar;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
@@ -27,6 +28,7 @@ class AppServiceProvider extends ServiceProvider
     {
         // One per request or queued job; reset between them so a school never leaks into the next.
         $this->app->scoped(CurrentSchool::class);
+        $this->app->scoped(SchoolCalendar::class);
 
         $this->app->bind(SmsSender::class, fn () => match (config('teos.sms.driver')) {
             'log' => new LogSmsSender,

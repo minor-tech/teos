@@ -54,9 +54,10 @@ trait BelongsToSchool
 
     /**
      * The column holding the user who owns a record, for "own records only".
-     * Override in a model whose owner column has another name.
+     * Override in a model whose owner column has another name, or return null for a shared
+     * school setting (grades, streams, learning areas) that the whole school sees even in teacher mode.
      */
-    public function ownerColumn(): string
+    public function ownerColumn(): ?string
     {
         return 'user_id';
     }

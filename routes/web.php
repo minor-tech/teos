@@ -3,6 +3,7 @@
 // routes/web.php
 // Every route needs a row in docs/PERMISSIONS.md.
 
+use App\Http\Controllers\Admin\CalendarController;
 use App\Http\Controllers\Admin\ClaimController;
 use App\Http\Controllers\Admin\ConsoleController;
 use App\Http\Controllers\Admin\SchoolController;
@@ -88,6 +89,14 @@ Route::middleware('auth')->group(function () {
     // Super admin console. Each route checks its own permission.
     Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/', ConsoleController::class)->middleware('permission:admin.console')->name('home');
+
+        Route::middleware('permission:calendar.manage')->group(function () {
+            Route::get('/calendar', [CalendarController::class, 'index'])->name('calendar.index');
+            Route::get('/calendar/create', [CalendarController::class, 'create'])->name('calendar.create');
+            Route::post('/calendar', [CalendarController::class, 'store'])->name('calendar.store');
+            Route::get('/calendar/{year}/edit', [CalendarController::class, 'edit'])->whereNumber('year')->name('calendar.edit');
+            Route::put('/calendar/{year}', [CalendarController::class, 'update'])->whereNumber('year')->name('calendar.update');
+        });
 
         Route::middleware('permission:schools.view-any')->group(function () {
             Route::get('/schools', [SchoolController::class, 'index'])->name('schools.index');

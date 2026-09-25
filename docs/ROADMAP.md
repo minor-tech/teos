@@ -76,7 +76,7 @@ Status: ⬜ not started · 🟡 in progress · ✅ done (with date)
 
 ---
 
-### ⬜ Sprint 0.5 — School structure
+### 🟡 Sprint 0.5 — School structure
 **Goal:** the school data every feature depends on.
 
 **Batches**
