@@ -264,3 +264,22 @@ Decisions Kelvoh has made along the way, newest sprint at the bottom. One line e
 - **Setup checklist** gains step 2 "Choose what you teach": classes → what you teach → learners → timetable (coming soon).
 - **`SchoolTeachers`** is the one query for "confirmed, active teachers and admins of a school" (class teacher and assignments).
 - **Unique key changed from the plan:** (class, learning area) instead of (class, learning area, owner). A class has one owner, so this is the same rule in teacher mode and stricter (correct) with several school admins.
+
+### Batch 7: teacher-provided curriculum per school (change of plan, Kelvoh 2026-09-25)
+- **Curriculum source for now = teacher-provided, per school. There is no central source.** Kelvoh will not import a central file. The Sprint 0.5 "Done when" item "curriculum data matches Kelvoh's source" is replaced by "teachers can add their school's curriculum in minutes".
+- **Curriculum belongs to the school,** not the teacher: `learning_areas.school_id` (shared school setting, no owner filter), so colleagues see and reuse the same list, including unconfirmed members (like streams).
+- **No duplicates:** one learning area per school, grade and name (ignoring case and surrounding spaces); one strand per number per learning area; one sub-strand per number per strand. Quick-adding an existing name says "already on your school's list" and creates nothing.
+- **Quick add:** grade tab + name, a few seconds, no strands needed (they matter only from Phase 2).
+- **Upload:** download the template as .xlsx (all columns formatted as text), fill, upload .xlsx or .csv (max 2 MB, 3,000 rows, 10 uploads a minute per teacher). The preview lists bad rows (highlighted, with reasons) and what will be added per learning area; **nothing is saved until the teacher confirms**. Confirm saves the good rows and skips bad ones (the teacher is told). The file itself is never kept; the checked rows wait in the session.
+- **Uploads only add:** an existing learning area gets only its missing strands and sub-strands; existing names are never changed by an upload.
+- **Excel numbers:** a strand number typed as 1 (Excel drops ".0") is read as "1.0"; sub-strand numbers should be typed as text (the template's columns are text) because Excel would turn 1.10 into 1.1.
+- **No new package:** .xlsx is read and written with PHP's built-in zip and XML extensions (`App\Support\Curriculum\SimpleXlsx`). **Server requirement: PHP `ext-zip`** (Laragon has it).
+- **Who may change what:** anyone at the school who sets up classes (`classes.manage-own` or `classes.manage`) can view and add. Editing or deleting an entry: the teacher who added it (`created_by`) and the school admins of a claimed school. This applies in claimed schools too (confirmed teachers can add but not change a colleague's entries).
+- **Deleting:** a learning area used in teaching assignments can't be deleted. A teacher can't delete their entry if it holds strands or sub-strands a colleague added; a school admin can.
+- **No new permissions:** the curriculum routes use the class permissions, like assignments.
+- **Moving and merging:** a personal workspace's whole curriculum is copied to the real school when the teacher joins it; from a real school, only the learning areas their assignments use are copied. Same-named learning areas are reused and only missing strands added. A school merge merges learning areas by grade and name and repoints assignments.
+- **The super admin's central list stays** (`teos:import-curriculum`, console Curriculum) as rows with no school, for a possible future central curriculum. It is not shown to schools; using it as a starting list is in `docs/IDEAS.md`. The import now also accepts .xlsx.
+- **Database:** migration 000019 adds `learning_areas.school_id` (nullable = central) and `created_by` on learning areas, strands and sub-strands; the unique key becomes (school, grade, name).
+
+### Closing Sprint 0.5 (2026-09-25)
+- **Closed on Kelvoh's instruction** after Batch 7, with all tests passing. Migration 000019 and the phone checks for Batch 7 (and the Teaching screen) are still to be done by Kelvoh; see the Phase 0 summary.

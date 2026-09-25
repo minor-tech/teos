@@ -9,6 +9,7 @@ use App\Models\School;
 use App\Models\SchoolClaim;
 use App\Models\User;
 use App\Support\Audit;
+use App\Support\Curriculum\SchoolCurriculum;
 use App\Support\SchoolOwnedModels;
 use App\Support\StreamRemapper;
 use Illuminate\Support\Facades\DB;
@@ -43,6 +44,13 @@ class MoveTeacher
             }
 
             StreamRemapper::remapClasses($moved['SchoolClass'] ?? [], $to);
+
+            // Curriculum is a school list: a workspace's whole list comes along (only this teacher
+            // built it); from a real school, only the learning areas their assignments use.
+            if ($from !== null && $from->is_personal) {
+                SchoolCurriculum::copyAll($from, $to);
+            }
+            SchoolCurriculum::remapAssignments($moved['TeachingAssignment'] ?? [], $to);
 
             $teacher->forceFill(['school_id' => $to->id, 'awaiting_approval' => $unconfirmed])->save();
 

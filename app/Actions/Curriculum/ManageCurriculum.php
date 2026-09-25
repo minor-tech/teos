@@ -17,7 +17,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Hand corrections to the national curriculum on the console: add a learning area, add a strand or
+ * Hand corrections to the optional central curriculum (no school) on the super admin console: add a learning area, add a strand or
  * sub-strand, rename (and renumber) any of them. Nothing is deleted here.
  */
 class ManageCurriculum
@@ -42,9 +42,10 @@ class ManageCurriculum
 
         $area = new LearningArea;
         $area->forceFill([
+            'school_id' => null,
             'grade' => (int) $data['grade'],
             'name' => trim($data['name']),
-            'sort_order' => (int) LearningArea::query()->max('sort_order') + 1,
+            'sort_order' => (int) LearningArea::central()->max('sort_order') + 1,
         ])->save();
 
         Audit::record('curriculum.area_added', $actor, $area, ['grade' => $area->grade->value, 'name' => $area->name]);
@@ -131,7 +132,7 @@ class ManageCurriculum
      */
     private function ensureUniqueAreaName(int $grade, string $name, ?int $exceptId = null): void
     {
-        $taken = LearningArea::query()
+        $taken = LearningArea::central()
             ->where('grade', $grade)
             ->whereRaw('lower(name) = ?', [mb_strtolower($name)])
             ->when($exceptId !== null, fn ($query) => $query->whereKeyNot($exceptId))

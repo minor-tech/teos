@@ -41,7 +41,7 @@ class SetupChecklistTest extends TestCase
 
         // Made-up learning area (the real curriculum comes only from Kelvoh's source).
         $area = new LearningArea;
-        $area->forceFill(['grade' => 7, 'name' => 'Test Area'])->save();
+        $area->forceFill(['school_id' => auth()->user()->school_id, 'grade' => 7, 'name' => 'Test Area'])->save();
         $this->postJson('/assignments', ['class_id' => $class->id, 'learning_area_ids' => [$area->id]])->assertOk();
         $this->get('/')->assertSee(__('home.setup.title'))->assertSee(route('learners.create'));
 

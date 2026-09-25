@@ -6,6 +6,10 @@
 @section('content')
     <h1 class="teos-page-title">{{ __('assignments.title') }}</h1>
 
+    <div class="d-grid mb-3">
+        <x-button variant="outline-primary" :href="route('curriculum.index')">{{ __('assignments.curriculum_link') }}</x-button>
+    </div>
+
     @forelse ($classes as $class)
         <div class="teos-list-row">
             <span class="d-flex justify-content-between align-items-center gap-2">

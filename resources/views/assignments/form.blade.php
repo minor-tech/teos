@@ -22,8 +22,11 @@
 
         @if ($class && $teacherId)
             @if ($areas->isEmpty())
-                <x-empty-state :title="__('assignments.no_curriculum', ['grade' => $class->grade->label()])" :text="__('assignments.no_curriculum_help')" />
+                <x-empty-state :title="__('assignments.no_curriculum', ['grade' => $class->grade->label()])" :text="__('assignments.no_curriculum_help')">
+                    <div class="d-grid"><x-button :href="route('curriculum.index', ['grade' => $class->grade->value])">{{ __('assignments.add_areas') }}</x-button></div>
+                </x-empty-state>
             @else
+                <p class="small"><a href="{{ route('curriculum.index', ['grade' => $class->grade->value]) }}">{{ __('assignments.missing_area') }}</a></p>
                 <x-safe-form :action="route('assignments.store')">
                     <input type="hidden" name="class_id" value="{{ $class->id }}">
                     @if ($schoolMode)

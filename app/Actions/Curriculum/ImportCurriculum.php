@@ -4,33 +4,45 @@
 
 namespace App\Actions\Curriculum;
 
-use App\Enums\Grade;
 use App\Models\LearningArea;
 use App\Models\Strand;
 use App\Models\SubStrand;
 use App\Models\User;
 use App\Support\Audit;
+use App\Support\Curriculum\CurriculumSheet;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Throwable;
 
 /**
- * Loads the national curriculum from a CSV filled in from Kelvoh's source (docs/curriculum-template.csv).
- * Every row is checked first; with any error nothing is saved. Re-running updates names by number and
- * never duplicates or deletes. A dry run does everything and then rolls back.
+ * Loads the optional central curriculum (no school) from a .csv or .xlsx in the template format.
+ * Not required: schools build their own list (see UploadCurriculum). Every row is checked first;
+ * with any error nothing is saved. Re-running updates names by number and never duplicates or
+ * deletes. A dry run does everything and then rolls back.
  */
 class ImportCurriculum
 {
-    public const COLUMNS = ['grade', 'learning_area', 'strand_number', 'strand', 'sub_strand_number', 'sub_strand'];
-
-    private const NUMBER = '/^\d{1,3}(\.\d{1,3})?$/';
+    public const COLUMNS = CurriculumSheet::COLUMNS;
 
     /**
      * @return array{errors: list<string>, counts: array<string, int>}
      */
     public function handle(string $path, bool $dryRun = false, ?User $actor = null): array
     {
-        [$rows, $errors] = $this->read($path);
+        $read = CurriculumSheet::read($path, pathinfo($path, PATHINFO_EXTENSION));
+
+        if ($read['error'] !== null) {
+            return ['errors' => [$read['error']], 'counts' => []];
+        }
+
+        $checked = CurriculumSheet::check($read['rows']);
+        $errors = [];
+
+        foreach ($checked['invalid'] as $line => $bad) {
+            foreach ($bad['problems'] as $problem) {
+                $errors[] = __('curriculum.import.line', ['line' => $line, 'problem' => $problem]);
+            }
+        }
 
         if ($errors !== []) {
             return ['errors' => $errors, 'counts' => []];
@@ -41,7 +53,7 @@ class ImportCurriculum
         DB::beginTransaction();
 
         try {
-            $this->save($rows, $counts);
+            $this->save(array_values($checked['valid']), $counts);
 
             if ($dryRun) {
                 DB::rollBack();
@@ -64,9 +76,11 @@ class ImportCurriculum
      */
     private function save(array $rows, array &$counts): void
     {
-        $areas = LearningArea::query()->get()->keyBy(fn (LearningArea $area) => $area->grade->value.'|'.mb_strtolower($area->name));
-        $strands = Strand::query()->get()->keyBy(fn (Strand $strand) => $strand->learning_area_id.'|'.$strand->number);
-        $subStrands = SubStrand::query()->get()->keyBy(fn (SubStrand $sub) => $sub->strand_id.'|'.$sub->number);
+        $areas = LearningArea::central()->get()->keyBy(fn (LearningArea $area) => $area->grade->value.'|'.mb_strtolower($area->name));
+        $strands = Strand::query()->whereIn('learning_area_id', $areas->modelKeys())->get()
+            ->keyBy(fn (Strand $strand) => $strand->learning_area_id.'|'.$strand->number);
+        $subStrands = SubStrand::query()->whereIn('strand_id', $strands->modelKeys())->get()
+            ->keyBy(fn (SubStrand $sub) => $sub->strand_id.'|'.$sub->number);
         $order = 0;
 
         foreach ($rows as $row) {
@@ -75,7 +89,7 @@ class ImportCurriculum
 
             if (! $areas->has($areaKey)) {
                 $area = new LearningArea;
-                $area->forceFill(['grade' => (int) $row['grade'], 'name' => $row['learning_area'], 'sort_order' => $order])->save();
+                $area->forceFill(['school_id' => null, 'grade' => (int) $row['grade'], 'name' => $row['learning_area'], 'sort_order' => $order])->save();
                 $areas->put($areaKey, $area);
                 $counts['learning_areas_added']++;
             }
@@ -120,110 +134,5 @@ class ImportCurriculum
         }
 
         return $item;
-    }
-
-    /**
-     * @return array{0: list<array<string, string>>, 1: list<string>}
-     */
-    private function read(string $path): array
-    {
-        if (! is_file($path) || ($handle = fopen($path, 'r')) === false) {
-            return [[], [__('curriculum.import.no_file', ['path' => $path])]];
-        }
-
-        $rows = [];
-        $errors = [];
-        $seen = [];
-        $line = 0;
-
-        try {
-            while (($cells = fgetcsv($handle, escape: '')) !== false) {
-                $line++;
-                $cells = array_map(fn ($cell) => trim((string) $cell), $cells);
-
-                if ($line === 1) {
-                    // Excel saves UTF-8 with a byte-order mark.
-                    $cells[0] = preg_replace('/^\x{FEFF}/u', '', $cells[0] ?? '');
-
-                    if (array_map('mb_strtolower', $cells) !== self::COLUMNS) {
-                        return [[], [__('curriculum.import.bad_header', ['columns' => implode(',', self::COLUMNS)])]];
-                    }
-
-                    continue;
-                }
-
-                if (implode('', $cells) === '') {
-                    continue;
-                }
-
-                $row = array_combine(self::COLUMNS, array_pad(array_slice($cells, 0, 6), 6, ''));
-                $problems = $this->check($row);
-
-                // The same number must always have the same name within the file.
-                $strandKey = $row['grade'].'|'.mb_strtolower($row['learning_area']).'|'.$row['strand_number'];
-                if ($problems === [] && isset($seen['s'][$strandKey]) && $seen['s'][$strandKey] !== $row['strand']) {
-                    $problems[] = __('curriculum.import.strand_conflict', ['number' => $row['strand_number']]);
-                }
-                $subKey = $strandKey.'|'.$row['sub_strand_number'];
-                if ($problems === [] && $row['sub_strand_number'] !== '' && isset($seen['ss'][$subKey]) && $seen['ss'][$subKey] !== $row['sub_strand']) {
-                    $problems[] = __('curriculum.import.sub_strand_conflict', ['number' => $row['sub_strand_number']]);
-                }
-
-                foreach ($problems as $problem) {
-                    $errors[] = __('curriculum.import.line', ['line' => $line, 'problem' => $problem]);
-                }
-
-                if ($problems === []) {
-                    $seen['s'][$strandKey] = $row['strand'];
-                    if ($row['sub_strand_number'] !== '') {
-                        $seen['ss'][$subKey] = $row['sub_strand'];
-                    }
-                    $rows[] = $row;
-                }
-            }
-        } finally {
-            fclose($handle);
-        }
-
-        if ($line <= 1) {
-            $errors[] = __('curriculum.import.empty');
-        }
-
-        return [$rows, $errors];
-    }
-
-    /**
-     * @param  array<string, string>  $row
-     * @return list<string>
-     */
-    private function check(array $row): array
-    {
-        $problems = [];
-
-        if (Grade::tryFrom((int) $row['grade']) === null || ! ctype_digit($row['grade'])) {
-            $problems[] = __('curriculum.import.bad_grade');
-        }
-
-        foreach (['learning_area' => 100, 'strand' => 150, 'sub_strand' => 150] as $column => $max) {
-            if (mb_strlen($row[$column]) > $max) {
-                $problems[] = __('curriculum.import.too_long', ['column' => $column, 'max' => $max]);
-            }
-        }
-
-        if ($row['learning_area'] === '' || $row['strand'] === '') {
-            $problems[] = __('curriculum.import.missing');
-        }
-
-        if (preg_match(self::NUMBER, $row['strand_number']) !== 1) {
-            $problems[] = __('curriculum.import.bad_number', ['column' => 'strand_number']);
-        }
-
-        if (($row['sub_strand_number'] === '') !== ($row['sub_strand'] === '')) {
-            $problems[] = __('curriculum.import.sub_strand_pair');
-        } elseif ($row['sub_strand_number'] !== '' && preg_match(self::NUMBER, $row['sub_strand_number']) !== 1) {
-            $problems[] = __('curriculum.import.bad_number', ['column' => 'sub_strand_number']);
-        }
-
-        return $problems;
     }
 }

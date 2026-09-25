@@ -8,12 +8,14 @@ use App\Enums\ClaimStatus;
 use App\Enums\JoinRequestStatus;
 use App\Enums\SchoolStatus;
 use App\Events\SchoolStatusChanged;
+use App\Models\LearningArea;
 use App\Models\School;
 use App\Models\SchoolClaim;
 use App\Models\SchoolJoinRequest;
 use App\Models\Stream;
 use App\Models\User;
 use App\Support\Audit;
+use App\Support\Curriculum\SchoolCurriculum;
 use App\Support\SchoolOwnedModels;
 use App\Support\StreamRemapper;
 use Illuminate\Support\Facades\DB;
@@ -86,9 +88,11 @@ class MergeSchools
             // Streams: same name reused at the kept school, others moved.
             StreamRemapper::mergeStreams($from, $into);
 
-            $movedRecords = [];
+            // Curriculum: same learning area (grade + name) merged into the kept school's, others moved.
+            $movedRecords = ['LearningArea' => SchoolCurriculum::mergeSchools($from, $into)];
+
             foreach (SchoolOwnedModels::all() as $model) {
-                if ($model === Stream::class) {
+                if ($model === Stream::class || $model === LearningArea::class) {
                     continue;
                 }
 

@@ -77,6 +77,12 @@ trait BelongsToSchool
 
         if ($given === null) {
             if ($current === null) {
+                // A few models also keep platform-wide rows (school_id null), created only outside
+                // any school context: the super admin's central curriculum, for example.
+                if (method_exists($model, 'allowsNoSchool') && $model->allowsNoSchool()) {
+                    return;
+                }
+
                 throw SchoolContextException::missing($model);
             }
 

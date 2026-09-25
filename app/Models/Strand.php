@@ -16,6 +16,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $number
  * @property string $name
  * @property int $sort_order
+ * @property int|null $created_by
  */
 class Strand extends Model
 {

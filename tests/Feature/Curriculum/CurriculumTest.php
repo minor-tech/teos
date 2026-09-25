@@ -12,7 +12,7 @@ use App\Models\SubStrand;
 use Tests\TestCase;
 
 /**
- * All names here are made up ("Test Area"); the real curriculum comes only from Kelvoh's source.
+ * The optional central list (super admin). All names here are made up ("Test Area"); the real curriculum comes only from Kelvoh's source.
  */
 class CurriculumTest extends TestCase
 {
@@ -48,11 +48,11 @@ class CurriculumTest extends TestCase
             ->expectsOutputToContain(__('curriculum.import.done'))
             ->assertSuccessful();
 
-        $area = LearningArea::query()->where('grade', 7)->sole();
+        $area = LearningArea::central()->where('grade', 7)->sole();
         $this->assertSame('Test Area', $area->name);
         $this->assertSame(['1.0', '2.0'], $area->strands()->pluck('number')->all());
         $this->assertSame(['1.1', '1.2'], Strand::query()->where('number', '1.0')->where('learning_area_id', $area->id)->sole()->subStrands()->pluck('number')->all());
-        $this->assertSame(2, LearningArea::query()->count());
+        $this->assertSame(2, LearningArea::central()->count());
         $this->assertSame(3, SubStrand::query()->count());
         $this->assertSame(1, AuditLog::query()->where('action', 'curriculum.imported')->count());
     }
@@ -63,7 +63,7 @@ class CurriculumTest extends TestCase
             ->expectsOutputToContain(__('curriculum.import.dry_run'))
             ->assertSuccessful();
 
-        $this->assertSame(0, LearningArea::query()->count());
+        $this->assertSame(0, LearningArea::central()->count());
         $this->assertSame(0, AuditLog::query()->count());
     }
 
@@ -78,7 +78,7 @@ class CurriculumTest extends TestCase
 
         $this->assertSame([], $result['errors']);
         $this->assertSame(['learning_areas_added' => 0, 'strands_added' => 0, 'strands_renamed' => 1, 'sub_strands_added' => 1, 'sub_strands_renamed' => 0], $result['counts']);
-        $this->assertSame(2, LearningArea::query()->count());
+        $this->assertSame(2, LearningArea::central()->count());
         $this->assertSame('Test Strand One Renamed', Strand::query()->where('number', '1.0')->orderBy('id')->first()->name);
         // Entries missing from the second file are kept.
         $this->assertSame(4, SubStrand::query()->count());
@@ -100,7 +100,7 @@ class CurriculumTest extends TestCase
             ->expectsOutputToContain('Line 5: '.__('curriculum.import.strand_conflict', ['number' => '1.0']))
             ->assertFailed();
 
-        $this->assertSame(0, LearningArea::query()->count());
+        $this->assertSame(0, LearningArea::central()->count());
     }
 
     public function test_the_header_must_match_the_template_and_a_bom_is_fine(): void
@@ -112,7 +112,7 @@ class CurriculumTest extends TestCase
 
         $result = app(ImportCurriculum::class)->handle($this->csv(['7,Test Area,1.0,Test Strand,,'], "\u{FEFF}".self::HEADER));
         $this->assertSame([], $result['errors']);
-        $this->assertSame(1, LearningArea::query()->count());
+        $this->assertSame(1, LearningArea::central()->count());
     }
 
     public function test_a_missing_file_or_the_empty_template_is_reported(): void
@@ -128,7 +128,7 @@ class CurriculumTest extends TestCase
     {
         app(ImportCurriculum::class)->handle($this->sample());
         $this->signInAsSuperAdmin();
-        $area = LearningArea::query()->where('grade', 7)->sole();
+        $area = LearningArea::central()->where('grade', 7)->sole();
         $strand = Strand::query()->where('learning_area_id', $area->id)->where('number', '1.0')->sole();
         $sub = $strand->subStrands()->where('number', '1.1')->sole();
 
@@ -160,7 +160,7 @@ class CurriculumTest extends TestCase
     {
         app(ImportCurriculum::class)->handle($this->sample());
         $this->signInAsSuperAdmin();
-        [$seven, $eight] = LearningArea::query()->orderBy('grade')->get()->all();
+        [$seven, $eight] = LearningArea::central()->orderBy('grade')->get()->all();
         $otherStrand = Strand::query()->where('learning_area_id', $eight->id)->sole();
 
         $this->putJson(route('admin.curriculum.items.update', $seven), ['item' => 'strand-'.$otherStrand->id, 'number' => '1.0', 'name' => 'Hijack'])

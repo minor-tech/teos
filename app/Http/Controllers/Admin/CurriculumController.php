@@ -17,7 +17,7 @@ use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 /**
- * The national curriculum on the console: browse by grade, add and correct entries.
+ * The optional central curriculum (no school) on the console: browse by grade, add and correct entries.
  * Bulk loading is done with `php artisan teos:import-curriculum`.
  */
 class CurriculumController extends Controller
@@ -29,7 +29,7 @@ class CurriculumController extends Controller
         return view('admin.curriculum.index', [
             'grade' => $grade,
             'grades' => Grade::cases(),
-            'areas' => LearningArea::query()
+            'areas' => LearningArea::central()
                 ->where('grade', $grade->value)
                 ->withCount('strands')
                 ->orderBy('sort_order')
@@ -45,9 +45,9 @@ class CurriculumController extends Controller
         return new FormSaved(__('curriculum.saved'), route('admin.curriculum.show', $area));
     }
 
-    public function show(Request $request, LearningArea $area): View
+    public function show(Request $request, int $area): View
     {
-        $area->load('strands.subStrands');
+        $area = $this->central($area)->load('strands.subStrands');
         $editKey = (string) $request->query('edit', '');
 
         return view('admin.curriculum.show', [
@@ -57,15 +57,17 @@ class CurriculumController extends Controller
         ]);
     }
 
-    public function storeItem(Request $request, LearningArea $area, ManageCurriculum $manage): FormSaved
+    public function storeItem(Request $request, int $area, ManageCurriculum $manage): FormSaved
     {
+        $area = $this->central($area);
         $manage->addItem($this->actor($request), $area, $request->only(['strand_id', 'number', 'name']));
 
         return new FormSaved(__('curriculum.saved'), route('admin.curriculum.show', $area));
     }
 
-    public function updateItem(Request $request, LearningArea $area, ManageCurriculum $manage): FormSaved
+    public function updateItem(Request $request, int $area, ManageCurriculum $manage): FormSaved
     {
+        $area = $this->central($area);
         $item = $this->editing($area, $request->string('item')->toString())
             ?? throw ValidationException::withMessages(['name' => __('curriculum.item_invalid')]);
 
@@ -90,6 +92,11 @@ class CurriculumController extends Controller
         return $match[1] === 'strand'
             ? Strand::query()->where('learning_area_id', $area->id)->find((int) $match[2])
             : SubStrand::query()->whereHas('strand', fn ($query) => $query->where('learning_area_id', $area->id))->find((int) $match[2]);
+    }
+
+    private function central(int $id): LearningArea
+    {
+        return LearningArea::central()->findOrFail($id);
     }
 
     private function actor(Request $request): User

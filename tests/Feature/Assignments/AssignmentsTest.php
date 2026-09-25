@@ -24,10 +24,13 @@ class AssignmentsTest extends TestCase
 {
     use CreatesPendingSignups;
 
-    private function area(int $grade, string $name): LearningArea
+    /**
+     * A made-up learning area on a school's list (the signed-in user's school by default).
+     */
+    private function area(int $grade, string $name, ?School $school = null): LearningArea
     {
         $area = new LearningArea;
-        $area->forceFill(['grade' => $grade, 'name' => $name])->save();
+        $area->forceFill(['school_id' => $school->id ?? auth()->user()->school_id, 'grade' => $grade, 'name' => $name])->save();
 
         return $area;
     }
@@ -107,7 +110,7 @@ class AssignmentsTest extends TestCase
     public function test_a_teacher_cannot_use_a_colleagues_class_or_remove_their_assignments(): void
     {
         $school = School::factory()->create();
-        $area = $this->area(7, 'Test Area');
+        $area = $this->area(7, 'Test Area', $school);
         $this->signInAsTeacher($school);
         $class = $this->addClass();
         $this->assign($class, [$area])->assertOk();
@@ -153,8 +156,8 @@ class AssignmentsTest extends TestCase
         $school = School::factory()->claimed()->create();
         $amina = $this->userWithRole(Role::Teacher, ['school_id' => $school->id, 'name' => 'Amina Wanjiru']);
         $baraka = $this->userWithRole(Role::Teacher, ['school_id' => $school->id, 'name' => 'Baraka Kiprono']);
-        $alpha = $this->area(7, 'Test Area Alpha');
-        $beta = $this->area(7, 'Test Area Beta');
+        $alpha = $this->area(7, 'Test Area Alpha', $school);
+        $beta = $this->area(7, 'Test Area Beta', $school);
         $admin = $this->signInAsSchoolAdmin($school);
         $class = $this->addClass();
 
@@ -180,7 +183,7 @@ class AssignmentsTest extends TestCase
         $outsider = $this->userWithRole(Role::Teacher);
         $unconfirmed = $this->userWithRole(Role::Teacher, ['school_id' => $school->id]);
         app(RequestToJoinSchool::class)->handle($unconfirmed, $school);
-        $area = $this->area(7, 'Test Area');
+        $area = $this->area(7, 'Test Area', $school);
         $this->signInAsSchoolAdmin($school);
         $class = $this->addClass();
 
@@ -193,8 +196,8 @@ class AssignmentsTest extends TestCase
         $school = School::factory()->claimed()->create();
         $amina = $this->userWithRole(Role::Teacher, ['school_id' => $school->id]);
         $baraka = $this->userWithRole(Role::Teacher, ['school_id' => $school->id]);
-        $alpha = $this->area(7, 'Test Area Alpha');
-        $beta = $this->area(7, 'Test Area Beta');
+        $alpha = $this->area(7, 'Test Area Alpha', $school);
+        $beta = $this->area(7, 'Test Area Beta', $school);
         $this->signInAsSchoolAdmin($school);
         $east = $this->addClass();
         $west = $this->addClass(['stream' => 'West']);
@@ -231,16 +234,20 @@ class AssignmentsTest extends TestCase
 
     public function test_joining_your_school_takes_your_assignments(): void
     {
-        $area = $this->area(7, 'Test Area');
         $this->syncPermissions();
         $this->pendingSignupInSession();
         $this->postJson('/signup/school/own', ['county' => 'Nakuru'])->assertOk();
+        $workspace = auth()->user()->school;
+        $area = $this->area(7, 'Test Area', $workspace);
         $this->assign($this->addClass(), [$area])->assertOk();
         $real = School::factory()->create(['county' => 'Nakuru']);
 
         $this->postJson('/school/join', ['school_id' => $real->id])->assertOk();
 
-        $this->assertSame($real->id, TeachingAssignment::acrossSchools()->sole()->school_id);
+        // The assignment now points at the real school's copy of the learning area.
+        $assignment = TeachingAssignment::acrossSchools()->sole();
+        $this->assertSame($real->id, $assignment->school_id);
+        $this->assertSame($real->id, LearningArea::acrossSchools()->findOrFail($assignment->learning_area_id)->school_id);
         $this->get('/assignments')->assertSee('Test Area');
     }
 
@@ -248,7 +255,7 @@ class AssignmentsTest extends TestCase
     {
         $keep = School::factory()->create();
         $duplicate = School::factory()->create();
-        $area = $this->area(7, 'Test Area');
+        $area = $this->area(7, 'Test Area', $duplicate);
         $this->signIn($this->userWithRole(Role::Teacher, ['school_id' => $duplicate->id]));
         $this->assign($this->addClass(), [$area])->assertOk();
 

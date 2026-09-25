@@ -6,7 +6,7 @@
 use App\Http\Controllers\Admin\CalendarController;
 use App\Http\Controllers\Admin\ClaimController;
 use App\Http\Controllers\Admin\ConsoleController;
-use App\Http\Controllers\Admin\CurriculumController;
+use App\Http\Controllers\Admin\CurriculumController as AdminCurriculumController;
 use App\Http\Controllers\Admin\SchoolController;
 use App\Http\Controllers\Admin\SchoolMergeController;
 use App\Http\Controllers\Admin\SchoolStatusController;
@@ -16,6 +16,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordChangeController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\ClassController;
+use App\Http\Controllers\CurriculumController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LearnerController;
 use App\Http\Controllers\LegalController;
@@ -90,6 +91,19 @@ Route::middleware('auth')->group(function () {
         Route::get('/assignments/create', [AssignmentController::class, 'create'])->name('assignments.create');
         Route::post('/assignments', [AssignmentController::class, 'store'])->name('assignments.store');
         Route::delete('/assignments/{assignment}', [AssignmentController::class, 'destroy'])->whereNumber('assignment')->name('assignments.destroy');
+
+        // The school's own curriculum, added by its teachers.
+        Route::get('/curriculum', [CurriculumController::class, 'index'])->name('curriculum.index');
+        Route::post('/curriculum', [CurriculumController::class, 'store'])->name('curriculum.store');
+        Route::get('/curriculum/template', [CurriculumController::class, 'template'])->name('curriculum.template');
+        Route::get('/curriculum/upload', [CurriculumController::class, 'upload'])->name('curriculum.upload');
+        Route::post('/curriculum/upload', [CurriculumController::class, 'storeUpload'])->middleware('throttle:curriculum-upload')->name('curriculum.upload.store');
+        Route::post('/curriculum/upload/confirm', [CurriculumController::class, 'confirmUpload'])->name('curriculum.upload.confirm');
+        Route::delete('/curriculum/upload', [CurriculumController::class, 'cancelUpload'])->name('curriculum.upload.cancel');
+        Route::get('/curriculum/{learningArea}', [CurriculumController::class, 'show'])->whereNumber('learningArea')->name('curriculum.show');
+        Route::post('/curriculum/{learningArea}/items', [CurriculumController::class, 'storeItem'])->whereNumber('learningArea')->name('curriculum.items.store');
+        Route::put('/curriculum/{learningArea}/items', [CurriculumController::class, 'updateItem'])->whereNumber('learningArea')->name('curriculum.items.update');
+        Route::delete('/curriculum/{learningArea}/items', [CurriculumController::class, 'destroyItem'])->whereNumber('learningArea')->name('curriculum.items.destroy');
     });
 
     Route::middleware('permission:learners.manage-own|learners.manage')->group(function () {
@@ -126,11 +140,11 @@ Route::middleware('auth')->group(function () {
         });
 
         Route::middleware('permission:curriculum.manage')->group(function () {
-            Route::get('/curriculum', [CurriculumController::class, 'index'])->name('curriculum.index');
-            Route::post('/curriculum', [CurriculumController::class, 'store'])->name('curriculum.store');
-            Route::get('/curriculum/{area}', [CurriculumController::class, 'show'])->whereNumber('area')->name('curriculum.show');
-            Route::post('/curriculum/{area}/items', [CurriculumController::class, 'storeItem'])->whereNumber('area')->name('curriculum.items.store');
-            Route::put('/curriculum/{area}/items', [CurriculumController::class, 'updateItem'])->whereNumber('area')->name('curriculum.items.update');
+            Route::get('/curriculum', [AdminCurriculumController::class, 'index'])->name('curriculum.index');
+            Route::post('/curriculum', [AdminCurriculumController::class, 'store'])->name('curriculum.store');
+            Route::get('/curriculum/{area}', [AdminCurriculumController::class, 'show'])->whereNumber('area')->name('curriculum.show');
+            Route::post('/curriculum/{area}/items', [AdminCurriculumController::class, 'storeItem'])->whereNumber('area')->name('curriculum.items.store');
+            Route::put('/curriculum/{area}/items', [AdminCurriculumController::class, 'updateItem'])->whereNumber('area')->name('curriculum.items.update');
         });
 
         Route::middleware('permission:schools.view-any')->group(function () {

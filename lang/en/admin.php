@@ -120,6 +120,7 @@ return [
             'stream' => '{0} No streams|{1} 1 stream|[2,*] :count streams',
             'school_class' => '{0} No classes|{1} 1 class|[2,*] :count classes',
             'learner' => '{0} No learners|{1} 1 learner|[2,*] :count learners',
+            'learning_area' => '{0} No learning areas|{1} 1 learning area|[2,*] :count learning areas',
             'teaching_assignment' => '{0} No teaching assignments|{1} 1 teaching assignment|[2,*] :count teaching assignments',
         ],
         'warnings' => 'Check first',

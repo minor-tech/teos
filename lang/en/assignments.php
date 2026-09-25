@@ -21,8 +21,11 @@ return [
     'areas' => ':grade learning areas taught',
     'now' => 'now :name',
     'save' => 'Save',
-    'no_curriculum' => 'The :grade curriculum is not loaded yet',
-    'no_curriculum_help' => 'The learning areas appear here as soon as TEOS loads the curriculum.',
+    'no_curriculum' => 'No :grade learning areas yet',
+    'no_curriculum_help' => "Add them to your school's curriculum first: by name in a few seconds, or by uploading the Excel template.",
+    'add_areas' => 'Add learning areas',
+    'missing_area' => 'A learning area missing? Add it to the curriculum.',
+    'curriculum_link' => 'School curriculum',
 
     'saved' => 'Saved.',
     'removed' => 'Removed.',

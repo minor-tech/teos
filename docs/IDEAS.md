@@ -14,3 +14,5 @@ Ideas outside the current sprint. One line each; Kelvoh decides if and when they
 - Rename or delete a school's streams (for now streams are created when a class uses a new name).
 - Per-school curriculum edits (a school adds or hides strands for itself) — roadmap says "editable per school"; left out until a school needs it (Sprint 0.5 Batch 3).
 - Delete curriculum entries on the console (only while nothing uses them; assignments and assessments will).
+- Offer the super admin's central curriculum (if one is ever loaded) as a starting list a school can copy in one tap.
+- Add `ext-zip` to composer.json's platform requirements so a server without it fails at install, not at the first curriculum upload.

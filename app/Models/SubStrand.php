@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $number
  * @property string $name
  * @property int $sort_order
+ * @property int|null $created_by
  */
 class SubStrand extends Model
 {

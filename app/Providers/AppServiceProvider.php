@@ -50,6 +50,8 @@ class AppServiceProvider extends ServiceProvider
         // Backstop for signup routes on top of the per-phone and per-IP limits in the actions.
         RateLimiter::for('signup', fn (Request $request) => Limit::perMinute(30)->by((string) $request->ip()));
         RateLimiter::for('signup-search', fn (Request $request) => Limit::perMinute(60)->by((string) $request->ip()));
+        // Curriculum uploads are read in full on the server: a few a minute per teacher is plenty.
+        RateLimiter::for('curriculum-upload', fn (Request $request) => Limit::perMinute(10)->by('user:'.$request->user()?->getAuthIdentifier()));
 
         // At least 8 characters. No "leaked password" check: it calls an external service.
         Password::defaults(fn () => Password::min(8)->max(255));
