@@ -58,6 +58,14 @@ class SchoolClaim extends Model
     /**
      * @return BelongsTo<User, $this>
      */
+    public function decidedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'decided_by');
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

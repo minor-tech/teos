@@ -12,6 +12,7 @@ use App\Events\UserActivationChanged;
 use App\Events\UserRoleChanged;
 use App\Models\User;
 use App\Support\Audit;
+use App\Support\SupportMode;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\Logout;
 use Illuminate\Events\Dispatcher;
@@ -25,6 +26,11 @@ class RecordAuditLog
 {
     public function onLogin(Login $event): void
     {
+        // Switching accounts for support mode is recorded as support.started / support.ended instead.
+        if (SupportMode::isSwitching()) {
+            return;
+        }
+
         /** @var User $user */
         $user = $event->user;
 
@@ -74,10 +80,11 @@ class RecordAuditLog
 
     public function onSchoolStatusChanged(SchoolStatusChanged $event): void
     {
-        Audit::record('school.status_changed', $event->actor, $event->school, [
+        Audit::record('school.status_changed', $event->actor, $event->school, array_filter([
             'from' => $event->from->value,
             'to' => $event->to->value,
-        ]);
+            'reason' => $event->reason,
+        ], fn ($value) => $value !== null));
     }
 
     public function onSchoolPlanChanged(SchoolPlanChanged $event): void

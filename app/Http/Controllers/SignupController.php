@@ -147,7 +147,7 @@ class SignupController extends Controller
             return redirect()->route('signup')->with('warning', __('signup.expired'));
         }
 
-        abort_if($school->status === SchoolStatus::Suspended, 404);
+        abort_if($school->status === SchoolStatus::Suspended || $school->is_personal, 404);
 
         return view('signup.join', [
             'school' => $school,
@@ -195,7 +195,7 @@ class SignupController extends Controller
                 : School::query()
                     ->whereKey($suggestionIds)
                     ->where('status', '!=', SchoolStatus::Suspended->value)
-                    ->withCount(['users as colleagues_count' => fn ($query) => $query->where('is_active', true)])
+                    ->withCount(['users as colleagues_count' => fn ($query) => $query->where('is_active', true)->where('awaiting_approval', false)])
                     ->orderBy('name')
                     ->get(['id', 'name', 'sub_county']),
             'blocked' => (bool) $request->session()->get(self::BLOCKED_KEY, false),
@@ -226,6 +226,19 @@ class SignupController extends Controller
                 'warning',
             );
         }
+
+        return $this->signInNewTeacher($request, $user);
+    }
+
+    public function startOnMyOwn(Request $request, CompleteSignup $completeSignup): FormSaved
+    {
+        $signup = $this->verifiedSignup($request);
+
+        if ($signup === null) {
+            return new FormSaved(__('signup.expired'), route('signup'), 'warning');
+        }
+
+        $user = $completeSignup->startOnMyOwn($signup, $request->string('county')->toString());
 
         return $this->signInNewTeacher($request, $user);
     }

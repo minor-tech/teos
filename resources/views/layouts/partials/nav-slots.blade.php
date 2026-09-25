@@ -1,7 +1,42 @@
 {{-- resources/views/layouts/partials/nav-slots.blade.php --}}
-{{-- Empty placeholders; real navigation items arrive with later sprints. --}}
+{{-- Main navigation. The super admin gets real items; other roles keep placeholders until their features exist. --}}
+@php
+    $items = auth()->user()?->isSuperAdmin()
+        ? [
+            ['route' => 'admin.home', 'active' => 'admin.home', 'icon' => 'home', 'label' => __('admin.nav.home')],
+            ['route' => 'admin.schools.index', 'active' => 'admin.schools.*', 'icon' => 'school', 'label' => __('admin.nav.schools')],
+            [
+                'route' => 'admin.claims.index',
+                'active' => 'admin.claims.*',
+                'icon' => 'claims',
+                'label' => __('admin.nav.claims'),
+                // once(): the nav is drawn twice (top bar and bottom bar) but counts once per request.
+                'count' => once(fn () => \App\Models\SchoolClaim::acrossSchools()->where('status', \App\Enums\ClaimStatus::Pending->value)->count()),
+            ],
+        ]
+        : [];
+@endphp
+
 <ul class="teos-nav-list">
-    @for ($i = 1; $i <= 4; $i++)
+    @foreach ($items as $item)
+        <li class="teos-nav-slot">
+            <a
+                href="{{ route($item['route']) }}"
+                @class(['teos-nav-link', 'is-active' => request()->routeIs($item['active'])])
+                @if (request()->routeIs($item['active'])) aria-current="page" @endif
+            >
+                <span class="teos-nav-icon">
+                    <x-icon :name="$item['icon']" />
+                    @if (($item['count'] ?? 0) > 0)
+                        <span class="teos-nav-count" aria-label="{{ trans_choice('admin.nav.waiting', $item['count'], ['count' => $item['count']]) }}">{{ $item['count'] }}</span>
+                    @endif
+                </span>
+                <span>{{ $item['label'] }}</span>
+            </a>
+        </li>
+    @endforeach
+
+    @for ($i = count($items) + 1; $i <= 4; $i++)
         <li class="teos-nav-slot" aria-hidden="true">
             <span class="teos-nav-slot-icon"></span>
             <span class="teos-nav-slot-label"></span>

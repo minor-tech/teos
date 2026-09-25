@@ -11,7 +11,6 @@ use App\Actions\Users\RemoveRole;
 use App\Actions\Users\SetUserActive;
 use App\Enums\Role;
 use App\Enums\SchoolPlan;
-use App\Enums\SchoolStatus;
 use App\Models\AuditLog;
 use App\Models\School;
 use App\Models\User;
@@ -77,7 +76,7 @@ class AdminActionAuditTest extends TestCase
         $superAdmin = $this->userWithRole(Role::SuperAdmin);
         $school = School::factory()->create();
 
-        app(ChangeSchoolStatus::class)->handle($superAdmin, $school, SchoolStatus::Claimed);
+        app(ChangeSchoolStatus::class)->suspend($superAdmin, $school, 'Duplicate school');
         app(ChangeSchoolPlan::class)->handle($superAdmin, $school, SchoolPlan::School);
 
         $status = $this->onlyLog('school.status_changed');
@@ -85,7 +84,7 @@ class AdminActionAuditTest extends TestCase
         $this->assertSame($school->getMorphClass(), $status->subject_type);
         $this->assertSame($school->id, $status->subject_id);
         $this->assertSame($school->id, $status->school_id);
-        $this->assertSame(['from' => 'teacher_mode', 'to' => 'claimed'], $status->details);
+        $this->assertSame(['from' => 'teacher_mode', 'to' => 'suspended', 'reason' => 'Duplicate school'], $status->details);
         $this->assertSame(['from' => 'none', 'to' => 'school'], $this->onlyLog('school.plan_changed')->details);
     }
 

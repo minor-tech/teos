@@ -9,3 +9,4 @@ Ideas outside the current sprint. One line each; Kelvoh decides if and when they
 - Decide how long to keep audit log rows (Sprint 3.0, with the audit review screen); Kenya's Data Protection Act favours not keeping personal data longer than needed.
 - Let a teacher who picked the wrong school move to the right one (raise in Sprint 0.4 with super admin support tools and school merges).
 - A `teos:reset-super-admin-password` console command, since super admins can't reset their password by SMS.
+- A `php artisan teos:check-setup` command listing missing permissions, unrun migrations and the SMS driver, to run after every pull or deploy (a missing `teos:sync-permissions` showed up as a confusing 403).

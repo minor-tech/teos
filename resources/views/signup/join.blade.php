@@ -9,18 +9,18 @@
         <h1 class="teos-page-title">{{ __('signup.confirm_title', ['school' => $school->name]) }}</h1>
         <p class="text-muted mb-2">{{ collect([$school->sub_county, $school->county])->filter()->implode(' · ') }}</p>
 
-        @if ($managed)
-            <x-alert type="warning">{{ __('signup.school_managed') }}</x-alert>
-        @else
-            <p>{{ trans_choice('signup.confirm_colleagues', $colleagues, ['count' => $colleagues]) }}</p>
+        <p>{{ trans_choice('signup.confirm_colleagues', $colleagues, ['count' => $colleagues]) }}</p>
 
-            <x-safe-form :action="route('signup.school.join')">
-                <input type="hidden" name="school_id" value="{{ $school->id }}">
-                <div class="d-grid">
-                    <x-button>{{ __('signup.confirm_yes') }}</x-button>
-                </div>
-            </x-safe-form>
+        @if ($managed)
+            <x-alert type="info">{{ __('signup.school_managed') }}</x-alert>
         @endif
+
+        <x-safe-form :action="route('signup.school.join')">
+            <input type="hidden" name="school_id" value="{{ $school->id }}">
+            <div class="d-grid">
+                <x-button>{{ $managed ? __('signup.ask_to_join') : __('signup.confirm_yes') }}</x-button>
+            </div>
+        </x-safe-form>
 
         <div class="d-grid mt-3">
             <x-button variant="outline-secondary" :href="url()->previous() !== url()->current() ? url()->previous() : route('signup.school')">

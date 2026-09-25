@@ -585,3 +585,143 @@ body {
 .teos-legal ul {
     padding-left: 1.25rem;
 }
+
+/* Navigation items (super admin console for now) */
+.teos-nav-link {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.125rem;
+    width: 100%;
+    min-height: var(--teos-tap-size);
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: inherit;
+    text-decoration: none;
+}
+
+.teos-bottomnav .teos-nav-link.is-active {
+    color: rgb(var(--teos-primary-rgb));
+}
+
+.teos-topbar .teos-nav-link {
+    color: rgba(var(--teos-on-fill-rgb), 0.8);
+}
+
+.teos-topbar .teos-nav-link.is-active {
+    color: rgb(var(--teos-on-fill-rgb));
+}
+
+.teos-icon {
+    flex: 0 0 auto;
+}
+
+/* Tappable rows for lists (schools, teachers, claims) */
+.teos-list-row {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    padding: 0.75rem 1rem;
+    margin-bottom: 0.5rem;
+    color: rgb(var(--teos-text-rgb));
+    background: rgb(var(--teos-bg-rgb));
+    border: 1px solid rgb(var(--teos-border-rgb));
+    border-radius: var(--teos-radius);
+    text-decoration: none;
+}
+
+a.teos-list-row:hover,
+a.teos-list-row:focus-visible {
+    border-color: rgb(var(--teos-primary-rgb));
+}
+
+/* Label / value pairs */
+.teos-facts {
+    display: grid;
+    grid-template-columns: minmax(7rem, auto) 1fr;
+    gap: 0.25rem 1rem;
+    margin: 0;
+}
+
+.teos-facts dt {
+    font-weight: 600;
+    color: rgb(var(--teos-muted-rgb));
+}
+
+.teos-facts dd {
+    margin: 0;
+}
+
+/* Small number tiles */
+.teos-stat {
+    padding: 0.75rem;
+    font-weight: 600;
+    text-align: center;
+    background: rgb(var(--teos-surface-rgb));
+    border-radius: var(--teos-radius);
+}
+
+/* Count on a navigation icon (e.g. claims waiting) */
+.teos-nav-icon {
+    position: relative;
+    display: inline-flex;
+}
+
+.teos-nav-count {
+    position: absolute;
+    top: -0.35rem;
+    right: -0.6rem;
+    min-width: 1.1rem;
+    padding: 0 0.3rem;
+    font-size: 0.6875rem;
+    line-height: 1.1rem;
+    text-align: center;
+    color: rgb(31, 41, 51);
+    background: rgb(var(--teos-accent-rgb));
+    border-radius: 999px;
+}
+
+/* Support mode banner: impossible to miss */
+.teos-support-banner {
+    position: sticky;
+    top: 0;
+    z-index: 1040;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    padding-top: calc(0.5rem + env(safe-area-inset-top));
+    font-weight: 600;
+    color: rgb(31, 41, 51);
+    background: rgb(var(--teos-accent-rgb));
+}
+
+/* Number tiles (console) */
+.teos-number {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    height: 100%;
+    padding: 0.75rem;
+    background: rgb(var(--teos-surface-rgb));
+    border-radius: var(--teos-radius);
+}
+
+.teos-number-value {
+    font-size: 1.5rem;
+    font-weight: 800;
+    line-height: 1.1;
+    color: rgb(var(--teos-ink-rgb));
+}
+
+.teos-number-label {
+    font-weight: 600;
+}
+
+.teos-number-note {
+    font-size: 0.8125rem;
+    color: rgb(var(--teos-muted-rgb));
+}

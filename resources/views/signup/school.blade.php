@@ -56,11 +56,24 @@
 
         <div class="teos-empty-state mt-4">
             <p class="teos-empty-state-title">{{ __('signup.cant_find') }}</p>
-            <x-button
-                variant="outline-primary"
-                :href="route('signup.school.create', array_filter(['county' => $county, 'name' => $term]))"
-                data-teos-add-school
-            >{{ __('signup.add_school') }}</x-button>
+            <div class="d-grid gap-2">
+                <x-button
+                    variant="outline-primary"
+                    :href="route('signup.school.create', array_filter(['county' => $county, 'name' => $term]))"
+                    data-teos-add-school
+                >{{ __('signup.add_school') }}</x-button>
+            </div>
+        </div>
+
+        <div class="teos-empty-state mt-3">
+            <p class="teos-empty-state-title">{{ __('signup.own_title') }}</p>
+            <p class="teos-empty-state-text">{{ __('signup.own_help') }}</p>
+            <x-safe-form :action="route('signup.school.own')" data-teos-own-form>
+                <input type="hidden" name="county" value="{{ $county }}" data-teos-own-county>
+                <div class="d-grid">
+                    <x-button variant="outline-secondary">{{ __('signup.own_submit') }}</x-button>
+                </div>
+            </x-safe-form>
         </div>
     </div>
 @endsection

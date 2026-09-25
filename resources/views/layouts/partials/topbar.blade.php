@@ -9,10 +9,17 @@
                 @include('layouts.partials.nav-slots')
             </nav>
 
-            <form method="POST" action="{{ route('logout') }}" class="teos-topbar-signout">
-                @csrf
-                <button type="submit" class="btn btn-sm teos-topbar-btn">{{ __('auth.logout') }}</button>
-            </form>
+            @if (\App\Support\SupportMode::active())
+                <form method="POST" action="{{ route('support.exit') }}" class="teos-topbar-signout">
+                    @csrf
+                    <button type="submit" class="btn btn-sm teos-topbar-btn">{{ __('admin.support.exit') }}</button>
+                </form>
+            @else
+                <form method="POST" action="{{ route('logout') }}" class="teos-topbar-signout">
+                    @csrf
+                    <button type="submit" class="btn btn-sm teos-topbar-btn">{{ __('auth.logout') }}</button>
+                </form>
+            @endif
         @endauth
     </div>
 </header>

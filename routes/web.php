@@ -3,12 +3,19 @@
 // routes/web.php
 // Every route needs a row in docs/PERMISSIONS.md.
 
+use App\Http\Controllers\Admin\ClaimController;
+use App\Http\Controllers\Admin\ConsoleController;
+use App\Http\Controllers\Admin\SchoolController;
+use App\Http\Controllers\Admin\SchoolMergeController;
+use App\Http\Controllers\Admin\SchoolStatusController;
+use App\Http\Controllers\Admin\SupportController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordChangeController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LegalController;
 use App\Http\Controllers\SchoolClaimController;
+use App\Http\Controllers\SchoolMembershipController;
 use App\Http\Controllers\SignupController;
 use App\Http\Controllers\UiKitController;
 use Illuminate\Support\Facades\Route;
@@ -41,6 +48,7 @@ Route::middleware('guest')->group(function () {
         Route::post('/signup/verify/resend', [SignupController::class, 'resend'])->name('signup.verify.resend');
         Route::post('/signup/school/join', [SignupController::class, 'join'])->name('signup.school.join');
         Route::post('/signup/school/create', [SignupController::class, 'createSchool'])->name('signup.school.store');
+        Route::post('/signup/school/own', [SignupController::class, 'startOnMyOwn'])->name('signup.school.own');
     });
 
     Route::get('/signup/school', [SignupController::class, 'showSchool'])->name('signup.school');
@@ -58,10 +66,61 @@ Route::middleware('auth')->group(function () {
     Route::get('/legal/accept', [LegalController::class, 'showAccept'])->name('legal.accept');
     Route::post('/legal/accept', [LegalController::class, 'accept'])->name('legal.accept.store');
 
+    // Only does something in support mode (404 otherwise).
+    Route::post('/support/exit', [SupportController::class, 'exit'])->name('support.exit');
+
+    // A teacher in a personal workspace joins their real school.
+    Route::get('/school/join', [SchoolMembershipController::class, 'join'])->name('school.join');
+    Route::post('/school/join', [SchoolMembershipController::class, 'storeJoin'])->name('school.join.store');
+
+    Route::middleware('permission:school.members.approve')->group(function () {
+        Route::get('/school/join-requests', [SchoolMembershipController::class, 'requests'])->name('school.join-requests');
+        Route::post('/school/join-requests/{joinRequest}/approve', [SchoolMembershipController::class, 'approve'])->whereNumber('joinRequest')->name('school.join-requests.approve');
+        Route::post('/school/join-requests/{joinRequest}/decline', [SchoolMembershipController::class, 'decline'])->whereNumber('joinRequest')->name('school.join-requests.decline');
+    });
+
     Route::middleware('permission:schools.request-claim')->group(function () {
         Route::get('/school/claim', [SchoolClaimController::class, 'create'])->name('school.claim');
         Route::post('/school/claim', [SchoolClaimController::class, 'store'])->name('school.claim.store');
         Route::post('/school/claim/{claim}/cancel', [SchoolClaimController::class, 'cancel'])->whereNumber('claim')->name('school.claim.cancel');
+    });
+
+    // Super admin console. Each route checks its own permission.
+    Route::prefix('admin')->name('admin.')->group(function () {
+        Route::get('/', ConsoleController::class)->middleware('permission:admin.console')->name('home');
+
+        Route::middleware('permission:schools.view-any')->group(function () {
+            Route::get('/schools', [SchoolController::class, 'index'])->name('schools.index');
+            Route::get('/schools/{school}', [SchoolController::class, 'show'])->whereNumber('school')->name('schools.show');
+        });
+
+        Route::middleware('permission:schools.change-status')->group(function () {
+            Route::get('/schools/{school}/suspend', [SchoolStatusController::class, 'confirmSuspend'])->whereNumber('school')->name('schools.suspend.confirm');
+            Route::post('/schools/{school}/suspend', [SchoolStatusController::class, 'suspend'])->whereNumber('school')->name('schools.suspend');
+            Route::post('/schools/{school}/unsuspend', [SchoolStatusController::class, 'unsuspend'])->whereNumber('school')->name('schools.unsuspend');
+        });
+
+        Route::middleware('permission:schools.approve-claims')->group(function () {
+            Route::get('/claims', [ClaimController::class, 'index'])->name('claims.index');
+            Route::get('/claims/{claim}', [ClaimController::class, 'show'])->whereNumber('claim')->name('claims.show');
+            Route::post('/claims/{claim}/approve', [ClaimController::class, 'approve'])->whereNumber('claim')->name('claims.approve');
+            Route::post('/claims/{claim}/reject', [ClaimController::class, 'reject'])->whereNumber('claim')->name('claims.reject');
+        });
+
+        Route::middleware('permission:schools.merge')->group(function () {
+            Route::get('/schools/{school}/merge/{into}', [SchoolMergeController::class, 'preview'])->whereNumber(['school', 'into'])->name('schools.merge');
+            Route::post('/schools/{school}/merge/{into}', [SchoolMergeController::class, 'merge'])->whereNumber(['school', 'into'])->name('schools.merge.store');
+        });
+
+        Route::middleware('permission:support.impersonate')->group(function () {
+            Route::get('/users/{user}/support', [SupportController::class, 'confirm'])->whereNumber('user')->name('support.confirm');
+            Route::post('/users/{user}/support', [SupportController::class, 'start'])->whereNumber('user')->name('support.start');
+        });
+
+        Route::post('/schools/{school}/plan', [SchoolStatusController::class, 'plan'])
+            ->middleware('permission:schools.change-plan')
+            ->whereNumber('school')
+            ->name('schools.plan');
     });
 
     Route::get('/password/change', [PasswordChangeController::class, 'edit'])->name('password.change');

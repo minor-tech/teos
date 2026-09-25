@@ -33,6 +33,8 @@ class NoExternalAssetsTest extends TestCase
 
         // A teacher, so pages that need a permission (e.g. /school/claim) load too.
         $user = $this->userWithRole(Role::Teacher);
+        $superAdmin = $this->userWithRole(Role::SuperAdmin);
+        $schoolAdmin = $this->userWithRole(Role::SchoolAdmin);
 
         // Pages that need a signup in progress (e.g. /signup/school) get a verified one.
         $signup = new PendingSignup;
@@ -52,6 +54,12 @@ class NoExternalAssetsTest extends TestCase
 
             if ($response->isRedirect()) {
                 $response = $this->actingAs($user)->get($uri);
+            }
+
+            // Console pages need the super admin; school admin pages need a school admin.
+            if ($response->isForbidden() || ($response->isRedirect() && str_starts_with($uri, '/admin'))) {
+                $this->app['auth']->forgetGuards();
+                $response = $this->actingAs(str_starts_with($uri, '/admin') ? $superAdmin : $schoolAdmin)->get($uri);
             }
 
             // Still redirecting (e.g. /signup/verify once the phone is verified): check where it leads.

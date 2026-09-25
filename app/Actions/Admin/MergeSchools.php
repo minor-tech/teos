@@ -1,0 +1,123 @@
+<?php
+
+// app/Actions/Admin/MergeSchools.php
+
+namespace App\Actions\Admin;
+
+use App\Enums\ClaimStatus;
+use App\Enums\JoinRequestStatus;
+use App\Enums\SchoolStatus;
+use App\Events\SchoolStatusChanged;
+use App\Models\School;
+use App\Models\SchoolClaim;
+use App\Models\SchoolJoinRequest;
+use App\Models\User;
+use App\Support\Audit;
+use App\Support\SchoolOwnedModels;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\ValidationException;
+
+/**
+ * Merges a duplicate school ($from) into the school to keep ($into), in one transaction.
+ * Users and every school-owned record move; $from is marked merged and soft-deleted.
+ * The audit row lists every moved id, so a merge can be reversed by hand if needed.
+ */
+class MergeSchools
+{
+    /**
+     * @throws ValidationException when there is no reason or the merge is blocked
+     */
+    public function handle(User $actor, School $from, School $into, string $reason): School
+    {
+        Gate::forUser($actor)->authorize('merge', School::class);
+
+        $reason = trim($reason);
+
+        if ($reason === '') {
+            throw ValidationException::withMessages(['reason' => __('admin.merge.reason_required')]);
+        }
+
+        if (($blockers = PreviewSchoolMerge::blockers($from, $into)) !== []) {
+            throw ValidationException::withMessages(['reason' => $blockers[0]]);
+        }
+
+        return DB::transaction(function () use ($actor, $from, $into, $reason): School {
+            $intoStatusBefore = $into->status;
+            $newStatus = $from->status === SchoolStatus::Claimed || $into->status === SchoolStatus::Claimed
+                ? SchoolStatus::Claimed
+                : SchoolStatus::TeacherMode;
+
+            // Claims: once the kept school is claimed, waiting claims on either school are turned down.
+            if ($newStatus === SchoolStatus::Claimed) {
+                SchoolClaim::acrossSchools()
+                    ->whereIn('school_id', [$from->id, $into->id])
+                    ->where('status', ClaimStatus::Pending->value)
+                    ->update([
+                        'status' => ClaimStatus::Rejected->value,
+                        'decided_by' => $actor->id,
+                        'decided_at' => now(),
+                        'decision_reason' => __('admin.merge.claim_rejected'),
+                        'updated_at' => now(),
+                    ]);
+            }
+
+            // Waiting teachers: with no school admin at the kept school, they simply become members.
+            if ($newStatus === SchoolStatus::TeacherMode) {
+                $waitingIds = SchoolJoinRequest::acrossSchools()
+                    ->where('school_id', $from->id)
+                    ->where('status', JoinRequestStatus::Pending->value)
+                    ->pluck('user_id');
+
+                SchoolJoinRequest::acrossSchools()
+                    ->where('school_id', $from->id)
+                    ->where('status', JoinRequestStatus::Pending->value)
+                    ->update(['status' => JoinRequestStatus::Approved->value, 'decided_by' => $actor->id, 'decided_at' => now(), 'updated_at' => now()]);
+
+                User::query()->whereKey($waitingIds)->update(['awaiting_approval' => false]);
+            }
+
+            // Move users and every school-owned record.
+            $movedUsers = $from->users()->pluck('id')->all();
+            User::query()->whereKey($movedUsers)->update(['school_id' => $into->id]);
+
+            $movedRecords = [];
+            foreach (SchoolOwnedModels::all() as $model) {
+                $ids = $model::acrossSchools()->where('school_id', $from->id)->pluck('id')->all();
+                $model::acrossSchools()->whereKey($ids)->update(['school_id' => $into->id]);
+                $movedRecords[class_basename($model)] = $ids;
+            }
+
+            // KNEC code: copy it over if only the duplicate had one.
+            $knecNote = null;
+            if ($from->knec_code !== null) {
+                if ($into->knec_code === null) {
+                    $code = $from->knec_code;
+                    $from->forceFill(['knec_code' => null])->save();
+                    $into->forceFill(['knec_code' => $code])->save();
+                } elseif ($into->knec_code !== $from->knec_code) {
+                    $knecNote = $from->knec_code;
+                }
+            }
+
+            if ($intoStatusBefore !== $newStatus) {
+                $into->forceFill(['status' => $newStatus])->save();
+                SchoolStatusChanged::dispatch($actor, $into, $intoStatusBefore, $newStatus, $reason);
+            }
+
+            $from->forceFill(['merged_into_id' => $into->id])->save();
+            $from->delete();
+
+            Audit::record('school.merged', $actor, $into, array_filter([
+                'from_school_id' => $from->id,
+                'from_school_name' => $from->name,
+                'reason' => $reason,
+                'moved_user_ids' => $movedUsers,
+                'moved_records' => $movedRecords,
+                'discarded_knec_code' => $knecNote,
+            ], fn ($value) => $value !== null));
+
+            return $into->refresh();
+        });
+    }
+}

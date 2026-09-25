@@ -139,3 +139,68 @@ Decisions Kelvoh has made along the way, newest sprint at the bottom. One line e
 - **After a reset the teacher is signed in without "Keep me signed in"** (the reset may be done on a borrowed phone).
 - **One shared code service (`App\Services\Sms\OneTimeCode`)** for signup and reset; shared messages in `lang/en/otp.php`.
 - **Fix:** the audit log now marks a sign-in as "remembered" only when the "Keep me signed in" cookie did it (it used to mark signup sign-ins too).
+
+## Sprint 0.4 — Super admin console (2026-09-25)
+
+### Batch 1: console, schools list and detail, demo data
+- **The console lives at `/admin`;** the super admin's `/` goes there. Console home shows pending claims, schools created in the last 7 days, and this week's new teachers and schools. Full platform numbers come in Batch 5.
+- **First real navigation (super admin only):** Home and Schools, with text labels and small inline icons (no icon package). Claims and Support are added in later batches. Teachers keep placeholder slots.
+- **New permission `admin.console`** for the console home. Run `teos:sync-permissions`.
+- **Schools list:** newest first, search by name, filter by county and status, 25 per page, teacher and pending-claim counts in one query.
+- **School detail:** facts, setup (school admin yes/no, teachers; classes and learners from 0.5), teachers with last sign-in (one query), claims (read-only until Batch 2), status and plan.
+- **Status is only suspended/unsuspended by hand.** Suspending needs a reason (in the audit log) and signs the school's users out. Unsuspending goes back to claimed if the school has a school admin, otherwise teacher mode. "Claimed" is set only by approving a claim.
+- **Pagination uses Bootstrap 5 styles** (Laravel's default is Tailwind).
+- **`teos:demo-data` (local only):** 8 "[Demo] …" schools (one suspended, one near-duplicate pair), 27 teachers on phones +2547009xxxxx, 3 pending claims; one password for all demo teachers, asked for and never printed. `--remove` deletes only users who are in demo schools *and* in the demo phone range, so a real teacher with a similar number is safe.
+
+### Batch 2: approving and turning down claims
+- **Approving a claim** (one transaction): the claimant gets the school-admin role and keeps the teacher role; the school becomes claimed; other pending claims for the school are turned down automatically ("Another claim for this school was approved"). Only for a pending claim on a teacher-mode school. This is the only way a school becomes claimed.
+- **Turning down needs a reason,** which the teacher sees. They can ask again.
+- **The teacher sees the outcome on home for 7 days** (in-app only; no SMS until reminders/SMS are set up).
+- **Claims in the console:** a Claims nav item with a waiting count; pending claims oldest first; a claim screen with a tap-to-call link so the super admin can check by phone.
+- **New permission `schools.approve-claims`** for the super admin. Run `teos:sync-permissions`.
+- **Roadmap change:** join requests for claimed schools (teacher asks, school admin approves) inserted as Sprint 0.4 Batch 3; merge, support mode and platform numbers move to Batches 4–6.
+
+### Batch 3: join requests for claimed schools
+- **Signing up to a claimed school creates the account "waiting for approval"** and a pending join request. The teacher can sign in but only reaches the waiting screen, the terms pages and sign-out; the current school is never set for them, so they see no school data.
+- **Only the school admins of that school approve or decline.** Declining needs a reason the teacher sees; the teacher can then choose another school (a teacher-mode school joins at once; a claimed one sends a new request). The super admin sees pending requests read-only on the console.
+- **The school admin sees a home card** ("N teachers are asking to join") linking to `/school/join-requests`, with tap-to-call.
+- **Approved teachers go straight in** and see "You've been approved" on home for 7 days. No SMS yet.
+- **Waiting teachers aren't counted** as colleagues or teachers anywhere.
+- **`users.awaiting_approval` defaults to false** (no backfill needed); the User model has the same default so a user created in the same request has it.
+- **New permission `school.members.approve`** for school admins. Run `teos:sync-permissions`.
+
+### Batch 4: merging duplicate schools
+- **A duplicate is merged into the school to keep:** all users and every school-owned record move; the duplicate is soft-deleted and marked `merged_into_id`, so it disappears from search and signup but stays for history. Audit rows are not rewritten.
+- **Status rules:** if either school is claimed, the kept school is claimed (school admins come along) and any waiting claims on both schools are turned down ("This school was merged"). If the kept school ends up in teacher mode, waiting teachers become members. Suspended schools can't be merged (unsuspend first); a school can't be merged into itself.
+- **KNEC code:** copied when only the duplicate had one; when both differ, the kept school's code stays and the other is recorded in the audit log.
+- **Preview first:** counts of what moves, warnings (different counties, both claimed, different KNEC codes), blockers; a reason is required. No undo button, but the `school.merged` audit row lists every moved user and record id.
+- **"Similar schools in this county"** on each console school page (same close-name check as signup), with a merge link.
+- **`App\Support\SchoolOwnedModels`** lists every school-owned model; a test fails if a `BelongsToSchool` model is missing, so later data (classes, learners, marks) is never left behind.
+- **New permission `schools.merge`** for the super admin. Run `teos:sync-permissions`.
+
+### Batch 5: support mode
+- **The super admin can sign in as an active teacher or school admin** of a working school (not super admins, deactivated users or suspended schools; never nested), from the teacher's row on the console school page. A reason is required.
+- **A bright banner on every page** with Exit; the top bar's Sign out becomes Exit support; signing out in support mode only ends support.
+- **Blocked in support mode:** password change, accepting terms, sending or cancelling a claim (the user's own decisions). The forced password-change and new-terms screens are skipped so support sees the app as the user does. Everything else is allowed.
+- **Logged:** `support_sessions` (who, whom, reason, start, end, how it ended, IP) plus `support.started` / `support.ended` audit rows; every audit row written during support carries `support_by`. Account switches are not recorded as normal sign-ins.
+- **Support ends automatically after 60 minutes.**
+- **The user is told:** "TEOS support signed in to your account on … to help you" on their home for 7 days.
+- **New permission `support.impersonate`** for the super admin. Run `teos:sync-permissions`.
+
+### Batch 6: platform numbers
+- **Console home shows number tiles:** teachers (active, with a school, not waiting; deactivated shown separately), schools (split by teacher mode, claimed, suspended; merged schools not counted), active this week (teachers with a sign-in in the last 7 days, counted once), new teachers and schools this week, pending claims, and support sessions in the last 30 days. No charts.
+- **Scans used shows "From Sprint 1.2"** rather than a misleading 0.
+- **No cache for now;** one count query per number. Add a short cache in Sprint 3.0 if the numbers get slow.
+- **Parallel tests are no faster on this PC** (67.6 s vs about 66 s), so `composer test` stays a normal run.
+
+### Batch 7: instant join and personal workspaces (replaces the Batch 3 approval flow)
+- **Joining a claimed school is instant.** Until the school admin confirms them, the teacher uses TEOS but sees only their own records (home says so). The admin page is "New teachers to confirm", with Confirm and Remove. The waiting screen, its blocking check and "Choose another school" are gone.
+- **"Own records only" is one central rule:** `CurrentSchool` can carry an owner, `SchoolScope` then adds "and it's mine", and each school-owned model names its owner column (`ownerColumn()`, default `user_id`). It applies in teacher-mode schools, personal workspaces and to unconfirmed members; school admins and confirmed members of claimed schools see the whole school.
+- **Removed by a school admin:** the teacher moves to a personal workspace with their own records and sees the reason.
+- **Personal workspaces:** "Start on my own for now" at signup creates a private "school" ("Amina's classes") in the county they searched in. Never searchable, never in duplicate checks, never claimable, no colleagues; shown on the console with a badge and filter, counted separately.
+- **Joining the real school later:** a home card "Join your school". Teacher-mode school: member at once; claimed school: unconfirmed member. Their own records move with them (`MoveTeacher`), their waiting claims are cancelled, and the empty workspace is marked merged and removed.
+- **Teacher records vs school records:** `config('teos.teacher_records')` lists models whose rows belong to a teacher and move with them (Sprint 0.5 adds classes, learners, marks). Claims and join requests are school records and stay.
+- **Database:** `schools.is_personal` (default false) and `schools.type` nullable. `users.awaiting_approval` now means "not yet confirmed" (column name kept).
+
+### Closing Sprint 0.4 (2026-09-25)
+- **Kelvoh chose to close Sprint 0.4 without the phone checks.** The database showed no approved claims, join requests, merges, support sessions or personal workspaces, so the phone checks for Batches 2–7 were **skipped**. These screens are covered only by the automated tests (420 passing); nobody has tried them on a real phone yet. Try them before real teachers use TEOS.

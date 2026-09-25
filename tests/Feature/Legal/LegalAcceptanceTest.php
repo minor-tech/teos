@@ -179,7 +179,8 @@ class LegalAcceptanceTest extends TestCase
         LegalAcceptance::query()->delete();
         config(['teos.legal.terms_version' => 'v2']);
 
-        $this->get('/')->assertOk();
+        $this->get('/')->assertRedirect(route('admin.home'));
+        $this->get('/admin')->assertOk();
     }
 
     public function test_a_forced_password_change_comes_first(): void

@@ -21,5 +21,6 @@ class SchoolStatusChanged
         public School $school,
         public SchoolStatus $from,
         public SchoolStatus $to,
+        public ?string $reason = null,
     ) {}
 }

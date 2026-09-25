@@ -15,7 +15,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /**
  * For every school-owned model (learners, classes, marks, ...).
  *
- * - Queries only see the current school's rows (SchoolScope).
+ * - Queries only see the current school's rows (SchoolScope), and only the user's own rows
+ *   when "own records only" is set; ownerColumn() names the owner column.
  * - school_id is filled from the current school on create.
  * - Saving for a different school than the current one throws.
  * - Super admin code must opt out on purpose with acrossSchools().
@@ -49,6 +50,15 @@ trait BelongsToSchool
     public static function acrossSchools(): Builder
     {
         return static::query()->withoutGlobalScope(SchoolScope::class);
+    }
+
+    /**
+     * The column holding the user who owns a record, for "own records only".
+     * Override in a model whose owner column has another name.
+     */
+    public function ownerColumn(): string
+    {
+        return 'user_id';
     }
 
     /**

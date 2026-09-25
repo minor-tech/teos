@@ -5,6 +5,7 @@
 namespace App\Http\Middleware;
 
 use App\Models\User;
+use App\Support\SupportMode;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -23,7 +24,8 @@ class RequirePasswordChange
         /** @var User|null $user */
         $user = $request->user();
 
-        if ($user === null || ! $user->must_change_password || $request->routeIs(...self::ALLOWED_ROUTES)) {
+        // In support mode the super admin sees the app as the user does; the change is the user's to make.
+        if ($user === null || ! $user->must_change_password || SupportMode::active() || $request->routeIs(...self::ALLOWED_ROUTES)) {
             return $next($request);
         }
 

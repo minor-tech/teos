@@ -59,15 +59,16 @@ Status: ⬜ not started · 🟡 in progress · ✅ done (with date)
 
 ---
 
-### ⬜ Sprint 0.4 — Super admin console
+### 🟡 Sprint 0.4 — Super admin console
 **Goal:** Kelvoh can run the platform without touching the database.
 
 **Batches**
 1. Schools list and detail: status, teachers, setup progress, claim requests.
 2. Approve or reject school claims (with reason). Approving makes the requester school-admin.
-3. Merge duplicate schools (move teachers and data, with a preview before confirming).
-4. Support mode: "log in as" a teacher or school admin, visible banner, exit button, every session logged, password/phone changes blocked in support mode.
-5. Platform numbers: teachers, schools, active this week, scans used.
+3. Join requests for claimed schools: a teacher asks to join, the school admin approves or declines (added 2026-09-25).
+4. Merge duplicate schools (move teachers and data, with a preview before confirming).
+5. Support mode: "log in as" a teacher or school admin, visible banner, exit button, every session logged, password/phone changes blocked in support mode.
+6. Platform numbers: teachers, schools, active this week, scans used.
 
 **Done when:** every admin task Kelvoh needs is possible from screens, and support sessions are logged.
 

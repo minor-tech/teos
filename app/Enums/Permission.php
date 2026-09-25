@@ -12,10 +12,18 @@ namespace App\Enums;
  */
 enum Permission: string
 {
+    case AdminConsole = 'admin.console';
+
     case SchoolsViewAny = 'schools.view-any';
     case SchoolsChangeStatus = 'schools.change-status';
     case SchoolsChangePlan = 'schools.change-plan';
     case SchoolsRequestClaim = 'schools.request-claim';
+    case SchoolsApproveClaims = 'schools.approve-claims';
+    case SchoolsMerge = 'schools.merge';
+
+    case SchoolMembersApprove = 'school.members.approve';
+
+    case SupportImpersonate = 'support.impersonate';
 
     case UsersView = 'users.view';
     case UsersActivate = 'users.activate';
@@ -28,14 +36,19 @@ enum Permission: string
     {
         return match ($role) {
             Role::SuperAdmin => [
+                self::AdminConsole,
                 self::SchoolsViewAny,
                 self::SchoolsChangeStatus,
                 self::SchoolsChangePlan,
+                self::SchoolsApproveClaims,
+                self::SchoolsMerge,
+                self::SupportImpersonate,
                 self::UsersView,
                 self::UsersActivate,
                 self::UsersChangeRole,
             ],
             Role::SchoolAdmin => [
+                self::SchoolMembersApprove,
                 self::UsersView,
                 self::UsersActivate,
                 self::UsersChangeRole,

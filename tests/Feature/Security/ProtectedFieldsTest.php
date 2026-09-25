@@ -22,9 +22,12 @@ class ProtectedFieldsTest extends TestCase
     private const PROTECTED_FIELDS = [
         'school_id',
         'created_by',
+        'merged_into_id',
+        'is_personal',
         'status',
         'plan',
         'is_active',
+        'awaiting_approval',
         'must_change_password',
         'roles',
         'permissions',

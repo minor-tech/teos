@@ -6,7 +6,9 @@ namespace App\Policies;
 
 use App\Enums\Permission;
 use App\Enums\Role;
+use App\Enums\SchoolStatus;
 use App\Models\User;
+use App\Support\SupportMode;
 use Illuminate\Auth\Access\Response;
 
 /**
@@ -36,6 +38,27 @@ class UserPolicy
     public function removeRole(User $actor, User $target, Role $role): Response
     {
         return $this->changeRole($actor, $target, $role);
+    }
+
+    /**
+     * Support mode: only active teachers and school admins of a working school; never nested.
+     */
+    public function impersonate(User $actor, User $target): Response
+    {
+        if (! $actor->checkPermissionTo(Permission::SupportImpersonate->value)) {
+            return Response::deny();
+        }
+
+        if (SupportMode::active()) {
+            return Response::deny(__('admin.support.already'));
+        }
+
+        if ($target->isSuperAdmin() || ! $target->is_active || ! $target->hasValidSchool()
+            || $target->school?->status === SchoolStatus::Suspended) {
+            return Response::deny(__('admin.support.not_allowed'));
+        }
+
+        return Response::allow();
     }
 
     private function changeRole(User $actor, User $target, Role $role): Response

@@ -1,0 +1,16 @@
+{{-- resources/views/components/icon.blade.php --}}
+{{-- Small inline icons (no icon package). Decorative: always paired with a text label. --}}
+@props(['name'])
+
+@php
+    $paths = [
+        'home' => 'M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z',
+        'school' => 'M12 3 2 8l10 5 8-4v6h2V8zM6 12.2V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-3.8l-6 3z',
+        'claims' => 'M9 3h6l1 2h3a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h3zm-1 9 3 3 5-6-1.4-1.2L11 12.2 9.4 10.6z',
+        'support' => 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 4a3.5 3.5 0 0 1 1 6.9V14h-2v-3h1a1.5 1.5 0 1 0-1.5-1.5h-2A3.5 3.5 0 0 1 12 6zm-1 10h2v2h-2z',
+    ];
+@endphp
+
+<svg {{ $attributes->merge(['class' => 'teos-icon', 'width' => 24, 'height' => 24]) }} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <path fill="currentColor" d="{{ $paths[$name] ?? '' }}"/>
+</svg>

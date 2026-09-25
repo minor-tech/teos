@@ -5,6 +5,7 @@ use App\Http\Middleware\LocalOnly;
 use App\Http\Middleware\RequireLegalAcceptance;
 use App\Http\Middleware\RequirePasswordChange;
 use App\Http\Middleware\SetCurrentSchool;
+use App\Http\Middleware\SupportModeGuard;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -29,6 +30,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // Run on every web request, so new routes are covered without remembering to add them.
         $middleware->web(append: [
             AuthenticateSession::class, // signs out other devices after a password change
+            SupportModeGuard::class,
             EnsureUserIsActive::class,
             RequirePasswordChange::class,
             RequireLegalAcceptance::class,
@@ -36,7 +38,7 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
 
         // Route model binding must see the current school, so these run before SubstituteBindings.
-        foreach ([EnsureUserIsActive::class, RequirePasswordChange::class, RequireLegalAcceptance::class, SetCurrentSchool::class] as $class) {
+        foreach ([SupportModeGuard::class, EnsureUserIsActive::class, RequirePasswordChange::class, RequireLegalAcceptance::class, SetCurrentSchool::class] as $class) {
             $middleware->prependToPriorityList(before: SubstituteBindings::class, prepend: $class);
         }
 
