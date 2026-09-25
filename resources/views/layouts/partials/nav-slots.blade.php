@@ -23,6 +23,9 @@
                 once(fn () => $user->checkPermissionTo(\App\Enums\Permission::TimetableOwn->value))
                     ? ['route' => 'timetable.today', 'active' => ['timetable.*', 'school-day.*'], 'icon' => 'calendar', 'label' => __('timetable.nav')]
                     : ['route' => 'classes.index', 'active' => 'classes.*', 'icon' => 'classes', 'label' => __('classes.nav')],
+                once(fn () => $user->checkPermissionTo(\App\Enums\Permission::PlannerOwn->value))
+                    ? ['route' => 'planner.index', 'active' => 'planner.*', 'icon' => 'planner', 'label' => __('planner.nav')]
+                    : null,
                 ['route' => 'learners.index', 'active' => 'learners.*', 'icon' => 'learners', 'label' => __('learners.nav')],
                 ['route' => 'more', 'active' => ['more', 'classes.*', 'assignments.*', 'curriculum.*', 'scans.*', 'reminders.*'], 'icon' => 'more', 'label' => __('more.nav')],
             ]))

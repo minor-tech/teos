@@ -932,3 +932,76 @@ a.teos-list-row:focus-visible {
         margin-left: 0;
     }
 }
+
+/* Planner tasks: a big round tick on the left, the task on the right */
+.teos-task {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 0.5rem;
+    padding-left: 0.5rem;
+    margin-bottom: 0.5rem;
+    background: rgb(var(--teos-bg-rgb));
+    border: 1px solid rgb(var(--teos-border-rgb));
+    border-radius: var(--teos-radius);
+}
+
+.teos-task.is-overdue {
+    border-color: rgb(var(--teos-danger-rgb));
+}
+
+.teos-task .teos-form-status {
+    flex: 1 0 100%;
+    padding-top: 0.5rem;
+    padding-right: 0.5rem;
+}
+
+.teos-task-check {
+    flex: 0 0 auto;
+}
+
+.teos-task-check {
+    width: var(--teos-tap-size);
+    height: var(--teos-tap-size);
+    padding: 0;
+    font-weight: 800;
+    color: rgb(var(--teos-on-fill-rgb));
+    background: transparent;
+    border: 2px solid rgb(var(--teos-primary-rgb));
+    border-radius: 50%;
+}
+
+.teos-task.is-done .teos-task-check {
+    background: rgb(var(--teos-success-rgb));
+    border-color: rgb(var(--teos-success-rgb));
+}
+
+.teos-task-body {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+    padding: 0.5rem 0.75rem 0.5rem 0;
+    color: rgb(var(--teos-text-rgb));
+    text-decoration: none;
+}
+
+.teos-task-title {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.teos-task.is-done .teos-task-title {
+    text-decoration: line-through;
+    color: rgb(var(--teos-muted-rgb));
+}
+
+.teos-week-day {
+    padding: 0.75rem 0;
+    border-bottom: 1px solid rgb(var(--teos-border-rgb));
+}
+
+.teos-week-day.is-today h2 {
+    color: rgb(var(--teos-primary-rgb));
+}

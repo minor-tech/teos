@@ -3,11 +3,13 @@
 use App\Models\Learner;
 use App\Models\Scan;
 use App\Models\SchoolClass;
+use App\Models\Task;
 use App\Models\TeachingAssignment;
 use App\Models\TimetableSlot;
 use App\Services\Reminders\Sources\MorningSummarySource;
 use App\Services\Reminders\Sources\NextLessonSource;
 use App\Services\Reminders\Sources\ScansWaitingSource;
+use App\Services\Reminders\Sources\TaskDueSource;
 
 // config/teos.php
 
@@ -69,6 +71,7 @@ return [
         TeachingAssignment::class,
         Scan::class,
         TimetableSlot::class,
+        Task::class,
     ],
 
     /*
@@ -191,6 +194,7 @@ return [
             NextLessonSource::class,
             ScansWaitingSource::class,
             MorningSummarySource::class,
+            TaskDueSource::class,
         ],
     ],
 

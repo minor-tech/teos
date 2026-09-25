@@ -155,7 +155,7 @@ Status: ⬜ not started · 🟡 in progress · ✅ done (with date)
 
 ---
 
-### ⬜ Sprint 1.5 — My planner
+### ✅ Sprint 1.5 — My planner (done 2026-09-25)
 **Goal:** the teacher plans their own work in one place.
 
 **Batches**

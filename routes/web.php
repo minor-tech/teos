@@ -23,6 +23,7 @@ use App\Http\Controllers\LearnerImportController;
 use App\Http\Controllers\LearnerMoveController;
 use App\Http\Controllers\LegalController;
 use App\Http\Controllers\MoreController;
+use App\Http\Controllers\PlannerController;
 use App\Http\Controllers\ReminderController;
 use App\Http\Controllers\ScanController;
 use App\Http\Controllers\SchoolClaimController;
@@ -155,6 +156,17 @@ Route::middleware('auth')->group(function () {
         Route::get('/timetable/edit', [TimetableController::class, 'edit'])->name('timetable.edit');
         Route::put('/timetable/days/{day}', [TimetableController::class, 'updateDay'])->whereNumber('day')->name('timetable.days.update');
         Route::post('/timetable/days/{day}/copy', [TimetableController::class, 'copyDay'])->whereNumber('day')->name('timetable.days.copy');
+    });
+
+    // The teacher's own planner (tasks are private: TaskPolicy).
+    Route::middleware('permission:planner.own')->group(function () {
+        Route::get('/planner', [PlannerController::class, 'index'])->name('planner.index');
+        Route::get('/planner/week', [PlannerController::class, 'week'])->name('planner.week');
+        Route::post('/planner/tasks', [PlannerController::class, 'store'])->name('planner.tasks.store');
+        Route::get('/planner/tasks/{task}/edit', [PlannerController::class, 'edit'])->whereNumber('task')->name('planner.tasks.edit');
+        Route::put('/planner/tasks/{task}', [PlannerController::class, 'update'])->whereNumber('task')->name('planner.tasks.update');
+        Route::delete('/planner/tasks/{task}', [PlannerController::class, 'destroy'])->whereNumber('task')->name('planner.tasks.destroy');
+        Route::post('/planner/tasks/{task}/toggle', [PlannerController::class, 'toggle'])->whereNumber('task')->name('planner.tasks.toggle');
     });
 
     // The school day (lesson times), shared by the school; who may change it is decided by SaveSchoolDay::allowed().

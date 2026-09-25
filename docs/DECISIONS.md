@@ -379,3 +379,12 @@ Decisions made along the way, newest at the bottom: Kelvoh's own, and (from Phas
 - **"Scans waiting" is sent once per scan, 15 minutes after it was read** (the teacher is often still on the page).
 - **The morning summary email is skipped when there is nothing to say** (no lessons and nothing waiting) and on non-school days. It goes to an address chosen in reminder settings, else the account email; teachers without either don't get it (the settings page says so). The address in settings is only for reminders; it doesn't change the login email.
 - **"How early" choices for the lesson reminder: 5, 10, 15, 20 or 30 minutes.**
+
+### Sprint 1.5 — My planner (Claude)
+- **Adding a task needs only a title;** it's due today unless a date is picked. Time, note, class and repeat sit under "Note, class, repeat". Why: under 10 seconds to add.
+- **A repeating task makes its next task when it's ticked done** (daily +1 day, weekdays = next Monday–Friday day, weekly +7 days); unticking takes that next task away again if it hasn't been ticked. Why: no endless list of future copies, and a mistaken tick is easy to undo.
+- **Open tasks are listed by due date, grouped** Overdue / Today / Tomorrow / then by date (25 per page); tasks done in the last 7 days sit in a folded "Done this week" list.
+- **The class on a task is one the teacher owns, is class teacher of, or teaches.**
+- **Task reminders (in-app): at the task's time, or at 07:00 on the day for a task without a time,** every day (not only school days: it's the teacher's own planning).
+- **The Today screen shows the number of tasks due today or overdue;** the morning email lists them too.
+- **Bottom bar: Today · Timetable · Planner · Learners · More.** New permission `planner.own` for teachers and school admins; tasks are private to their teacher.

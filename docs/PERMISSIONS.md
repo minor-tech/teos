@@ -41,6 +41,7 @@ Defined in `App\Enums\Permission`, created by `php artisan teos:sync-permissions
 | `learners.manage` | | ✅ own claimed school | | | `LearnerPolicy` via `SaveLearner` / `DeleteLearner` (all the school's learners) |
 | `learners.manage-own` | | | ✅ own learners (teacher mode, workspace, unconfirmed) | | `LearnerPolicy` via `SaveLearner` / `DeleteLearner` |
 | `scans.use` | | ✅ | ✅ | | `ScanPolicy::create` via `StartScan`; each scan is private to the teacher who took it (`ScanPolicy::view` / `update`, others answered 404). What a scan is for is checked too: a class list needs `LearnerPolicy::create` |
+| `planner.own` | | ✅ own tasks | ✅ own tasks | | `TaskPolicy` via `ManageTasks`; tasks are private to their teacher (others answered 404) |
 | `school-day.manage` | | ✅ own claimed school | ✅ teacher-mode school or workspace (not unconfirmed) | | `SaveSchoolDay::allowed` (lesson times shared by the school); others see them read-only |
 | `timetable.own` | | | ✅ own timetable | | `TimetableSlotPolicy::create` via `SaveTimetableDay`; a lesson can only hold one of the teacher's own teaching assignments |
 | `schools.view-any` | ✅ | | | | `SchoolPolicy::viewAny` |
@@ -161,6 +162,13 @@ Added to the `web` middleware group, so every route gets them automatically:
 | POST | `/password/forgot/verify/resend` | `password.forgot.verify.resend` | Guest | `web`, `guest`, `throttle:signup` | New code after 60 seconds |
 | GET | `/password/change` | `password.change` | Signed in | `web`, `auth` | Change password form |
 | PUT | `/password/change` | `password.change.update` | Signed in | `web`, `auth` | Needs the current password |
+| GET | `/planner` | `planner.index` | Permission: `planner.own` | `web`, `auth`, `permission:planner.own` | Quick add, open tasks by due date (25 per page), tasks done this week |
+| POST | `/planner/tasks` | `planner.tasks.store` | Permission: `planner.own` | `web`, `auth`, `permission:planner.own` | Add a task (only a title needed; due today by default) |
+| DELETE | `/planner/tasks/{task}` | `planner.tasks.destroy` | Permission: `planner.own` | `web`, `auth`, `permission:planner.own` | Delete; another teacher's task answers 404 |
+| PUT | `/planner/tasks/{task}` | `planner.tasks.update` | Permission: `planner.own` | `web`, `auth`, `permission:planner.own` | Change a task; the class must be one the teacher works with |
+| GET | `/planner/tasks/{task}/edit` | `planner.tasks.edit` | Permission: `planner.own` | `web`, `auth`, `permission:planner.own` | Change-task form |
+| POST | `/planner/tasks/{task}/toggle` | `planner.tasks.toggle` | Permission: `planner.own` | `web`, `auth`, `permission:planner.own` | Done / not done; a repeating task makes (or takes back) its next one |
+| GET | `/planner/week` | `planner.week` | Permission: `planner.own` | `web`, `auth`, `permission:planner.own` | A week (`?week=` any date in it): each day's lessons beside its tasks |
 | GET | `/privacy` | `legal.privacy` | Public | `web` | Privacy notice |
 | GET | `/reminders` | `reminders.index` | Signed in | `web`, `auth` | The user's own in-app reminders, 25 per page |
 | POST | `/reminders/read` | `reminders.read-all` | Signed in | `web`, `auth` | Mark all the user's reminders read |

@@ -6,12 +6,13 @@ namespace App\Support\Today;
 
 use App\Enums\ScanStatus;
 use App\Models\Scan;
+use App\Models\Task;
 use App\Models\User;
 use Illuminate\Support\Carbon;
 
 /**
  * What a teacher still has to do, for the Today screen and the morning summary email: scans waiting
- * for review (and, from Sprints 1.5 and 1.6, planner tasks due and registers not marked). Only what
+ * for review, planner tasks due today or overdue (and, from Sprint 1.6, registers not marked). Only what
  * needs action; nothing is listed just to fill the screen.
  */
 final class TodayList
@@ -34,6 +35,20 @@ final class TodayList
                 'key' => 'scans',
                 'text' => trans_choice('today.scans_waiting', $scans, ['count' => $scans]),
                 'url' => route('scans.index'),
+            ];
+        }
+
+        $tasks = Task::acrossSchools()
+            ->where('user_id', $user->id)
+            ->whereNull('done_at')
+            ->whereDate('due_on', '<=', $now->toDateString())
+            ->count();
+
+        if ($tasks > 0) {
+            $items[] = [
+                'key' => 'tasks',
+                'text' => trans_choice('today.tasks_due', $tasks, ['count' => $tasks]),
+                'url' => route('planner.index'),
             ];
         }
 
