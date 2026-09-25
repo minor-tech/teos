@@ -26,6 +26,7 @@ use App\Http\Controllers\ScanController;
 use App\Http\Controllers\SchoolClaimController;
 use App\Http\Controllers\SchoolMembershipController;
 use App\Http\Controllers\SignupController;
+use App\Http\Controllers\TimetableController;
 use App\Http\Controllers\UiKitController;
 use Illuminate\Support\Facades\Route;
 
@@ -133,6 +134,21 @@ Route::middleware('auth')->group(function () {
         Route::post('/learners/move', [LearnerMoveController::class, 'storeMove'])->name('learners.move.store');
         Route::get('/learners/promote', [LearnerMoveController::class, 'promote'])->name('learners.promote');
         Route::post('/learners/promote/{class}', [LearnerMoveController::class, 'storePromote'])->whereNumber('class')->name('learners.promote.store');
+    });
+
+    // The teacher's own timetable.
+    Route::middleware('permission:timetable.own')->group(function () {
+        Route::get('/timetable', [TimetableController::class, 'today'])->name('timetable.today');
+        Route::get('/timetable/week', [TimetableController::class, 'week'])->name('timetable.week');
+        Route::get('/timetable/edit', [TimetableController::class, 'edit'])->name('timetable.edit');
+        Route::put('/timetable/days/{day}', [TimetableController::class, 'updateDay'])->whereNumber('day')->name('timetable.days.update');
+        Route::post('/timetable/days/{day}/copy', [TimetableController::class, 'copyDay'])->whereNumber('day')->name('timetable.days.copy');
+    });
+
+    // The school day (lesson times), shared by the school; who may change it is decided by SaveSchoolDay::allowed().
+    Route::middleware('permission:school-day.manage')->group(function () {
+        Route::get('/school-day', [TimetableController::class, 'schoolDay'])->name('school-day.edit');
+        Route::put('/school-day', [TimetableController::class, 'updateSchoolDay'])->name('school-day.update');
     });
 
     // Photograph -> AI reads -> teacher reviews -> save. Each scan is private to its teacher (ScanPolicy).

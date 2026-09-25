@@ -26,6 +26,9 @@ enum Permission: string
 
     case ScansUse = 'scans.use';
 
+    case TimetableOwn = 'timetable.own';
+    case SchoolDayManage = 'school-day.manage';
+
     case SchoolsViewAny = 'schools.view-any';
     case SchoolsChangeStatus = 'schools.change-status';
     case SchoolsChangePlan = 'schools.change-plan';
@@ -65,6 +68,7 @@ enum Permission: string
                 self::ClassesManage,
                 self::LearnersManage,
                 self::ScansUse,
+                self::SchoolDayManage,
                 self::SchoolMembersApprove,
                 self::UsersView,
                 self::UsersActivate,
@@ -74,6 +78,8 @@ enum Permission: string
                 self::ClassesManageOwn,
                 self::LearnersManageOwn,
                 self::ScansUse,
+                self::TimetableOwn,
+                self::SchoolDayManage,
                 self::SchoolsRequestClaim,
             ],
             Role::DeputyPrincipal => [],

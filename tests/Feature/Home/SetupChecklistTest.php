@@ -33,8 +33,7 @@ class SetupChecklistTest extends TestCase
         $this->get('/')->assertOk()
             ->assertSee(__('home.setup.title'))
             ->assertSee(route('classes.create'))
-            ->assertDontSee(route('learners.import'))
-            ->assertSee(__('home.setup.soon'));
+            ->assertDontSee(route('learners.import'));
 
         $class = $this->addClass();
         $this->get('/')->assertSee(__('home.setup.title'))->assertSee(route('assignments.create'))->assertSee(__('home.setup.done'));
@@ -46,6 +45,9 @@ class SetupChecklistTest extends TestCase
         $this->get('/')->assertSee(__('home.setup.title'))->assertSee(route('learners.import'));
 
         $this->addLearner($class);
+        $this->get('/')->assertSee(__('home.setup.title'))->assertSee(route('timetable.edit'));
+
+        $this->putJson(route('timetable.days.update', 1), ['lessons' => [1 => $class->id.'-'.$area->id]])->assertOk();
         $this->get('/')->assertOk()->assertDontSee(__('home.setup.title'));
     }
 

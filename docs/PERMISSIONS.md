@@ -41,6 +41,8 @@ Defined in `App\Enums\Permission`, created by `php artisan teos:sync-permissions
 | `learners.manage` | | ✅ own claimed school | | | `LearnerPolicy` via `SaveLearner` / `DeleteLearner` (all the school's learners) |
 | `learners.manage-own` | | | ✅ own learners (teacher mode, workspace, unconfirmed) | | `LearnerPolicy` via `SaveLearner` / `DeleteLearner` |
 | `scans.use` | | ✅ | ✅ | | `ScanPolicy::create` via `StartScan`; each scan is private to the teacher who took it (`ScanPolicy::view` / `update`, others answered 404). What a scan is for is checked too: a class list needs `LearnerPolicy::create` |
+| `school-day.manage` | | ✅ own claimed school | ✅ teacher-mode school or workspace (not unconfirmed) | | `SaveSchoolDay::allowed` (lesson times shared by the school); others see them read-only |
+| `timetable.own` | | | ✅ own timetable | | `TimetableSlotPolicy::create` via `SaveTimetableDay`; a lesson can only hold one of the teacher's own teaching assignments |
 | `schools.view-any` | ✅ | | | | `SchoolPolicy::viewAny` |
 | `schools.change-status` | ✅ | | | | `SchoolPolicy::changeStatus` via `ChangeSchoolStatus` |
 | `schools.change-plan` | ✅ | | | | `SchoolPolicy::changePlan` via `ChangeSchoolPlan` |
@@ -172,6 +174,8 @@ Added to the `web` middleware group, so every route gets them automatically:
 | GET | `/school/join-requests` | `school.join-requests` | Permission: `school.members.approve` | `web`, `auth`, `permission:school.members.approve` | The school admin's list of teachers asking to join (own school only) |
 | POST | `/school/join-requests/{joinRequest}/approve` | `school.join-requests.approve` | Permission: `school.members.approve` | `web`, `auth`, `permission:school.members.approve` | Approve; another school's request answers 404 |
 | POST | `/school/join-requests/{joinRequest}/decline` | `school.join-requests.decline` | Permission: `school.members.approve` | `web`, `auth`, `permission:school.members.approve` | Decline with a reason the teacher sees |
+| GET | `/school-day` | `school-day.edit` | Permission: `school-day.manage` | `web`, `auth`, `permission:school-day.manage` | The school's lesson times; a form only for whoever `SaveSchoolDay::allowed` lets change them |
+| PUT | `/school-day` | `school-day.update` | Permission: `school-day.manage` | `web`, `auth`, `permission:school-day.manage` | Save start time, lesson length, lessons, breaks and school days (`SaveSchoolDay`, 403 for others) |
 | GET | `/school/claim` | `school.claim` | Permission: `schools.request-claim` | `web`, `auth`, `permission:schools.request-claim` | Ask to manage your own teacher-mode school; one pending request per teacher |
 | POST | `/school/claim` | `school.claim.store` | Permission: `schools.request-claim` | `web`, `auth`, `permission:schools.request-claim` | Sends the request (position, optional note) |
 | POST | `/school/claim/{claim}/cancel` | `school.claim.cancel` | Permission: `schools.request-claim` | `web`, `auth`, `permission:schools.request-claim` | Cancel your own pending request; someone else's claim answers 404 |
@@ -189,6 +193,11 @@ Added to the `web` middleware group, so every route gets them automatically:
 | GET | `/signup/school/search` | `signup.school.search` | Guest | `web`, `guest`, `throttle:signup-search` | Live search (county + name, max 20, no suspended schools); needs a verified signup; 60 per minute per IP |
 | POST | `/support/exit` | `support.exit` | Signed in | `web`, `auth` | Leave support mode (404 when not in support mode) |
 | GET | `/terms` | `legal.terms` | Public | `web` | Terms of use |
+| GET | `/timetable` | `timetable.today` | Permission: `timetable.own` | `web`, `auth`, `permission:timetable.own` | Today's lessons with times; the lesson on now and the next marked |
+| PUT | `/timetable/days/{day}` | `timetable.days.update` | Permission: `timetable.own` | `web`, `auth`, `permission:timetable.own` | Set one day's lessons (`SaveTimetableDay`): only the teacher's own assignments; only school days |
+| POST | `/timetable/days/{day}/copy` | `timetable.days.copy` | Permission: `timetable.own` | `web`, `auth`, `permission:timetable.own` | Copy a day over other school days |
+| GET | `/timetable/edit` | `timetable.edit` | Permission: `timetable.own` | `web`, `auth`, `permission:timetable.own` | Set the timetable one day at a time (`?day=1`–`6`) |
+| GET | `/timetable/week` | `timetable.week` | Permission: `timetable.own` | `web`, `auth`, `permission:timetable.own` | The week: lessons down, days across |
 | GET | `/ui-kit` | `ui-kit.index` | Local only | `web`, `local.only` | Component showcase |
 | POST | `/ui-kit/demo-save` | `ui-kit.demo-save` | Local only | `web`, `local.only` | Demo for the save-with-retry pattern |
 | GET | `/ui-kit/errors/{code}` | `ui-kit.error-page` | Local only | `web`, `local.only` | Previews the 403, 404, 419, 429 and 500 pages; other codes return 404 |

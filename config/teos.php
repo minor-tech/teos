@@ -4,6 +4,7 @@ use App\Models\Learner;
 use App\Models\Scan;
 use App\Models\SchoolClass;
 use App\Models\TeachingAssignment;
+use App\Models\TimetableSlot;
 
 // config/teos.php
 
@@ -64,6 +65,7 @@ return [
         Learner::class,
         TeachingAssignment::class,
         Scan::class,
+        TimetableSlot::class,
     ],
 
     /*
@@ -128,6 +130,28 @@ return [
         'max_code_attempts' => 5,
         'resend_seconds' => 60,
         'max_per_ip_per_hour' => 10,
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | School day
+    |--------------------------------------------------------------------------
+    |
+    | The default lesson times until a school sets its own (App\Support\Timetable\SchoolDay).
+    | Days: 1 = Monday ... 6 = Saturday. A break comes after the given lesson.
+    |
+    */
+
+    'school_day' => [
+        'start' => '08:00',
+        'lesson_minutes' => 40,
+        'lessons' => 8,
+        'breaks' => [
+            'short' => ['after' => 2, 'minutes' => 10],
+            'long' => ['after' => 4, 'minutes' => 30],
+            'lunch' => ['after' => 6, 'minutes' => 60],
+        ],
+        'days' => [1, 2, 3, 4, 5],
     ],
 
     /*

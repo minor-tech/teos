@@ -357,3 +357,14 @@ Decisions made along the way, newest at the bottom: Kelvoh's own, and (from Phas
 - **A scan is private to the teacher who took it** (others get 404, even the school admin); what was read is cleared once saved. New permission `scans.use` for teachers and school admins.
 - **Saving a scan goes through the same action as pasting a list** (`ImportLearners::save`), so the same checks and duplicate rules apply.
 - **Test photos are synthetic** (`tests/Fixtures/scans`, made-up names, typed and hand-style); every test fakes the AI, none calls Anthropic.
+
+### Sprint 1.3 — My timetable (Claude)
+- **Break lengths for the default day:** short break 10 min, long break 30 min, lunch 60 min (Kelvoh gave where the breaks go, not how long). The default day runs 08:00–15:00.
+- **The school day is stored on the school** (`schools.school_day`, empty = defaults) as start time, lesson length, number of lessons, three breaks (after which lesson, how long) and school days (Monday–Saturday). Lesson times are worked out from it, so changing the lesson length moves every time at once. Why: simplest thing a teacher can edit on a phone.
+- **All lessons are the same length.** Schools with different lengths per lesson are in `docs/IDEAS.md`.
+- **Who may change the school day:** in a claimed school only its school admin; in a teacher-mode school or workspace, any teacher there except one waiting for approval. New permissions `timetable.own` (teachers) and `school-day.manage` (teachers and school admins, narrowed by that rule).
+- **The timetable is set one day at a time,** with a dropdown per lesson listing only the teacher's own teaching assignments ("Grade 7 East · Mathematics"; empty = free), saved per day, then "copy this day to" other days. Why: a full week in about two minutes on a phone.
+- **Lessons beyond the school's number of lessons are ignored; a lesson on a day that isn't a school day is refused.**
+- **Deleting a class or learning area removes its lessons** from timetables.
+- **No clash checks between colleagues' personal timetables** (e.g. two teachers putting the same class in the same lesson). Why: these are personal timetables; clash checks come with the school timetable generator in Phase 4.
+- **Setup checklist:** "Set your timetable" is now a real step, for users who keep a timetable.

@@ -127,7 +127,7 @@ Status: ⬜ not started · 🟡 in progress · ✅ done (with date)
 
 ---
 
-### ⬜ Sprint 1.3 — My timetable
+### ✅ Sprint 1.3 — My timetable (done 2026-09-25)
 **Goal:** the teacher's personal timetable in two minutes.
 
 **Batches**
