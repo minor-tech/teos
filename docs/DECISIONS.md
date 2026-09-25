@@ -324,3 +324,22 @@ Decisions made along the way, newest at the bottom: Kelvoh's own, and (from Phas
 - **No register on weekends or outside the current term's dates.**
 - **Printable register:** one class, one month, learners down, days across, with totals, A4 landscape.
 - **Scanning a paper register** reuses the Sprint 1.2 pipeline and review screen.
+
+## Phase 1 — decisions Claude made for Kelvoh to review
+
+### Sprint 1.1 — Learners without typing (Claude)
+- **One review grid for everything TEOS reads for the teacher** (`<x-review-grid>`): pasted lists, spreadsheets, scans (1.2), paper registers (1.6) and later mark sheets. Why: one screen to learn, and one place to get "nothing saved without review" right.
+- **Pasted lines are read in any order:** the admission number is the first part containing a digit, the gender an M/F/Male/Female/Boy/Girl word, the rest is the name; list numbers ("1.", "12)") are dropped. Why: teachers paste whatever they have.
+- **Full names are split first word / middle words / last word.** A "surname is written first" tick box (paste and column screens) and a "swap first and last names" link on the review fix lists written surname-first. Why: both orders are common in Kenyan class lists.
+- **ALL-CAPS names become Title Case** ("AMANI OTIENO" → "Amani Otieno"); mixed-case names are kept as typed. Why: many school lists are typed in capitals.
+- **Gender columns also accept B/G (boy/girl).** Why: common on class lists.
+- **Duplicate check uses the same list as adding one learner:** a teacher's own list in teacher mode, the whole school in a claimed school. Why: in teacher mode a colleague's private learners aren't visible, so checking against them would block a teacher for no visible reason.
+- **Rows with a problem must be fixed or unticked before saving;** nothing is half-saved. Rows already on the list are shown as skipped. Why: predictable result, no silent loss.
+- **An import goes into one class** chosen first; any "Class" column in the file is ignored. Max 300 rows, 2 MB, 10 uploads a minute. Why: a teacher loads one class list at a time.
+- **Spreadsheet columns:** the header row is looked for in the first 10 rows (titles above it are fine); when the admission number and names are found by their headers, the review opens directly, otherwise the teacher picks the columns. "Surname" + "Other names" columns are combined. CSV with ";" and Windows-1252 encoding are accepted.
+- **No phone numbers are imported:** TEOS keeps no learner or parent phone numbers (no parent features yet).
+- **Moving learners** sets their class for the target class's year; earlier years stay as history.
+- **Promoting:** Grade 7/8 learners go to next year's class one grade up (an existing class, or a new one with the same stream and class teacher); unticked learners stay behind (repeating). Grade 9 learners are marked "Left" (no new "completed" status). Why: Junior School ends at Grade 9.
+- **Class rosters on the move/promote screens are not paginated:** a class is small and every learner needs a tick box.
+- **The setup checklist's "Add learners" step now opens "Add many at once".** Why: faster than one by one.
+- **What was read waits in the session** (rows only, never the file) until saved or cleared.

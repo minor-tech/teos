@@ -41,7 +41,7 @@ final class SetupChecklist
         $links = [
             'classes' => route('classes.create'),
             'assignments' => route('assignments.create'),
-            'learners' => Gate::forUser($user)->allows('create', Learner::class) ? route('learners.create') : null,
+            'learners' => Gate::forUser($user)->allows('create', Learner::class) ? route('learners.import') : null,
         ];
 
         $steps = [];

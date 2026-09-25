@@ -19,6 +19,8 @@ use App\Http\Controllers\ClassController;
 use App\Http\Controllers\CurriculumController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LearnerController;
+use App\Http\Controllers\LearnerImportController;
+use App\Http\Controllers\LearnerMoveController;
 use App\Http\Controllers\LegalController;
 use App\Http\Controllers\SchoolClaimController;
 use App\Http\Controllers\SchoolMembershipController;
@@ -113,6 +115,23 @@ Route::middleware('auth')->group(function () {
         Route::get('/learners/{learner}/edit', [LearnerController::class, 'edit'])->whereNumber('learner')->name('learners.edit');
         Route::put('/learners/{learner}', [LearnerController::class, 'update'])->whereNumber('learner')->name('learners.update');
         Route::delete('/learners/{learner}', [LearnerController::class, 'destroy'])->whereNumber('learner')->name('learners.destroy');
+
+        // Many learners at once: paste or upload, check on the review screen, save.
+        Route::get('/learners/import', [LearnerImportController::class, 'start'])->name('learners.import');
+        Route::delete('/learners/import', [LearnerImportController::class, 'cancel'])->name('learners.import.cancel');
+        Route::post('/learners/import/paste', [LearnerImportController::class, 'paste'])->name('learners.import.paste');
+        Route::post('/learners/import/upload', [LearnerImportController::class, 'upload'])->middleware('throttle:learner-upload')->name('learners.import.upload');
+        Route::get('/learners/import/template', [LearnerImportController::class, 'template'])->name('learners.import.template');
+        Route::get('/learners/import/columns', [LearnerImportController::class, 'columns'])->name('learners.import.columns');
+        Route::post('/learners/import/columns', [LearnerImportController::class, 'storeColumns'])->name('learners.import.columns.store');
+        Route::get('/learners/import/review', [LearnerImportController::class, 'review'])->name('learners.import.review');
+        Route::post('/learners/import/swap-names', [LearnerImportController::class, 'swapNames'])->name('learners.import.swap-names');
+        Route::post('/learners/import/confirm', [LearnerImportController::class, 'confirm'])->name('learners.import.confirm');
+
+        Route::get('/learners/move', [LearnerMoveController::class, 'move'])->name('learners.move');
+        Route::post('/learners/move', [LearnerMoveController::class, 'storeMove'])->name('learners.move.store');
+        Route::get('/learners/promote', [LearnerMoveController::class, 'promote'])->name('learners.promote');
+        Route::post('/learners/promote/{class}', [LearnerMoveController::class, 'storePromote'])->whereNumber('class')->name('learners.promote.store');
     });
 
     Route::middleware('permission:school.members.approve')->group(function () {

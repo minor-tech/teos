@@ -33,7 +33,7 @@ class SetupChecklistTest extends TestCase
         $this->get('/')->assertOk()
             ->assertSee(__('home.setup.title'))
             ->assertSee(route('classes.create'))
-            ->assertDontSee(route('learners.create'))
+            ->assertDontSee(route('learners.import'))
             ->assertSee(__('home.setup.soon'));
 
         $class = $this->addClass();
@@ -43,7 +43,7 @@ class SetupChecklistTest extends TestCase
         $area = new LearningArea;
         $area->forceFill(['school_id' => auth()->user()->school_id, 'grade' => 7, 'name' => 'Test Area'])->save();
         $this->postJson('/assignments', ['class_id' => $class->id, 'learning_area_ids' => [$area->id]])->assertOk();
-        $this->get('/')->assertSee(__('home.setup.title'))->assertSee(route('learners.create'));
+        $this->get('/')->assertSee(__('home.setup.title'))->assertSee(route('learners.import'));
 
         $this->addLearner($class);
         $this->get('/')->assertOk()->assertDontSee(__('home.setup.title'));

@@ -97,7 +97,7 @@ Status: ⬜ not started · 🟡 in progress · ✅ done (with date)
 
 ## PHASE 1 — The teacher's day
 
-### ⬜ Sprint 1.1 — Learners without typing (manual and Excel)
+### ✅ Sprint 1.1 — Learners without typing (manual and Excel) (done 2026-09-25)
 **Goal:** a class list in TEOS in under a minute.
 
 **Batches**
