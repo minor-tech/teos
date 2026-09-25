@@ -10,3 +10,9 @@ Ideas outside the current sprint. One line each; Kelvoh decides if and when they
 - Let a teacher who picked the wrong school move to the right one (raise in Sprint 0.4 with super admin support tools and school merges).
 - A `teos:reset-super-admin-password` console command, since super admins can't reset their password by SMS.
 - A `php artisan teos:check-setup` command listing missing permissions, unrun migrations and the SMS driver, to run after every pull or deploy (a missing `teos:sync-permissions` showed up as a confusing 403).
+- Let a school admin adjust term dates for their own school (some private schools differ from the national calendar).
+- Rename or delete a school's streams (for now streams are created when a class uses a new name).
+- Per-school curriculum edits (a school adds or hides strands for itself) — roadmap says "editable per school"; left out until a school needs it (Sprint 0.5 Batch 3).
+- Delete curriculum entries on the console (only while nothing uses them; assignments and assessments will).
+- Offer the super admin's central curriculum (if one is ever loaded) as a starting list a school can copy in one tap.
+- Add `ext-zip` to composer.json's platform requirements so a server without it fails at install, not at the first curriculum upload.

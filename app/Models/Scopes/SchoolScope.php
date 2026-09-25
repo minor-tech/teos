@@ -29,9 +29,9 @@ class SchoolScope implements Scope
 
         $builder->where($model->qualifyColumn('school_id'), $current->id());
 
-        if ($current->ownerOnly()) {
-            /** @var Model&BelongsToSchool $model */
-            $builder->where($model->qualifyColumn($model->ownerColumn()), $current->ownerId());
+        /** @var Model&BelongsToSchool $model */
+        if ($current->ownerOnly() && ($ownerColumn = $model->ownerColumn()) !== null) {
+            $builder->where($model->qualifyColumn($ownerColumn), $current->ownerId());
         }
     }
 }

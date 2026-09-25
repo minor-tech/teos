@@ -4,8 +4,10 @@
 
 namespace App\Support;
 
+use App\Models\LearningArea;
 use App\Models\SchoolClaim;
 use App\Models\SchoolJoinRequest;
+use App\Models\Stream;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -23,6 +25,8 @@ final class SchoolOwnedModels
     private const SCHOOL_RECORDS = [
         SchoolClaim::class,
         SchoolJoinRequest::class,
+        Stream::class,
+        LearningArea::class,
     ];
 
     /**

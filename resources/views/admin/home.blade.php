@@ -5,6 +5,7 @@
 
 @section('content')
     <h1 class="teos-page-title">{{ __('home.greeting', ['name' => auth()->user()->name]) }}</h1>
+    @include('partials.calendar-line')
 
     <section class="teos-section">
         <h2 class="teos-section-title">{{ __('admin.home.attention') }}</h2>

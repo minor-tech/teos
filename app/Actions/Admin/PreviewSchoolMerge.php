@@ -6,6 +6,7 @@ namespace App\Actions\Admin;
 
 use App\Enums\Role;
 use App\Enums\SchoolStatus;
+use App\Models\Learner;
 use App\Models\School;
 use App\Support\SchoolOwnedModels;
 use Illuminate\Support\Str;
@@ -60,7 +61,44 @@ class PreviewSchoolMerge
             $blockers[] = __('admin.merge.suspended');
         }
 
+        if (($clashes = self::admissionClashes($from, $into)) !== []) {
+            $blockers[] = __('admin.merge.admission_clash', ['numbers' => implode(', ', $clashes)]);
+        }
+
         return $blockers;
+    }
+
+    /**
+     * Admission numbers used at both schools. Only matters when the kept school will be claimed
+     * (one numbering for the whole school); teacher-mode learners stay private to each teacher.
+     *
+     * @return list<string> up to 5 numbers, as the kept school has them
+     */
+    private static function admissionClashes(School $from, School $into): array
+    {
+        if ($from->status !== SchoolStatus::Claimed && $into->status !== SchoolStatus::Claimed) {
+            return [];
+        }
+
+        $fromNumbers = Learner::acrossSchools()
+            ->where('school_id', $from->id)
+            ->pluck('admission_number')
+            ->map(fn (string $number) => mb_strtolower($number))
+            ->flip();
+
+        if ($fromNumbers->isEmpty()) {
+            return [];
+        }
+
+        return Learner::acrossSchools()
+            ->where('school_id', $into->id)
+            ->orderBy('admission_number')
+            ->pluck('admission_number')
+            ->filter(fn (string $number) => $fromNumbers->has(mb_strtolower($number)))
+            ->unique()
+            ->take(5)
+            ->values()
+            ->all();
     }
 
     /**

@@ -76,7 +76,7 @@ Status: ⬜ not started · 🟡 in progress · ✅ done (with date)
 
 ---
 
-### ⬜ Sprint 0.5 — School structure
+### ✅ Sprint 0.5 — School structure (done 2026-09-25; curriculum is teacher-provided per school, no central source)
 **Goal:** the school data every feature depends on.
 
 **Batches**
@@ -86,8 +86,9 @@ Status: ⬜ not started · 🟡 in progress · ✅ done (with date)
 4. Teacher assignments: teacher + learning area + class. A teacher in teacher_mode can create their own classes and assignments.
 5. Learners: admission number (unique per school), names (first, middle, last), gender, status (active, transferred, left), class history per year.
 6. Setup checklist on the teacher home ("Add your classes → add learners → set your timetable").
+7. (Change of plan) Curriculum added by teachers per school: quick add by name, Excel/CSV template upload with preview and confirm, shared with colleagues without duplicates.
 
-**Done when:** a teacher can set up their classes and learning areas in a few minutes, and curriculum data matches Kelvoh's source.
+**Done when:** a teacher can set up their classes and learning areas in a few minutes, and ~~curriculum data matches Kelvoh's source~~ teachers can add their school's curriculum themselves (decision 2026-09-25: no central source for now).
 
 **Ask Kelvoh:** the curriculum source file for learning areas/strands/sub-strands (never invent it), whether teachers can edit strands or only school admins, which fields are required for learners.
 

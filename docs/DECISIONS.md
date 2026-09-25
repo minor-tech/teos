@@ -204,3 +204,82 @@ Decisions Kelvoh has made along the way, newest sprint at the bottom. One line e
 
 ### Closing Sprint 0.4 (2026-09-25)
 - **Kelvoh chose to close Sprint 0.4 without the phone checks.** The database showed no approved claims, join requests, merges, support sessions or personal workspaces, so the phone checks for Batches 2–7 were **skipped**. These screens are covered only by the automated tests (420 passing); nobody has tried them on a real phone yet. Try them before real teachers use TEOS.
+
+## Sprint 0.5 — School structure (2026-09-25)
+
+### Batch 1: academic years and terms
+- **One national calendar,** kept by the super admin on the console (Calendar). Every school and workspace uses it; not school-owned. Per-school dates are in `docs/IDEAS.md` until a school needs them.
+- **No invented dates:** the calendar starts empty. Kelvoh enters the Ministry of Education term dates (and half-terms) each year.
+- **Each year has exactly 3 terms** with open/close dates and an optional half-term; checks refuse a term closing before it opens, a half-term outside its term or incomplete, and overlapping or out-of-order terms.
+- **"Current" is worked out from the dates,** not stored flags: the current term contains today; the current year contains today or is the latest started; between terms it is "School holidays: Term N opens on …".
+- **Home shows a line** ("Term 2, week 5", "half-term break", or holidays), only when a calendar exists.
+- **Shared school settings:** `BelongsToSchool::ownerColumn()` may return null, meaning the whole school sees that model even in teacher mode (grades, streams, learning areas later); teacher records keep an owner.
+- **New permission `calendar.manage`** for the super admin. Run `teos:sync-permissions`.
+- **Fix:** the audit helper only reads `school_id` from records that have that column.
+
+### Batch 2: grades, streams, classes
+- **Grades are fixed at 7, 8 and 9** (a code enum, not a table). Junior School only.
+- **Streams are a shared school setting** (no owner): typed freely with suggestions, reused ignoring case, never duplicated. Renaming and deleting streams is in `docs/IDEAS.md`.
+- **A class is grade + optional stream + year** ("Grade 7 East, 2026"). The year defaults to the current calendar year, or this year when no calendar exists.
+- **Classes are teacher records** (owner column `owner_id`) and move with the teacher when they join their real school.
+- **Teacher-mode schools, workspaces and unconfirmed members:** each teacher adds their own classes and is automatically their class teacher. Two teachers may each have their own "Grade 7 East".
+- **Claimed schools:** only the school admin adds, edits and deletes classes and picks the class teacher, who must be a confirmed, active teacher or admin of that school (or nobody). Confirmed teachers see the school's classes but cannot change them. Each class exists once per school.
+- **Merging schools** moves the classes and merges streams by name; moving a teacher remaps their streams into the new school.
+- **New permissions `classes.manage-own` (teacher) and `classes.manage` (school admin).** Run `teos:sync-permissions`. The classes routes accept either.
+- **Deleting a class** has no learner check yet; it comes with learners in Batch 5.
+- **Route coverage** now understands `\|` in `docs/PERMISSIONS.md` as "either permission".
+
+### Batch 5: learners (done before Batches 3–4, which wait for the curriculum source)
+- **Required:** admission number, first name, last name, gender, class. Middle name is optional. Status (active, transferred, left) starts as active and is changed on the edit screen.
+- **Gender is Male / Female,** as KNEC records it.
+- **Admission numbers are text,** so leading zeros are kept. They are unique per school in a claimed school, and per teacher for own learners (two teacher-mode colleagues can each have the same learner). The check ignores case and surrounding spaces.
+- **Same split as classes:** own learners in teacher-mode schools, workspaces and for unconfirmed members; the school admin manages all learners in a claimed school, and confirmed teachers only see them. Shared rule: `Policies\Concerns\SplitsSchoolAndOwnRecords`. New permissions `learners.manage-own` (teacher) and `learners.manage` (school admin).
+- **Class history:** one class per learner per year (`learner_classes`). Choosing a class of another year adds a row; choosing another class of the same year replaces that year's row. Moving learners and promoting classes stay in Sprint 1.1.
+- **Deleting:** a learner can be deleted (for mistakes) with their history; the normal way out is the status. A class with learners can't be deleted. Later sprints block deleting learners who have attendance or marks.
+- **Learners are teacher records:** they move with the teacher (with their classes) when the teacher joins their real school.
+- **Merging schools** is refused when the kept school will be claimed and both schools use the same admission number; the preview lists up to 5. Teacher-mode merges allow them (learners stay private per teacher).
+
+### Batch 6: setup checklist
+- **"Get started" card on the home page:** 1. Add your classes → 2. Add learners → 3. Set your timetable. The next step is bold with a Start button; done steps are ticked.
+- **The timetable step shows "coming soon"** until Sprint 1.3 builds it.
+- **Shown to whoever can add classes** (own-records teachers, claimed-school admins); confirmed teachers in a claimed school and the super admin never see it.
+- **Disappears by itself** once classes and learners exist (two quick "exists" queries). No dismiss button, so no new column or route.
+
+### Batch 3: learning areas, strands, sub-strands (structure only)
+- **No curriculum content in the code.** The tables start empty; Kelvoh loads the real list from his source with `php artisan teos:import-curriculum file.csv` (`--dry-run` to check first). Tests use made-up names only.
+- **CSV, not Excel** (no new package). Template: `docs/curriculum-template.csv` with columns `grade, learning_area, strand_number, strand, sub_strand_number, sub_strand`. One row per sub-strand; a strand without sub-strands leaves the last two empty. Excel's byte-order mark is accepted.
+- **All or nothing:** every line is checked first (grade 7–9, required names, numbers like 1.0 / 1.1, the same number always with the same name); any error lists the line numbers and nothing is saved.
+- **Re-running is safe:** learning areas match by grade + name (ignoring case), strands and sub-strands by number; a new name for the same number renames it. Nothing is ever deleted by an import.
+- **Numbers are text as KICD writes them** ("1.0", "1.1"); order follows the file.
+- **One national list,** kept by the super admin (new permission `curriculum.manage`): Curriculum on the console to browse by grade and correct single entries (add, rename, renumber). No delete yet. Per-school edits and delete are in `docs/IDEAS.md`.
+- **Lesson allocations are not stored** here; they come with Sprint 4.1.
+
+### Batch 4: teacher assignments
+- **One teacher per learning area per class** (unique on class + learning area). In a claimed school, assigning another teacher takes it over; the form shows "now: <name>" next to areas someone else teaches.
+- **Same permissions as classes** (`classes.manage-own`, `classes.manage`); assignments are part of setting up a class. No new permission.
+- **Pick a class, then tick several learning areas at once.** Only that grade's learning areas are listed and accepted. Saving sets exactly the ticked list for that teacher in that class (unticked ones they had are removed). No JavaScript: the class (and teacher, in a claimed school) are chosen with a plain GET step.
+- **Owner follows the class owner:** an own-class assignment belongs to the teacher and moves with them; in a claimed school it belongs with the school's classes.
+- **Who sees what:** own-records teachers and claimed-school admins see every class they manage ("What I teach", nav "Teaching"); confirmed teachers in a claimed school see only the classes and learning areas they teach, read-only.
+- **Deleting a class removes its assignments** (database cascade); the `class.deleted` audit row lists them.
+- **Setup checklist** gains step 2 "Choose what you teach": classes → what you teach → learners → timetable (coming soon).
+- **`SchoolTeachers`** is the one query for "confirmed, active teachers and admins of a school" (class teacher and assignments).
+- **Unique key changed from the plan:** (class, learning area) instead of (class, learning area, owner). A class has one owner, so this is the same rule in teacher mode and stricter (correct) with several school admins.
+
+### Batch 7: teacher-provided curriculum per school (change of plan, Kelvoh 2026-09-25)
+- **Curriculum source for now = teacher-provided, per school. There is no central source.** Kelvoh will not import a central file. The Sprint 0.5 "Done when" item "curriculum data matches Kelvoh's source" is replaced by "teachers can add their school's curriculum in minutes".
+- **Curriculum belongs to the school,** not the teacher: `learning_areas.school_id` (shared school setting, no owner filter), so colleagues see and reuse the same list, including unconfirmed members (like streams).
+- **No duplicates:** one learning area per school, grade and name (ignoring case and surrounding spaces); one strand per number per learning area; one sub-strand per number per strand. Quick-adding an existing name says "already on your school's list" and creates nothing.
+- **Quick add:** grade tab + name, a few seconds, no strands needed (they matter only from Phase 2).
+- **Upload:** download the template as .xlsx (all columns formatted as text), fill, upload .xlsx or .csv (max 2 MB, 3,000 rows, 10 uploads a minute per teacher). The preview lists bad rows (highlighted, with reasons) and what will be added per learning area; **nothing is saved until the teacher confirms**. Confirm saves the good rows and skips bad ones (the teacher is told). The file itself is never kept; the checked rows wait in the session.
+- **Uploads only add:** an existing learning area gets only its missing strands and sub-strands; existing names are never changed by an upload.
+- **Excel numbers:** a strand number typed as 1 (Excel drops ".0") is read as "1.0"; sub-strand numbers should be typed as text (the template's columns are text) because Excel would turn 1.10 into 1.1.
+- **No new package:** .xlsx is read and written with PHP's built-in zip and XML extensions (`App\Support\Curriculum\SimpleXlsx`). **Server requirement: PHP `ext-zip`** (Laragon has it).
+- **Who may change what:** anyone at the school who sets up classes (`classes.manage-own` or `classes.manage`) can view and add. Editing or deleting an entry: the teacher who added it (`created_by`) and the school admins of a claimed school. This applies in claimed schools too (confirmed teachers can add but not change a colleague's entries).
+- **Deleting:** a learning area used in teaching assignments can't be deleted. A teacher can't delete their entry if it holds strands or sub-strands a colleague added; a school admin can.
+- **No new permissions:** the curriculum routes use the class permissions, like assignments.
+- **Moving and merging:** a personal workspace's whole curriculum is copied to the real school when the teacher joins it; from a real school, only the learning areas their assignments use are copied. Same-named learning areas are reused and only missing strands added. A school merge merges learning areas by grade and name and repoints assignments.
+- **The super admin's central list stays** (`teos:import-curriculum`, console Curriculum) as rows with no school, for a possible future central curriculum. It is not shown to schools; using it as a starting list is in `docs/IDEAS.md`. The import now also accepts .xlsx.
+- **Database:** migration 000019 adds `learning_areas.school_id` (nullable = central) and `created_by` on learning areas, strands and sub-strands; the unique key becomes (school, grade, name).
+
+### Closing Sprint 0.5 (2026-09-25)
+- **Closed on Kelvoh's instruction** after Batch 7, with all tests passing. Migration 000019 and the phone checks for Batch 7 (and the Teaching screen) are still to be done by Kelvoh; see the Phase 0 summary.

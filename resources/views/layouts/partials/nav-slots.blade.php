@@ -1,7 +1,8 @@
 {{-- resources/views/layouts/partials/nav-slots.blade.php --}}
-{{-- Main navigation. The super admin gets real items; other roles keep placeholders until their features exist. --}}
+{{-- Main navigation. Empty slots are placeholders for features still to come. --}}
 @php
-    $items = auth()->user()?->isSuperAdmin()
+    $user = auth()->user();
+    $items = $user?->isSuperAdmin()
         ? [
             ['route' => 'admin.home', 'active' => 'admin.home', 'icon' => 'home', 'label' => __('admin.nav.home')],
             ['route' => 'admin.schools.index', 'active' => 'admin.schools.*', 'icon' => 'school', 'label' => __('admin.nav.schools')],
@@ -13,8 +14,17 @@
                 // once(): the nav is drawn twice (top bar and bottom bar) but counts once per request.
                 'count' => once(fn () => \App\Models\SchoolClaim::acrossSchools()->where('status', \App\Enums\ClaimStatus::Pending->value)->count()),
             ],
+            ['route' => 'admin.calendar.index', 'active' => 'admin.calendar.*', 'icon' => 'calendar', 'label' => __('calendar.nav')],
+            ['route' => 'admin.curriculum.index', 'active' => 'admin.curriculum.*', 'icon' => 'curriculum', 'label' => __('curriculum.nav')],
         ]
-        : [];
+        : ($user && once(fn () => $user->checkPermissionTo(\App\Enums\Permission::ClassesManageOwn->value) || $user->checkPermissionTo(\App\Enums\Permission::ClassesManage->value))
+            ? [
+                ['route' => 'home', 'active' => 'home', 'icon' => 'home', 'label' => __('admin.nav.home')],
+                ['route' => 'classes.index', 'active' => 'classes.*', 'icon' => 'classes', 'label' => __('classes.nav')],
+                ['route' => 'assignments.index', 'active' => 'assignments.*', 'icon' => 'curriculum', 'label' => __('assignments.nav')],
+                ['route' => 'learners.index', 'active' => 'learners.*', 'icon' => 'learners', 'label' => __('learners.nav')],
+            ]
+            : []);
 @endphp
 
 <ul class="teos-nav-list">

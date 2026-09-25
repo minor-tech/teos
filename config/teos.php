@@ -1,5 +1,9 @@
 <?php
 
+use App\Models\Learner;
+use App\Models\SchoolClass;
+use App\Models\TeachingAssignment;
+
 // config/teos.php
 
 return [
@@ -54,7 +58,11 @@ return [
     |
     */
 
-    'teacher_records' => [],
+    'teacher_records' => [
+        SchoolClass::class,
+        Learner::class,
+        TeachingAssignment::class,
+    ],
 
     /*
     |--------------------------------------------------------------------------

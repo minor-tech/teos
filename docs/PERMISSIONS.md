@@ -34,6 +34,12 @@ Defined in `App\Enums\Permission`, created by `php artisan teos:sync-permissions
 | Permission | super-admin | school-admin | teacher | deputy-principal | Checked in |
 |---|---|---|---|---|---|
 | `admin.console` | ✅ | | | | Route middleware on `/admin` |
+| `calendar.manage` | ✅ | | | | `AcademicYearPolicy::manage` via `SaveAcademicYear` |
+| `curriculum.manage` | ✅ | | | | `LearningAreaPolicy::manage` via `ManageCurriculum` (national list; bulk load is the `teos:import-curriculum` command) |
+| `classes.manage` | | ✅ own claimed school | | | `SchoolClassPolicy` via `SaveClass` / `DeleteClass` (all the school's classes); `TeachingAssignmentPolicy` via `SaveAssignments` / `RemoveAssignment` (assign the school's teachers) |
+| `classes.manage-own` | | | ✅ own classes (teacher mode, workspace, unconfirmed) | | `SchoolClassPolicy` via `SaveClass` / `DeleteClass`; `TeachingAssignmentPolicy` (what they teach in their own classes) |
+| `learners.manage` | | ✅ own claimed school | | | `LearnerPolicy` via `SaveLearner` / `DeleteLearner` (all the school's learners) |
+| `learners.manage-own` | | | ✅ own learners (teacher mode, workspace, unconfirmed) | | `LearnerPolicy` via `SaveLearner` / `DeleteLearner` |
 | `schools.view-any` | ✅ | | | | `SchoolPolicy::viewAny` |
 | `schools.change-status` | ✅ | | | | `SchoolPolicy::changeStatus` via `ChangeSchoolStatus` |
 | `schools.change-plan` | ✅ | | | | `SchoolPolicy::changePlan` via `ChangeSchoolPlan` |
@@ -72,6 +78,16 @@ Added to the `web` middleware group, so every route gets them automatically:
 |---|---|---|---|---|---|
 | GET | `/` | `home` | Signed in | `web`, `auth` | Placeholder home |
 | GET | `/admin` | `admin.home` | Permission: `admin.console` | `web`, `auth`, `permission:admin.console` | Console home; the super admin's `/` redirects here |
+| GET | `/admin/calendar` | `admin.calendar.index` | Permission: `calendar.manage` | `web`, `auth`, `permission:calendar.manage` | National calendar: years and terms |
+| POST | `/admin/calendar` | `admin.calendar.store` | Permission: `calendar.manage` | `web`, `auth`, `permission:calendar.manage` | Add a year with its three terms |
+| GET | `/admin/calendar/create` | `admin.calendar.create` | Permission: `calendar.manage` | `web`, `auth`, `permission:calendar.manage` | Add-a-year form |
+| PUT | `/admin/calendar/{year}` | `admin.calendar.update` | Permission: `calendar.manage` | `web`, `auth`, `permission:calendar.manage` | Save a year's terms |
+| GET | `/admin/calendar/{year}/edit` | `admin.calendar.edit` | Permission: `calendar.manage` | `web`, `auth`, `permission:calendar.manage` | Edit a year's terms |
+| GET | `/admin/curriculum` | `admin.curriculum.index` | Permission: `curriculum.manage` | `web`, `auth`, `permission:curriculum.manage` | Learning areas of one grade |
+| POST | `/admin/curriculum` | `admin.curriculum.store` | Permission: `curriculum.manage` | `web`, `auth`, `permission:curriculum.manage` | Add a learning area |
+| GET | `/admin/curriculum/{area}` | `admin.curriculum.show` | Permission: `curriculum.manage` | `web`, `auth`, `permission:curriculum.manage` | A learning area's strands and sub-strands; `?edit=` opens the correction form |
+| POST | `/admin/curriculum/{area}/items` | `admin.curriculum.items.store` | Permission: `curriculum.manage` | `web`, `auth`, `permission:curriculum.manage` | Add a strand, or a sub-strand (with `strand_id`) |
+| PUT | `/admin/curriculum/{area}/items` | `admin.curriculum.items.update` | Permission: `curriculum.manage` | `web`, `auth`, `permission:curriculum.manage` | Rename or renumber the learning area, a strand or a sub-strand (`item` = `area`, `strand-ID`, `sub-ID`) |
 | GET | `/admin/claims` | `admin.claims.index` | Permission: `schools.approve-claims` | `web`, `auth`, `permission:schools.approve-claims` | Claims list: pending oldest first; filter by status |
 | GET | `/admin/claims/{claim}` | `admin.claims.show` | Permission: `schools.approve-claims` | `web`, `auth`, `permission:schools.approve-claims` | Claim detail with tap-to-call phone |
 | POST | `/admin/claims/{claim}/approve` | `admin.claims.approve` | Permission: `schools.approve-claims` | `web`, `auth`, `permission:schools.approve-claims` | Claimant becomes school admin, school becomes claimed, other pending claims turned down |
@@ -86,6 +102,33 @@ Added to the `web` middleware group, so every route gets them automatically:
 | GET | `/admin/schools/{school}/suspend` | `admin.schools.suspend.confirm` | Permission: `schools.change-status` | `web`, `auth`, `permission:schools.change-status` | Confirm screen; shows how many teachers will be signed out |
 | POST | `/admin/schools/{school}/suspend` | `admin.schools.suspend` | Permission: `schools.change-status` | `web`, `auth`, `permission:schools.change-status` | Suspend with a required reason (audit log) |
 | POST | `/admin/schools/{school}/unsuspend` | `admin.schools.unsuspend` | Permission: `schools.change-status` | `web`, `auth`, `permission:schools.change-status` | Back to claimed (has a school admin) or teacher mode |
+| GET | `/assignments` | `assignments.index` | Permission: `classes.manage-own\|classes.manage` | `web`, `auth`, `permission:classes.manage-own\|classes.manage` | "What I teach": managers see every class they manage; confirmed teachers only the classes they teach |
+| POST | `/assignments` | `assignments.store` | Permission: `classes.manage-own\|classes.manage` | `web`, `auth`, `permission:classes.manage-own\|classes.manage` | Set the learning areas one teacher teaches in one class (`TeachingAssignmentPolicy::create` via `SaveAssignments`) |
+| GET | `/assignments/create` | `assignments.create` | Permission: `classes.manage-own\|classes.manage` | `web`, `auth`, `permission:classes.manage-own\|classes.manage` | Pick class (and teacher in a claimed school), then tick learning areas of that grade |
+| DELETE | `/assignments/{assignment}` | `assignments.destroy` | Permission: `classes.manage-own\|classes.manage` | `web`, `auth`, `permission:classes.manage-own\|classes.manage` | Remove one assignment; another school's answers 404 |
+| GET | `/curriculum` | `curriculum.index` | Permission: `classes.manage-own\|classes.manage` | `web`, `auth`, `permission:classes.manage-own\|classes.manage` | The school's own curriculum by grade, shared by its teachers (`LearningAreaPolicy::viewAny`) |
+| POST | `/curriculum` | `curriculum.store` | Permission: `classes.manage-own\|classes.manage` | `web`, `auth`, `permission:classes.manage-own\|classes.manage` | Quick-add a learning area (grade + name); an existing name is reused, not duplicated |
+| GET | `/curriculum/template` | `curriculum.template` | Permission: `classes.manage-own\|classes.manage` | `web`, `auth`, `permission:classes.manage-own\|classes.manage` | Download the empty Excel template |
+| GET | `/curriculum/upload` | `curriculum.upload` | Permission: `classes.manage-own\|classes.manage` | `web`, `auth`, `permission:classes.manage-own\|classes.manage` | Upload form, or the preview of an upload waiting for confirmation |
+| POST | `/curriculum/upload` | `curriculum.upload.store` | Permission: `classes.manage-own\|classes.manage` | `web`, `auth`, `permission:classes.manage-own\|classes.manage`, `throttle:curriculum-upload` | Check an .xlsx/.csv (max 2 MB, 10 a minute per user); nothing is saved |
+| DELETE | `/curriculum/upload` | `curriculum.upload.cancel` | Permission: `classes.manage-own\|classes.manage` | `web`, `auth`, `permission:classes.manage-own\|classes.manage` | Clear the waiting upload |
+| POST | `/curriculum/upload/confirm` | `curriculum.upload.confirm` | Permission: `classes.manage-own\|classes.manage` | `web`, `auth`, `permission:classes.manage-own\|classes.manage` | Save the good rows of the waiting upload (`UploadCurriculum::save`) |
+| GET | `/curriculum/{learningArea}` | `curriculum.show` | Permission: `classes.manage-own\|classes.manage` | `web`, `auth`, `permission:classes.manage-own\|classes.manage` | Strands and sub-strands; `?edit=` opens the form if `LearningAreaPolicy::change` allows; another school's answers 404 |
+| POST | `/curriculum/{learningArea}/items` | `curriculum.items.store` | Permission: `classes.manage-own\|classes.manage` | `web`, `auth`, `permission:classes.manage-own\|classes.manage` | Add a strand, or a sub-strand (with `strand_id`); anyone at the school |
+| PUT | `/curriculum/{learningArea}/items` | `curriculum.items.update` | Permission: `classes.manage-own\|classes.manage` | `web`, `auth`, `permission:classes.manage-own\|classes.manage` | Rename/renumber (`item` = `area`, `strand-ID`, `sub-ID`); only who added it or a school admin (`LearningAreaPolicy::change`) |
+| DELETE | `/curriculum/{learningArea}/items` | `curriculum.items.destroy` | Permission: `classes.manage-own\|classes.manage` | `web`, `auth`, `permission:classes.manage-own\|classes.manage` | Delete; same rule as edit; refused while the learning area is used in teaching assignments |
+| GET | `/classes` | `classes.index` | Permission: `classes.manage-own\|classes.manage` | `web`, `auth`, `permission:classes.manage-own\|classes.manage` | Class list (own classes in teacher mode; the whole school's in a claimed school) |
+| POST | `/classes` | `classes.store` | Permission: `classes.manage-own\|classes.manage` | `web`, `auth`, `permission:classes.manage-own\|classes.manage` | Add a class (policy decides own vs school class) |
+| GET | `/classes/create` | `classes.create` | Permission: `classes.manage-own\|classes.manage` | `web`, `auth`, `permission:classes.manage-own\|classes.manage` | Add-class form |
+| DELETE | `/classes/{class}` | `classes.destroy` | Permission: `classes.manage-own\|classes.manage` | `web`, `auth`, `permission:classes.manage-own\|classes.manage` | Delete; another school's class answers 404 |
+| PUT | `/classes/{class}` | `classes.update` | Permission: `classes.manage-own\|classes.manage` | `web`, `auth`, `permission:classes.manage-own\|classes.manage` | Save changes |
+| GET | `/classes/{class}/edit` | `classes.edit` | Permission: `classes.manage-own\|classes.manage` | `web`, `auth`, `permission:classes.manage-own\|classes.manage` | Edit form |
+| GET | `/learners` | `learners.index` | Permission: `learners.manage-own\|learners.manage` | `web`, `auth`, `permission:learners.manage-own\|learners.manage` | Learner list, 25 per page, filter by class, search by name or admission number |
+| POST | `/learners` | `learners.store` | Permission: `learners.manage-own\|learners.manage` | `web`, `auth`, `permission:learners.manage-own\|learners.manage` | Add a learner (policy decides own vs school learner) |
+| GET | `/learners/create` | `learners.create` | Permission: `learners.manage-own\|learners.manage` | `web`, `auth`, `permission:learners.manage-own\|learners.manage` | Add-learner form |
+| DELETE | `/learners/{learner}` | `learners.destroy` | Permission: `learners.manage-own\|learners.manage` | `web`, `auth`, `permission:learners.manage-own\|learners.manage` | Delete a learner added by mistake; another school's learner answers 404 |
+| PUT | `/learners/{learner}` | `learners.update` | Permission: `learners.manage-own\|learners.manage` | `web`, `auth`, `permission:learners.manage-own\|learners.manage` | Save changes (including status and this year's class) |
+| GET | `/learners/{learner}/edit` | `learners.edit` | Permission: `learners.manage-own\|learners.manage` | `web`, `auth`, `permission:learners.manage-own\|learners.manage` | Edit form |
 | GET | `/legal/accept` | `legal.accept` | Signed in | `web`, `auth` | "We've updated our terms"; shown until the current versions are accepted (not for the super admin) |
 | POST | `/legal/accept` | `legal.accept.store` | Signed in | `web`, `auth` | Records acceptance of the current terms and privacy notice |
 | GET | `/login` | `login` | Guest | `web`, `guest` | Login form |

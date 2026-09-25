@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Support\CurrentSchool;
 use Illuminate\Support\Facades\Route;
 use Tests\Fixtures\SchoolNote;
+use Tests\Fixtures\SchoolSetting;
 use Tests\TestCase;
 
 /**
@@ -57,6 +58,16 @@ class OwnRecordsOnlyTest extends TestCase
 
         $this->assertSame('Amina note|Admin note', $this->notesSeenBy($amina));
         $this->assertSame('Amina note|Admin note', $this->notesSeenBy($admin));
+    }
+
+    public function test_shared_school_settings_are_seen_by_the_whole_school_even_in_teacher_mode(): void
+    {
+        SchoolSetting::createTable();
+        $school = School::factory()->create();
+
+        app(CurrentSchool::class)->runFor($school, fn () => SchoolSetting::create(['name' => 'Grade 7 East']));
+
+        $this->assertSame(['Grade 7 East'], app(CurrentSchool::class)->runFor($school, fn () => SchoolSetting::query()->pluck('name')->all(), ownerId: 12345));
     }
 
     public function test_the_filter_can_be_used_directly_for_jobs(): void

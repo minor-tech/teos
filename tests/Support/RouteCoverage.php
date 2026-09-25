@@ -126,7 +126,12 @@ final class RouteCoverage
                 continue;
             }
 
-            $cells = array_map(fn (string $cell) => trim(str_replace('`', '', $cell)), explode('|', trim(trim($line), '|')));
+            // "\|" is a pipe inside a cell (e.g. permission:a\|b), not a column break.
+            $line = str_replace('\|', "\u{E000}", $line);
+            $cells = array_map(
+                fn (string $cell) => trim(str_replace(['`', "\u{E000}"], ['', '|'], $cell)),
+                explode('|', trim(trim($line), '|'))
+            );
 
             if (count($cells) < 4 || $cells[0] === 'Method' || str_starts_with($cells[0], '---')) {
                 continue;

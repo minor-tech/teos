@@ -3,16 +3,22 @@
 // routes/web.php
 // Every route needs a row in docs/PERMISSIONS.md.
 
+use App\Http\Controllers\Admin\CalendarController;
 use App\Http\Controllers\Admin\ClaimController;
 use App\Http\Controllers\Admin\ConsoleController;
+use App\Http\Controllers\Admin\CurriculumController as AdminCurriculumController;
 use App\Http\Controllers\Admin\SchoolController;
 use App\Http\Controllers\Admin\SchoolMergeController;
 use App\Http\Controllers\Admin\SchoolStatusController;
 use App\Http\Controllers\Admin\SupportController;
+use App\Http\Controllers\AssignmentController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordChangeController;
 use App\Http\Controllers\Auth\PasswordResetController;
+use App\Http\Controllers\ClassController;
+use App\Http\Controllers\CurriculumController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\LearnerController;
 use App\Http\Controllers\LegalController;
 use App\Http\Controllers\SchoolClaimController;
 use App\Http\Controllers\SchoolMembershipController;
@@ -73,6 +79,42 @@ Route::middleware('auth')->group(function () {
     Route::get('/school/join', [SchoolMembershipController::class, 'join'])->name('school.join');
     Route::post('/school/join', [SchoolMembershipController::class, 'storeJoin'])->name('school.join.store');
 
+    Route::middleware('permission:classes.manage-own|classes.manage')->group(function () {
+        Route::get('/classes', [ClassController::class, 'index'])->name('classes.index');
+        Route::get('/classes/create', [ClassController::class, 'create'])->name('classes.create');
+        Route::post('/classes', [ClassController::class, 'store'])->name('classes.store');
+        Route::get('/classes/{class}/edit', [ClassController::class, 'edit'])->whereNumber('class')->name('classes.edit');
+        Route::put('/classes/{class}', [ClassController::class, 'update'])->whereNumber('class')->name('classes.update');
+        Route::delete('/classes/{class}', [ClassController::class, 'destroy'])->whereNumber('class')->name('classes.destroy');
+
+        Route::get('/assignments', [AssignmentController::class, 'index'])->name('assignments.index');
+        Route::get('/assignments/create', [AssignmentController::class, 'create'])->name('assignments.create');
+        Route::post('/assignments', [AssignmentController::class, 'store'])->name('assignments.store');
+        Route::delete('/assignments/{assignment}', [AssignmentController::class, 'destroy'])->whereNumber('assignment')->name('assignments.destroy');
+
+        // The school's own curriculum, added by its teachers.
+        Route::get('/curriculum', [CurriculumController::class, 'index'])->name('curriculum.index');
+        Route::post('/curriculum', [CurriculumController::class, 'store'])->name('curriculum.store');
+        Route::get('/curriculum/template', [CurriculumController::class, 'template'])->name('curriculum.template');
+        Route::get('/curriculum/upload', [CurriculumController::class, 'upload'])->name('curriculum.upload');
+        Route::post('/curriculum/upload', [CurriculumController::class, 'storeUpload'])->middleware('throttle:curriculum-upload')->name('curriculum.upload.store');
+        Route::post('/curriculum/upload/confirm', [CurriculumController::class, 'confirmUpload'])->name('curriculum.upload.confirm');
+        Route::delete('/curriculum/upload', [CurriculumController::class, 'cancelUpload'])->name('curriculum.upload.cancel');
+        Route::get('/curriculum/{learningArea}', [CurriculumController::class, 'show'])->whereNumber('learningArea')->name('curriculum.show');
+        Route::post('/curriculum/{learningArea}/items', [CurriculumController::class, 'storeItem'])->whereNumber('learningArea')->name('curriculum.items.store');
+        Route::put('/curriculum/{learningArea}/items', [CurriculumController::class, 'updateItem'])->whereNumber('learningArea')->name('curriculum.items.update');
+        Route::delete('/curriculum/{learningArea}/items', [CurriculumController::class, 'destroyItem'])->whereNumber('learningArea')->name('curriculum.items.destroy');
+    });
+
+    Route::middleware('permission:learners.manage-own|learners.manage')->group(function () {
+        Route::get('/learners', [LearnerController::class, 'index'])->name('learners.index');
+        Route::get('/learners/create', [LearnerController::class, 'create'])->name('learners.create');
+        Route::post('/learners', [LearnerController::class, 'store'])->name('learners.store');
+        Route::get('/learners/{learner}/edit', [LearnerController::class, 'edit'])->whereNumber('learner')->name('learners.edit');
+        Route::put('/learners/{learner}', [LearnerController::class, 'update'])->whereNumber('learner')->name('learners.update');
+        Route::delete('/learners/{learner}', [LearnerController::class, 'destroy'])->whereNumber('learner')->name('learners.destroy');
+    });
+
     Route::middleware('permission:school.members.approve')->group(function () {
         Route::get('/school/join-requests', [SchoolMembershipController::class, 'requests'])->name('school.join-requests');
         Route::post('/school/join-requests/{joinRequest}/approve', [SchoolMembershipController::class, 'approve'])->whereNumber('joinRequest')->name('school.join-requests.approve');
@@ -88,6 +130,22 @@ Route::middleware('auth')->group(function () {
     // Super admin console. Each route checks its own permission.
     Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/', ConsoleController::class)->middleware('permission:admin.console')->name('home');
+
+        Route::middleware('permission:calendar.manage')->group(function () {
+            Route::get('/calendar', [CalendarController::class, 'index'])->name('calendar.index');
+            Route::get('/calendar/create', [CalendarController::class, 'create'])->name('calendar.create');
+            Route::post('/calendar', [CalendarController::class, 'store'])->name('calendar.store');
+            Route::get('/calendar/{year}/edit', [CalendarController::class, 'edit'])->whereNumber('year')->name('calendar.edit');
+            Route::put('/calendar/{year}', [CalendarController::class, 'update'])->whereNumber('year')->name('calendar.update');
+        });
+
+        Route::middleware('permission:curriculum.manage')->group(function () {
+            Route::get('/curriculum', [AdminCurriculumController::class, 'index'])->name('curriculum.index');
+            Route::post('/curriculum', [AdminCurriculumController::class, 'store'])->name('curriculum.store');
+            Route::get('/curriculum/{area}', [AdminCurriculumController::class, 'show'])->whereNumber('area')->name('curriculum.show');
+            Route::post('/curriculum/{area}/items', [AdminCurriculumController::class, 'storeItem'])->whereNumber('area')->name('curriculum.items.store');
+            Route::put('/curriculum/{area}/items', [AdminCurriculumController::class, 'updateItem'])->whereNumber('area')->name('curriculum.items.update');
+        });
 
         Route::middleware('permission:schools.view-any')->group(function () {
             Route::get('/schools', [SchoolController::class, 'index'])->name('schools.index');

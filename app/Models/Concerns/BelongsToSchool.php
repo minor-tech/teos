@@ -54,9 +54,10 @@ trait BelongsToSchool
 
     /**
      * The column holding the user who owns a record, for "own records only".
-     * Override in a model whose owner column has another name.
+     * Override in a model whose owner column has another name, or return null for a shared
+     * school setting (grades, streams, learning areas) that the whole school sees even in teacher mode.
      */
-    public function ownerColumn(): string
+    public function ownerColumn(): ?string
     {
         return 'user_id';
     }
@@ -76,6 +77,12 @@ trait BelongsToSchool
 
         if ($given === null) {
             if ($current === null) {
+                // A few models also keep platform-wide rows (school_id null), created only outside
+                // any school context: the super admin's central curriculum, for example.
+                if (method_exists($model, 'allowsNoSchool') && $model->allowsNoSchool()) {
+                    return;
+                }
+
                 throw SchoolContextException::missing($model);
             }
 
