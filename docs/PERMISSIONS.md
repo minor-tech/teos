@@ -70,6 +70,13 @@ Added to the `web` middleware group, so every route gets them automatically:
 | GET | `/login` | `login` | Guest | `web`, `guest` | Login form |
 | POST | `/login` | `login.store` | Guest | `web`, `guest` | Rate-limited in `AttemptLogin`: 5 failed tries/min per account+IP, 20 per IP |
 | POST | `/logout` | `logout` | Signed in | `web`, `auth` | Allowed even while a password change is required |
+| GET | `/password/forgot` | `password.forgot` | Guest | `web`, `guest` | Forgot password: phone number |
+| POST | `/password/forgot` | `password.forgot.store` | Guest | `web`, `guest`, `throttle:signup` | Same answer for every number; code sent only to a usable account (not super admins, deactivated users or suspended schools); 10 per IP per hour; shared SMS limits |
+| GET | `/password/forgot/new` | `password.forgot.new` | Guest | `web`, `guest` | New password form; needs a verified code in this session |
+| POST | `/password/forgot/new` | `password.forgot.update` | Guest | `web`, `guest`, `throttle:signup` | Saves the new password, signs out other devices, signs the teacher in |
+| GET | `/password/forgot/verify` | `password.forgot.verify` | Guest | `web`, `guest` | Code form; needs a reset in this session |
+| POST | `/password/forgot/verify` | `password.forgot.verify.check` | Guest | `web`, `guest`, `throttle:signup` | Checks the code; 5 wrong tries cancel it |
+| POST | `/password/forgot/verify/resend` | `password.forgot.verify.resend` | Guest | `web`, `guest`, `throttle:signup` | New code after 60 seconds |
 | GET | `/password/change` | `password.change` | Signed in | `web`, `auth` | Change password form |
 | PUT | `/password/change` | `password.change.update` | Signed in | `web`, `auth` | Needs the current password |
 | GET | `/privacy` | `legal.privacy` | Public | `web` | Privacy notice |

@@ -130,3 +130,12 @@ Decisions Kelvoh has made along the way, newest sprint at the bottom. One line e
 - **No alert to the super admin yet;** the 0.4 console will show pending claims.
 - **Policies use Spatie's `checkPermissionTo()`,** which answers "no" when a permission hasn't been created yet, instead of `hasPermissionTo()`, which crashes the page.
 - **Forgot password by SMS becomes Sprint 0.3 Batch 6.**
+
+### Batch 6: forgot password
+- **Forgot password by SMS code:** phone → code → new password → signed in on home; every other device is signed out and a forced password change is cleared.
+- **Same answer for every number** ("If this number has a TEOS account, we've sent a code") and the same screens; for a number without a usable account no SMS is sent and every code is "not right".
+- **No SMS reset for super admins** (SIM-swap risk), deactivated users, suspended schools or accounts not set up. A super admin reset command is in `docs/IDEAS.md`.
+- **Limits:** the same code rules as signup (10 minutes, 5 tries, 60 seconds between codes); SMS limits per phone and the daily cap are shared with signup; 10 resets per IP per hour; a reset must be finished within 30 minutes; expired resets deleted daily.
+- **After a reset the teacher is signed in without "Keep me signed in"** (the reset may be done on a borrowed phone).
+- **One shared code service (`App\Services\Sms\OneTimeCode`)** for signup and reset; shared messages in `lang/en/otp.php`.
+- **Fix:** the audit log now marks a sign-in as "remembered" only when the "Keep me signed in" cookie did it (it used to mark signup sign-ins too).

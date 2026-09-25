@@ -106,6 +106,19 @@ class LoginAuditTest extends TestCase
         $this->assertSame($user->id, $log->actor_id);
     }
 
+    public function test_a_sign_in_that_is_not_from_the_remember_cookie_is_not_marked_remembered(): void
+    {
+        $this->syncPermissions();
+        $sms = $this->fakeSms();
+        $school = School::factory()->create();
+
+        $this->postJson('/signup', ['name' => 'Amina', 'phone' => '0799000000', 'password' => 'secret-pass-1', 'accept_legal' => '1']);
+        $this->postJson('/signup/verify', ['code' => $sms->lastCode()]);
+        $this->postJson('/signup/school/join', ['school_id' => $school->id])->assertOk();
+
+        $this->assertNull(AuditLog::query()->where('action', 'user.login')->sole()->details);
+    }
+
     public function test_signing_out_is_recorded(): void
     {
         $user = $this->signIn();

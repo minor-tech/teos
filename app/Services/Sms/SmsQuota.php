@@ -31,7 +31,7 @@ class SmsQuota
         foreach ($limits as [$key, $max]) {
             if (RateLimiter::tooManyAttempts($key, $max)) {
                 throw ValidationException::withMessages([
-                    $field => __('signup.too_many_codes', ['minutes' => (int) ceil(RateLimiter::availableIn($key) / 60)]),
+                    $field => __('otp.too_many_codes', ['minutes' => (int) ceil(RateLimiter::availableIn($key) / 60)]),
                 ]);
             }
         }
@@ -39,7 +39,7 @@ class SmsQuota
         if (RateLimiter::tooManyAttempts($this->capKey(), (int) config('teos.sms.daily_cap'))) {
             Log::warning('TEOS daily SMS cap reached; signup codes are paused.');
 
-            throw ValidationException::withMessages([$field => __('signup.sms_unavailable')]);
+            throw ValidationException::withMessages([$field => __('otp.sms_unavailable')]);
         }
     }
 

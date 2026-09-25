@@ -6,3 +6,4 @@
 use Illuminate\Support\Facades\Schedule;
 
 Schedule::command('teos:prune-pending-signups')->daily();
+Schedule::command('teos:prune-password-resets')->daily();

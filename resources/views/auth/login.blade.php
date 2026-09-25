@@ -26,6 +26,8 @@
             />
             <x-checkbox name="remember" :label="__('auth.login.remember')" :checked="true" />
 
+            <p class="mb-3"><a href="{{ route('password.forgot') }}">{{ __('auth.reset.link') }}</a></p>
+
             <div class="d-grid">
                 <x-button>{{ __('auth.login.submit') }}</x-button>
             </div>

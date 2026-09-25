@@ -6,8 +6,8 @@ namespace App\Actions\Signup;
 
 use App\Models\PendingSignup;
 use App\Models\User;
+use App\Services\Sms\OneTimeCode;
 use App\Support\Audit;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -21,6 +21,8 @@ class VerifySignupCode
     /** The phone is verified but already has an account: the pending signup is deleted. */
     public const PHONE_TAKEN = 'phone_taken';
 
+    public function __construct(private OneTimeCode $oneTimeCode) {}
+
     /**
      * @return self::VERIFIED|self::PHONE_TAKEN
      *
@@ -32,25 +34,10 @@ class VerifySignupCode
             return self::VERIFIED;
         }
 
-        $maxAttempts = (int) config('teos.signup.max_code_attempts');
-
-        if ($signup->otp_hash === null || $signup->otp_attempts >= $maxAttempts) {
-            throw ValidationException::withMessages(['code' => __('signup.code_locked')]);
-        }
-
-        if ($signup->otp_expires_at === null || $signup->otp_expires_at->isPast()) {
-            throw ValidationException::withMessages(['code' => __('signup.code_expired')]);
-        }
-
-        if (! Hash::check(trim($code), $signup->otp_hash)) {
-            $signup->forceFill(['otp_attempts' => $signup->otp_attempts + 1])->save();
-            $left = $maxAttempts - $signup->otp_attempts;
-
+        if (! $this->oneTimeCode->check($signup, $code)) {
             Audit::record('signup.failed', details: ['phone' => $signup->phone, 'reason' => 'wrong_code']);
 
-            throw ValidationException::withMessages([
-                'code' => $left > 0 ? trans_choice('signup.code_wrong', $left, ['count' => $left]) : __('signup.code_locked'),
-            ]);
+            throw $this->oneTimeCode->wrongCode($signup);
         }
 
         if (User::query()->where('phone', $signup->phone)->exists()) {

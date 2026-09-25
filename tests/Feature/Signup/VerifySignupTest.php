@@ -71,7 +71,7 @@ class VerifySignupTest extends TestCase
         $signup = $this->startSignup();
 
         $this->postJson('/signup/verify', ['code' => $this->wrongCode()])
-            ->assertJsonValidationErrors(['code' => trans_choice('signup.code_wrong', 4, ['count' => 4])]);
+            ->assertJsonValidationErrors(['code' => trans_choice('otp.code_wrong', 4, ['count' => 4])]);
 
         $this->assertSame(1, $signup->fresh()->otp_attempts);
         $this->assertNull($signup->fresh()->phone_verified_at);
@@ -87,7 +87,7 @@ class VerifySignupTest extends TestCase
         }
 
         $this->postJson('/signup/verify', ['code' => $rightCode])
-            ->assertJsonValidationErrors(['code' => __('signup.code_locked')]);
+            ->assertJsonValidationErrors(['code' => __('otp.code_locked')]);
     }
 
     public function test_an_expired_code_is_refused(): void
@@ -97,7 +97,7 @@ class VerifySignupTest extends TestCase
         $this->travel(11)->minutes();
 
         $this->postJson('/signup/verify', ['code' => $this->sms->lastCode()])
-            ->assertJsonValidationErrors(['code' => __('signup.code_expired')]);
+            ->assertJsonValidationErrors(['code' => __('otp.code_expired')]);
     }
 
     public function test_an_expired_signup_must_start_again(): void

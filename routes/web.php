@@ -5,6 +5,7 @@
 
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordChangeController;
+use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LegalController;
 use App\Http\Controllers\SchoolClaimController;
@@ -25,7 +26,16 @@ Route::middleware('guest')->group(function () {
     Route::get('/signup', [SignupController::class, 'create'])->name('signup');
     Route::get('/signup/verify', [SignupController::class, 'showVerify'])->name('signup.verify');
 
+    Route::get('/password/forgot', [PasswordResetController::class, 'create'])->name('password.forgot');
+    Route::get('/password/forgot/verify', [PasswordResetController::class, 'showVerify'])->name('password.forgot.verify');
+    Route::get('/password/forgot/new', [PasswordResetController::class, 'showNew'])->name('password.forgot.new');
+
     Route::middleware('throttle:signup')->group(function () {
+        Route::post('/password/forgot', [PasswordResetController::class, 'store'])->name('password.forgot.store');
+        Route::post('/password/forgot/verify', [PasswordResetController::class, 'verify'])->name('password.forgot.verify.check');
+        Route::post('/password/forgot/verify/resend', [PasswordResetController::class, 'resend'])->name('password.forgot.verify.resend');
+        Route::post('/password/forgot/new', [PasswordResetController::class, 'update'])->name('password.forgot.update');
+
         Route::post('/signup', [SignupController::class, 'store'])->name('signup.store');
         Route::post('/signup/verify', [SignupController::class, 'verify'])->name('signup.verify.check');
         Route::post('/signup/verify/resend', [SignupController::class, 'resend'])->name('signup.verify.resend');

@@ -113,7 +113,7 @@ class SignupLimitsTest extends TestCase
         $this->start('0700000002', '41.90.3.2')->assertOk();
 
         $this->start('0700000003', '41.90.3.3')
-            ->assertJsonValidationErrors(['phone' => __('signup.sms_unavailable')]);
+            ->assertJsonValidationErrors(['phone' => __('otp.sms_unavailable')]);
         $this->assertCount(2, $this->sms->sent);
         $this->assertSame(0, PendingSignup::query()->where('phone', '+254700000003')->count());
     }
