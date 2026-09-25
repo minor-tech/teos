@@ -82,7 +82,10 @@ return [
         'cancelled' => 'Cancelled',
     ],
 
+    'test_mode_banner' => 'Test mode: use sample images only, no real learner data.',
+
     'errors' => [
+        'test_mode' => 'Scanning is switched off here until real learner data may be sent to the reading service. You can enter it by hand instead.',
         'not_configured' => "Scanning isn't set up yet. You can enter it by hand instead.",
         'over_budget' => 'Scanning is paused for the rest of this month. You can enter it by hand instead.',
         'unavailable' => 'The reading service is busy right now. Try again in a few minutes, or enter it by hand instead.',

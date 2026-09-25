@@ -7,14 +7,30 @@ namespace App\Services\Ai;
 use App\Models\AiCall;
 
 /**
- * Whether AI can be used right now (a key is set, the month's budget isn't used up), and what a
- * call costs from its tokens.
+ * Whether AI can be used right now: the chosen provider has a key, the month's budget isn't used
+ * up, and real learner data is allowed (or this isn't production).
  */
 final class AiSpend
 {
     public static function configured(): bool
     {
-        return trim((string) config('teos.ai.api_key')) !== '';
+        return AiProvider::current()->configured();
+    }
+
+    /**
+     * Test mode: only sample images may be scanned (TEOS_AI_REAL_DATA_ALLOWED=false).
+     */
+    public static function testMode(): bool
+    {
+        return ! (bool) config('teos.ai.real_data_allowed');
+    }
+
+    /**
+     * In test mode, production refuses to scan at all: real teachers would send real learners.
+     */
+    public static function blockedHere(): bool
+    {
+        return self::testMode() && app()->isProduction();
     }
 
     public static function monthMicroUsd(): int
@@ -25,33 +41,5 @@ final class AiSpend
     public static function withinBudget(): bool
     {
         return self::monthMicroUsd() < (int) round((float) config('teos.ai.monthly_budget_usd') * 1_000_000);
-    }
-
-    /**
-     * Millionths of a dollar. Prices are dollars per million tokens, so a token costs "price" millionths.
-     * An unknown model is priced like the most expensive one listed, so costs are never under-reported.
-     */
-    public static function costMicroUsd(string $model, int $inputTokens, int $outputTokens): int
-    {
-        /** @var array<string, array{input: float, output: float}> $prices */
-        $prices = config('teos.ai.prices', []);
-        $price = $prices[$model] ?? self::mostExpensive($prices);
-
-        return (int) round($inputTokens * $price['input'] + $outputTokens * $price['output']);
-    }
-
-    /**
-     * @param  array<string, array{input: float, output: float}>  $prices
-     * @return array{input: float, output: float}
-     */
-    private static function mostExpensive(array $prices): array
-    {
-        $top = ['input' => 0.0, 'output' => 0.0];
-
-        foreach ($prices as $price) {
-            $top = ['input' => max($top['input'], $price['input']), 'output' => max($top['output'], $price['output'])];
-        }
-
-        return $top;
     }
 }

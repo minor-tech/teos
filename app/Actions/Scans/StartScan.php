@@ -52,6 +52,10 @@ class StartScan
             'photos.*.max' => __('scans.photo_too_big'),
         ])->validate();
 
+        if (AiSpend::blockedHere()) {
+            throw ValidationException::withMessages(['photos' => __('scans.errors.test_mode')]);
+        }
+
         $kind = ScanKind::from($data['kind']);
         $context = $this->context($actor, $kind, $data);
 

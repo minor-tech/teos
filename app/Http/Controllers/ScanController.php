@@ -57,6 +57,7 @@ class ScanController extends Controller
         return view('scans.create', [
             'kind' => $kind,
             'configured' => AiSpend::configured(),
+            'blocked' => AiSpend::blockedHere(),
             'withinBudget' => AiSpend::withinBudget(),
             'remaining' => ScanAllowance::remaining($user),
             'perTerm' => ScanAllowance::perTerm(),

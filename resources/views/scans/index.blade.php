@@ -6,6 +6,7 @@
 
 @section('content')
     <h1 class="teos-page-title">{{ __('scans.my_scans') }}</h1>
+    @include('scans.partials.test-mode')
 
     @forelse ($scans as $scan)
         <a href="{{ route('scans.show', $scan) }}" class="teos-list-row">

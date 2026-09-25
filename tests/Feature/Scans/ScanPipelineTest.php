@@ -34,7 +34,8 @@ class ScanPipelineTest extends TestCase
         parent::setUp();
 
         Storage::fake('local');
-        config(['teos.ai.api_key' => 'test-key', 'teos.ai.model' => 'claude-opus-5']);
+        // These tests use the Anthropic driver; tests/Feature/Scans/AiProvidersTest.php covers NVIDIA and Gemini.
+        config(['teos.ai.provider' => 'anthropic', 'teos.ai.providers.anthropic.api_key' => 'test-key', 'teos.ai.providers.anthropic.model' => 'claude-opus-5']);
     }
 
     private function switchTo(User $user): User
@@ -178,7 +179,7 @@ class ScanPipelineTest extends TestCase
     public function test_without_a_key_scanning_says_it_is_not_set_up(): void
     {
         Http::fake();
-        config(['teos.ai.api_key' => '']);
+        config(['teos.ai.providers.anthropic.api_key' => '']);
         $this->signInAsTeacher();
         $class = $this->addClass();
 

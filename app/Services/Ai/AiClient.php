@@ -5,190 +5,197 @@
 namespace App\Services\Ai;
 
 use App\Models\AiCall;
+use App\Services\Ai\Drivers\AiDriver;
+use App\Services\Ai\Drivers\AnthropicDriver;
+use App\Services\Ai\Drivers\OpenAiCompatibleDriver;
 use Illuminate\Http\Client\ConnectionException;
-use Illuminate\Http\Client\Response;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use JsonException;
 
 /**
- * The one way TEOS calls AI: Anthropic's Messages API through Laravel's HTTP client (no SDK).
- * The answer is constrained to a JSON schema (structured outputs) and parsed here; each feature's
- * reader then checks the values. Every call is logged in ai_calls with tokens and cost, whatever
- * the outcome. Model, effort and limits come from config/teos.php.
+ * The one way TEOS calls AI, whichever provider is set (config('teos.ai.provider')): NVIDIA and
+ * Gemini through the OpenAI-style driver, Claude through the Anthropic driver. Everything around
+ * the call is the same for all of them: the test-mode and budget checks, reading pages in batches
+ * the provider can take, turning the answer into JSON, and logging every call (provider, model,
+ * tokens, estimated cost) in ai_calls. Each feature's reader then checks the values.
  */
 class AiClient
 {
-    private const API_VERSION = '2023-06-01';
-
-    private const FALLBACK_BETA = 'server-side-fallback-2026-07-01';
-
     /**
-     * @return array<string, mixed> the parsed JSON answer
+     * @return array<string, mixed> the parsed JSON answer (joined when the pages needed several calls)
      *
      * @throws AiException
      */
     public function readJson(AiRequest $request): array
     {
-        if (! AiSpend::configured()) {
-            throw new AiException(AiException::NOT_CONFIGURED, 'No AI key is set.');
+        $provider = AiProvider::current();
+
+        if (AiSpend::blockedHere()) {
+            throw new AiException(AiException::TEST_MODE, 'Real learner data is not allowed yet (TEOS_AI_REAL_DATA_ALLOWED=false) and this is production.');
+        }
+
+        if (! $provider->configured()) {
+            throw new AiException(AiException::NOT_CONFIGURED, "No API key is set for the {$provider->name} provider.");
         }
 
         if (! AiSpend::withinBudget()) {
             throw new AiException(AiException::OVER_BUDGET, 'The monthly AI budget is used up.');
         }
 
-        $model = (string) config('teos.ai.model');
+        // Providers that take one photo per request read the pages one at a time.
+        $batches = $request->images === [] ? [[]] : array_chunk($request->images, $provider->imagesPerCall);
+        $answers = [];
+
+        foreach ($batches as $images) {
+            $answers[] = $this->call($provider, new AiRequest(
+                feature: $request->feature,
+                userId: $request->userId,
+                schoolId: $request->schoolId,
+                system: $request->system,
+                prompt: $request->prompt,
+                schema: $request->schema,
+                images: $images,
+            ));
+        }
+
+        return count($answers) === 1 ? $answers[0] : $this->join($answers);
+    }
+
+    /**
+     * @return array<string, mixed>
+     *
+     * @throws AiException
+     */
+    private function call(AiProvider $provider, AiRequest $request): array
+    {
         $started = hrtime(true);
 
         try {
-            $response = $this->send($model, $request);
+            $reply = $this->driver($provider)->send($provider, $request);
         } catch (ConnectionException $exception) {
-            $this->log($request, $model, 'failed', 0, 0, $started, 'connection: '.$exception->getMessage());
+            $this->log($provider, $request, $provider->model, 'failed', 0, 0, $started, 'connection: '.$exception->getMessage());
 
             throw new AiException(AiException::UNAVAILABLE, 'Connection to the AI failed.', retryable: true);
         }
 
-        $body = (array) $response->json();
-        $servedBy = (string) ($body['model'] ?? $model);
-        [$input, $output] = $this->tokens($body);
+        if (! $reply->successful()) {
+            $this->log($provider, $request, $reply->model, 'failed', $reply->inputTokens, $reply->outputTokens, $started, $reply->error);
 
-        if (! $response->successful()) {
-            $status = $response->status();
-            $type = (string) data_get($body, 'error.type', 'http_'.$status);
-            $retryable = $status === 429 || $status === 408 || $status >= 500;
-            $this->log($request, $servedBy, 'failed', $input, $output, $started, $status.' '.$type);
-
-            throw new AiException($retryable ? AiException::UNAVAILABLE : AiException::FAILED, "AI answered {$status} {$type}.", $retryable);
+            throw new AiException($reply->retryable() ? AiException::UNAVAILABLE : AiException::FAILED, "AI answered {$reply->error}.", $reply->retryable());
         }
 
-        $stopReason = (string) ($body['stop_reason'] ?? '');
-
-        if ($stopReason === 'refusal') {
-            $this->log($request, $servedBy, 'refused', $input, $output, $started, (string) data_get($body, 'stop_details.category', 'refusal'));
+        if ($reply->finish === 'refused') {
+            $this->log($provider, $request, $reply->model, 'refused', $reply->inputTokens, $reply->outputTokens, $started, $reply->error ?? 'refused');
 
             throw new AiException(AiException::REFUSED, 'The AI declined to read this.');
         }
 
-        if ($stopReason === 'max_tokens') {
-            $this->log($request, $servedBy, 'invalid', $input, $output, $started, 'max_tokens');
+        if ($reply->finish === 'length') {
+            $this->log($provider, $request, $reply->model, 'invalid', $reply->inputTokens, $reply->outputTokens, $started, 'cut off (max tokens)');
 
-            throw new AiException(AiException::INVALID, 'The answer was cut off (max_tokens).');
+            throw new AiException(AiException::INVALID, 'The answer was cut off.');
         }
 
-        try {
-            $data = json_decode($this->text($body), true, 64, JSON_THROW_ON_ERROR);
-        } catch (JsonException) {
-            $data = null;
-        }
+        $data = self::parseJson($reply->text);
 
-        if (! is_array($data)) {
-            $this->log($request, $servedBy, 'invalid', $input, $output, $started, 'not json');
+        if ($data === null) {
+            $this->log($provider, $request, $reply->model, 'invalid', $reply->inputTokens, $reply->outputTokens, $started, 'not json');
 
             throw new AiException(AiException::INVALID, 'The answer was not JSON.');
         }
 
-        $this->log($request, $servedBy, 'ok', $input, $output, $started);
+        $this->log($provider, $request, $reply->model, 'ok', $reply->inputTokens, $reply->outputTokens, $started);
 
         return $data;
     }
 
     /**
-     * @throws ConnectionException
-     */
-    private function send(string $model, AiRequest $request): Response
-    {
-        $content = [];
-        foreach ($request->images as $image) {
-            $content[] = ['type' => 'image', 'source' => ['type' => 'base64', 'media_type' => $image['media_type'], 'data' => $image['data']]];
-        }
-        $content[] = ['type' => 'text', 'text' => $request->prompt];
-
-        $payload = [
-            'model' => $model,
-            'max_tokens' => (int) config('teos.ai.max_output_tokens'),
-            'system' => $request->system,
-            'messages' => [['role' => 'user', 'content' => $content]],
-            'output_config' => [
-                'effort' => (string) config('teos.ai.effort'),
-                'format' => ['type' => 'json_schema', 'schema' => $request->schema],
-            ],
-        ];
-
-        $headers = [
-            'x-api-key' => (string) config('teos.ai.api_key'),
-            'anthropic-version' => self::API_VERSION,
-        ];
-
-        if (config('teos.ai.fallbacks')) {
-            $payload['fallbacks'] = 'default';
-            $headers['anthropic-beta'] = self::FALLBACK_BETA;
-        }
-
-        return Http::baseUrl((string) config('teos.ai.base_url'))
-            ->withHeaders($headers)
-            ->acceptJson()
-            ->timeout((int) config('teos.ai.timeout_seconds'))
-            ->post('/v1/messages', $payload);
-    }
-
-    /**
-     * Tokens across every attempt (a declined attempt re-run on the fallback model is listed in
-     * usage.iterations; the top-level usage covers only the last one).
+     * The JSON object in an answer: as is, or inside ```json fences or surrounding words (models
+     * asked through the instructions sometimes add them).
      *
-     * @param  array<string, mixed>  $body
-     * @return array{0: int, 1: int}
+     * @return array<string, mixed>|null
      */
-    private function tokens(array $body): array
+    public static function parseJson(string $text): ?array
     {
-        $iterations = data_get($body, 'usage.iterations');
+        $candidates = [trim($text)];
 
-        if (is_array($iterations) && $iterations !== []) {
-            return [
-                (int) array_sum(array_map(fn ($entry) => (int) data_get($entry, 'input_tokens', 0), $iterations)),
-                (int) array_sum(array_map(fn ($entry) => (int) data_get($entry, 'output_tokens', 0), $iterations)),
-            ];
+        if (preg_match('/```(?:json)?\s*(.*?)```/si', $text, $fenced) === 1) {
+            $candidates[] = trim($fenced[1]);
         }
 
-        return [(int) data_get($body, 'usage.input_tokens', 0), (int) data_get($body, 'usage.output_tokens', 0)];
-    }
+        $first = strpos($text, '{');
+        $last = strrpos($text, '}');
+        if ($first !== false && $last !== false && $last > $first) {
+            $candidates[] = substr($text, $first, $last - $first + 1);
+        }
 
-    /**
-     * The answer's text blocks (thinking and fallback blocks are skipped).
-     *
-     * @param  array<string, mixed>  $body
-     */
-    private function text(array $body): string
-    {
-        $text = '';
+        foreach ($candidates as $candidate) {
+            try {
+                $data = json_decode($candidate, true, 64, JSON_THROW_ON_ERROR);
+            } catch (JsonException) {
+                continue;
+            }
 
-        foreach ((array) ($body['content'] ?? []) as $block) {
-            if (is_array($block) && ($block['type'] ?? null) === 'text') {
-                $text .= (string) ($block['text'] ?? '');
+            if (is_array($data) && ! array_is_list($data)) {
+                return $data;
             }
         }
 
-        return $text;
+        return null;
     }
 
-    private function log(AiRequest $request, string $model, string $status, int $input, int $output, int|float $started, ?string $error = null): void
+    /**
+     * Joins the answers of several calls (pages read one at a time): lists are put one after the
+     * other in page order, texts are joined, anything else keeps the first page's value.
+     *
+     * @param  list<array<string, mixed>>  $answers
+     * @return array<string, mixed>
+     */
+    private function join(array $answers): array
+    {
+        $joined = $answers[0];
+
+        foreach (array_slice($answers, 1) as $answer) {
+            foreach ($answer as $key => $value) {
+                $current = $joined[$key] ?? null;
+
+                if (is_array($current) && array_is_list($current) && is_array($value) && array_is_list($value)) {
+                    $joined[$key] = [...$current, ...$value];
+                } elseif (is_string($current) && is_string($value)) {
+                    $joined[$key] = trim(implode(' ', array_unique(array_filter([trim($current), trim($value)]))));
+                } elseif (! array_key_exists($key, $joined)) {
+                    $joined[$key] = $value;
+                }
+            }
+        }
+
+        return $joined;
+    }
+
+    private function driver(AiProvider $provider): AiDriver
+    {
+        return app($provider->driver === 'anthropic' ? AnthropicDriver::class : OpenAiCompatibleDriver::class);
+    }
+
+    private function log(AiProvider $provider, AiRequest $request, string $model, string $status, int $input, int $output, int|float $started, ?string $error = null): void
     {
         (new AiCall)->forceFill([
             'user_id' => $request->userId,
             'school_id' => $request->schoolId,
+            'provider' => $provider->name,
             'feature' => $request->feature,
             'model' => mb_substr($model, 0, 60),
             'status' => $status,
             'input_tokens' => $input,
             'output_tokens' => $output,
-            'cost_micro_usd' => AiSpend::costMicroUsd($model, $input, $output),
+            'cost_micro_usd' => $provider->costMicroUsd($model, $input, $output),
             'duration_ms' => (int) ((hrtime(true) - $started) / 1_000_000),
             'error' => $error !== null ? mb_substr($error, 0, 255) : null,
             'created_at' => now(),
         ])->save();
 
         if ($status !== 'ok') {
-            Log::warning('AI call did not succeed', ['feature' => $request->feature, 'status' => $status, 'error' => $error]);
+            Log::warning('AI call did not succeed', ['provider' => $provider->name, 'feature' => $request->feature, 'status' => $status, 'error' => $error]);
         }
     }
 }

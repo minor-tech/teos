@@ -14,6 +14,7 @@ use Illuminate\Support\Carbon;
  * @property int $id
  * @property int|null $user_id
  * @property int|null $school_id
+ * @property string|null $provider nvidia | gemini | anthropic
  * @property string $feature
  * @property string $model
  * @property string $status ok | failed | refused | invalid

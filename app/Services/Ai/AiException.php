@@ -16,6 +16,8 @@ final class AiException extends RuntimeException
 
     public const OVER_BUDGET = 'over_budget';
 
+    public const TEST_MODE = 'test_mode';
+
     public const UNAVAILABLE = 'unavailable';
 
     public const REFUSED = 'refused';

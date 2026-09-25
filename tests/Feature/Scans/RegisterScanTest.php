@@ -25,7 +25,7 @@ class RegisterScanTest extends TestCase
     public function test_a_paper_register_becomes_the_days_marks_after_review(): void
     {
         Storage::fake('local');
-        config(['teos.ai.api_key' => 'test-key']);
+        config(['teos.ai.provider' => 'anthropic', 'teos.ai.providers.anthropic.api_key' => 'test-key']);
         $this->travelTo(Carbon::parse('2026-09-28 09:00'));
         $this->signInAsTeacher();
 
@@ -81,7 +81,7 @@ class RegisterScanTest extends TestCase
     public function test_a_register_scan_needs_a_day_that_can_have_a_register(): void
     {
         Storage::fake('local');
-        config(['teos.ai.api_key' => 'test-key']);
+        config(['teos.ai.provider' => 'anthropic', 'teos.ai.providers.anthropic.api_key' => 'test-key']);
         Http::fake();
         $this->travelTo(Carbon::parse('2026-09-28 09:00'));
         $this->signInAsTeacher();

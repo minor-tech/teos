@@ -30,6 +30,10 @@ class ManageScan
             throw ValidationException::withMessages(['scan' => __('scans.cannot_retry')]);
         }
 
+        if (AiSpend::blockedHere()) {
+            throw ValidationException::withMessages(['scan' => __('scans.errors.test_mode')]);
+        }
+
         if (! AiSpend::configured() || ! AiSpend::withinBudget()) {
             throw ValidationException::withMessages(['scan' => __(AiSpend::configured() ? 'scans.errors.over_budget' : 'scans.errors.not_configured')]);
         }

@@ -8,8 +8,12 @@
     <div class="teos-narrow">
         <p class="mb-1"><a href="{{ $fallbackUrl }}">{{ __('scans.back.'.$kind->value) }}</a></p>
         <h1 class="teos-page-title">{{ __('scans.create_title.'.$kind->value) }}</h1>
+        @include('scans.partials.test-mode')
 
-        @if (! $configured)
+        @if ($blocked)
+            <x-alert type="warning">{{ __('scans.errors.test_mode') }}</x-alert>
+            <div class="d-grid"><x-button variant="outline-primary" :href="$fallbackUrl">{{ __('scans.instead.'.$kind->value) }}</x-button></div>
+        @elseif (! $configured)
             <x-alert type="info">{{ __('scans.errors.not_configured') }}</x-alert>
             <div class="d-grid"><x-button variant="outline-primary" :href="$fallbackUrl">{{ __('scans.instead.'.$kind->value) }}</x-button></div>
         @elseif (! $withinBudget)

@@ -5,6 +5,7 @@
 @section('title', __('scans.kind.'.$scan->kind->value))
 
 @section('content')
+    @include('scans.partials.test-mode')
     @if ($scan->status->inProgress())
         <div class="teos-narrow" data-teos-scan-poll="{{ route('scans.status', $scan) }}">
             <h1 class="teos-page-title">{{ __('scans.reading_title') }}</h1>
