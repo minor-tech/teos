@@ -22,6 +22,8 @@ use App\Http\Controllers\LearnerController;
 use App\Http\Controllers\LearnerImportController;
 use App\Http\Controllers\LearnerMoveController;
 use App\Http\Controllers\LegalController;
+use App\Http\Controllers\MoreController;
+use App\Http\Controllers\ReminderController;
 use App\Http\Controllers\ScanController;
 use App\Http\Controllers\SchoolClaimController;
 use App\Http\Controllers\SchoolMembershipController;
@@ -78,6 +80,16 @@ Route::middleware('auth')->group(function () {
 
     // Only does something in support mode (404 otherwise).
     Route::post('/support/exit', [SupportController::class, 'exit'])->name('support.exit');
+
+    // In-app reminders and reminder settings: always the signed-in user's own.
+    Route::get('/reminders', [ReminderController::class, 'index'])->name('reminders.index');
+    Route::post('/reminders/read', [ReminderController::class, 'readAll'])->name('reminders.read-all');
+    Route::get('/reminders/settings', [ReminderController::class, 'settings'])->name('reminders.settings');
+    Route::put('/reminders/settings', [ReminderController::class, 'updateSettings'])->name('reminders.settings.update');
+    Route::get('/reminders/{id}/open', [ReminderController::class, 'open'])->whereUuid('id')->name('reminders.open');
+
+    // Everything that doesn't fit the bottom bar.
+    Route::get('/more', MoreController::class)->name('more');
 
     // A teacher in a personal workspace joins their real school.
     Route::get('/school/join', [SchoolMembershipController::class, 'join'])->name('school.join');

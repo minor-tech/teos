@@ -906,3 +906,29 @@ a.teos-list-row:focus-visible {
 .teos-day-tabs .btn {
     flex: 1 0 3.25rem;
 }
+
+/* Reminders bell in the top bar (phones and desktops) */
+.teos-topbar-bell {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--teos-tap-size);
+    min-height: var(--teos-tap-size);
+    margin-left: auto;
+    color: inherit;
+}
+
+.teos-topbar-bell:hover,
+.teos-topbar-bell:focus {
+    color: inherit;
+}
+
+.teos-topbar .teos-topbar-bell + .teos-topbar-signout {
+    margin-left: 0;
+}
+
+@media (min-width: 768px) {
+    .teos-topbar-nav + .teos-topbar-bell {
+        margin-left: 0;
+    }
+}

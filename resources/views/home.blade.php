@@ -1,5 +1,5 @@
 {{-- resources/views/home.blade.php --}}
-{{-- Signed-in placeholder home until teacher features arrive. --}}
+{{-- Home: for teachers, the Today screen (lessons now and next, what needs doing); notices below. --}}
 @extends('layouts.app')
 
 @section('title', __('home.title'))
@@ -7,7 +7,8 @@
 @section('content')
     <h1 class="teos-page-title">{{ __('home.greeting', ['name' => auth()->user()->name]) }}</h1>
     @include('partials.calendar-line')
-    <p class="text-muted">{{ __('home.tagline') }}</p>
+
+    @include('home.partials.today')
     @if ($school && ! $personal)
         <p>{{ trans_choice('home.colleagues', $colleagues, ['count' => $colleagues, 'school' => $school->name]) }}</p>
     @endif
@@ -72,5 +73,4 @@
         </div>
     @endif
 
-    <x-empty-state :title="__('home.coming_soon')" />
 @endsection

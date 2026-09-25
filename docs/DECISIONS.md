@@ -368,3 +368,14 @@ Decisions made along the way, newest at the bottom: Kelvoh's own, and (from Phas
 - **Deleting a class or learning area removes its lessons** from timetables.
 - **No clash checks between colleagues' personal timetables** (e.g. two teachers putting the same class in the same lesson). Why: these are personal timetables; clash checks come with the school timetable generator in Phase 4.
 - **Setup checklist:** "Set your timetable" is now a real step, for users who keep a timetable.
+
+### Sprint 1.4 — Today screen and reminders (Claude)
+- **Home is the Today screen for teachers:** the lesson on now and the next one, then a short "Waiting for you" list (scans to check; planner tasks and registers join in 1.5 and 1.6). When nothing waits it says so in one line; no charts. The tagline and "coming soon" placeholder are gone.
+- **New bottom bar for teachers: Today · Timetable · Learners · More** (Planner and Attendance join in 1.5/1.6). A school admin who doesn't teach sees Classes instead of Timetable. **"More"** lists everything else (classes, teaching, curriculum, scans, lesson times, reminders, school, account, sign out), showing only what the user can open.
+- **A bell in the top bar** shows unread in-app reminders; the Reminders page lists them (25 per page), opening one marks it read. Read reminders are deleted after 30 days, unread after 90 (`teos:prune-reminders`).
+- **One engine, pluggable sources** (`config('teos.reminders.sources')`): each source says what is due; the engine applies the teacher's settings, quiet hours and "never twice" (`reminder_logs`), then sends queued Laravel notifications. Adding SMS later = one more channel.
+- **The engine runs every minute; a reminder whose minute was missed is still sent up to 5 minutes late, never after.** Why: a slow scheduler shouldn't drop reminders, and a late "next lesson" reminder is useless.
+- **Lesson and attendance reminders only on the school's days, in term and not at half-term** (national calendar). Without any calendar loaded, every school day counts.
+- **"Scans waiting" is sent once per scan, 15 minutes after it was read** (the teacher is often still on the page).
+- **The morning summary email is skipped when there is nothing to say** (no lessons and nothing waiting) and on non-school days. It goes to an address chosen in reminder settings, else the account email; teachers without either don't get it (the settings page says so). The address in settings is only for reminders; it doesn't change the login email.
+- **"How early" choices for the lesson reminder: 5, 10, 15, 20 or 30 minutes.**

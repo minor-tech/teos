@@ -46,6 +46,14 @@ class TimetableSlot extends Model
     }
 
     /**
+     * @return BelongsTo<User, $this>
+     */
+    public function teacher(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'teacher_id');
+    }
+
+    /**
      * @return BelongsTo<SchoolClass, $this>
      */
     public function schoolClass(): BelongsTo

@@ -141,7 +141,7 @@ Status: ⬜ not started · 🟡 in progress · ✅ done (with date)
 
 ---
 
-### ⬜ Sprint 1.4 — Today screen and reminders
+### ✅ Sprint 1.4 — Today screen and reminders (done 2026-09-25)
 **Goal:** the teacher opens TEOS and knows what to do.
 
 **Batches**

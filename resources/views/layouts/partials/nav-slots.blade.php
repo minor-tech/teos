@@ -18,12 +18,14 @@
             ['route' => 'admin.curriculum.index', 'active' => 'admin.curriculum.*', 'icon' => 'curriculum', 'label' => __('curriculum.nav')],
         ]
         : ($user && once(fn () => $user->checkPermissionTo(\App\Enums\Permission::ClassesManageOwn->value) || $user->checkPermissionTo(\App\Enums\Permission::ClassesManage->value))
-            ? [
-                ['route' => 'home', 'active' => 'home', 'icon' => 'home', 'label' => __('admin.nav.home')],
-                ['route' => 'classes.index', 'active' => 'classes.*', 'icon' => 'classes', 'label' => __('classes.nav')],
-                ['route' => 'assignments.index', 'active' => 'assignments.*', 'icon' => 'curriculum', 'label' => __('assignments.nav')],
+            ? array_values(array_filter([
+                ['route' => 'home', 'active' => 'home', 'icon' => 'home', 'label' => __('today.nav')],
+                once(fn () => $user->checkPermissionTo(\App\Enums\Permission::TimetableOwn->value))
+                    ? ['route' => 'timetable.today', 'active' => ['timetable.*', 'school-day.*'], 'icon' => 'calendar', 'label' => __('timetable.nav')]
+                    : ['route' => 'classes.index', 'active' => 'classes.*', 'icon' => 'classes', 'label' => __('classes.nav')],
                 ['route' => 'learners.index', 'active' => 'learners.*', 'icon' => 'learners', 'label' => __('learners.nav')],
-            ]
+                ['route' => 'more', 'active' => ['more', 'classes.*', 'assignments.*', 'curriculum.*', 'scans.*', 'reminders.*'], 'icon' => 'more', 'label' => __('more.nav')],
+            ]))
             : []);
 @endphp
 

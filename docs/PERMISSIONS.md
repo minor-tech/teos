@@ -79,7 +79,7 @@ Added to the `web` middleware group, so every route gets them automatically:
 
 | Method | URI | Route name | Who can access | Middleware | Policy / notes |
 |---|---|---|---|---|---|
-| GET | `/` | `home` | Signed in | `web`, `auth` | Placeholder home |
+| GET | `/` | `home` | Signed in | `web`, `auth` | Home: for teachers the Today screen (lesson now and next, what is waiting), plus notices; the super admin is sent to `/admin` |
 | GET | `/admin` | `admin.home` | Permission: `admin.console` | `web`, `auth`, `permission:admin.console` | Console home; the super admin's `/` redirects here |
 | GET | `/admin/calendar` | `admin.calendar.index` | Permission: `calendar.manage` | `web`, `auth`, `permission:calendar.manage` | National calendar: years and terms |
 | POST | `/admin/calendar` | `admin.calendar.store` | Permission: `calendar.manage` | `web`, `auth`, `permission:calendar.manage` | Add a year with its three terms |
@@ -151,6 +151,7 @@ Added to the `web` middleware group, so every route gets them automatically:
 | GET | `/login` | `login` | Guest | `web`, `guest` | Login form |
 | POST | `/login` | `login.store` | Guest | `web`, `guest` | Rate-limited in `AttemptLogin`: 5 failed tries/min per account+IP, 20 per IP |
 | POST | `/logout` | `logout` | Signed in | `web`, `auth` | Allowed even while a password change is required |
+| GET | `/more` | `more` | Signed in | `web`, `auth` | Links that don't fit the bottom bar; each shown only when the user can open it |
 | GET | `/password/forgot` | `password.forgot` | Guest | `web`, `guest` | Forgot password: phone number |
 | POST | `/password/forgot` | `password.forgot.store` | Guest | `web`, `guest`, `throttle:signup` | Same answer for every number; code sent only to a usable account (not super admins, deactivated users or suspended schools); 10 per IP per hour; shared SMS limits |
 | GET | `/password/forgot/new` | `password.forgot.new` | Guest | `web`, `guest` | New password form; needs a verified code in this session |
@@ -161,6 +162,11 @@ Added to the `web` middleware group, so every route gets them automatically:
 | GET | `/password/change` | `password.change` | Signed in | `web`, `auth` | Change password form |
 | PUT | `/password/change` | `password.change.update` | Signed in | `web`, `auth` | Needs the current password |
 | GET | `/privacy` | `legal.privacy` | Public | `web` | Privacy notice |
+| GET | `/reminders` | `reminders.index` | Signed in | `web`, `auth` | The user's own in-app reminders, 25 per page |
+| POST | `/reminders/read` | `reminders.read-all` | Signed in | `web`, `auth` | Mark all the user's reminders read |
+| GET | `/reminders/settings` | `reminders.settings` | Signed in | `web`, `auth` | Which reminders, how early, quiet hours, summary email address |
+| PUT | `/reminders/settings` | `reminders.settings.update` | Signed in | `web`, `auth` | Save them (`SaveReminderSettings`, the user's own only) |
+| GET | `/reminders/{id}/open` | `reminders.open` | Signed in | `web`, `auth` | Mark one reminder read and go to its TEOS page; another user's reminder answers 404 |
 | GET | `/scans` | `scans.index` | Permission: `scans.use` | `web`, `auth`, `permission:scans.use` | The teacher's own scans, 25 per page |
 | POST | `/scans` | `scans.store` | Permission: `scans.use` | `web`, `auth`, `permission:scans.use`, `throttle:scan-upload` | Send 1–10 photos (JPEG/PNG/WebP, 5 MB each; 6 uploads a minute per user) to be read (`StartScan`); refused while AI isn't set up, over the monthly budget or over the teacher's pages this term |
 | GET | `/scans/create` | `scans.create` | Permission: `scans.use` | `web`, `auth`, `permission:scans.use` | Take or pick photos (`?kind=class_list&class=`); says "isn't set up yet" without an AI key |

@@ -5,6 +5,9 @@ use App\Models\Scan;
 use App\Models\SchoolClass;
 use App\Models\TeachingAssignment;
 use App\Models\TimetableSlot;
+use App\Services\Reminders\Sources\MorningSummarySource;
+use App\Services\Reminders\Sources\NextLessonSource;
+use App\Services\Reminders\Sources\ScansWaitingSource;
 
 // config/teos.php
 
@@ -152,6 +155,43 @@ return [
             'lunch' => ['after' => 6, 'minutes' => 60],
         ],
         'days' => [1, 2, 3, 4, 5],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Reminders
+    |--------------------------------------------------------------------------
+    |
+    | Each teacher's defaults until they change them (App\Support\Reminders\ReminderSettings).
+    | Channels: in-app and email; SMS is off (the engine can add it later). No reminder is sent
+    | during quiet hours. The engine runs every minute (teos:send-reminders).
+    |
+    */
+
+    'reminders' => [
+        'defaults' => [
+            'next_lesson' => true,
+            'next_lesson_minutes' => 10,
+            'attendance' => true,
+            'attendance_time' => '10:00',
+            'scans_waiting' => true,
+            'task_due' => true,
+            'morning_summary' => true,
+            'morning_summary_time' => '06:30',
+            'quiet_start' => '18:00',
+            'quiet_end' => '06:00',
+            'email' => null,
+        ],
+
+        // A reminder whose moment was missed (the scheduler was down) is still sent this many minutes late, not later.
+        'grace_minutes' => 5,
+
+        // Where due reminders come from; each sprint adds its own (planner, attendance...).
+        'sources' => [
+            NextLessonSource::class,
+            ScansWaitingSource::class,
+            MorningSummarySource::class,
+        ],
     ],
 
     /*

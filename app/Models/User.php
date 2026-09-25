@@ -6,6 +6,7 @@ namespace App\Models;
 
 use App\Enums\Role;
 use App\Support\PhoneNumber;
+use App\Support\Reminders\ReminderSettings;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -35,6 +36,7 @@ use Spatie\Permission\Traits\HasRoles;
  * @property bool $awaiting_approval Waiting for a school admin to approve them (claimed schools)
  * @property bool $must_change_password
  * @property Carbon|null $password_changed_at
+ * @property array<string, mixed>|null $reminder_settings See App\Support\Reminders\ReminderSettings; null = defaults
  * @property-read School|null $school
  */
 #[Fillable(['name', 'phone', 'email', 'password'])]
@@ -67,6 +69,7 @@ class User extends Authenticatable
             'awaiting_approval' => 'boolean',
             'must_change_password' => 'boolean',
             'password_changed_at' => 'datetime',
+            'reminder_settings' => 'array',
         ];
     }
 
@@ -77,6 +80,14 @@ class User extends Authenticatable
                 throw new InvalidArgumentException('Every user needs a phone number.');
             }
         });
+    }
+
+    /**
+     * Email notifications (the morning summary) go to the address in the reminder settings, else the account's.
+     */
+    public function routeNotificationForMail(): ?string
+    {
+        return ReminderSettings::for($this)->email();
     }
 
     public function isSuperAdmin(): bool
