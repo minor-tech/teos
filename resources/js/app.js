@@ -6,10 +6,12 @@ import 'bootstrap/js/dist/alert';
 import { followSystemTheme } from './shared/theme';
 import { initPasswordReveal } from './shared/password-reveal';
 import { initSafeForms } from './shared/safe-form';
+import { initSchoolSearch } from './features/signup/school-search';
 
 followSystemTheme();
 
 $(() => {
     initSafeForms();
     initPasswordReveal();
+    initSchoolSearch();
 });

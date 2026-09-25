@@ -44,6 +44,7 @@ class AppServiceProvider extends ServiceProvider
 
         // Backstop for signup routes on top of the per-phone and per-IP limits in the actions.
         RateLimiter::for('signup', fn (Request $request) => Limit::perMinute(30)->by((string) $request->ip()));
+        RateLimiter::for('signup-search', fn (Request $request) => Limit::perMinute(60)->by((string) $request->ip()));
 
         // At least 8 characters. No "leaked password" check: it calls an external service.
         Password::defaults(fn () => Password::min(8)->max(255));

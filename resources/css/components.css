@@ -512,3 +512,57 @@ body {
     --bs-btn-active-bg: rgba(var(--teos-on-fill-rgb), 0.2);
     --bs-btn-active-border-color: rgb(var(--teos-on-fill-rgb));
 }
+
+/* School rows (signup school search); large tap targets */
+.teos-school-results {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.teos-school-row .teos-form-status:empty {
+    display: none;
+}
+
+.teos-school-row-btn {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 0.125rem 0.75rem;
+    width: 100%;
+    min-height: var(--teos-tap-size);
+    padding: 0.75rem 1rem;
+    text-align: left;
+    color: rgb(var(--teos-text-rgb));
+    background: rgb(var(--teos-bg-rgb));
+    border: 1px solid rgb(var(--teos-border-rgb));
+    border-radius: var(--teos-radius);
+}
+
+.teos-school-row-btn:hover,
+.teos-school-row-btn:focus-visible {
+    border-color: rgb(var(--teos-primary-rgb));
+}
+
+.teos-school-row-name {
+    font-weight: 600;
+    color: rgb(var(--teos-ink-rgb));
+}
+
+.teos-school-row-meta {
+    grid-column: 1;
+    font-size: 0.875rem;
+    color: rgb(var(--teos-muted-rgb));
+}
+
+.teos-school-row-meta:empty {
+    display: none;
+}
+
+.teos-school-row-action {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: rgb(var(--teos-primary-rgb));
+}

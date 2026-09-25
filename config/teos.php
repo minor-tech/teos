@@ -45,6 +45,23 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Schools
+    |--------------------------------------------------------------------------
+    |
+    | Words ignored when comparing school names for search and duplicate
+    | checks (App\Support\SchoolName). Edit freely; no code change needed.
+    |
+    */
+
+    'schools' => [
+        'ignored_name_words' => [
+            'school', 'junior', 'secondary', 'primary', 'comprehensive',
+            'jss', 'js', 'mixed', 'day', 'boarding', 'the',
+        ],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | SMS
     |--------------------------------------------------------------------------
     |

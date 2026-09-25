@@ -101,3 +101,10 @@ Decisions Kelvoh has made along the way, newest sprint at the bottom. One line e
 - **No email at signup.**
 - **Forgot password by SMS:** still in `docs/IDEAS.md`; ask again at the end of Sprint 0.3.
 - **Terms and privacy:** a placeholder draft for Kelvoh's review in Batch 4.
+
+### Batch 2: find or create your school
+- **Privacy (applies from Sprint 0.5):** in a teacher-mode school each teacher's own records (classes, learners, marks) are private to that teacher; the school link only groups colleagues. In a claimed school a school admin approves who joins, and only approved members see shared school data (approval screens in 0.4). School-owned records will carry an owner as well as a school.
+- **Search:** county first, then at least 2 letters of the name; up to 20 results; suspended schools hidden; only for a verified signup in the session; 60 searches per minute per IP. Works without JavaScript too.
+- **Duplicates:** names are compared in the same county after simplifying (lowercase, no punctuation, ignoring `school, junior, secondary, primary, comprehensive, jss, js, mixed, day, boarding, the` — editable in `config/teos.php`). Same simplified name: blocked, with "join it instead". Close name (contains, or 1–2 letters different): "Did you mean…?", can still add after confirming. A KNEC code already in use: blocked.
+- **New school fields:** name, county, sub-county (optional), type (public/private, required), KNEC code (optional, stored uppercase). New schools start in teacher mode with no plan; `created_by` records who added it.
+- **Finishing signup:** creates the user with the `teacher` role, TSC number and phone-verified time, deletes the pending signup, signs the teacher in with "Keep me signed in", and lands on home with a welcome message.

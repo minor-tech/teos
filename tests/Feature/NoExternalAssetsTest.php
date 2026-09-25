@@ -33,12 +33,13 @@ class NoExternalAssetsTest extends TestCase
 
         $user = User::factory()->create();
 
-        // Pages that need a signup in progress (e.g. /signup/verify) get one.
+        // Pages that need a signup in progress (e.g. /signup/school) get a verified one.
         $signup = new PendingSignup;
         $signup->forceFill([
             'name' => 'Test',
             'phone' => '+254700000001',
             'password' => 'secret-pass-1',
+            'phone_verified_at' => now(),
             'expires_at' => now()->addHour(),
         ])->save();
         $this->withSession([SignupController::SESSION_KEY => $signup->id]);
@@ -50,6 +51,13 @@ class NoExternalAssetsTest extends TestCase
 
             if ($response->isRedirect()) {
                 $response = $this->actingAs($user)->get($uri);
+            }
+
+            // Still redirecting (e.g. /signup/verify once the phone is verified): check where it leads.
+            if ($response->isRedirect()) {
+                $this->app['auth']->forgetGuards();
+                $response = $this->followingRedirects()->get($uri);
+                $this->followRedirects = false;
             }
 
             $this->assertTrue($response->isSuccessful(), "The page [{$uri}] did not load (status {$response->getStatusCode()}).");

@@ -56,12 +56,12 @@ class VerifySignupTest extends TestCase
 
         $this->postJson('/signup/verify', ['code' => $this->sms->lastCode()])
             ->assertOk()
-            ->assertJson(['redirect' => route('signup.verify')]);
+            ->assertJson(['redirect' => route('signup.school')]);
 
         $this->assertNotNull($signup->fresh()->phone_verified_at);
         $this->assertNull($signup->fresh()->otp_hash);
         $this->assertSame(0, User::query()->count());
-        $this->get('/signup/verify')->assertSee(__('signup.verified_next'));
+        $this->get('/signup/verify')->assertRedirect(route('signup.school'));
         $this->assertSame(1, AuditLog::query()->where('action', 'signup.verified')->count());
     }
 

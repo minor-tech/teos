@@ -23,7 +23,15 @@ Route::middleware('guest')->group(function () {
         Route::post('/signup', [SignupController::class, 'store'])->name('signup.store');
         Route::post('/signup/verify', [SignupController::class, 'verify'])->name('signup.verify.check');
         Route::post('/signup/verify/resend', [SignupController::class, 'resend'])->name('signup.verify.resend');
+        Route::post('/signup/school/join', [SignupController::class, 'join'])->name('signup.school.join');
+        Route::post('/signup/school/create', [SignupController::class, 'createSchool'])->name('signup.school.store');
     });
+
+    Route::get('/signup/school', [SignupController::class, 'showSchool'])->name('signup.school');
+    Route::get('/signup/school/new', [SignupController::class, 'showCreateSchool'])->name('signup.school.create');
+    Route::get('/signup/school/search', [SignupController::class, 'searchSchools'])
+        ->middleware('throttle:signup-search')
+        ->name('signup.school.search');
 });
 
 Route::middleware('auth')->group(function () {
