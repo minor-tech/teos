@@ -34,5 +34,10 @@
         <p class="mt-4 text-center">
             <a href="{{ route('signup') }}">{{ __('signup.create_account') }}</a>
         </p>
+
+        <p class="mt-3 text-center small">
+            <a href="{{ route('legal.terms') }}">{{ __('legal.terms_link') }}</a> ·
+            <a href="{{ route('legal.privacy') }}">{{ __('legal.privacy_link') }}</a>
+        </p>
     </div>
 @endsection

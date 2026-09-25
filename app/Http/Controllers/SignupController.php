@@ -44,7 +44,7 @@ class SignupController extends Controller
     public function store(Request $request, StartSignup $startSignup): FormSaved
     {
         $signup = $startSignup->handle(
-            $request->only(['name', 'phone', 'tsc_number', 'password']),
+            $request->only(['name', 'phone', 'tsc_number', 'password', 'accept_legal']),
             (string) $request->ip(),
             $request->session()->get(self::SESSION_KEY),
         );

@@ -53,19 +53,23 @@ Added to the `web` middleware group, so every route gets them automatically:
 
 1. `AuthenticateSession`: signs out other devices after a password change.
 2. `EnsureUserIsActive`: signs out a deactivated user, a user whose school is suspended, or a user who breaks the school rule (no school but not super admin).
-3. `RequirePasswordChange`: while a password change is required, only `password.change`, `password.change.update` and `logout` are reachable.
-4. `SetCurrentSchool`: school-owned data follows the signed-in user's school.
+3. `RequirePasswordChange`: while a password change is required, only `password.change`, `password.change.update`, `logout` and the terms/privacy pages are reachable.
+4. `RequireLegalAcceptance`: until the current terms and privacy notice are accepted (everyone except the super admin), only `legal.accept`, `legal.accept.store`, `logout` and the terms/privacy pages are reachable.
+5. `SetCurrentSchool`: school-owned data follows the signed-in user's school.
 
 ## Routes
 
 | Method | URI | Route name | Who can access | Middleware | Policy / notes |
 |---|---|---|---|---|---|
 | GET | `/` | `home` | Signed in | `web`, `auth` | Placeholder home |
+| GET | `/legal/accept` | `legal.accept` | Signed in | `web`, `auth` | "We've updated our terms"; shown until the current versions are accepted (not for the super admin) |
+| POST | `/legal/accept` | `legal.accept.store` | Signed in | `web`, `auth` | Records acceptance of the current terms and privacy notice |
 | GET | `/login` | `login` | Guest | `web`, `guest` | Login form |
 | POST | `/login` | `login.store` | Guest | `web`, `guest` | Rate-limited in `AttemptLogin`: 5 failed tries/min per account+IP, 20 per IP |
 | POST | `/logout` | `logout` | Signed in | `web`, `auth` | Allowed even while a password change is required |
 | GET | `/password/change` | `password.change` | Signed in | `web`, `auth` | Change password form |
 | PUT | `/password/change` | `password.change.update` | Signed in | `web`, `auth` | Needs the current password |
+| GET | `/privacy` | `legal.privacy` | Public | `web` | Privacy notice |
 | GET | `/signup` | `signup` | Guest | `web`, `guest` | Signup form (step 1) |
 | POST | `/signup` | `signup.store` | Guest | `web`, `guest`, `throttle:signup` | Starts a pending signup and sends the code. Limits: 10 per IP per hour; SMS limits per phone and daily cap |
 | GET | `/signup/verify` | `signup.verify` | Guest | `web`, `guest` | Code form; needs a pending signup in this session |
@@ -77,6 +81,7 @@ Added to the `web` middleware group, so every route gets them automatically:
 | GET | `/signup/school/{school}/join` | `signup.school.confirm` | Guest | `web`, `guest` | Confirm screen before joining (school, place, colleague count); needs a verified signup; 404 for suspended schools; claimed schools can't be joined yet |
 | GET | `/signup/school/new` | `signup.school.create` | Guest | `web`, `guest` | Add-your-school form; needs a verified signup |
 | GET | `/signup/school/search` | `signup.school.search` | Guest | `web`, `guest`, `throttle:signup-search` | Live search (county + name, max 20, no suspended schools); needs a verified signup; 60 per minute per IP |
+| GET | `/terms` | `legal.terms` | Public | `web` | Terms of use |
 | GET | `/ui-kit` | `ui-kit.index` | Local only | `web`, `local.only` | Component showcase |
 | POST | `/ui-kit/demo-save` | `ui-kit.demo-save` | Local only | `web`, `local.only` | Demo for the save-with-retry pattern |
 | GET | `/ui-kit/errors/{code}` | `ui-kit.error-page` | Local only | `web`, `local.only` | Previews the 403, 404, 419, 429 and 500 pages; other codes return 404 |

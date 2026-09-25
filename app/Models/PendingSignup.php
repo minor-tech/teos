@@ -25,6 +25,9 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $otp_sent_at
  * @property int $otp_sends
  * @property Carbon|null $phone_verified_at
+ * @property string|null $terms_version
+ * @property string|null $privacy_version
+ * @property Carbon|null $legal_accepted_at
  * @property Carbon $expires_at
  */
 class PendingSignup extends Model
@@ -49,6 +52,7 @@ class PendingSignup extends Model
             'otp_sent_at' => 'datetime',
             'otp_sends' => 'integer',
             'phone_verified_at' => 'datetime',
+            'legal_accepted_at' => 'datetime',
             'expires_at' => 'datetime',
         ];
     }

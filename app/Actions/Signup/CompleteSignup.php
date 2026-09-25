@@ -4,6 +4,7 @@
 
 namespace App\Actions\Signup;
 
+use App\Actions\Legal\RecordAcceptance;
 use App\Actions\Schools\FindDuplicateSchools;
 use App\Enums\Role;
 use App\Enums\SchoolStatus;
@@ -14,6 +15,7 @@ use App\Models\PendingSignup;
 use App\Models\School;
 use App\Models\User;
 use App\Support\Audit;
+use App\Support\LegalDocuments;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
@@ -25,7 +27,10 @@ use Illuminate\Validation\ValidationException;
  */
 class CompleteSignup
 {
-    public function __construct(private FindDuplicateSchools $findDuplicates) {}
+    public function __construct(
+        private FindDuplicateSchools $findDuplicates,
+        private RecordAcceptance $recordAcceptance,
+    ) {}
 
     /**
      * @throws ValidationException
@@ -109,7 +114,7 @@ class CompleteSignup
      */
     private function ensureReady(PendingSignup $signup): void
     {
-        if (! $signup->isVerified() || $signup->isExpired()) {
+        if (! $signup->isVerified() || $signup->isExpired() || $signup->legal_accepted_at === null) {
             throw ValidationException::withMessages(['school_id' => __('signup.expired')]);
         }
 
@@ -136,6 +141,14 @@ class CompleteSignup
 
         $user->assignRole(Role::Teacher->value);
         UserRoleChanged::dispatch($user, $user, Role::Teacher, true);
+
+        // The terms and privacy notice were accepted at step 1; keep that version and time.
+        $this->recordAcceptance->handle(
+            $user,
+            [LegalDocuments::TERMS => (string) $signup->terms_version, LegalDocuments::PRIVACY => (string) $signup->privacy_version],
+            $signup->legal_accepted_at,
+            request()->ip(),
+        );
 
         $signup->delete();
 

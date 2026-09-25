@@ -28,6 +28,7 @@ class VerifySignupTest extends TestCase
             'name' => 'Amina Wanjiru',
             'phone' => $phone,
             'password' => 'secret-pass-1',
+            'accept_legal' => '1',
         ])->assertOk();
 
         return PendingSignup::query()->sole();

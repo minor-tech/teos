@@ -37,6 +37,8 @@
                 required
             />
 
+            @include('legal.partials.agree-checkbox')
+
             <div class="d-grid">
                 <x-button>{{ __('signup.submit') }}</x-button>
             </div>

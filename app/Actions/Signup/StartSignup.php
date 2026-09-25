@@ -8,6 +8,7 @@ use App\Models\PendingSignup;
 use App\Rules\KenyanPhone;
 use App\Rules\NotPhoneNumber;
 use App\Support\Audit;
+use App\Support\LegalDocuments;
 use App\Support\PhoneNumber;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
@@ -40,8 +41,10 @@ class StartSignup
             'phone' => ['required', 'string', new KenyanPhone],
             'tsc_number' => ['nullable', 'string', 'regex:/^\d{1,10}$/'],
             'password' => ['required', 'string', Password::defaults(), new NotPhoneNumber($phone)],
+            'accept_legal' => ['accepted'],
         ], [
             'tsc_number.regex' => __('signup.tsc_number_format'),
+            'accept_legal.accepted' => __('legal.must_accept'),
         ])->validate();
 
         return DB::transaction(function () use ($data, $previousSignupId): PendingSignup {
@@ -56,6 +59,9 @@ class StartSignup
                 'phone' => $data['phone'],
                 'tsc_number' => filled($data['tsc_number'] ?? null) ? $data['tsc_number'] : null,
                 'password' => $data['password'],
+                'terms_version' => LegalDocuments::currentVersions()[LegalDocuments::TERMS],
+                'privacy_version' => LegalDocuments::currentVersions()[LegalDocuments::PRIVACY],
+                'legal_accepted_at' => now(),
                 'expires_at' => now()->addMinutes((int) config('teos.signup.pending_minutes')),
             ])->save();
 

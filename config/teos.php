@@ -45,6 +45,22 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Terms and privacy notice
+    |--------------------------------------------------------------------------
+    |
+    | The text lives in resources/legal/{locale}/{document}-{version}.md.
+    | Changing a version makes every signed-in user (except the super admin)
+    | accept the new text before continuing.
+    |
+    */
+
+    'legal' => [
+        'terms_version' => 'v1-draft',
+        'privacy_version' => 'v1-draft',
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Schools
     |--------------------------------------------------------------------------
     |

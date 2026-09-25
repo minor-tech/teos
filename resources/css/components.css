@@ -563,3 +563,25 @@ body {
     font-weight: 600;
     color: rgb(var(--teos-primary-rgb));
 }
+
+/* Terms and privacy pages: comfortable reading on a phone */
+.teos-legal {
+    max-width: 40rem;
+    margin: 0 auto;
+    line-height: 1.6;
+}
+
+.teos-legal h1 {
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+.teos-legal h2 {
+    font-size: 1.125rem;
+    font-weight: 700;
+    margin-top: 1.5rem;
+}
+
+.teos-legal ul {
+    padding-left: 1.25rem;
+}

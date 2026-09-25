@@ -114,3 +114,10 @@ Decisions Kelvoh has made along the way, newest sprint at the bottom. One line e
 - **Colleague count** (active users in the school, not counting yourself) shows in search results, on the confirm screen and on the teacher's home. Only a number, never names. None on the super admin's home.
 - **Claimed schools can't be joined yet** ("managed by a school admin, ask them to add you"); the request-and-approve flow comes in Sprint 0.4.
 - **Changing school after signup** is not self-service; logged in `docs/IDEAS.md` for Sprint 0.4.
+
+### Batch 4: terms and privacy
+- **Placeholder drafts** in `resources/legal/en/` (`terms-v1-draft.md`, `privacy-v1-draft.md`), marked "DRAFT: not yet reviewed by a lawyer" on every page. Facts TEOS can't know are left as `[TO CONFIRM]` for Kelvoh (company name, address, contacts, providers, retention, ODPC registration).
+- **One consent checkbox** at signup step 1 (before any SMS is sent), never ticked by default, linking to both documents and saying learner data is held on the school's behalf. Two acceptance rows are stored (one per document, with version, time and IP).
+- **Versions** live in `config/teos.php` (`v1-draft`). Changing one makes every signed-in user except the super admin accept again before continuing; signing out and reading the documents stay possible. Everyone who accepts the draft will be asked again when the final text arrives (Sprint 3.0).
+- **The super admin is never asked.**
+- **Documents are Markdown per language**, rendered with Laravel's built-in Markdown (raw HTML escaped); public at `/terms` and `/privacy`.

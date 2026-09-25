@@ -26,6 +26,7 @@ class SignupLimitsTest extends TestCase
             'name' => 'Amina Wanjiru',
             'phone' => $phone,
             'password' => 'secret-pass-1',
+            'accept_legal' => '1',
         ]);
     }
 

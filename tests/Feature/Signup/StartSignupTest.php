@@ -35,6 +35,7 @@ class StartSignupTest extends TestCase
             'phone' => '0712345678',
             'tsc_number' => '123456',
             'password' => 'secret-pass-1',
+            'accept_legal' => '1',
             ...$overrides,
         ];
     }

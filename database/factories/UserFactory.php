@@ -4,8 +4,10 @@
 
 namespace Database\Factories;
 
+use App\Models\LegalAcceptance;
 use App\Models\School;
 use App\Models\User;
+use App\Support\LegalDocuments;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -21,6 +23,33 @@ class UserFactory extends Factory
      * The current password being used by the factory.
      */
     protected static ?string $password;
+
+    /**
+     * Real users accept the terms and privacy notice at signup, so factory users have too.
+     */
+    public function configure(): static
+    {
+        return $this->afterCreating(function (User $user): void {
+            foreach (LegalDocuments::currentVersions() as $document => $version) {
+                (new LegalAcceptance)->forceFill([
+                    'user_id' => $user->id,
+                    'document' => $document,
+                    'version' => $version,
+                    'accepted_at' => now(),
+                ])->save();
+            }
+        });
+    }
+
+    /**
+     * A user who has not accepted the current terms (runs after configure()'s callback).
+     */
+    public function withoutLegalAcceptance(): static
+    {
+        return $this->afterCreating(function (User $user): void {
+            LegalAcceptance::query()->where('user_id', $user->id)->delete();
+        });
+    }
 
     /**
      * Define the model's default state.
