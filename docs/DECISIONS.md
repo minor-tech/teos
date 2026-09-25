@@ -1,6 +1,6 @@
 # TEOS — Decisions
 
-Decisions Kelvoh has made along the way, newest sprint at the bottom. One line each, with the reason.
+Decisions made along the way, newest at the bottom: Kelvoh's own, and (from Phase 1) the ones Claude Code makes on his behalf, marked "(Claude)" so he can review and overrule them. One line each, with the reason.
 
 ## Sprint 0.1 — Project setup (2026-09-25)
 
@@ -283,3 +283,44 @@ Decisions Kelvoh has made along the way, newest sprint at the bottom. One line e
 
 ### Closing Sprint 0.5 (2026-09-25)
 - **Closed on Kelvoh's instruction** after Batch 7, with all tests passing. Migration 000019 and the phone checks for Batch 7 (and the Teaching screen) are still to be done by Kelvoh; see the Phase 0 summary.
+
+## Way of working (2026-09-25)
+- **Work runs one whole phase at a time** on one branch (`phase-<n>-<name>`), with a commit per sprint. Claude Code decides anything not blocked and logs it here; blockers (keys, curriculum/KNEC data, money, legal text) get marked placeholders. CLAUDE.md, AGENTS.md and ROADMAP.md updated. Kept "Laravel 13" in CLAUDE.md (the pasted text said 12; 13 is installed).
+
+## Phase 1 — The teacher's day (decided by Kelvoh, 2026-09-25)
+
+### General
+- **Curriculum is teacher-provided per school.** Nothing in Phase 1 depends on a central curriculum.
+- **Website only, no PWA/offline.** Every save that can fail keeps the input on screen with a retry button (the Sprint 0.1 form pattern).
+
+### Sprint 1.1 — Learners
+- **Excel import takes .xlsx and .csv**, detects common column names (Adm No, Admission Number, Name, Full Name, Gender, Sex…) and lets the teacher map columns in the preview when detection is unsure.
+- **A single "Full name" column is split** into first/middle/last automatically, shown in the preview for correction.
+- **Duplicate admission numbers within the school are skipped** and listed in the preview, never overwritten.
+
+### Sprint 1.2 — AI scan pipeline
+- **Anthropic API through Laravel's HTTP client** (no SDK package). Current vision-capable Claude model, name in `config/teos.php`. API key is an `.env` placeholder.
+- **Without a key, scanning shows "Scanning isn't set up yet"** instead of failing; tests use mocked responses.
+- **Scan allowance per teacher per term:** config value, placeholder 200 pages.
+- **Test images are synthetic** (typed and hand-style lists) made by Claude Code.
+- **The review screen is reusable** for mark sheets, script covers and registers in Phase 2.
+
+### Sprint 1.3 — My timetable
+- **Default school day:** 8:00 start, 40-minute lessons, 8 lessons, short break after lesson 2, longer break after lesson 4, lunch after lesson 6, Monday–Friday. Editable per school; any teacher at a teacher_mode school can set it, and it's shared with colleagues.
+- **A teacher's timetable only uses classes and learning areas from their teaching assignments.**
+
+### Sprint 1.4 — Today screen and reminders
+- **Channels: in-app and email.** SMS off (the engine can add it later). No web push.
+- **Default reminders on:** next lesson (10 minutes before, in-app only), attendance not marked by 10:00, scans waiting for review, planner tasks due. Email only for a daily morning summary, which the teacher can turn off.
+- **Quiet hours default 18:00–06:00**, no reminders sent.
+- **Reminders run on Laravel's scheduler and queue.** Cron and queue worker setup goes in the phase summary.
+
+### Sprint 1.5 — My planner
+- **Tasks only:** title, optional note, due date/time, optional class, repeat (none/daily/weekly/weekdays), done. No checklists.
+
+### Sprint 1.6 — One-tap attendance
+- **One daily register per class per school day**, not per lesson. The class teacher marks it; any teacher assigned to the class can mark or correct it; every change is recorded with who and when.
+- **Statuses: present, absent, late, excused.** Default present; the teacher taps only the exceptions.
+- **No register on weekends or outside the current term's dates.**
+- **Printable register:** one class, one month, learners down, days across, with totals, A4 landscape.
+- **Scanning a paper register** reuses the Sprint 1.2 pipeline and review screen.

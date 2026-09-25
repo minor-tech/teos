@@ -1,6 +1,7 @@
+<!-- CLAUDE.md -->
 # TEOS — Project Guide for Claude Code
 
-Read this file and `docs/ROADMAP.md` at the start of every session. These rules apply to every sprint.
+Read this file and `docs/ROADMAP.md` at the start of every session. These rules apply to every phase and sprint.
 
 If the Laravel Boost guidelines below conflict with these rules, these rules win.
 
@@ -29,27 +30,29 @@ This is a brand-new codebase. Do not copy code from any other project. If you th
 
 ## How we work
 
-1. I name one sprint from `docs/ROADMAP.md`. Work only on that sprint.
-2. Create a branch per sprint: `sprint-<number>-<short-name>` (e.g. `sprint-0-1-project-setup`).
-3. Sprints are split into batches. Before each batch, show me:
-   - **Questions for Kelvoh** (always first — see "Ask, don't assume")
-   - The plan: files to create or change, tables, routes, packages
-   Then wait for my OK.
-4. After each batch: run the tests, commit, give me the batch summary (format below), and stop. Wait for me to say "continue".
-5. Do not expand scope. If you have an idea outside the sprint, add it to `docs/IDEAS.md` with one line and move on.
+1. I name one **phase** from `docs/ROADMAP.md` (e.g. "Run Phase 1"). Complete every sprint in that phase, in order, without stopping between sprints or batches.
+2. One branch per phase: `phase-<number>-<short-name>`. Commit at the end of each sprint with a clear message (e.g. "Sprint 1.2: AI scan pipeline").
+3. Before starting a phase, give me one short plan for the whole phase (main tables, packages, anything risky) and any blocker questions (see below). Then continue unless a blocker stops you.
+4. Stop only at the end of the phase, or when a true blocker makes further work impossible. Then give me the phase summary (format below).
+5. Do not expand scope. Ideas outside the phase go into `docs/IDEAS.md` with one line.
 
-## Ask, don't assume
+## Decide yourself, don't ask
 
-I may not notice everything a sprint needs. Your job is to notice it and ask. Stop and ask me when:
+Use your own best recommendation for anything not already decided in this file or the roadmap: design, layout, naming, UX details, validation rules, default settings, wording, table structure, package choice within the stack, and the "Check with Kelvoh" items in the roadmap. Keep it simple and in line with the product rules.
 
-- A decision isn't covered by this file or the sprint (product, design, pricing, wording).
-- You need credentials, API keys, SMS provider details, server or domain details.
-- You need curriculum data (learning areas, strands, sub-strands, lesson allocations, KNEC formats or deadlines). **Never invent curriculum or KNEC data.** Ask me for the source.
-- You want to add a file, table, package or route that isn't in the sprint.
-- Something in an earlier sprint looks wrong or incomplete.
-- A request of mine conflicts with these rules.
+Record every decision you make on my behalf in `docs/DECISIONS.md`: one line each, with the sprint number and a short reason. I review them in the phase summary and can overrule them later.
 
-List these under "Questions for Kelvoh" at the top of every plan and every batch summary. If there are none, write "None".
+## Only these are blockers
+
+Never ask about anything else. For these, **don't stop either**: build with a safe placeholder, mark it clearly, keep going, and list it in the phase summary under "Needs from Kelvoh".
+
+- **Credentials and keys** (API keys, SMS provider, M-Pesa gateway details, server): use `.env` placeholders and a fake/log driver (e.g. SMS and OTP written to the log in local).
+- **Curriculum and KNEC data** (learning areas, strands, sub-strands, lesson allocations, KNEC formats and deadlines): **never invent it.** Build the import format and load only a tiny sample clearly labelled SAMPLE, so I can load the real data myself.
+- **Money** (prices, trial length, plan limits): use config values with obvious placeholder numbers.
+- **Legal text** (terms, privacy notice): draft a placeholder marked DRAFT for my review.
+- **Copying from my other projects**: don't. If you think something from another project would help, mention it in the summary instead.
+
+Stop and wait only if work truly cannot continue without me.
 
 ## Database rules
 
@@ -86,7 +89,7 @@ List these under "Questions for Kelvoh" at the top of every plan and every batch
 
 ## AI rules
 
-- All AI calls go through one service (`app/Services/Ai/`). The model name and limits live in `config/teos.php`, not in code. Ask me for the API key; never commit it.
+- All AI calls go through one service (`app/Services/Ai/`). The model name and limits live in `config/teos.php`, not in code. The API key goes in `.env` (placeholder until I add it); never commit it.
 - AI calls run in queued jobs, return structured JSON, and the JSON is validated before use.
 - Every AI call is logged with teacher, school, feature, tokens and estimated cost.
 - Send the AI only the data it needs. Scanned images are deleted after processing, and kept no longer than 7 days.
@@ -103,25 +106,26 @@ List these under "Questions for Kelvoh" at the top of every plan and every batch
 
 - A feature test for every permission, security, tenancy and business rule.
 - The route coverage test (every route has a permission rule) must always pass.
-- Keep the suite fast. Report test run time in each batch summary.
+- Keep the suite fast. Report test run time in each phase summary.
 
-## Batch summary format
+## Phase summary format
 
-1. Questions for Kelvoh
-2. What changed (files)
-3. Migrations waiting for me: commands, then what to inspect
-4. Manual steps (backfills, config, .env keys)
-5. Test results and run time
-6. Risks or anything you noticed that I should know
+1. Needs from Kelvoh (placeholders waiting for real values or data)
+2. Decisions I made on your behalf (link to `docs/DECISIONS.md` entries for this phase)
+3. What changed, per sprint (main files)
+4. Migrations waiting for you: commands, then what to inspect (all tests already run migrations on SQLite, so the code is tested; you run them on MySQL yourself)
+5. Manual steps (backfills, config, .env keys)
+6. Test results and run time
+7. Risks or anything you noticed that I should know
 
-## Definition of done (every sprint)
+## Definition of done (every phase)
 
-- All batches committed, tests passing, route coverage test passing
+- Every sprint in the phase committed, tests passing, route coverage test passing
 - Migrations run by me and checked
 - `docs/PERMISSIONS.md` updated
 - Works on a phone at 360px
-- The sprint's "Done when" items in `docs/ROADMAP.md` are all true
-- Sprint marked ✅ in `docs/ROADMAP.md` with the date
+- Every sprint's "Done when" items in `docs/ROADMAP.md` are true (or blocked only by a listed "Needs from Kelvoh" item)
+- Each sprint marked ✅ in `docs/ROADMAP.md` with the date
 
 ===
 

@@ -1,10 +1,11 @@
+<!-- docs/ROADMAP.md -->
 # TEOS — Roadmap
 
 **Promise:** TEOS does 90% of a teacher's paperwork.
 **Scope now:** Junior School (Grades 7–9), teachers only. Website first; the mobile app comes in Phase 5.
-**Rules:** see `CLAUDE.md`. Every sprint: plan first, batches, you ask before assuming.
+**Rules:** see `CLAUDE.md`. Work runs one whole phase at a time.
 
-Each sprint lists: **Goal**, **Batches**, **Done when**, and **Ask Kelvoh** (things Claude Code must raise before or during the sprint, even if Kelvoh doesn't mention them).
+Each sprint lists: **Goal**, **Batches** (the order of work inside the sprint), **Done when**, and **Check with Kelvoh**. For "Check with Kelvoh" items: decide yourself and log it in `docs/DECISIONS.md`, unless it's a blocker type listed in `CLAUDE.md` (credentials, curriculum/KNEC data, money, legal text), in which case use a marked placeholder and list it in the phase summary.
 
 Status: ⬜ not started · 🟡 in progress · ✅ done (with date)
 
@@ -23,7 +24,7 @@ Status: ⬜ not started · 🟡 in progress · ✅ done (with date)
 
 **Done when:** the app runs locally, the layout looks right at 360px, tests pass, no external CDN requests on any page.
 
-**Ask Kelvoh:** brand colours/logo, domain, hosting server, whether Kiswahili is needed for teacher screens now.
+**Check with Kelvoh:** brand colours/logo, domain, hosting server, whether Kiswahili is needed for teacher screens now.
 
 ---
 
@@ -39,7 +40,7 @@ Status: ⬜ not started · 🟡 in progress · ✅ done (with date)
 
 **Done when:** all security tests pass and the route coverage test is in place.
 
-**Ask Kelvoh:** how to create the first super admin account safely (not hard-coded), phone number format to standardise on.
+**Check with Kelvoh:** how to create the first super admin account safely (not hard-coded), phone number format to standardise on.
 
 ---
 
@@ -55,7 +56,7 @@ Status: ⬜ not started · 🟡 in progress · ✅ done (with date)
 
 **Done when:** a new teacher can sign up, verify their phone, find or create their school and land on an empty home screen; duplicates are hard to create by accident.
 
-**Ask Kelvoh:** SMS provider and credentials for OTP, SMS cost limits, terms and privacy text (or whether to draft a placeholder for his review).
+**Check with Kelvoh:** SMS provider and credentials for OTP, SMS cost limits, terms and privacy text (or whether to draft a placeholder for his review).
 
 ---
 
@@ -72,7 +73,7 @@ Status: ⬜ not started · 🟡 in progress · ✅ done (with date)
 
 **Done when:** every admin task Kelvoh needs is possible from screens, and support sessions are logged.
 
-**Ask Kelvoh:** what he wants to see first on the super admin home.
+**Check with Kelvoh:** what he wants to see first on the super admin home.
 
 ---
 
@@ -90,7 +91,7 @@ Status: ⬜ not started · 🟡 in progress · ✅ done (with date)
 
 **Done when:** a teacher can set up their classes and learning areas in a few minutes, and ~~curriculum data matches Kelvoh's source~~ teachers can add their school's curriculum themselves (decision 2026-09-25: no central source for now).
 
-**Ask Kelvoh:** the curriculum source file for learning areas/strands/sub-strands (never invent it), whether teachers can edit strands or only school admins, which fields are required for learners.
+**Check with Kelvoh:** the curriculum source file for learning areas/strands/sub-strands (never invent it), whether teachers can edit strands or only school admins, which fields are required for learners.
 
 ---
 
@@ -106,7 +107,7 @@ Status: ⬜ not started · 🟡 in progress · ✅ done (with date)
 
 **Done when:** a teacher can load 45 learners from an existing Excel list without retyping.
 
-**Ask Kelvoh:** the Excel formats schools commonly have, so the importer handles them.
+**Check with Kelvoh:** the Excel formats schools commonly have, so the importer handles them.
 
 ---
 
@@ -122,7 +123,7 @@ Status: ⬜ not started · 🟡 in progress · ✅ done (with date)
 
 **Done when:** a photo of a class list becomes learners after one review, and every AI call's cost is recorded.
 
-**Ask Kelvoh:** Anthropic API key, monthly AI budget and scan allowance per teacher plan, sample photos of real class lists and mark sheets for testing.
+**Check with Kelvoh:** Anthropic API key, monthly AI budget and scan allowance per teacher plan, sample photos of real class lists and mark sheets for testing.
 
 ---
 
@@ -136,7 +137,7 @@ Status: ⬜ not started · 🟡 in progress · ✅ done (with date)
 
 **Done when:** a teacher's full week is entered in about two minutes on a phone.
 
-**Ask Kelvoh:** typical Junior School period times to use as defaults.
+**Check with Kelvoh:** typical Junior School period times to use as defaults.
 
 ---
 
@@ -150,7 +151,7 @@ Status: ⬜ not started · 🟡 in progress · ✅ done (with date)
 
 **Done when:** the today screen shows only what matters, and reminders arrive on time without spamming.
 
-**Ask Kelvoh:** which reminders should be on by default, whether SMS reminders are allowed.
+**Check with Kelvoh:** which reminders should be on by default, whether SMS reminders are allowed.
 
 ---
 
@@ -164,7 +165,7 @@ Status: ⬜ not started · 🟡 in progress · ✅ done (with date)
 
 **Done when:** a teacher can add a task in under 10 seconds and gets reminded.
 
-**Ask Kelvoh:** whether the planner needs notes/checklists or tasks only.
+**Check with Kelvoh:** whether the planner needs notes/checklists or tasks only.
 
 ---
 
@@ -179,7 +180,7 @@ Status: ⬜ not started · 🟡 in progress · ✅ done (with date)
 
 **Done when:** marking a class of 45 takes under 30 seconds and totals need no manual work.
 
-**Ask Kelvoh:** whether attendance is per day or per lesson, and the paper register format to print.
+**Check with Kelvoh:** whether attendance is per day or per lesson, and the paper register format to print.
 
 ---
 
@@ -196,7 +197,7 @@ Status: ⬜ not started · 🟡 in progress · ✅ done (with date)
 
 **Done when:** a teacher records a full class's rubric levels or marks faster than on paper, and never calculates anything by hand.
 
-**Ask Kelvoh:** the marks-to-level mapping to use (with source), whether positions should be shown at all under CBE.
+**Check with Kelvoh:** the marks-to-level mapping to use (with source), whether positions should be shown at all under CBE.
 
 ---
 
@@ -211,7 +212,7 @@ Status: ⬜ not started · 🟡 in progress · ✅ done (with date)
 
 **Done when:** a 45-learner mark list is captured with one review in about 2 minutes.
 
-**Ask Kelvoh:** real sample mark sheets and script covers from his school, acceptable error rate before the pilot.
+**Check with Kelvoh:** real sample mark sheets and script covers from his school, acceptable error rate before the pilot.
 
 ---
 
@@ -225,7 +226,7 @@ Status: ⬜ not started · 🟡 in progress · ✅ done (with date)
 
 **Done when:** a teacher can see in one screen what's missing for SBA and gets warned in time.
 
-**Ask Kelvoh:** the current KNEC SBA requirements and deadlines, with the official source.
+**Check with Kelvoh:** the current KNEC SBA requirements and deadlines, with the official source.
 
 ---
 
@@ -239,7 +240,7 @@ Status: ⬜ not started · 🟡 in progress · ✅ done (with date)
 
 **Done when:** keying a class into the KNEC portal from TEOS is faster than from paper.
 
-**Ask Kelvoh:** screenshots of the KNEC portal entry screens and any accepted upload formats.
+**Check with Kelvoh:** screenshots of the KNEC portal entry screens and any accepted upload formats.
 
 ---
 
@@ -253,7 +254,7 @@ Status: ⬜ not started · 🟡 in progress · ✅ done (with date)
 
 **Done when:** a teacher can answer "who needs help in this strand?" in one tap.
 
-**Ask Kelvoh:** what teachers most want to see first on a learner's page.
+**Check with Kelvoh:** what teachers most want to see first on a learner's page.
 
 ---
 
@@ -269,7 +270,7 @@ Status: ⬜ not started · 🟡 in progress · ✅ done (with date)
 
 **Done when:** a backup has been restored successfully on a test server and errors reach Kelvoh.
 
-**Ask Kelvoh:** hosting details, backup storage location, where error alerts should go.
+**Check with Kelvoh:** hosting details, backup storage location, where error alerts should go.
 
 ---
 
@@ -284,7 +285,7 @@ Status: ⬜ not started · 🟡 in progress · ✅ done (with date)
 
 **Done when:** there are before/after numbers per task from real teachers.
 
-**Ask Kelvoh:** how many teachers are in the pilot, and the "before" times measured on paper.
+**Check with Kelvoh:** how many teachers are in the pilot, and the "before" times measured on paper.
 
 ---
 
@@ -301,7 +302,7 @@ Only what the pilot showed. No new features. Ideas go to `docs/IDEAS.md`.
 
 **Done when:** a teacher can pay by M-Pesa and their plan activates automatically.
 
-**Ask Kelvoh:** prices, trial length, gateway integration details (BillRefNumber format, callback URL, credentials).
+**Check with Kelvoh:** prices, trial length, gateway integration details (BillRefNumber format, callback URL, credentials).
 
 ---
 
@@ -313,7 +314,7 @@ Only what the pilot showed. No new features. Ideas go to `docs/IDEAS.md`.
 
 **Done when:** a teacher can bring a colleague in with two taps.
 
-**Ask Kelvoh:** whether to offer a referral reward and what it is.
+**Check with Kelvoh:** whether to offer a referral reward and what it is.
 
 ---
 
@@ -325,7 +326,7 @@ Only what the pilot showed. No new features. Ideas go to `docs/IDEAS.md`.
 2. Lesson allocations per learning area per grade (Junior School defaults from Kelvoh's source, editable).
 3. Rooms and labs, and which learning areas need them.
 
-**Ask Kelvoh:** official lesson allocations source, deputy-principal access rules.
+**Check with Kelvoh:** official lesson allocations source, deputy-principal access rules.
 
 ---
 
@@ -335,7 +336,7 @@ Only what the pilot showed. No new features. Ideas go to `docs/IDEAS.md`.
 2. Soft preferences: spread learning areas across the week, avoid long runs, respect preferred periods.
 3. Runs as a queued job with progress shown; results saved as a draft.
 
-**Ask Kelvoh:** engine approach — propose options (e.g. a PHP solver vs a small separate service using a proven constraint solver) with trade-offs, and wait for his choice.
+**Check with Kelvoh:** engine approach — propose options (e.g. a PHP solver vs a small separate service using a proven constraint solver) with trade-offs, and wait for his choice.
 
 ---
 
@@ -359,7 +360,7 @@ Only what the pilot showed. No new features. Ideas go to `docs/IDEAS.md`.
 1. School plan through the M-Pesa gateway.
 2. When a school subscribes, teacher plans at that school stop billing (with fair handling of time already paid).
 
-**Ask Kelvoh:** school plan price and how to credit teachers' unused time.
+**Check with Kelvoh:** school plan price and how to credit teachers' unused time.
 
 ---
 
@@ -370,7 +371,7 @@ Only what the pilot showed. No new features. Ideas go to `docs/IDEAS.md`.
 1. Versioned API (Laravel Sanctum tokens) reusing the existing actions/services, with the same permissions and tenancy rules.
 2. API tests, including the route coverage test for API routes.
 
-**Ask Kelvoh:** which features go into the first app release.
+**Check with Kelvoh:** which features go into the first app release.
 
 ---
 
@@ -379,7 +380,7 @@ Only what the pilot showed. No new features. Ideas go to `docs/IDEAS.md`.
 1. Login, today screen, timetable, planner.
 2. App structure following Kelvoh's Flutter conventions (feature folders).
 
-**Ask Kelvoh:** his preferred Flutter state management and folder structure.
+**Check with Kelvoh:** his preferred Flutter state management and folder structure.
 
 ---
 
