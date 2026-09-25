@@ -5,6 +5,7 @@
 namespace App\Services\Ai\Readers;
 
 use App\Models\Scan;
+use App\Services\Ai\AiClient;
 use App\Services\Ai\AiException;
 use App\Services\Ai\AiRequest;
 use Illuminate\Support\Carbon;
@@ -94,7 +95,7 @@ class RegisterReader implements ScanReader
                 'mark' => $row['mark'],
                 'unsure' => (bool) $row['unsure'],
             ], $answer['learners'])),
-            'note' => trim((string) ($answer['note'] ?? '')),
+            'note' => AiClient::note($answer['note'] ?? null),
         ];
     }
 }
