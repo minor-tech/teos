@@ -428,3 +428,16 @@ Decisions made along the way, newest at the bottom: Kelvoh's own, and (from Phas
 - **The national calendar** is made for the current year only when none exists (placeholder dates, removed with the demo data); an existing calendar is never changed.
 - **The command's own "demo.created" audit row stays** after `--remove`: it's a record of the run, not demo data.
 - **CLAUDE.md (and AGENTS.md):** a phase isn't done until `teos:demo-data` covers its new screens.
+
+## Phase 2 — decisions Claude made for Kelvoh to review
+
+### Sprint 2.1 — Assessments and rubric entry (Claude)
+- **Levels are EE / ME / AE / BE** (the roadmap's four). **The marks-to-level mapping is a SAMPLE placeholder** (EE from 75%, ME 50%, AE 25%, BE below) until Kelvoh gives the official one; each school can set its own on "Levels and positions", and results pages say when the SAMPLE mapping is in use. Who may change it: same rule as the school day (claimed school's admin; any confirmed teacher in teacher mode).
+- **Positions are off by default** (CBE reports levels, not ranks); a school can switch them on. Ties share a place (1, 2, 2, 4).
+- **Who records results:** the teacher who teaches that class and learning area (a teaching assignment), the class's owner (teacher mode), a claimed school's admin. New permission `assessments.manage` for teachers and school admins.
+- **Creating an assessment:** pick class + learning area (from what you teach), then name, type (exam / CAT / SBA / project), date (today), and either marks out of X (default 100) or the rubric's sub-strands. The term is found from the date. Scoring can't change once created; "out of" can't go below a mark already entered; sub-strands with levels stay.
+- **Marks grid:** one box per learner, decimals allowed (2 places, "20,5" read as 20.5), blank = not entered, an "absent" tick; above the maximum is refused with the learner's row pointed out; Enter jumps to the next learner.
+- **Rubric grid: one sub-strand at a time** with big EE/ME/AE/BE buttons (and "–" to clear), saving goes on to the next sub-strand. Why: a full learners × sub-strands table doesn't fit a 360px phone.
+- **Worked out automatically:** % and level per learner, class average (of %), highest and lowest mark, how many at each level; rubric: an overall level per learner = the average of its sub-strand levels (EE 4, ME 3, AE 2, BE 1; ≥3.5 EE, ≥2.5 ME, ≥1.5 AE).
+- **A learner with results, a learning area with assessments, and a sub-strand an assessment covers can't be deleted.**
+- **Bottom bar: Today · Attendance · Assessment · Planner · More.** Timetable moved to More (Today shows the lesson on now and the next one).

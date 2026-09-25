@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\SchoolController;
 use App\Http\Controllers\Admin\SchoolMergeController;
 use App\Http\Controllers\Admin\SchoolStatusController;
 use App\Http\Controllers\Admin\SupportController;
+use App\Http\Controllers\AssessmentController;
 use App\Http\Controllers\AssignmentController;
 use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\Auth\LoginController;
@@ -157,6 +158,22 @@ Route::middleware('auth')->group(function () {
         Route::get('/timetable/edit', [TimetableController::class, 'edit'])->name('timetable.edit');
         Route::put('/timetable/days/{day}', [TimetableController::class, 'updateDay'])->whereNumber('day')->name('timetable.days.update');
         Route::post('/timetable/days/{day}/copy', [TimetableController::class, 'copyDay'])->whereNumber('day')->name('timetable.days.copy');
+    });
+
+    // Assessments: create in seconds, enter marks or rubric levels, results worked out (AssessmentPolicy).
+    Route::middleware('permission:assessments.manage')->group(function () {
+        Route::get('/assessments', [AssessmentController::class, 'index'])->name('assessments.index');
+        Route::get('/assessments/create', [AssessmentController::class, 'create'])->name('assessments.create');
+        Route::post('/assessments', [AssessmentController::class, 'store'])->name('assessments.store');
+        Route::get('/assessments/settings', [AssessmentController::class, 'settings'])->name('assessments.settings');
+        Route::put('/assessments/settings', [AssessmentController::class, 'updateSettings'])->name('assessments.settings.update');
+        Route::get('/assessments/{assessment}', [AssessmentController::class, 'show'])->whereNumber('assessment')->name('assessments.show');
+        Route::put('/assessments/{assessment}', [AssessmentController::class, 'update'])->whereNumber('assessment')->name('assessments.update');
+        Route::delete('/assessments/{assessment}', [AssessmentController::class, 'destroy'])->whereNumber('assessment')->name('assessments.destroy');
+        Route::get('/assessments/{assessment}/edit', [AssessmentController::class, 'edit'])->whereNumber('assessment')->name('assessments.edit');
+        Route::put('/assessments/{assessment}/marks', [AssessmentController::class, 'saveMarks'])->whereNumber('assessment')->name('assessments.marks.update');
+        Route::put('/assessments/{assessment}/levels', [AssessmentController::class, 'saveLevels'])->whereNumber('assessment')->name('assessments.levels.update');
+        Route::get('/assessments/{assessment}/results', [AssessmentController::class, 'results'])->whereNumber('assessment')->name('assessments.results');
     });
 
     // Daily registers: the class teacher and the class's teachers mark them (AttendanceRegisterPolicy).

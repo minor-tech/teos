@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Assessment;
 use App\Models\AttendanceRegister;
 use App\Models\Learner;
 use App\Models\Scan;
@@ -75,6 +76,7 @@ return [
         TimetableSlot::class,
         Task::class,
         AttendanceRegister::class,
+        Assessment::class,
     ],
 
     /*
@@ -161,6 +163,22 @@ return [
             'lunch' => ['after' => 6, 'minutes' => 60],
         ],
         'days' => [1, 2, 3, 4, 5],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Assessment
+    |--------------------------------------------------------------------------
+    |
+    | SAMPLE marks-to-level mapping (lowest percentage for each level), used until a school sets
+    | its own on the "Levels and positions" screen. NEEDS KELVOH: the official mapping and its
+    | source. Positions are off by default: CBE reports levels, not ranks.
+    |
+    */
+
+    'assessment' => [
+        'levels' => ['EE' => 75, 'ME' => 50, 'AE' => 25, 'BE' => 0],
+        'show_positions' => false,
     ],
 
     /*

@@ -23,13 +23,13 @@
                 once(fn () => $user->checkPermissionTo(\App\Enums\Permission::AttendanceMark->value))
                     ? ['route' => 'attendance.index', 'active' => 'attendance.*', 'icon' => 'attendance', 'label' => __('attendance.nav')]
                     : null,
-                once(fn () => $user->checkPermissionTo(\App\Enums\Permission::TimetableOwn->value))
-                    ? ['route' => 'timetable.today', 'active' => ['timetable.*', 'school-day.*'], 'icon' => 'calendar', 'label' => __('timetable.nav')]
+                once(fn () => $user->checkPermissionTo(\App\Enums\Permission::AssessmentsManage->value))
+                    ? ['route' => 'assessments.index', 'active' => ['assessments.*'], 'icon' => 'curriculum', 'label' => __('assessments.nav')]
                     : ['route' => 'classes.index', 'active' => 'classes.*', 'icon' => 'classes', 'label' => __('classes.nav')],
                 once(fn () => $user->checkPermissionTo(\App\Enums\Permission::PlannerOwn->value))
                     ? ['route' => 'planner.index', 'active' => 'planner.*', 'icon' => 'planner', 'label' => __('planner.nav')]
                     : null,
-                ['route' => 'more', 'active' => ['more', 'classes.*', 'assignments.*', 'learners.*', 'curriculum.*', 'scans.*', 'reminders.*'], 'icon' => 'more', 'label' => __('more.nav')],
+                ['route' => 'more', 'active' => ['more', 'classes.*', 'assignments.*', 'learners.*', 'curriculum.*', 'scans.*', 'reminders.*', 'timetable.*', 'school-day.*'], 'icon' => 'more', 'label' => __('more.nav')],
             ]))
             : []);
 @endphp

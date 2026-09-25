@@ -186,7 +186,7 @@ Status: ⬜ not started · 🟡 in progress · ✅ done (with date)
 
 ## PHASE 2 — Assessment and SBA
 
-### ⬜ Sprint 2.1 — Assessments and rubric entry
+### ✅ Sprint 2.1 — Assessments and rubric entry (done 2026-09-26; marks-to-level mapping is a SAMPLE placeholder)
 **Goal:** recording results takes minutes, not hours.
 
 **Batches**

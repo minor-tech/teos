@@ -35,8 +35,10 @@ final class MoreMenu
                 $gate->allows('viewAny', Learner::class) ? ['label' => __('learners.nav'), 'url' => route('learners.index')] : null,
                 $gate->allows('viewAny', LearningArea::class) ? ['label' => __('curriculum.school_title'), 'url' => route('curriculum.index')] : null,
                 $gate->allows('create', Scan::class) ? ['label' => __('scans.my_scans'), 'url' => route('scans.index')] : null,
+                $can(Permission::AssessmentsManage) ? ['label' => __('assessments.settings.title'), 'url' => route('assessments.settings')] : null,
             ])),
             __('more.groups.day') => array_values(array_filter([
+                $can(Permission::TimetableOwn) ? ['label' => __('timetable.title'), 'url' => route('timetable.today')] : null,
                 $can(Permission::SchoolDayManage) ? ['label' => __('timetable.school_day.link'), 'url' => route('school-day.edit')] : null,
                 ['label' => __('reminders.title'), 'url' => route('reminders.index')],
                 ['label' => __('reminders.settings.title'), 'url' => route('reminders.settings')],
