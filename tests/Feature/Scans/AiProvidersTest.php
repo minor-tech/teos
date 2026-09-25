@@ -109,14 +109,16 @@ class AiProvidersTest extends TestCase
         Http::assertSentCount(2);
         Http::assertSent(function (Request $request) use ($model) {
             $body = $request->data();
-            $parts = $body['messages'][1]['content'];
+            $parts = $body['messages'][0]['content'];
 
+            // One user message: the photo first, then the instructions ending with the JSON shape wanted.
             return $request->hasHeader('Authorization', 'Bearer nvapi-test')
                 && $body['model'] === $model
-                && $body['messages'][0]['role'] === 'system'
+                && count($body['messages']) === 1
                 && count(array_filter($parts, fn ($part) => $part['type'] === 'image_url')) === 1
-                && str_starts_with($parts[1]['image_url']['url'], 'data:image/jpeg;base64,')
-                && str_contains($parts[0]['text'], '"admission_number"') // the schema is in the instructions
+                && str_starts_with($parts[0]['image_url']['url'], 'data:image/jpeg;base64,')
+                && str_contains($parts[1]['text'], 'Copy exactly what is written')
+                && str_ends_with($parts[1]['text'], '{"learners":[{"admission_number":"...","full_name":"...","gender":"M","unsure":[]}],"note":"..."}')
                 && ! isset($body['response_format']);
         });
 
@@ -140,6 +142,7 @@ class AiProvidersTest extends TestCase
             ->push($this->chat('{"learners": [', $model, finish: 'length'))
             ->push($this->chat('', $model, finish: 'content_filter'))
             ->push($this->chat('I cannot see a list in this photo.', $model))
+            ->push($this->chat('There is nothing to convert.', $model)) // the follow-up doesn't help either
             ->push($this->chat($this->answer([$this->learner('1', 'X', 'Q')]), $model)); // fails the reader's checks
         $class = $this->classWithTeacher();
 
@@ -149,7 +152,34 @@ class AiProvidersTest extends TestCase
             $this->assertSame([ScanStatus::Failed, $expected], [$scan->status, $scan->error]);
         }
 
-        $this->assertSame(['invalid', 'refused', 'invalid', 'ok'], AiCall::query()->orderBy('id')->pluck('status')->all());
+        $this->assertSame(['invalid', 'refused', 'invalid', 'invalid', 'ok'], AiCall::query()->orderBy('id')->pluck('status')->all());
+    }
+
+    public function test_a_prose_answer_is_turned_into_json_by_one_text_only_follow_up(): void
+    {
+        $model = 'meta/llama-3.2-11b-vision-instruct';
+        Http::fakeSequence(self::NVIDIA)
+            ->push($this->chat("The list shows:\n* 0457 - Amani Otieno - F\n* 0458 - Brian Kiprop - M", $model, in: 6700, out: 200))
+            ->push($this->chat($this->answer([$this->learner('0457', 'Amani Otieno'), $this->learner('0458', 'Brian Kiprop', 'M')]), $model, in: 400, out: 150));
+
+        $this->send($this->classWithTeacher())->assertOk();
+
+        $scan = Scan::acrossSchools()->sole();
+        $this->assertSame(ScanStatus::Ready, $scan->status);
+        $this->assertSame(['0457', '0458'], array_column($scan->result['rows'], 'admission_number'));
+
+        // The follow-up carries the first answer, not the photo; both calls are logged.
+        Http::assertSent(fn (Request $request) => count($request->data()['messages'][0]['content']) === 1
+            && str_contains($request->data()['messages'][0]['content'][0]['text'], '0457 - Amani Otieno - F'));
+        $this->assertSame([['invalid', 6700], ['ok', 400]], AiCall::query()->orderBy('id')->get()->map(fn ($call) => [$call->status, $call->input_tokens])->all());
+    }
+
+    public function test_placeholder_notes_are_dropped(): void
+    {
+        $this->assertSame('', AiClient::note('None'));
+        $this->assertSame('', AiClient::note(' N/A '));
+        $this->assertSame('', AiClient::note(null));
+        $this->assertSame('Page 2 is blurred.', AiClient::note('Page 2 is blurred.'));
     }
 
     public function test_nvidia_rate_limits_are_tried_again_later(): void

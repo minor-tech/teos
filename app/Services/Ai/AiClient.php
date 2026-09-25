@@ -98,6 +98,21 @@ class AiClient
 
         $data = self::parseJson($reply->text);
 
+        // Models asked for JSON only through the instructions sometimes answer in prose instead.
+        // One short follow-up (text only, no photo) asks them to turn that answer into the JSON shape.
+        if ($data === null && $provider->json === 'prompt' && trim($reply->text) !== '' && $request->images !== []) {
+            $this->log($provider, $request, $reply->model, 'invalid', $reply->inputTokens, $reply->outputTokens, $started, 'not json; asking again as json');
+
+            return $this->call($provider, new AiRequest(
+                feature: $request->feature,
+                userId: $request->userId,
+                schoolId: $request->schoolId,
+                system: 'You turn a reading of a document into JSON. Copy the values exactly; never add, drop or change anything.',
+                prompt: "Here is what was read from the photo:\n\n".mb_substr($reply->text, 0, 20000),
+                schema: $request->schema,
+            ));
+        }
+
         if ($data === null) {
             $this->log($provider, $request, $reply->model, 'invalid', $reply->inputTokens, $reply->outputTokens, $started, 'not json');
 
@@ -142,6 +157,16 @@ class AiClient
         }
 
         return null;
+    }
+
+    /**
+     * A reader's note, or "" when the model wrote a placeholder ("None", "N/A", "null"...).
+     */
+    public static function note(mixed $note): string
+    {
+        $note = trim((string) $note);
+
+        return preg_match('/^(none|n\/?a|null|nil|no notes?\.?|-+)$/i', $note) === 1 ? '' : $note;
     }
 
     /**

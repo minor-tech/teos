@@ -272,7 +272,7 @@ return [
                 'driver' => 'openai',
                 'api_key' => env('NVIDIA_API_KEY'),
                 'base_url' => env('TEOS_NVIDIA_BASE_URL', 'https://integrate.api.nvidia.com/v1'),
-                'model' => env('TEOS_NVIDIA_MODEL', 'meta/llama-3.2-90b-vision-instruct'),
+                'model' => env('TEOS_NVIDIA_MODEL', 'meta/llama-3.2-11b-vision-instruct'),
                 'json' => 'prompt',
                 'images_per_call' => (int) env('TEOS_NVIDIA_IMAGES_PER_CALL', 1),
                 'free' => true,

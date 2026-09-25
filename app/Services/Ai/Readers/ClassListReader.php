@@ -5,6 +5,7 @@
 namespace App\Services\Ai\Readers;
 
 use App\Models\Scan;
+use App\Services\Ai\AiClient;
 use App\Services\Ai\AiException;
 use App\Services\Ai\AiRequest;
 use Illuminate\Support\Facades\Validator;
@@ -104,6 +105,6 @@ class ClassListReader implements ScanReader
             ];
         }
 
-        return ['rows' => $rows, 'note' => trim((string) ($answer['note'] ?? ''))];
+        return ['rows' => $rows, 'note' => AiClient::note($answer['note'] ?? null)];
     }
 }
