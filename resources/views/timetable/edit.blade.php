@@ -48,7 +48,7 @@
                 <x-safe-form :action="route('timetable.days.copy', $day)" class="mt-4">
                     <fieldset>
                         <legend class="h6">{{ __('timetable.copy_title', ['day' => \App\Support\Timetable\SchoolDay::dayName($day)]) }}</legend>
-                        <p class="small text-muted">{{ __('timetable.copy_help') }}</p>
+                        <p class="small text-muted">{{ __('timetable.copy_help', ['day' => \App\Support\Timetable\SchoolDay::dayName($day)]) }}</p>
                         <x-field-error for="days" class="d-block mb-2" />
                         <div class="d-flex flex-wrap gap-3 mb-3">
                             @foreach ($days as $option)

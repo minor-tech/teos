@@ -882,7 +882,8 @@ a.teos-list-row:focus-visible {
 }
 
 .teos-week td {
-    overflow: hidden;
+    overflow-wrap: anywhere;
+    hyphens: auto;
 }
 
 .teos-week-area {

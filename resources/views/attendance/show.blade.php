@@ -38,9 +38,12 @@
 
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
                     <button type="button" class="btn btn-outline-primary btn-sm" data-teos-register-all-present>{{ __('attendance.all_present') }}</button>
+                    @php
+                        $initial = array_count_values(array_map(fn ($learner) => ($marks[$learner->id] ?? \App\Enums\AttendanceStatus::Present)->value, $learners->all()));
+                    @endphp
                     <span class="small" aria-live="polite">
                         @foreach ($statuses as $status)
-                            <span class="me-2">{{ $status->letter() }} <strong data-teos-register-count="{{ $status->value }}">0</strong></span>
+                            <span class="me-2">{{ $status->letter() }} <strong data-teos-register-count="{{ $status->value }}">{{ $initial[$status->value] ?? 0 }}</strong></span>
                         @endforeach
                     </span>
                 </div>
