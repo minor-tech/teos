@@ -12,6 +12,7 @@ use App\Models\SchoolClaim;
 use App\Models\SchoolJoinRequest;
 use App\Models\SupportSession;
 use App\Models\User;
+use App\Support\SetupChecklist;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -54,6 +55,7 @@ class HomeController extends Controller
             'unconfirmed' => $user->awaiting_approval,
             'personal' => (bool) $school?->is_personal,
             'canClaim' => $school !== null && Gate::forUser($user)->allows('create', [SchoolClaim::class, $school]),
+            'setupSteps' => SetupChecklist::for($user),
         ]);
     }
 }

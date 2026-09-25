@@ -12,6 +12,10 @@
         <p>{{ trans_choice('home.colleagues', $colleagues, ['count' => $colleagues, 'school' => $school->name]) }}</p>
     @endif
 
+    @if ($setupSteps)
+        @include('home.partials.setup-checklist', ['steps' => $setupSteps])
+    @endif
+
     @if ($unconfirmed)
         <x-alert type="info">{{ __('schools.join.unconfirmed_notice') }}</x-alert>
     @endif

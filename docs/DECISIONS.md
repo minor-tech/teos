@@ -238,3 +238,9 @@ Decisions Kelvoh has made along the way, newest sprint at the bottom. One line e
 - **Deleting:** a learner can be deleted (for mistakes) with their history; the normal way out is the status. A class with learners can't be deleted. Later sprints block deleting learners who have attendance or marks.
 - **Learners are teacher records:** they move with the teacher (with their classes) when the teacher joins their real school.
 - **Merging schools** is refused when the kept school will be claimed and both schools use the same admission number; the preview lists up to 5. Teacher-mode merges allow them (learners stay private per teacher).
+
+### Batch 6: setup checklist
+- **"Get started" card on the home page:** 1. Add your classes → 2. Add learners → 3. Set your timetable. The next step is bold with a Start button; done steps are ticked.
+- **The timetable step shows "coming soon"** until Sprint 1.3 builds it.
+- **Shown to whoever can add classes** (own-records teachers, claimed-school admins); confirmed teachers in a claimed school and the super admin never see it.
+- **Disappears by itself** once classes and learners exist (two quick "exists" queries). No dismiss button, so no new column or route.
