@@ -26,7 +26,7 @@ async function draw(stage) {
     scene.add(light);
 
     const filled = new THREE.MeshStandardMaterial({ color: new THREE.Color(cssColour('primary')), roughness: 0.4, metalness: 0.05 });
-    const empty = new THREE.MeshStandardMaterial({ color: new THREE.Color(cssColour('secondary-100')), roughness: 0.7 });
+    const empty = new THREE.MeshStandardMaterial({ color: new THREE.Color(cssColour('secondary-soft')), roughness: 0.7 });
     const blocks = shares.map((share) => {
         const block = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), share ? filled : empty);
         block.userData = { share: share ?? 0 };

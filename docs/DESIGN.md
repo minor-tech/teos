@@ -105,3 +105,10 @@ three.js only on the landing hero, optionally the About page, and one small opti
 - `npm run qa -- --pages=<name> --widths=360,768,1280`: no horizontal page scroll, no console errors, axe finds no serious or critical issues.
 - Look at the 360px screenshot: one main action in reach, nothing cut off, text readable.
 - No colour value outside `resources/design/tokens.json`.
+- Fixed scale shades (`secondary-50`, `secondary-100`) are for the always-light public pages and print only. In the app use the theme-aware `*-soft` tokens, or dark mode turns them light-on-light.
+
+## 10. Quality baseline (Sprint D7, 2026-09-26)
+- Sweep of 65 pages: 360 / 768 / 1280px light and 360px dark. No horizontal scroll, no console errors, and axe finds no serious or critical issues.
+- Built assets (gzipped): app CSS 32 KB, app JS 39 KB (jQuery included), public CSS 3 KB. Lazy chunks: Chart.js 69 KB (only on pages with a chart), three.js 129 KB (landing and Today, only where the 3D gate allows).
+- Slow 4G (150 ms, 1.6 Mbps, 360px) on `php artisan serve`, which does **not** compress. First paint: sign-in 2.7 s, landing 3.5 s, register 3.7 s, Today 3.9 s. With gzip on the real server, the CSS and JS shrink about 5×, so expect these numbers to drop.
+

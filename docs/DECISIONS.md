@@ -585,3 +585,10 @@ Audited with the improve-animations and find-animation-opportunities skills (Emi
 - **The website's link-arrow nudge only runs where hover is real** (`hover: hover` and a fine pointer), so a tap on a phone doesn't leave it stuck.
 - **Considered and not done:** staggered entrances on Today, because the screen opens tens of times a day. Motion on the attendance register, because repeated fast taps stay instant. Chart draw-in, because teachers are reading the numbers. Moving the other toasts smoothly when one leaves: they jump up one slot. That is rare, and fixing it needs JS measuring, so it goes in `docs/IDEAS.md`.
 - The review-animations skill can only be started by you (`/review-animations`); the audit above used the other two.
+
+### Sprint D7 — Quality pass (2026-09-26)
+- **Two contrast fixes from the axe sweep:** the group labels on the More page now use the muted grey; the subtle grey failed on the page background. Unread reminders, unread notification rows, the rubric grid's current column and the attendance ring's track now use the theme-aware soft blue; the fixed light shade turned light-on-light in dark mode.
+- **Removed Bootstrap's button-group CSS**, which no screen uses.
+- **No colour literals remain** in Sass, JS or views; the favicon is generated from the tokens.
+- **Figma "TEOS — Design v1"** was created in Kelvoh's Figma drafts but is still empty. Capturing pages into it needs Figma's capture script, and the project's no-CDN rule keeps that script out of the layout. Injecting it at runtime from a script needs Kelvoh's go-ahead.
+- **Before/after:** the "after" screenshots are in `storage/app/qa/final` (landing, Today, register, rubric grid at 360 and 1280). No "before" render was made in D7. The D1 checkpoint compare images are the side-by-side record.

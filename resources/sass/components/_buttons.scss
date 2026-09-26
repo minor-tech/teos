@@ -181,10 +181,6 @@
     --bs-spinner-animation-speed: 0.6s;
 }
 
-.btn-group > .btn:active {
-    transform: none;
-}
-
 // Button rows: primary last on desktop, full width on phones when .teos-actions-stack
 .teos-actions {
     display: flex;

@@ -608,7 +608,7 @@ h6 {
     }
 
     > li.is-unread {
-        background: var(--teos-secondary-50);
+        background: var(--teos-secondary-soft);
     }
 }
 
@@ -629,7 +629,7 @@ h6 {
 // Unread reminders: a blue dot and a tinted card
 .teos-reminder-unread {
     padding-left: 2rem;
-    background: var(--teos-secondary-50);
+    background: var(--teos-secondary-soft);
     border-color: rgba(var(--teos-primary-rgb), 0.25);
 
     &::before {

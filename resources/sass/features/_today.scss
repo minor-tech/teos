@@ -482,7 +482,7 @@ a.teos-stat-card {
     width: 2.25rem;
     height: 2.25rem;
     color: var(--teos-primary);
-    background: conic-gradient(var(--teos-primary) calc(var(--teos-ring) * 1%), var(--teos-secondary-100) 0);
+    background: conic-gradient(var(--teos-primary) calc(var(--teos-ring) * 1%), var(--teos-secondary-soft) 0);
     border-radius: 50%;
     // Fills once as the page appears (browsers without @property just show it filled)
     transition: --teos-ring calc(var(--teos-duration-page) * 1.5) var(--teos-ease-out);
