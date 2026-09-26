@@ -21,7 +21,7 @@
             <div class="d-grid"><x-button variant="outline-primary" :href="$fallbackUrl">{{ __('scans.instead.'.$kind->value) }}</x-button></div>
         @elseif (! $canUse)
             <x-alert type="info">{{ __('scans.cannot_use.'.$kind->value) }}</x-alert>
-        @elseif ($classes === [])
+        @elseif ($classes === [] && ! $assessment)
             <x-empty-state :title="__('learners.empty')" :text="__('learners.needs_class')">
                 <div class="d-grid"><x-button :href="route('classes.create')">{{ __('learners.add_class') }}</x-button></div>
             </x-empty-state>
@@ -29,7 +29,7 @@
             <p class="text-muted">{{ __('scans.create_intro.'.$kind->value) }}</p>
             <ul class="small text-muted ps-3">
                 <li>{{ __('scans.tip_light') }}</li>
-                <li>{{ __('scans.tip_page') }}</li>
+                <li>{{ $kind === \App\Enums\ScanKind::ScriptCover ? __('scans.tip_covers', ['max' => $maxPages]) : __('scans.tip_page') }}</li>
             </ul>
             <p class="small">{{ __('scans.allowance', ['remaining' => $remaining, 'total' => $perTerm]) }}</p>
 
@@ -38,9 +38,9 @@
                 action="{{ route('scans.store') }}"
                 enctype="multipart/form-data"
                 data-teos-scan-form
-                data-max-pages="{{ (int) config('teos.scans.max_pages') }}"
+                data-max-pages="{{ $maxPages }}"
                 data-max-side="{{ (int) config('teos.scans.photo_max_side') }}"
-                data-msg-too-many="{{ __('scans.too_many_photos', ['max' => (int) config('teos.scans.max_pages')]) }}"
+                data-msg-too-many="{{ __('scans.too_many_photos', ['max' => $maxPages]) }}"
                 data-msg-none="{{ __('scans.photos_required') }}"
                 data-msg-uploading="{{ __('scans.uploading') }}"
                 data-msg-network="{{ __('scans.upload_failed') }}"
@@ -56,7 +56,12 @@
                     @error('photos')<x-alert type="danger">{{ $message }}</x-alert>@enderror
                 </div>
 
-                <x-select name="class_id" :label="__('learners.class')" :placeholder="__('learners.choose')" :options="$classes" :selected="$classId" required />
+                @if ($assessment)
+                    <input type="hidden" name="assessment_id" value="{{ $assessment->id }}">
+                    <p class="fw-semibold mb-3">{{ __('scans.into_assessment', ['name' => $assessment->name, 'subject' => $assessment->subject(), 'out_of' => $assessment->out_of]) }}</p>
+                @else
+                    <x-select name="class_id" :label="__('learners.class')" :placeholder="__('learners.choose')" :options="$classes" :selected="$classId" required />
+                @endif
                 @if ($kind === \App\Enums\ScanKind::Register)
                     <x-input name="date" type="date" :label="__('scans.register_day')" :value="$date" max="{{ now()->toDateString() }}" required />
                 @endif

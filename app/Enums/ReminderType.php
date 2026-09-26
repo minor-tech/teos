@@ -14,6 +14,7 @@ enum ReminderType: string
     case Attendance = 'attendance';
     case ScansWaiting = 'scans_waiting';
     case TaskDue = 'task_due';
+    case SbaDeadline = 'sba_deadline';
     case MorningSummary = 'morning_summary';
 
     public function label(): string

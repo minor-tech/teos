@@ -4,6 +4,7 @@
 
 namespace App\Support\Demo;
 
+use App\Enums\AssessmentType;
 use App\Enums\AttendanceStatus;
 use App\Enums\ClaimPosition;
 use App\Enums\ClaimStatus;
@@ -15,15 +16,21 @@ use App\Enums\ScanKind;
 use App\Enums\ScanStatus;
 use App\Enums\SchoolStatus;
 use App\Enums\SchoolType;
+use App\Enums\Scoring;
 use App\Enums\TaskRepeat;
 use App\Models\AcademicYear;
 use App\Models\AiCall;
+use App\Models\Assessment;
+use App\Models\AssessmentLevel;
+use App\Models\AssessmentMark;
 use App\Models\AttendanceChange;
 use App\Models\AttendanceRegister;
 use App\Models\AuditLog;
+use App\Models\KnecUpload;
 use App\Models\Learner;
 use App\Models\LearnerClass;
 use App\Models\LearningArea;
+use App\Models\SbaDeadline;
 use App\Models\Scan;
 use App\Models\School;
 use App\Models\SchoolClaim;
@@ -37,6 +44,8 @@ use App\Models\Term;
 use App\Models\TimetableSlot;
 use App\Models\User;
 use App\Notifications\ReminderNotification;
+use App\Support\Assessment\SbaTracker;
+use App\Support\Attendance\ClassRoll;
 use App\Support\Attendance\RegisterDays;
 use App\Support\Timetable\SchoolDay;
 use Illuminate\Database\Eloquent\Model;
@@ -105,6 +114,8 @@ final class DemoBuilder
             'start' => '07:40', 'lesson_minutes' => 40, 'lessons' => 9, 'days' => [1, 2, 3, 4, 5],
             'breaks' => ['short' => ['after' => 2, 'minutes' => 10], 'long' => ['after' => 5, 'minutes' => 30], 'lunch' => ['after' => 7, 'minutes' => 50]],
         ]])->save();
+        // Its own marks-to-level mapping (DEMO values) with positions shown, for the settings and results screens.
+        $mwangaza->forceFill(['assessment_settings' => ['levels' => ['EE' => 80, 'ME' => 60, 'AE' => 40, 'BE' => 0], 'show_positions' => true]])->save();
 
         $tumaini = $this->school('Tumaini Junior School', 'Kisumu', 'Kisumu Central', SchoolType::Public);
         $tumainiTeachers = [$this->teacher($tumaini, 'Joseph Otieno', $password), $this->teacher($tumaini, 'Ruth Akinyi', $password)];
@@ -156,6 +167,7 @@ final class DemoBuilder
     {
         $school = $teacher->school;
         $this->calendar();
+        $this->sbaDeadlines();
         $this->curriculum($school);
         $this->tracker->scope('teacher:'.$teacher->id);
 
@@ -176,6 +188,7 @@ final class DemoBuilder
         $this->tasks($teacher, $made);
         $this->notifications($teacher, $made[0]);
         $this->scans($teacher, $made[0]);
+        $this->assessments($teacher, $made[0]);
 
         if ($full) {
             $teacher->forceFill(['reminder_settings' => [
@@ -640,6 +653,172 @@ final class DemoBuilder
                 $call->save();
                 $this->tracker->add($call);
             }
+        }
+    }
+
+    // --- Assessment, SBA and progress (Phase 2) -----------------------------------------------------
+
+    /**
+     * Two DEMO SBA deadlines for every school (once): one soon for all grades and learning areas, one
+     * later for Grade 9. Titles start "DEMO —": the real ones only ever come from KNEC via the super admin.
+     */
+    private function sbaDeadlines(): void
+    {
+        if (SbaDeadline::query()->where('title', 'like', self::SCHOOL_PREFIX.'%')->exists()) {
+            return;
+        }
+
+        foreach ([
+            ['DEMO — Term 3 SBA upload', null, 10, 2, 'DEMO deadline for trying the tracker. Not a KNEC date.'],
+            ['DEMO — Grade 9 SBA upload', 9, 40, 3, null],
+        ] as [$title, $grade, $inDays, $required, $notes]) {
+            $deadline = (new SbaDeadline)->forceFill([
+                'title' => $title, 'grade' => $grade, 'learning_area' => null, 'due_on' => now()->addDays($inDays)->toDateString(),
+                'required_assessments' => $required, 'notes' => $notes,
+            ]);
+            $deadline->save();
+            $this->tracker->add($deadline);
+        }
+    }
+
+    /**
+     * Results in the teacher's first class, only for the DEMO learners: in the first learning area three
+     * CATs (some learners falling), an SBA with scores missing and an SBA rubric project; in the second two
+     * SBAs fully entered and marked uploaded to KNEC. Plus mark scans for the scan screens and accuracy log.
+     */
+    private function assessments(User $teacher, SchoolClass $class): void
+    {
+        $demoAssessments = array_map('intval', $this->tracker->ids('assessments'));
+        if (Assessment::acrossSchools()->where('school_class_id', $class->id)->whereKey($demoAssessments)->exists()) {
+            return;
+        }
+
+        $demoLearners = array_map('intval', $this->tracker->ids('learners'));
+        $learners = ClassRoll::learners($class)->whereIn('id', $demoLearners)->values();
+        $areas = array_slice($this->areas($teacher->school, $class->grade->value), 0, 2);
+        if ($learners->isEmpty() || count($areas) < 2) {
+            return;
+        }
+        [$first, $second] = $areas;
+
+        // Learning area 1: CATs with a few learners falling, an SBA with gaps, an SBA rubric project.
+        $cats = [];
+        foreach ([['DEMO CAT 1', 35], ['DEMO CAT 2', 21], ['DEMO CAT 3', 7]] as $index => [$name, $daysAgo]) {
+            $cat = $this->assessment($teacher, $class, $first, $name, AssessmentType::Cat, 50, $daysAgo);
+            foreach ($learners as $n => $learner) {
+                $base = 18 + (($learner->id * 7) % 30);
+                $mark = $n % 6 === 0 ? max(4, $base - $index * 9) : min(50, $base + $index);
+                $this->mark($cat, $learner, $n === 5 && $index === 1 ? null : $mark, $teacher);
+            }
+            $cats[] = $cat;
+        }
+
+        $sba = $this->assessment($teacher, $class, $first, 'DEMO SBA 1', AssessmentType::Sba, 20, 12);
+        foreach ($learners as $n => $learner) {
+            if ($n % 5 !== 3) {
+                $this->mark($sba, $learner, 6 + (($learner->id * 3) % 15), $teacher);
+            }
+        }
+
+        $project = $this->assessment($teacher, $class, $first, 'DEMO SBA project', AssessmentType::Sba, null, 5);
+        $subStrands = SubStrand::query()->whereHas('strand', fn ($query) => $query->withoutGlobalScopes()->where('learning_area_id', $first->id))->orderBy('id')->pluck('id');
+        foreach ($subStrands as $subStrandId) {
+            DB::table('assessment_sub_strands')->insert(['assessment_id' => $project->id, 'sub_strand_id' => $subStrandId]);
+        }
+        $levels = ['EE', 'ME', 'ME', 'AE', 'ME', 'BE', 'ME', 'EE', 'AE'];
+        foreach ($learners as $n => $learner) {
+            if ($n % 7 === 6) {
+                continue; // missing: shows on the SBA tracker
+            }
+            foreach ($subStrands as $s => $subStrandId) {
+                (new AssessmentLevel)->forceFill([
+                    'assessment_id' => $project->id, 'learner_id' => $learner->id, 'sub_strand_id' => $subStrandId,
+                    'level' => $levels[($learner->id + $s) % count($levels)], 'updated_by' => $teacher->id,
+                ])->save();
+            }
+        }
+
+        // Learning area 2: two SBAs, everyone scored, keyed into the KNEC portal two days ago.
+        foreach ([['DEMO SBA 1', 20], ['DEMO SBA 2', 9]] as [$name, $daysAgo]) {
+            $done = $this->assessment($teacher, $class, $second, $name, AssessmentType::Sba, 30, $daysAgo);
+            foreach ($learners as $learner) {
+                $this->mark($done, $learner, 10 + (($learner->id * 5) % 20), $teacher);
+            }
+        }
+        $upload = (new KnecUpload)->forceFill([
+            'school_id' => $class->school_id, 'owner_id' => $class->owner_id, 'school_class_id' => $class->id, 'learning_area_id' => $second->id,
+            'sba_deadline_id' => SbaTracker::subject($class, $second)['deadline']?->id,
+            'uploaded_on' => now()->subDays(2)->toDateString(), 'uploaded_by' => $teacher->id,
+        ]);
+        $upload->save();
+        $this->tracker->add($upload);
+
+        $this->markScans($teacher, $cats[2], $learners->take(4)->all());
+    }
+
+    private function assessment(User $teacher, SchoolClass $class, LearningArea $area, string $name, AssessmentType $type, ?int $outOf, int $daysAgo): Assessment
+    {
+        $date = now()->subDays($daysAgo);
+        $assessment = (new Assessment)->forceFill([
+            'school_id' => $class->school_id, 'owner_id' => $class->owner_id, 'created_by' => $teacher->id,
+            'school_class_id' => $class->id, 'learning_area_id' => $area->id,
+            'term_id' => Term::query()->whereDate('starts_on', '<=', $date->toDateString())->whereDate('ends_on', '>=', $date->toDateString())->value('id'),
+            'name' => $name, 'type' => $type->value, 'scoring' => ($outOf === null ? Scoring::Rubric : Scoring::Marks)->value,
+            'out_of' => $outOf, 'assessed_on' => $date->toDateString(),
+        ]);
+        $assessment->save();
+        $this->tracker->add($assessment);
+
+        return $assessment;
+    }
+
+    /**
+     * @param  int|null  $mark  null = absent
+     */
+    private function mark(Assessment $assessment, Learner $learner, ?int $mark, User $teacher): void
+    {
+        (new AssessmentMark)->forceFill([
+            'assessment_id' => $assessment->id, 'learner_id' => $learner->id, 'mark' => $mark, 'absent' => $mark === null, 'updated_by' => $teacher->id,
+        ])->save();
+    }
+
+    /**
+     * A mark sheet scan ready to check (one doubtful mark, one row that matches nobody) and a saved
+     * one with accuracy counts, each with its AI log row. No photos: demo scans never reach the AI.
+     *
+     * @param  list<Learner>  $learners
+     */
+    private function markScans(User $teacher, Assessment $assessment, array $learners): void
+    {
+        $rows = array_map(fn (Learner $learner) => [
+            'admission_number' => $learner->admission_number, 'name' => $learner->full_name, 'mark' => (string) (20 + ($learner->id % 25)), 'unsure' => false,
+        ], $learners);
+        $rows[1]['mark'] = '4?';
+        $rows[1]['unsure'] = true;
+        $rows[] = ['admission_number' => '', 'name' => 'DEMO Unknown Learner', 'mark' => 'ABS', 'unsure' => false];
+
+        foreach ([
+            [ScanStatus::Ready, ['rows' => $rows, 'note' => 'DEMO: one mark was written over.'], 15, null, null],
+            [ScanStatus::Saved, null, 180, count($rows) - 1, 1],
+        ] as [$status, $result, $minutesAgo, $read, $corrected]) {
+            $scan = (new Scan)->forceFill([
+                'school_id' => $teacher->school_id, 'user_id' => $teacher->id, 'kind' => ScanKind::MarkSheet->value,
+                'status' => $status->value, 'context' => ['assessment_id' => $assessment->id, 'out_of' => $assessment->out_of],
+                'pages' => 1, 'images' => null, 'result' => $result, 'error' => null,
+                'provider' => 'nvidia', 'model' => 'meta/llama-3.2-11b-vision-instruct', 'fields_read' => $read, 'fields_corrected' => $corrected,
+                'read_at' => now()->subMinutes($minutesAgo), 'images_deleted_at' => now()->subMinutes($minutesAgo),
+            ]);
+            $scan->save();
+            $scan->forceFill(['created_at' => now()->subMinutes($minutesAgo + 1)])->save();
+            $this->tracker->add($scan);
+
+            $call = (new AiCall)->forceFill([
+                'user_id' => $teacher->id, 'school_id' => $teacher->school_id, 'provider' => 'nvidia', 'feature' => 'scan.mark_sheet',
+                'model' => 'meta/llama-3.2-11b-vision-instruct', 'status' => 'ok', 'input_tokens' => 6900, 'output_tokens' => 410,
+                'cost_micro_usd' => 0, 'duration_ms' => 11000, 'error' => null, 'created_at' => now()->subMinutes($minutesAgo),
+            ]);
+            $call->save();
+            $this->tracker->add($call);
         }
     }
 

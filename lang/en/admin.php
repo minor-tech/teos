@@ -3,6 +3,21 @@
 // lang/en/admin.php
 
 return [
+    'accuracy' => [
+        'title' => 'Scan accuracy',
+        'back' => '← Console',
+        'link' => 'Scan accuracy',
+        'intro' => 'How often teachers change what was read before saving, per kind of scan and reader (last 90 days).',
+        'none' => 'No scans saved yet.',
+        'kind' => 'Kind',
+        'reader' => 'Read by',
+        'scans' => 'Scans',
+        'values' => 'Values read',
+        'corrected' => 'Corrected',
+        'file' => 'Uploaded file (no AI)',
+        'help' => 'A value is one learner\'s name part, gender, register mark or mark. Lower is better.',
+    ],
+
     'nav' => [
         'home' => 'Home',
         'schools' => 'Schools',

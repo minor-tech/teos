@@ -5,6 +5,7 @@
 namespace App\Actions\Curriculum;
 
 use App\Enums\Grade;
+use App\Models\Assessment;
 use App\Models\LearningArea;
 use App\Models\Strand;
 use App\Models\SubStrand;
@@ -13,6 +14,7 @@ use App\Models\User;
 use App\Policies\SchoolClassPolicy;
 use App\Support\Audit;
 use App\Support\Curriculum\SchoolCurriculum;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
@@ -154,6 +156,10 @@ class ManageSchoolCurriculum
             throw ValidationException::withMessages(['item' => __('curriculum.in_use')]);
         }
 
+        if ($this->assessed($item)) {
+            throw ValidationException::withMessages(['item' => __('curriculum.assessed')]);
+        }
+
         if (! SchoolClassPolicy::managesSchoolClasses($actor) && $this->hasEntriesByOthers($actor, $item)) {
             throw ValidationException::withMessages(['item' => __('curriculum.has_others')]);
         }
@@ -165,6 +171,18 @@ class ManageSchoolCurriculum
         ]));
 
         $item->delete();
+    }
+
+    /**
+     * Used by an assessment: the learning area, or a (sub-)strand an assessment covers.
+     */
+    private function assessed(LearningArea|Strand|SubStrand $item): bool
+    {
+        return match (true) {
+            $item instanceof LearningArea => Assessment::acrossSchools()->where('learning_area_id', $item->id)->exists(),
+            $item instanceof Strand => DB::table('assessment_sub_strands')->whereIn('sub_strand_id', $item->subStrands()->pluck('id'))->exists(),
+            default => DB::table('assessment_sub_strands')->where('sub_strand_id', $item->id)->exists(),
+        };
     }
 
     private function hasEntriesByOthers(User $actor, LearningArea|Strand|SubStrand $item): bool

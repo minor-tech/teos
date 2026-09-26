@@ -25,6 +25,10 @@ use Illuminate\Support\Carbon;
  * @property list<string>|null $images storage paths; null once deleted
  * @property array<string, mixed>|null $result what the AI read (rows), until saved
  * @property string|null $error
+ * @property string|null $provider who read it (nvidia, gemini, anthropic; "file" for an uploaded mark list)
+ * @property string|null $model
+ * @property int|null $fields_read values read, for the accuracy log
+ * @property int|null $fields_corrected values the teacher changed before saving
  * @property Carbon|null $read_at
  * @property Carbon|null $images_deleted_at
  * @property Carbon $created_at

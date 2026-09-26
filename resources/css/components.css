@@ -1106,3 +1106,79 @@ a.teos-list-row:focus-visible {
         padding: 0;
     }
 }
+
+/* Marks grid: name on the left, a big mark box and "absent" on the right */
+.teos-mark-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.25rem 0.75rem;
+    padding: 0.375rem 0;
+    border-bottom: 1px solid rgb(var(--teos-border-rgb));
+}
+
+.teos-mark-name {
+    flex: 1 1 8rem;
+    min-width: 0;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.teos-mark-entry {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.teos-mark-entry .form-control {
+    width: 5rem;
+    text-align: right;
+}
+
+/* Rubric levels, highest to lowest */
+.btn-check:checked + .teos-level-ee {
+    color: rgb(var(--teos-on-fill-rgb));
+    background: rgb(var(--teos-success-rgb));
+    border-color: rgb(var(--teos-success-rgb));
+}
+
+.btn-check:checked + .teos-level-me {
+    color: rgb(var(--teos-on-fill-rgb));
+    background: rgb(var(--teos-primary-rgb));
+    border-color: rgb(var(--teos-primary-rgb));
+}
+
+.btn-check:checked + .teos-level-ae {
+    color: rgb(31, 41, 51);
+    background: rgb(var(--teos-accent-rgb));
+    border-color: rgb(var(--teos-accent-rgb));
+}
+
+.btn-check:checked + .teos-level-be {
+    color: rgb(var(--teos-on-fill-rgb));
+    background: rgb(var(--teos-danger-rgb));
+    border-color: rgb(var(--teos-danger-rgb));
+}
+/* SBA tracker: a deadline has passed and scores are still missing. */
+.teos-sba-late {
+    border-left: 3px solid rgb(var(--teos-danger-rgb));
+}
+
+/* Levels as coloured text (learner progress). */
+.teos-level-text {
+    font-weight: 600;
+}
+
+.teos-level-text-ee,
+.teos-level-text-me {
+    color: rgb(var(--teos-success-rgb));
+}
+
+.teos-level-text-ae {
+    color: rgb(var(--teos-warning-rgb));
+}
+
+.teos-level-text-be {
+    color: rgb(var(--teos-danger-rgb));
+}

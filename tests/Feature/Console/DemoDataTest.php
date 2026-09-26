@@ -10,13 +10,18 @@ use App\Enums\Role;
 use App\Enums\ScanStatus;
 use App\Enums\SchoolStatus;
 use App\Models\AiCall;
+use App\Models\Assessment;
+use App\Models\AssessmentLevel;
+use App\Models\AssessmentMark;
 use App\Models\AttendanceChange;
 use App\Models\AttendanceMark;
 use App\Models\AttendanceRegister;
 use App\Models\AuditLog;
+use App\Models\KnecUpload;
 use App\Models\Learner;
 use App\Models\LearnerClass;
 use App\Models\LearningArea;
+use App\Models\SbaDeadline;
 use App\Models\Scan;
 use App\Models\School;
 use App\Models\SchoolClaim;
@@ -28,6 +33,7 @@ use App\Models\TeachingAssignment;
 use App\Models\Term;
 use App\Models\TimetableSlot;
 use App\Models\User;
+use App\Support\Assessment\LevelMapping;
 use App\Support\Demo\DemoBuilder;
 use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Support\Carbon;
@@ -45,6 +51,7 @@ class DemoDataTest extends TestCase
         'schools', 'users', 'school_classes', 'learners', 'learner_classes', 'learning_areas', 'strands', 'sub_strands',
         'teaching_assignments', 'timetable_slots', 'attendance_registers', 'attendance_marks', 'attendance_changes',
         'tasks', 'notifications', 'scans', 'ai_calls', 'school_claims', 'streams', 'terms', 'academic_years',
+        'assessments', 'assessment_sub_strands', 'assessment_marks', 'assessment_levels', 'sba_deadlines', 'knec_uploads',
     ];
 
     protected function setUp(): void
@@ -142,24 +149,39 @@ class DemoDataTest extends TestCase
         $this->assertGreaterThan(0, AiCall::query()->count());
         $this->assertTrue(AuditLog::query()->where('action', 'user.login')->exists() && AuditLog::query()->where('action', 'user.login_failed')->exists());
         $this->assertNotNull($principal->fresh()->reminder_settings);
+        $this->assertFalse(LevelMapping::for($mwangaza->fresh())->isSample);
+        $this->assertEqualsCanonicalizing(['cat', 'sba'], Assessment::acrossSchools()->distinct()->pluck('type')->map->value->all());
+        $this->assertEqualsCanonicalizing(['marks', 'rubric'], Assessment::acrossSchools()->distinct()->pluck('scoring')->map->value->all());
+        $this->assertTrue(AssessmentMark::query()->where('absent', true)->exists() && AssessmentLevel::query()->exists());
+        $this->assertSame(2, SbaDeadline::query()->where('title', 'like', 'DEMO —%')->count());
+        $this->assertGreaterThan(0, KnecUpload::acrossSchools()->count());
+        $this->assertTrue(Scan::acrossSchools()->where('kind', 'mark_sheet')->whereNotNull('fields_read')->exists());
 
         // Every screen opens with the data, for a teacher, the school admin and the super admin.
         $this->signInFresh($principal);
         $class = SchoolClass::acrossSchools()->where('class_teacher_id', $principal->id)->sole();
-        $ready = Scan::acrossSchools()->where('user_id', $principal->id)->where('status', ScanStatus::Ready->value)->sole();
+        $ready = Scan::acrossSchools()->where('user_id', $principal->id)->where('status', ScanStatus::Ready->value)->where('kind', 'class_list')->sole();
+        $markScan = Scan::acrossSchools()->where('user_id', $principal->id)->where('status', ScanStatus::Ready->value)->where('kind', 'mark_sheet')->sole();
+        $assessment = Assessment::acrossSchools()->where('school_class_id', $class->id)->where('name', 'DEMO CAT 3')->sole();
+        $learner = AssessmentMark::query()->where('assessment_id', $assessment->id)->firstOrFail()->learner_id;
         foreach ([
             '/', route('attendance.index'), route('attendance.show', $class), route('attendance.summary', [$class, 'period' => 'term']),
             route('attendance.print', $class), route('timetable.today'), route('timetable.week'), route('timetable.edit'),
             route('planner.index'), route('planner.week'), route('learners.index'), route('classes.index'), route('assignments.index'),
             route('curriculum.index'), route('scans.index'), route('scans.show', $ready), route('reminders.index'),
             route('reminders.settings'), route('school-day.edit'), route('more'),
+            route('assessments.index'), route('assessments.show', $assessment), route('assessments.results', $assessment), route('assessments.settings'),
+            route('assessments.fill', $assessment), route('scans.show', $markScan), route('sba.index'), route('sba.show', [$class, $assessment->learning_area_id]),
+            route('sba.keying-sheet', [$class, $assessment->learning_area_id]), route('progress.index'), route('progress.learner', $learner), route('progress.print', $learner),
         ] as $url) {
             $this->get($url)->assertOk();
         }
-        $this->get('/')->assertSee(__('today.to_do'))->assertSee(__('timetable.next'));
+        $this->get('/')->assertSee(__('today.to_do'))->assertSee(__('timetable.next'))->assertSee(route('sba.index'));
+        $this->get(route('sba.index'))->assertSee(__('sba.upload.badge'))->assertSee('DEMO — Term 3 SBA upload');
+        $this->get(route('progress.index', ['subject' => $class->id.'-'.$assessment->learning_area_id]))->assertSee(__('progress.falling_title'))->assertDontSee(__('progress.falling_none'));
 
         $this->signInFresh(User::role(Role::SuperAdmin->value)->first() ?? $this->userWithRole(Role::SuperAdmin));
-        foreach ([route('admin.home'), route('admin.schools.index'), route('admin.claims.index'), route('admin.schools.show', $mwangaza)] as $url) {
+        foreach ([route('admin.home'), route('admin.schools.index'), route('admin.claims.index'), route('admin.schools.show', $mwangaza), route('admin.scan-accuracy'), route('admin.sba-deadlines.index')] as $url) {
             $this->get($url)->assertOk();
         }
     }

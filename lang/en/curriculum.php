@@ -43,6 +43,7 @@ return [
     'delete_area' => 'Delete this learning area',
     'deleted' => 'Deleted.',
     'not_yours' => 'Only the teacher who added this, or a school admin, can change it.',
+    'assessed' => 'This is used by an assessment, so it can\'t be deleted.',
     'in_use' => 'This learning area is used in teaching assignments, so it can\'t be deleted. Remove those first.',
     'has_others' => 'A colleague added strands or sub-strands here. Ask them or a school admin to delete it.',
 

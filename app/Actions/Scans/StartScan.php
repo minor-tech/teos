@@ -6,7 +6,9 @@ namespace App\Actions\Scans;
 
 use App\Enums\ScanKind;
 use App\Enums\ScanStatus;
+use App\Enums\Scoring;
 use App\Jobs\ReadScan;
+use App\Models\Assessment;
 use App\Models\AttendanceRegister;
 use App\Models\Learner;
 use App\Models\Scan;
@@ -39,15 +41,18 @@ class StartScan
     {
         Gate::forUser($actor)->authorize('create', Scan::class);
 
+        $maxPages = ScanKind::tryFrom((string) ($input['kind'] ?? ''))?->maxPages() ?? (int) config('teos.scans.max_pages');
+
         $data = Validator::make($input, [
             'kind' => ['required', Rule::enum(ScanKind::class)],
-            'photos' => ['required', 'array', 'min:1', 'max:'.(int) config('teos.scans.max_pages')],
+            'photos' => ['required', 'array', 'min:1', 'max:'.$maxPages],
             'photos.*' => ['file', 'mimes:jpg,jpeg,png,webp', 'max:'.(int) config('teos.scans.max_photo_kb')],
             'class_id' => ['nullable', 'integer'],
             'date' => ['nullable', 'date_format:Y-m-d'],
+            'assessment_id' => ['nullable', 'integer'],
         ], [
             'photos.required' => __('scans.photos_required'),
-            'photos.max' => __('scans.too_many_photos', ['max' => (int) config('teos.scans.max_pages')]),
+            'photos.max' => __('scans.too_many_photos', ['max' => $maxPages]),
             'photos.*.mimes' => __('scans.photo_type'),
             'photos.*.max' => __('scans.photo_too_big'),
         ])->validate();
@@ -121,6 +126,29 @@ class StartScan
 
                 return ['class_id' => $class->id, 'date' => $date->toDateString()];
             })(),
+            ScanKind::MarkSheet, ScanKind::ScriptCover => (function () use ($actor, $data): array {
+                $assessment = self::marksAssessment($actor, $data['assessment_id'] ?? null);
+
+                return ['assessment_id' => $assessment->id, 'out_of' => $assessment->out_of];
+            })(),
         };
+    }
+
+    /**
+     * The marks assessment a mark sheet, script covers or a mark list file fills.
+     *
+     * @throws ValidationException
+     */
+    public static function marksAssessment(User $actor, mixed $assessmentId): Assessment
+    {
+        $assessment = Assessment::acrossSchools()->where('school_id', $actor->school_id)->find((int) $assessmentId);
+
+        if ($assessment === null || $assessment->scoring !== Scoring::Marks) {
+            throw ValidationException::withMessages(['assessment_id' => __('assessments.not_marks')]);
+        }
+
+        Gate::forUser($actor)->authorize('update', $assessment);
+
+        return $assessment;
     }
 }

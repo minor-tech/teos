@@ -186,7 +186,7 @@ Status: ⬜ not started · 🟡 in progress · ✅ done (with date)
 
 ## PHASE 2 — Assessment and SBA
 
-### ⬜ Sprint 2.1 — Assessments and rubric entry
+### ✅ Sprint 2.1 — Assessments and rubric entry (done 2026-09-26; marks-to-level mapping is a SAMPLE placeholder)
 **Goal:** recording results takes minutes, not hours.
 
 **Batches**
@@ -201,7 +201,7 @@ Status: ⬜ not started · 🟡 in progress · ✅ done (with date)
 
 ---
 
-### ⬜ Sprint 2.2 — Scan to fill
+### ✅ Sprint 2.2 — Scan to fill (done 2026-09-26; tested on synthetic sheets until real ones arrive)
 **Goal:** teachers never type a mark list again.
 
 **Batches**
@@ -216,7 +216,7 @@ Status: ⬜ not started · 🟡 in progress · ✅ done (with date)
 
 ---
 
-### ⬜ Sprint 2.3 — SBA tracker
+### ✅ Sprint 2.3 — SBA tracker (done 2026-09-26; no official KNEC deadlines entered yet)
 **Goal:** no more KNEC deadline panic.
 
 **Batches**
@@ -230,7 +230,7 @@ Status: ⬜ not started · 🟡 in progress · ✅ done (with date)
 
 ---
 
-### ⬜ Sprint 2.4 — KNEC-ready export
+### ✅ Sprint 2.4 — KNEC-ready export (done 2026-09-26; keying sheet layout is a PLACEHOLDER until the KNEC portal screens are checked)
 **Goal:** the KNEC portal upload takes minutes.
 
 **Batches**
@@ -244,7 +244,7 @@ Status: ⬜ not started · 🟡 in progress · ✅ done (with date)
 
 ---
 
-### ⬜ Sprint 2.5 — Learner progress view
+### ✅ Sprint 2.5 — Learner progress view (done 2026-09-26)
 **Goal:** the teacher sees who needs help without digging.
 
 **Batches**

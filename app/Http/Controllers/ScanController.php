@@ -12,6 +12,7 @@ use App\Enums\AttendanceStatus;
 use App\Enums\ScanKind;
 use App\Enums\ScanStatus;
 use App\Http\Responses\FormSaved;
+use App\Models\Assessment;
 use App\Models\AttendanceRegister;
 use App\Models\Learner;
 use App\Models\Scan;
@@ -21,6 +22,7 @@ use App\Services\Ai\AiSpend;
 use App\Support\Attendance\ClassRoll;
 use App\Support\Attendance\RegisterMatcher;
 use App\Support\Learners\ManagedClasses;
+use App\Support\Scans\MarkScanReview;
 use App\Support\Scans\ScanAllowance;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -53,8 +55,11 @@ class ScanController extends Controller
 
         $user = $this->user($request);
         $kind = ScanKind::tryFrom((string) $request->query('kind')) ?? ScanKind::ClassList;
+        $assessment = $kind->fillsMarks() ? StartScan::marksAssessment($user, $request->query('assessment'))->load(['schoolClass.stream', 'learningArea']) : null;
 
         return view('scans.create', [
+            'assessment' => $assessment,
+            'maxPages' => $kind->maxPages(),
             'kind' => $kind,
             'configured' => AiSpend::configured(),
             'blocked' => AiSpend::blockedHere(),
@@ -64,16 +69,19 @@ class ScanController extends Controller
             'classes' => match ($kind) {
                 ScanKind::ClassList => ManagedClasses::options($user),
                 ScanKind::Register => ClassRoll::classesFor($user)->get()->mapWithKeys(fn (SchoolClass $class) => [$class->id => $class->name])->all(),
+                ScanKind::MarkSheet, ScanKind::ScriptCover => [],
             },
             'classId' => $request->integer('class') ?: null,
             'date' => preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $request->query('date')) === 1 ? (string) $request->query('date') : now()->toDateString(),
             'canUse' => match ($kind) {
                 ScanKind::ClassList => Gate::allows('create', Learner::class),
                 ScanKind::Register => Gate::allows('viewAny', AttendanceRegister::class),
+                ScanKind::MarkSheet, ScanKind::ScriptCover => true,
             },
             'fallbackUrl' => match ($kind) {
                 ScanKind::ClassList => route('learners.import', ['via' => 'paste', 'class' => $request->integer('class') ?: null]),
                 ScanKind::Register => $request->integer('class') ? route('attendance.show', [$request->integer('class'), 'date' => $request->query('date')]) : route('attendance.index'),
+                ScanKind::MarkSheet, ScanKind::ScriptCover => route('assessments.show', $assessment),
             },
         ]);
     }
@@ -81,7 +89,7 @@ class ScanController extends Controller
     public function store(Request $request, StartScan $start): FormSaved
     {
         $scan = $start->handle($this->user($request), [
-            ...$request->only(['kind', 'class_id', 'date']),
+            ...$request->only(['kind', 'class_id', 'date', 'assessment_id']),
             'photos' => $request->file('photos', []),
         ]);
 
@@ -130,6 +138,24 @@ class ScanController extends Controller
             ];
         }
 
+        if ($scan->status === ScanStatus::Ready && $scan->kind->fillsMarks()) {
+            $assessment = Assessment::acrossSchools()->where('school_id', $scan->school_id)->find((int) $scan->contextValue('assessment_id'));
+
+            if ($assessment !== null) {
+                $review = MarkScanReview::for($scan, $assessment->load(['schoolClass.stream', 'learningArea']));
+                $data += [
+                    'assessment' => $assessment,
+                    'rows' => $review['rows'],
+                    'unmatched' => $review['unmatched'],
+                    'doubtfulRows' => count(array_filter($review['rows'], fn (array $row) => $row['doubtful'] !== [])),
+                    'columns' => [
+                        ['key' => 'learner_id', 'label' => __('attendance.print.name'), 'type' => 'static', 'span' => 4, 'wide' => 9],
+                        ['key' => 'mark', 'label' => __('assessments.mark_out_of', ['out_of' => $assessment->out_of]), 'span' => 2, 'wide' => 3, 'maxlength' => 10, 'inputmode' => 'decimal'],
+                    ],
+                ];
+            }
+        }
+
         return view('scans.show', $data);
     }
 
@@ -150,6 +176,7 @@ class ScanController extends Controller
         return new FormSaved($message, match ($scan->kind) {
             ScanKind::ClassList => route('learners.index', ['class' => $scan->contextValue('class_id')]),
             ScanKind::Register => route('attendance.index'),
+            ScanKind::MarkSheet, ScanKind::ScriptCover => route('assessments.results', (int) $scan->contextValue('assessment_id')),
         });
     }
 

@@ -7,10 +7,13 @@ use App\Http\Controllers\Admin\CalendarController;
 use App\Http\Controllers\Admin\ClaimController;
 use App\Http\Controllers\Admin\ConsoleController;
 use App\Http\Controllers\Admin\CurriculumController as AdminCurriculumController;
+use App\Http\Controllers\Admin\SbaDeadlineController;
+use App\Http\Controllers\Admin\ScanAccuracyController;
 use App\Http\Controllers\Admin\SchoolController;
 use App\Http\Controllers\Admin\SchoolMergeController;
 use App\Http\Controllers\Admin\SchoolStatusController;
 use App\Http\Controllers\Admin\SupportController;
+use App\Http\Controllers\AssessmentController;
 use App\Http\Controllers\AssignmentController;
 use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\Auth\LoginController;
@@ -25,7 +28,9 @@ use App\Http\Controllers\LearnerMoveController;
 use App\Http\Controllers\LegalController;
 use App\Http\Controllers\MoreController;
 use App\Http\Controllers\PlannerController;
+use App\Http\Controllers\ProgressController;
 use App\Http\Controllers\ReminderController;
+use App\Http\Controllers\SbaController;
 use App\Http\Controllers\ScanController;
 use App\Http\Controllers\SchoolClaimController;
 use App\Http\Controllers\SchoolMembershipController;
@@ -159,6 +164,34 @@ Route::middleware('auth')->group(function () {
         Route::post('/timetable/days/{day}/copy', [TimetableController::class, 'copyDay'])->whereNumber('day')->name('timetable.days.copy');
     });
 
+    // Assessments: create in seconds, enter marks or rubric levels, results worked out (AssessmentPolicy).
+    Route::middleware('permission:assessments.manage')->group(function () {
+        Route::get('/assessments', [AssessmentController::class, 'index'])->name('assessments.index');
+        Route::get('/assessments/create', [AssessmentController::class, 'create'])->name('assessments.create');
+        Route::post('/assessments', [AssessmentController::class, 'store'])->name('assessments.store');
+        Route::get('/assessments/settings', [AssessmentController::class, 'settings'])->name('assessments.settings');
+        Route::put('/assessments/settings', [AssessmentController::class, 'updateSettings'])->name('assessments.settings.update');
+        Route::get('/assessments/{assessment}', [AssessmentController::class, 'show'])->whereNumber('assessment')->name('assessments.show');
+        Route::put('/assessments/{assessment}', [AssessmentController::class, 'update'])->whereNumber('assessment')->name('assessments.update');
+        Route::delete('/assessments/{assessment}', [AssessmentController::class, 'destroy'])->whereNumber('assessment')->name('assessments.destroy');
+        Route::get('/assessments/{assessment}/edit', [AssessmentController::class, 'edit'])->whereNumber('assessment')->name('assessments.edit');
+        Route::put('/assessments/{assessment}/marks', [AssessmentController::class, 'saveMarks'])->whereNumber('assessment')->name('assessments.marks.update');
+        Route::put('/assessments/{assessment}/levels', [AssessmentController::class, 'saveLevels'])->whereNumber('assessment')->name('assessments.levels.update');
+        Route::get('/assessments/{assessment}/results', [AssessmentController::class, 'results'])->whereNumber('assessment')->name('assessments.results');
+        Route::get('/assessments/{assessment}/fill', [AssessmentController::class, 'fill'])->whereNumber('assessment')->name('assessments.fill');
+        // The SBA tracker: what is missing, per class and learning area, against KNEC deadlines.
+        Route::get('/sba', [SbaController::class, 'index'])->name('sba.index');
+        Route::get('/progress', [ProgressController::class, 'index'])->name('progress.index');
+        Route::get('/progress/learners/{learner}', [ProgressController::class, 'learner'])->whereNumber('learner')->name('progress.learner');
+        Route::get('/progress/learners/{learner}/print', [ProgressController::class, 'print'])->whereNumber('learner')->name('progress.print');
+        Route::get('/sba/{class}/{learningArea}', [SbaController::class, 'show'])->whereNumber(['class', 'learningArea'])->name('sba.show');
+        Route::get('/sba/{class}/{learningArea}/keying-sheet', [SbaController::class, 'keyingSheet'])->whereNumber(['class', 'learningArea'])->name('sba.keying-sheet');
+        Route::get('/sba/{class}/{learningArea}/export', [SbaController::class, 'export'])->whereNumber(['class', 'learningArea'])->name('sba.export');
+        Route::put('/sba/{class}/{learningArea}/uploaded', [SbaController::class, 'markUploaded'])->whereNumber(['class', 'learningArea'])->name('sba.uploaded');
+        Route::delete('/sba/{class}/{learningArea}/uploaded', [SbaController::class, 'unmarkUploaded'])->whereNumber(['class', 'learningArea'])->name('sba.uploaded.destroy');
+        Route::post('/assessments/{assessment}/upload', [AssessmentController::class, 'upload'])->whereNumber('assessment')->middleware('throttle:learner-upload')->name('assessments.upload');
+    });
+
     // Daily registers: the class teacher and the class's teachers mark them (AttendanceRegisterPolicy).
     Route::middleware('permission:attendance.mark')->group(function () {
         Route::get('/attendance', [AttendanceController::class, 'index'])->name('attendance.index');
@@ -213,6 +246,7 @@ Route::middleware('auth')->group(function () {
     // Super admin console. Each route checks its own permission.
     Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/', ConsoleController::class)->middleware('permission:admin.console')->name('home');
+        Route::get('/scan-accuracy', ScanAccuracyController::class)->middleware('permission:admin.console')->name('scan-accuracy');
 
         Route::middleware('permission:calendar.manage')->group(function () {
             Route::get('/calendar', [CalendarController::class, 'index'])->name('calendar.index');
@@ -220,6 +254,15 @@ Route::middleware('auth')->group(function () {
             Route::post('/calendar', [CalendarController::class, 'store'])->name('calendar.store');
             Route::get('/calendar/{year}/edit', [CalendarController::class, 'edit'])->whereNumber('year')->name('calendar.edit');
             Route::put('/calendar/{year}', [CalendarController::class, 'update'])->whereNumber('year')->name('calendar.update');
+        });
+
+        Route::middleware('permission:sba.deadlines.manage')->group(function () {
+            Route::get('/sba-deadlines', [SbaDeadlineController::class, 'index'])->name('sba-deadlines.index');
+            Route::get('/sba-deadlines/create', [SbaDeadlineController::class, 'create'])->name('sba-deadlines.create');
+            Route::post('/sba-deadlines', [SbaDeadlineController::class, 'store'])->name('sba-deadlines.store');
+            Route::get('/sba-deadlines/{deadline}/edit', [SbaDeadlineController::class, 'edit'])->whereNumber('deadline')->name('sba-deadlines.edit');
+            Route::put('/sba-deadlines/{deadline}', [SbaDeadlineController::class, 'update'])->whereNumber('deadline')->name('sba-deadlines.update');
+            Route::delete('/sba-deadlines/{deadline}', [SbaDeadlineController::class, 'destroy'])->whereNumber('deadline')->name('sba-deadlines.destroy');
         });
 
         Route::middleware('permission:curriculum.manage')->group(function () {

@@ -1,6 +1,8 @@
 <?php
 
+use App\Models\Assessment;
 use App\Models\AttendanceRegister;
+use App\Models\KnecUpload;
 use App\Models\Learner;
 use App\Models\Scan;
 use App\Models\SchoolClass;
@@ -10,6 +12,7 @@ use App\Models\TimetableSlot;
 use App\Services\Reminders\Sources\AttendanceSource;
 use App\Services\Reminders\Sources\MorningSummarySource;
 use App\Services\Reminders\Sources\NextLessonSource;
+use App\Services\Reminders\Sources\SbaDeadlineSource;
 use App\Services\Reminders\Sources\ScansWaitingSource;
 use App\Services\Reminders\Sources\TaskDueSource;
 
@@ -75,6 +78,8 @@ return [
         TimetableSlot::class,
         Task::class,
         AttendanceRegister::class,
+        Assessment::class,
+        KnecUpload::class,
     ],
 
     /*
@@ -165,6 +170,22 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Assessment
+    |--------------------------------------------------------------------------
+    |
+    | SAMPLE marks-to-level mapping (lowest percentage for each level), used until a school sets
+    | its own on the "Levels and positions" screen. NEEDS KELVOH: the official mapping and its
+    | source. Positions are off by default: CBE reports levels, not ranks.
+    |
+    */
+
+    'assessment' => [
+        'levels' => ['EE' => 75, 'ME' => 50, 'AE' => 25, 'BE' => 0],
+        'show_positions' => false,
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Reminders
     |--------------------------------------------------------------------------
     |
@@ -182,6 +203,7 @@ return [
             'attendance_time' => '10:00',
             'scans_waiting' => true,
             'task_due' => true,
+            'sba_deadline' => true,
             'morning_summary' => true,
             'morning_summary_time' => '06:30',
             'quiet_start' => '18:00',
@@ -199,6 +221,7 @@ return [
             MorningSummarySource::class,
             TaskDueSource::class,
             AttendanceSource::class,
+            SbaDeadlineSource::class,
         ],
     ],
 

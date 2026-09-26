@@ -428,3 +428,53 @@ Decisions made along the way, newest at the bottom: Kelvoh's own, and (from Phas
 - **The national calendar** is made for the current year only when none exists (placeholder dates, removed with the demo data); an existing calendar is never changed.
 - **The command's own "demo.created" audit row stays** after `--remove`: it's a record of the run, not demo data.
 - **CLAUDE.md (and AGENTS.md):** a phase isn't done until `teos:demo-data` covers its new screens.
+
+## Phase 2 — decisions Claude made for Kelvoh to review
+
+### Sprint 2.1 — Assessments and rubric entry (Claude)
+- **Levels are EE / ME / AE / BE** (the roadmap's four). **The marks-to-level mapping is a SAMPLE placeholder** (EE from 75%, ME 50%, AE 25%, BE below) until Kelvoh gives the official one; each school can set its own on "Levels and positions", and results pages say when the SAMPLE mapping is in use. Who may change it: same rule as the school day (claimed school's admin; any confirmed teacher in teacher mode).
+- **Positions are off by default** (CBE reports levels, not ranks); a school can switch them on. Ties share a place (1, 2, 2, 4).
+- **Who records results:** the teacher who teaches that class and learning area (a teaching assignment), the class's owner (teacher mode), a claimed school's admin. New permission `assessments.manage` for teachers and school admins.
+- **Creating an assessment:** pick class + learning area (from what you teach), then name, type (exam / CAT / SBA / project), date (today), and either marks out of X (default 100) or the rubric's sub-strands. The term is found from the date. Scoring can't change once created; "out of" can't go below a mark already entered; sub-strands with levels stay.
+- **Marks grid:** one box per learner, decimals allowed (2 places, "20,5" read as 20.5), blank = not entered, an "absent" tick; above the maximum is refused with the learner's row pointed out; Enter jumps to the next learner.
+- **Rubric grid: one sub-strand at a time** with big EE/ME/AE/BE buttons (and "–" to clear), saving goes on to the next sub-strand. Why: a full learners × sub-strands table doesn't fit a 360px phone.
+- **Worked out automatically:** % and level per learner, class average (of %), highest and lowest mark, how many at each level; rubric: an overall level per learner = the average of its sub-strand levels (EE 4, ME 3, AE 2, BE 1; ≥3.5 EE, ≥2.5 ME, ≥1.5 AE).
+- **A learner with results, a learning area with assessments, and a sub-strand an assessment covers can't be deleted.**
+- **Bottom bar: Today · Attendance · Assessment · Planner · More.** Timetable moved to More (Today shows the lesson on now and the next one).
+
+### Sprint 2.2 — Scan to fill (Claude)
+- **Three ways to fill marks from paper, one review:** a photo of the mark sheet, one photo per script cover (up to 60 per scan; each counts against the scan allowance), or the mark list file. All end on the same review grid, listing every learner of the class, and save through the same action as the marks grid.
+- **Matching is done by TEOS, never sent to the AI:** admission number first (leading zeros ignored), then name (same words in any order); ambiguous or already-matched rows are left for the teacher and listed as "didn't match anyone". Only the photos and the maximum mark are sent.
+- **Highlighted for checking:** the reader wasn't sure (it's told to flag 1/7, 4/9, 3/8, 5/6 and rewritten marks), the mark isn't a number or is above the maximum, it would change a mark already entered, or no row matched the learner (their current mark is kept, not wiped).
+- **"38/50" is read as 38; "ABS", "absent", "A", "X" or "-" mean absent.**
+- **Excel/CSV mark lists are read by TEOS (no AI, no scan allowance):** admission number and name columns found as for class lists; the mark column is titled Mark/Marks/Score/Total/Points/Result or the assessment's name, otherwise the last mostly-numeric column. **PDF mark lists are read by AI only with a provider that reads PDFs (Anthropic);** otherwise the teacher is asked for Excel or a photo.
+- **Accuracy log:** each saved scan records who read it (provider and model, or "file") and how many values were read and changed by the teacher (class lists: each name part and gender; registers: each mark; mark lists: each mark). The super admin sees it per kind and model on "Scan accuracy" (last 90 days).
+- **The register matcher became a shared learner matcher** used by registers and mark lists.
+- **Real test (NVIDIA, 11B model) on the new synthetic photos:** the hand-style mark sheet (6 learners, with an ABS) and a script cover (41/50) were both read exactly right.
+
+### Sprint 2.3 — SBA tracker (Claude)
+- **SBA = assessments of type "SBA".** A learner has an SBA score in one when they have a mark (not absent) or at least one rubric level. CATs, exams and projects don't count.
+- **Deadlines are published only by the super admin** (new permission `sba.deadlines.manage`), on "SBA deadlines" in the console: title, grade (or all), learning area by name (or all, matched ignoring case, since each school has its own learning area rows), due date, how many SBA scores each learner needs, notes. **No KNEC dates or requirements are filled in by TEOS** — the list is empty until Kelvoh adds official ones; tests use SAMPLE dates.
+- **One screen, "SBA tracker"** (from Assessment): each class + learning area taught this year, soonest deadline first, with SBA assessments given, "N more SBA assessments to give" and learners missing a score. While assessments are still to be given, every learner counts as missing. Tapping a row lists who is missing which assessment. A deadline stays on screen 14 days after it passes (marked red if scores are still missing).
+- **Reminders at 07:00, 7 days and 2 days before a deadline** ("Grade 8 East Integrated Science: 12 learners missing an SBA score (due 14 Oct)"), only to the teacher of that class and learning area (or the class owner), only when learners are still missing a score. New reminder type "SBA deadlines", on by default, can be switched off.
+- **Today** shows one line when a deadline within 14 days has learners missing ("SBA: 2 classes still have learners missing a score").
+- A claimed school's admin sees every class in the tracker (as for assessments) but is only reminded for what they teach.
+
+### Sprint 2.4 — KNEC-ready export (Claude)
+- **Keying sheet = PLACEHOLDER layout** until Kelvoh sends screenshots of the KNEC portal entry screens: school, class, learning area and deadline at the top; then # · admission number · learner · one column per SBA assessment · an empty "Keyed ✓" column to tick while typing. Learners in admission-number order (the order the portal lists them is not known yet). Printed from the SBA detail screen.
+- **Each cell shows what TEOS has, nothing invented:** "15/20 EE" for marks (level from the school's mapping, SAMPLE until set), "ME" for rubric (the overall level), "ABS" for absent, blank for no score. No combined SBA score is worked out: how KNEC combines SBA scores is not known yet.
+- **Export = CSV with the same columns** (Excel opens it). No KNEC upload file format is built until the portal's accepted formats are known.
+- **"Uploaded to KNEC"**: the teacher marks a class + learning area as keyed in, with the date (today or earlier, within a year), for the deadline that applies (or none). One mark per class, learning area and deadline; marking again changes the date; it can be taken back. Once marked, the tracker shows "Uploaded to KNEC" and it counts as done: no more reminders or Today line for it. New table `knec_uploads` (a teacher record: it moves with the class's owner).
+
+### Sprint 2.5 — Learner progress view (Claude)
+- **"Who needs help"** (from Assessment): pick a class + learning area you record results for; per strand, the learners below a chosen level (default "below ME", can be below EE or AE), lowest first; then learners with falling results; then every learner. One tap from a strand's list to the learner.
+- **A strand's level = the average of the learner's rubric levels in its sub-strands this year** (EE 4 … BE 1, same rounding as an assessment's overall level). Marks assessments don't count toward strands (they aren't tied to sub-strands).
+- **"Falling"** = the latest mark is at least 10 percentage points below the average of the learner's earlier marks in that learning area this year (needs two or more marks). A signal for the teacher only; nothing is decided about the learner.
+- **Learner page:** attendance for the year (rate = present + late over marked days, as on the attendance summary), then per learning area the strand levels and every mark in date order with % and level, flagged "Falling" when it applies. Opened from "Who needs help", the results page and the SBA missing list.
+- **Who sees a learner's progress:** the learner's owner, a claimed school's admin, or whoever owns, is class teacher of, or teaches the learner's current class (as for registers). Another school's learner answers 404.
+- **Print:** the same record on A4 from the browser ("Save as PDF" gives a file). No server-side PDF (no new package).
+
+### Phase 2 — demo data (Claude)
+- **`teos:demo-data` now covers every Phase 2 screen:** in each teacher's first class (DEMO learners only), three CATs with some learners falling and one absent, an SBA with scores missing and an SBA rubric project over the DEMO sub-strands (the tracker, results, "Who needs help" and learner pages), and in a second learning area two complete SBAs marked uploaded to KNEC. A mark sheet scan ready to check (one doubtful mark, one row matching nobody) and a saved one with accuracy counts. Mwangaza has its own DEMO marks-to-level mapping with positions shown.
+- **Two DEMO SBA deadlines** ("DEMO — …", 10 and 40 days ahead) are added once for every school; they are removed with `--remove`.
+- **`--remove` also deletes results a developer entered for DEMO learners**, as it already did for their attendance marks, so no demo learner is left behind.

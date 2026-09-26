@@ -33,6 +33,9 @@ enum Permission: string
 
     case AttendanceMark = 'attendance.mark';
 
+    case AssessmentsManage = 'assessments.manage';
+    case SbaDeadlinesManage = 'sba.deadlines.manage';
+
     case SchoolsViewAny = 'schools.view-any';
     case SchoolsChangeStatus = 'schools.change-status';
     case SchoolsChangePlan = 'schools.change-plan';
@@ -58,6 +61,7 @@ enum Permission: string
                 self::AdminConsole,
                 self::CalendarManage,
                 self::CurriculumManage,
+                self::SbaDeadlinesManage,
                 self::SchoolsViewAny,
                 self::SchoolsChangeStatus,
                 self::SchoolsChangePlan,
@@ -75,6 +79,7 @@ enum Permission: string
                 self::SchoolDayManage,
                 self::PlannerOwn,
                 self::AttendanceMark,
+                self::AssessmentsManage,
                 self::SchoolMembersApprove,
                 self::UsersView,
                 self::UsersActivate,
@@ -88,6 +93,7 @@ enum Permission: string
                 self::SchoolDayManage,
                 self::PlannerOwn,
                 self::AttendanceMark,
+                self::AssessmentsManage,
                 self::SchoolsRequestClaim,
             ],
             Role::DeputyPrincipal => [],
