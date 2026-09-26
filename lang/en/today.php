@@ -70,4 +70,13 @@ return [
         'up' => 'up :points points',
         'down' => 'down :points points',
     ],
+    'progress' => [
+        'title' => 'This week so far',
+        'registers' => ':done of :due registers marked',
+        'bars_label' => 'Registers marked each day this week',
+        'day' => ':marked marked',
+        'later' => 'Later this week',
+        'tasks' => ':done of :total tasks done',
+        'tasks_label' => 'Tasks done this week',
+    ],
 ];

@@ -4,7 +4,7 @@
     $attendance = $stats['attendance'];
     $cards = [
         [
-            'icon' => 'attendance', 'tone' => 'primary', 'url' => route('attendance.index'),
+            'icon' => 'attendance', 'tone' => 'primary', 'url' => route('attendance.index'), 'ring' => $attendance['rate'],
             'label' => __('today.stats.attendance'),
             'value' => $attendance['rate'] !== null ? __('today.stats.attendance_value', ['rate' => $attendance['rate']]) : '–',
             'note' => $attendance['total'] > 0

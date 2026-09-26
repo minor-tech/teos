@@ -465,3 +465,103 @@ a.teos-stat-card {
         transform: scale(0.97);
     }
 }
+
+// Today's attendance as a small ring (conic gradient), in place of the card icon
+.teos-stat-ring {
+    --teos-ring: 0;
+
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 2.25rem;
+    height: 2.25rem;
+    color: var(--teos-primary);
+    background: conic-gradient(var(--teos-primary) calc(var(--teos-ring) * 1%), var(--teos-secondary-100) 0);
+    border-radius: 50%;
+
+    > .teos-icon {
+        box-sizing: content-box;
+        padding: 0.4375rem;
+        background: var(--teos-surface);
+        border-radius: 50%;
+    }
+}
+
+// This week so far: five day bars; the 3D canvas, when drawn, sits over them
+.teos-week-stage {
+    position: relative;
+    margin-bottom: var(--teos-space-3);
+
+    canvas {
+        position: absolute;
+        inset: 0 0 1.5rem;
+        display: block;
+        width: 100% !important;
+        height: calc(100% - 1.5rem) !important;
+        opacity: 0;
+        transition: opacity 400ms var(--teos-ease-out);
+    }
+
+    &.is-3d {
+        canvas {
+            opacity: 1;
+        }
+
+        .teos-week-bar {
+            visibility: hidden;
+        }
+    }
+}
+
+.teos-week-bars {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--teos-space-2);
+    height: 7.5rem;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+
+    > li {
+        display: grid;
+        grid-template-rows: 1fr auto;
+        gap: var(--teos-space-1);
+        min-width: 0;
+        text-align: center;
+    }
+
+    .is-future .teos-week-bar {
+        background: repeating-linear-gradient(-45deg, var(--teos-surface-sunken) 0 6px, transparent 6px 12px);
+    }
+}
+
+.teos-week-bar {
+    display: flex;
+    align-items: flex-end;
+    overflow: hidden;
+    background: var(--teos-surface-sunken);
+    border-radius: var(--teos-radius-md);
+
+    > span {
+        display: block;
+        width: 100%;
+        height: var(--teos-fill);
+        background: linear-gradient(var(--teos-secondary), var(--teos-primary));
+        border-radius: var(--teos-radius-md);
+    }
+}
+
+.teos-week-day {
+    font-size: var(--teos-text-xs);
+    color: var(--teos-muted);
+}
+
+.teos-week-tasks {
+    display: grid;
+    gap: var(--teos-space-1);
+    font-size: var(--teos-text-sm);
+
+    .progress {
+        height: 0.375rem;
+    }
+}

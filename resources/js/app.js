@@ -8,6 +8,7 @@ import { initToasts } from './shared/toast';
 import { initMenus } from './shared/menus';
 import { initCharts } from './shared/charts';
 import { initHeroScene } from './features/site/hero-scene';
+import { initWeekScene } from './features/today/week-scene';
 import { initPasswordReveal } from './shared/password-reveal';
 import { initSafeForms } from './shared/safe-form';
 import { initSchoolSearch } from './features/signup/school-search';
@@ -31,4 +32,5 @@ $(() => {
     initMarksGrid();
     initCharts();
     initHeroScene();
+    initWeekScene();
 });

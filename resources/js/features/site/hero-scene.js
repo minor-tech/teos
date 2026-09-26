@@ -1,37 +1,13 @@
 // resources/js/features/site/hero-scene.js
+import { cssColour, whenIdle, worthDrawing } from '../../shared/three-gate';
+
 // The landing page's light 3D scene: a few paper sheets drifting behind the hero, turning slowly, in the
 // brand blues (colours read from the theme tokens). three.js loads as its own file, only after the page
 // is idle, and only on phones that can afford it: not with reduced motion, data saver, a slow
 // connection, little memory, or when 3D touches are turned off in Settings. It pauses off screen.
 
-function worthDrawing(host) {
-    if (host.hasAttribute('data-off')) {
-        return false;
-    }
-
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        return false;
-    }
-
-    const connection = navigator.connection;
-
-    if (connection && (connection.saveData || /(^|-)2g|3g/.test(connection.effectiveType || ''))) {
-        return false;
-    }
-
-    if ((navigator.deviceMemory && navigator.deviceMemory < 2) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency < 4)) {
-        return false;
-    }
-
-    const canvas = document.createElement('canvas');
-
-    return Boolean(canvas.getContext('webgl2') || canvas.getContext('webgl'));
-}
-
-const cssColour = (name) => getComputedStyle(document.documentElement).getPropertyValue('--teos-' + name).trim();
-
 async function draw(host) {
-    const THREE = await import('./three-parts');
+    const THREE = await import('../../shared/three-parts');
 
     const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'low-power' });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
@@ -126,20 +102,5 @@ export function initHeroScene() {
         return;
     }
 
-    const start = () => draw(host).catch(() => host.remove());
-
-    // After the page has loaded and the browser is idle: the scene must never slow the first view.
-    const whenIdle = () => {
-        if ('requestIdleCallback' in window) {
-            window.requestIdleCallback(start, { timeout: 3000 });
-        } else {
-            setTimeout(start, 1500);
-        }
-    };
-
-    if (document.readyState === 'complete') {
-        whenIdle();
-    } else {
-        window.addEventListener('load', whenIdle, { once: true });
-    }
+    whenIdle(() => draw(host).catch(() => host.remove()));
 }

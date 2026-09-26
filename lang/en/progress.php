@@ -4,6 +4,9 @@
 
 return [
     'title' => 'Who needs help',
+    'chart_below' => 'Learners below :level',
+    'strand_insight' => 'Most help needed in :strand (:count learners)',
+    'strand_all_good' => 'Nobody is below this level in any strand.',
     'chart_help' => 'Marks as a percentage; the shaded bands are the levels (BE at the bottom, EE at the top).',
     'chart_label' => ':area marks over time, against the level bands',
     'link' => 'Who needs help',

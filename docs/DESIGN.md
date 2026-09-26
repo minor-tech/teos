@@ -94,6 +94,10 @@ Shown on the UI kit page (`/ui-kit`, local only).
 ## 7. 3D
 three.js only on the landing hero, optionally the About page, and one small optional element on Today, lazy-loaded after the page is interactive, with a flat picture on slow connections, low-end phones, reduced motion or when turned off in Settings. Nowhere else (Sprint D2 / D5).
 
+- Landing: paper sheets drifting at the edges of the hero (`features/site/hero-scene.js`).
+- Today: "This week so far" day bars as blocks that rise once and stay still (`features/today/week-scene.js`); the flat CSS bars stay underneath as the fallback.
+- Both use `shared/three-gate.js` (when to draw, idle start, colours from tokens) and `shared/three-parts.js` (only the three.js parts used).
+
 ## 8. Public website
 `layouts/public.blade.php` and `resources/sass/public.scss` (loaded only on public pages): the slim white header, the blue hero with a real preview built from app components (never a fake screenshot), light sections with gradient icon tiles, a simple footer. Always light.
 

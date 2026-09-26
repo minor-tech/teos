@@ -566,3 +566,11 @@ Decisions made along the way, newest at the bottom: Kelvoh's own, and (from Phas
 - **School admin screens** (teachers asking to join, claim, school day, levels and positions) use the same page header, cards and forms as the teacher app; they need nothing of their own.
 - **Login history and the audit log screen don't exist yet** (Sprint 3.0), so there is nothing to redesign; they will follow `docs/DESIGN.md` when built.
 - **Chart labels stay flat**; on narrow phones some are skipped instead of tilted.
+
+### Sprint D5 — Charts and the Today 3D element (2026-09-26)
+- **"Who needs help" gets a strand chart:** horizontal bars of learners below the chosen level per strand, with a one-line insight (the strand needing most help). The strand list under it is the table alternative: each strand opens to show the learners and their levels. Falling results sit beside it on desktops.
+- **Today's attendance ring** is a CSS conic ring in place of the card icon (no chart library for one number). The number beside it says the same, so the ring is hidden from screen readers.
+- **"This week so far"** (Today, beside the list): registers marked each school day against the teacher's classes, plus planner tasks due this week that are done. Flat CSS bars always render; on capable devices with 3D touches on, three.js draws the same bars as blocks that rise once (700 ms) and then stay still. It uses an orthographic camera so the blocks line up with the day labels. It is the same gate as the landing page (reduced motion, data saver, slow connection, low memory and Settings all turn it off) and loads after the page is idle.
+- **The 3D gate and three.js parts moved to `resources/js/shared/`**, since two features now use them.
+- **Today's numbers now count registers correctly on SQLite:** the date range ends at the end of the day. SQLite stores dates with a time, so "today" alone missed them. MySQL behaved already; the index is still used.
+- **Vertical chart bars are wider** (flex, up to 18px) so the week chart reads at desktop sizes; horizontal bars stay 12px.

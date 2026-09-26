@@ -23,6 +23,10 @@
                 @include('home.partials.setup-checklist', ['steps' => $setupSteps])
             @endif
 
+            @if ($stats && $stats['attendance']['classes'] > 0)
+                @include('home.partials.week-progress', ['progress' => $stats['progress']])
+            @endif
+
             @unless ($setupSteps)
                 @include('home.partials.quick-actions')
             @endunless

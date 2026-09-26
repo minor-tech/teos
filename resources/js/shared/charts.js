@@ -85,7 +85,7 @@ function datasets(config) {
             return { label: series.label, data: series.data, borderColor: colour, backgroundColor: colour, borderWidth: 2.5, tension: 0.35, pointRadius: config.labels.length <= 8 ? 3.5 : 0, pointHoverRadius: 5, spanGaps: true };
         }
 
-        return { label: series.label, data: series.data, backgroundColor: colour, borderRadius: 4, borderSkipped: false, barThickness: config.horizontal ? 12 : 8, maxBarThickness: 14, categoryPercentage: 0.5 };
+        return { label: series.label, data: series.data, backgroundColor: colour, borderRadius: 4, borderSkipped: false, barThickness: config.horizontal ? 12 : 'flex', maxBarThickness: config.horizontal ? 14 : 18, barPercentage: 0.85, categoryPercentage: 0.55 };
     });
 }
 

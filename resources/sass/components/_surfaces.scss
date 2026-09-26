@@ -394,6 +394,10 @@ h6 {
     display: grid;
     gap: var(--teos-space-4);
     align-items: start;
+
+    > .teos-card + .teos-card {
+        margin-top: 0;
+    }
 }
 
 @media (min-width: 992px) {
@@ -737,5 +741,63 @@ h6 {
 
     .teos-list-row {
         box-shadow: none;
+    }
+}
+
+@media (min-width: 768px) {
+    .teos-filters-2 {
+        grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    }
+}
+
+// A strand row that opens to show the learners below the level
+.teos-strand {
+    > summary {
+        list-style: none;
+        cursor: pointer;
+
+        &::-webkit-details-marker {
+            display: none;
+        }
+    }
+
+    &[open] > summary {
+        background: var(--teos-surface-sunken);
+    }
+}
+
+.teos-strand-learner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--teos-space-2);
+    min-height: 2.75rem;
+    padding: 0 var(--teos-space-4) 0 var(--teos-space-6);
+    font-size: var(--teos-text-sm);
+    color: var(--teos-text);
+    text-decoration: none;
+    border-top: 1px solid var(--teos-border);
+
+    &:hover {
+        color: var(--teos-primary);
+        background: var(--teos-surface-sunken);
+    }
+}
+
+// A long list of plain links: tighter rows
+.teos-list-compact .teos-list-row {
+    min-height: 2.75rem;
+    padding-top: var(--teos-space-2);
+    padding-bottom: var(--teos-space-2);
+}
+
+@media (min-width: 992px) {
+    .teos-list-compact {
+        column-count: 2;
+        column-gap: 0;
+
+        > li {
+            break-inside: avoid;
+        }
     }
 }
