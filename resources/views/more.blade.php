@@ -1,29 +1,41 @@
 {{-- resources/views/more.blade.php --}}
-{{-- Everything that doesn't fit the bottom bar, grouped; only what this user can open. --}}
+{{-- Everything that isn't in the bottom bar, grouped, with icons: the page behind "More" (the same list as the
+     More sheet, for phones without JavaScript). Only what this user can open. --}}
 @extends('layouts.app')
 
 @section('title', __('more.title'))
 
 @section('content')
     <div class="teos-narrow">
-        <h1 class="teos-page-title">{{ __('more.title') }}</h1>
+        <x-page-header :title="__('more.title')" />
 
         @foreach ($groups as $title => $links)
-            <h2 class="h6 text-muted mt-3">{{ $title }}</h2>
-            @foreach ($links as $link)
-                <a href="{{ $link['url'] }}" class="teos-list-row"><span class="fw-semibold">{{ $link['label'] }}</span></a>
-            @endforeach
+            <section class="mb-4" aria-label="{{ $title }}">
+                <h2 class="teos-menu-label px-0">{{ $title }}</h2>
+                <ul class="teos-list">
+                    @foreach ($links as $link)
+                        <li>
+                            <a href="{{ $link['url'] }}" class="teos-list-row">
+                                <span class="teos-list-row-lead">
+                                    <span class="teos-list-row-icon"><x-icon :name="$link['icon'] ?? 'next'" /></span>
+                                    <span class="fw-semibold">{{ $link['label'] }}</span>
+                                </span>
+                            </a>
+                        </li>
+                    @endforeach
+                </ul>
+            </section>
         @endforeach
 
         @if (\App\Support\SupportMode::active())
-            <form method="POST" action="{{ route('support.exit') }}" class="d-grid mt-4">
+            <form method="POST" action="{{ route('support.exit') }}" class="d-grid">
                 @csrf
                 <x-button variant="outline-secondary">{{ __('admin.support.exit') }}</x-button>
             </form>
         @else
-            <form method="POST" action="{{ route('logout') }}" class="d-grid mt-4">
+            <form method="POST" action="{{ route('logout') }}" class="d-grid">
                 @csrf
-                <x-button variant="outline-secondary">{{ __('auth.logout') }}</x-button>
+                <x-button variant="outline-secondary"><x-icon name="sign-out" :size="18" />{{ __('auth.logout') }}</x-button>
             </form>
         @endif
     </div>

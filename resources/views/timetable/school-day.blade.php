@@ -6,9 +6,7 @@
 
 @section('content')
     <div class="teos-narrow">
-        <p class="mb-1"><a href="{{ route('timetable.today') }}">{{ __('timetable.back') }}</a></p>
-        <h1 class="teos-page-title">{{ __('timetable.school_day.title') }}</h1>
-        <p class="text-muted">{{ $canEdit ? __('timetable.school_day.intro_edit') : __('timetable.school_day.intro_view') }}</p>
+        <x-page-header :title="__('timetable.school_day.title')" :back="route('timetable.today')" :back-label="__('timetable.back')" :description="$canEdit ? __('timetable.school_day.intro_edit') : __('timetable.school_day.intro_view')" />
         @if ($isDefault)
             <p class="small">{{ __('timetable.school_day.defaults') }}</p>
         @endif

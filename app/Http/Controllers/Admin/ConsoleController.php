@@ -5,6 +5,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Actions\Admin\PlatformNumbers;
+use App\Actions\Admin\PlatformTrends;
 use App\Http\Controllers\Controller;
 use App\Models\School;
 use Illuminate\View\View;
@@ -14,13 +15,14 @@ use Illuminate\View\View;
  */
 class ConsoleController extends Controller
 {
-    public function __invoke(PlatformNumbers $platformNumbers): View
+    public function __invoke(PlatformNumbers $platformNumbers, PlatformTrends $trends): View
     {
         $numbers = $platformNumbers->handle();
 
         return view('admin.home', [
             'numbers' => $numbers,
             'pendingClaims' => $numbers['pending_claims'],
+            'trends' => $trends->handle(),
             'newSchools' => School::query()
                 ->where('is_personal', false)
                 ->where('created_at', '>=', now()->subDays(7))

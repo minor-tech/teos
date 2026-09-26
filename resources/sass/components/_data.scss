@@ -1,0 +1,328 @@
+// resources/sass/components/_data.scss
+// Tabs, segmented controls, tables, wide grids (sticky header row and first column), bottom sheets.
+
+// Tabs (links between the views of one feature: Today / Week, Summary / Register ...)
+.teos-tabs {
+    display: flex;
+    gap: var(--teos-space-1);
+    margin: 0 0 var(--teos-space-4);
+    padding: 0.25rem;
+    overflow-x: auto;
+    background: var(--teos-surface-sunken);
+    border-radius: var(--teos-radius-md);
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+        display: none;
+    }
+
+    a,
+    button {
+        flex: 1 0 auto;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: var(--teos-space-1);
+        min-height: 2.5rem;
+        padding: 0 var(--teos-space-3);
+        font-size: var(--teos-text-sm);
+        font-weight: 600;
+        white-space: nowrap;
+        color: var(--teos-muted);
+        text-decoration: none;
+        background: transparent;
+        border: 0;
+        border-radius: calc(var(--teos-radius-md) - 0.125rem);
+        transition:
+            background-color var(--teos-duration-fast) ease,
+            color var(--teos-duration-fast) ease;
+
+        &:hover {
+            color: var(--teos-ink);
+        }
+
+        &[aria-current='page'],
+        &.is-active,
+        &[aria-selected='true'] {
+            color: var(--teos-ink);
+            background: var(--teos-surface);
+            box-shadow: var(--teos-shadow-1);
+        }
+    }
+}
+
+// Day / sub-strand pickers: a scrollable row of chips
+.teos-day-tabs {
+    display: flex;
+    gap: var(--teos-space-2);
+    margin-bottom: var(--teos-space-4);
+    padding-bottom: 0.125rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+        display: none;
+    }
+
+    .btn {
+        flex: 0 0 auto;
+        min-width: 3.25rem;
+        border-radius: var(--teos-radius-pill);
+        font-variant-numeric: tabular-nums;
+    }
+}
+
+// Segmented control built on radio buttons (.btn-check + label)
+.teos-segmented {
+    display: inline-flex;
+    gap: 0.25rem;
+    padding: 0.25rem;
+    background: var(--teos-surface-sunken);
+    border-radius: var(--teos-radius-md);
+
+    .btn-check + label {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: var(--teos-space-2);
+        min-height: 2.5rem;
+        padding: 0 var(--teos-space-3);
+        font-size: var(--teos-text-sm);
+        font-weight: 600;
+        color: var(--teos-muted);
+        border-radius: calc(var(--teos-radius-md) - 0.125rem);
+        cursor: pointer;
+        transition:
+            background-color var(--teos-duration-fast) ease,
+            color var(--teos-duration-fast) ease;
+    }
+
+    .btn-check:checked + label {
+        color: var(--teos-ink);
+        background: var(--teos-surface);
+        box-shadow: var(--teos-shadow-1);
+    }
+
+    .btn-check:focus-visible + label {
+        outline: 3px solid var(--teos-focus);
+        outline-offset: 1px;
+    }
+}
+
+// Tables
+.table {
+    --bs-table-color: var(--teos-text);
+    --bs-table-bg: var(--teos-surface);
+    --bs-table-border-color: var(--teos-border);
+    --bs-table-striped-bg: var(--teos-surface-sunken);
+    --bs-table-striped-color: var(--teos-text);
+    --bs-table-hover-bg: var(--teos-primary-soft);
+    --bs-table-hover-color: var(--teos-ink);
+    --bs-table-active-bg: var(--teos-secondary-soft);
+    margin-bottom: 0;
+    font-size: var(--teos-text-sm);
+    vertical-align: middle;
+
+    > thead th {
+        font-size: var(--teos-text-xs);
+        font-weight: 700;
+        color: var(--teos-muted);
+        letter-spacing: 0.02em;
+        white-space: nowrap;
+        background: var(--teos-surface-sunken);
+        border-bottom-color: var(--teos-border-strong);
+    }
+
+    > tbody > tr:last-child > * {
+        border-bottom: 0;
+    }
+}
+
+.table-danger {
+    --bs-table-bg: var(--teos-danger-soft);
+    --bs-table-color: var(--teos-ink);
+    --bs-table-border-color: var(--teos-border);
+}
+
+.table-bordered > :not(caption) > * > * {
+    border-color: var(--teos-border);
+}
+
+// A table or grid scrolls sideways inside its own box, never the page.
+.table-responsive,
+.teos-grid-scroll {
+    max-width: 100%;
+    overflow: auto;
+    background: var(--teos-surface);
+    border: 1px solid var(--teos-border);
+    border-radius: var(--teos-radius-lg);
+    box-shadow: var(--teos-shadow-1);
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+}
+
+.teos-grid-scroll {
+    max-height: min(70vh, 48rem);
+
+    // Sticky header row and sticky first column (learner names)
+    thead th {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+    }
+
+    tbody th,
+    tbody td:first-child,
+    thead th:first-child {
+        position: sticky;
+        left: 0;
+        z-index: 1;
+        background: var(--teos-surface);
+        box-shadow: 1px 0 0 var(--teos-border);
+    }
+
+    thead th:first-child {
+        z-index: 3;
+        background: var(--teos-surface-sunken);
+    }
+}
+
+// Bottom sheet (phones) / centred dialog (desktop), used with <dialog class="teos-sheet">
+.teos-sheet {
+    width: 100%;
+    max-width: 32rem;
+    max-height: 90dvh;
+    margin: auto auto 0;
+    padding: 0;
+    color: var(--teos-text);
+    background: var(--teos-surface);
+    border: 0;
+    border-radius: var(--teos-radius-xl) var(--teos-radius-xl) 0 0;
+    box-shadow: var(--teos-shadow-3);
+    transition:
+        transform var(--teos-duration-page) var(--teos-ease-drawer),
+        opacity var(--teos-duration-base) ease,
+        overlay var(--teos-duration-page) allow-discrete,
+        display var(--teos-duration-page) allow-discrete;
+
+    &:not([open]) {
+        transform: translateY(100%);
+    }
+
+    &[open] {
+        transform: none;
+
+        @starting-style {
+            transform: translateY(100%);
+        }
+    }
+
+    &::backdrop {
+        background: rgba(var(--teos-overlay-rgb), 0.45);
+        transition:
+            opacity var(--teos-duration-base) ease,
+            overlay var(--teos-duration-base) allow-discrete,
+            display var(--teos-duration-base) allow-discrete;
+    }
+
+    &[open]::backdrop {
+        @starting-style {
+            opacity: 0;
+        }
+    }
+}
+
+.teos-sheet-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--teos-space-2);
+    padding: var(--teos-space-1) var(--teos-space-2) 0 var(--teos-space-4);
+}
+
+.teos-sheet-title {
+    margin: 0;
+    font-size: var(--teos-text-lg);
+    font-weight: 600;
+}
+
+.teos-sheet-body {
+    padding: var(--teos-space-3) var(--teos-space-4) calc(var(--teos-space-5) + env(safe-area-inset-bottom));
+}
+
+.teos-sheet-handle {
+    display: block;
+    width: 2.5rem;
+    height: 0.3rem;
+    margin: var(--teos-space-2) auto var(--teos-space-1);
+    background: var(--teos-border-strong);
+    border-radius: var(--teos-radius-pill);
+}
+
+@media (min-width: 768px) {
+    .teos-sheet {
+        margin: auto;
+        border-radius: var(--teos-radius-xl);
+
+        &:not([open]),
+        &[open] {
+            @starting-style {
+                opacity: 0;
+                transform: scale(0.96);
+            }
+        }
+
+        &:not([open]) {
+            opacity: 0;
+            transform: scale(0.96);
+        }
+    }
+
+    .teos-sheet-handle {
+        display: none;
+    }
+}
+
+// Sticky action bar: the main button stays in thumb reach at the bottom of long lists and grids.
+.teos-sticky-actions {
+    position: sticky;
+    bottom: calc(var(--teos-bottomnav-height) + env(safe-area-inset-bottom));
+    z-index: var(--teos-z-sticky);
+    margin: var(--teos-space-4) calc(var(--teos-space-4) * -1) 0;
+    padding: var(--teos-space-3) var(--teos-space-4);
+    background: rgba(var(--teos-background-rgb), 0.96);
+    border-top: 1px solid var(--teos-border);
+}
+
+@media (min-width: 768px) {
+    .teos-sticky-actions {
+        bottom: 0;
+        margin-left: 0;
+        margin-right: 0;
+        padding-left: 0;
+        padding-right: 0;
+    }
+}
+
+// Pagination
+.teos-pagination,
+nav[role='navigation'] .pagination {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--teos-space-2);
+    margin-top: var(--teos-space-4);
+}
+
+.pagination {
+    --bs-pagination-color: var(--teos-primary);
+    --bs-pagination-bg: var(--teos-surface);
+    --bs-pagination-border-color: var(--teos-border);
+    --bs-pagination-hover-color: var(--teos-primary-strong);
+    --bs-pagination-hover-bg: var(--teos-primary-soft);
+    --bs-pagination-active-bg: var(--teos-primary);
+    --bs-pagination-active-border-color: var(--teos-primary);
+    --bs-pagination-active-color: var(--teos-on-primary);
+    --bs-pagination-disabled-bg: var(--teos-surface-sunken);
+    --bs-pagination-disabled-color: var(--teos-muted);
+}

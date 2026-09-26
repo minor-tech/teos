@@ -6,9 +6,7 @@
 
 @section('content')
     <div class="teos-narrow">
-        <p class="mb-1"><a href="{{ route('assessments.index') }}">{{ __('assessments.back') }}</a></p>
-        <h1 class="teos-page-title">{{ __('assessments.settings.title') }}</h1>
-
+        <x-page-header :title="__('assessments.settings.title')" :back="route('assessments.index')" :back-label="__('assessments.back')" />
         @if ($mapping->isSample)
             <x-alert type="warning">{{ __('assessments.settings.sample') }}</x-alert>
         @endif

@@ -17,7 +17,8 @@ return [
     'password_changed' => 'Your password has been changed.',
 
     'login' => [
-        'title' => 'Sign in',
+        'title' => 'Welcome back',
+        'intro' => 'Sign in to see your day.',
         'login' => 'Phone number or email',
         'login_help' => 'For example 0712345678.',
         'password' => 'Password',
@@ -26,6 +27,15 @@ return [
     ],
 
     'logout' => 'Sign out',
+
+    // The blue side of the sign-in pages (desktop).
+    'side' => [
+        'label' => 'About TEOS',
+        'promise' => 'TEOS does 90% of your paperwork.',
+        'point_attendance' => 'Take the register in one tap per learner',
+        'point_scan' => 'Photograph mark lists instead of typing them',
+        'point_sba' => 'See SBA gaps before the KNEC deadline',
+    ],
 
     'reset' => [
         'link' => 'Forgot password?',

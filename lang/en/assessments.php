@@ -4,6 +4,11 @@
 
 return [
     'nav' => 'Assessment',
+    'level_spread' => 'How the levels spread',
+    'whole_class' => 'The whole class',
+    'sub_strand_done' => '(all entered)',
+    'level_spread_insight' => 'Most learners (:count) are at :level',
+    'level_spread_none' => 'No levels yet. They appear as you enter results.',
     'title' => 'Assessments',
     'back' => '← Assessments',
     'new' => 'New assessment',

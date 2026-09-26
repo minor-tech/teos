@@ -9,9 +9,13 @@ return [
     'loading' => 'Loading…',
     'show' => 'Show',
     'hide' => 'Hide',
+    'home' => 'home',
+    'back' => 'Back',
+    'table' => 'Table, scrolls sideways',
 
     'nav' => [
         'main' => 'Main navigation',
+        'sections' => 'All sections',
     ],
 
     'form' => [
@@ -33,5 +37,12 @@ return [
         'needs_fix' => 'Needs a fix',
         'check_highlighted' => 'Check the highlighted boxes',
         'doubtful' => 'check this',
+        'summary' => 'What TEOS read',
+        'read' => 'Rows read',
+        'to_check' => 'To check',
+        'will_save' => 'Will be saved',
+        'key_doubtful' => 'Amber: TEOS was not sure, check it',
+        'key_problem' => 'Red: needs a fix before saving',
+        'key_skipped' => '{1} 1 row skipped (not saved)|[2,*] :count rows skipped (not saved)',
     ],
 ];

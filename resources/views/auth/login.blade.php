@@ -1,45 +1,39 @@
 {{-- resources/views/auth/login.blade.php --}}
-@extends('layouts.app')
+@extends('layouts.auth')
 
-@section('title', __('auth.login.title'))
+@section('title', __('auth.login.submit'))
 
 @section('content')
-    <div class="teos-narrow">
-        <h1 class="teos-page-title">{{ __('auth.login.title') }}</h1>
+    <h1 class="teos-auth-title">{{ __('auth.login.title') }}</h1>
+    <p class="teos-auth-lead">{{ __('auth.login.intro') }}</p>
 
-        <x-safe-form :action="route('login.store')">
-            <x-input
-                name="login"
-                :label="__('auth.login.login')"
-                :help="__('auth.login.login_help')"
-                autocomplete="username"
-                autocapitalize="none"
-                required
-                autofocus
-            />
-            <x-input
-                name="password"
-                type="password"
-                :label="__('auth.login.password')"
-                autocomplete="current-password"
-                required
-            />
+    <x-safe-form :action="route('login.store')">
+        <x-input
+            name="login"
+            :label="__('auth.login.login')"
+            :help="__('auth.login.login_help')"
+            autocomplete="username"
+            autocapitalize="none"
+            required
+            autofocus
+        />
+        <x-input
+            name="password"
+            type="password"
+            :label="__('auth.login.password')"
+            autocomplete="current-password"
+            revealable
+            required
+        />
+
+        <div class="teos-auth-row">
             <x-checkbox name="remember" :label="__('auth.login.remember')" :checked="true" />
+            <a href="{{ route('password.forgot') }}" class="teos-auth-link">{{ __('auth.reset.link') }}</a>
+        </div>
 
-            <p class="mb-3"><a href="{{ route('password.forgot') }}">{{ __('auth.reset.link') }}</a></p>
-
-            <div class="d-grid">
-                <x-button>{{ __('auth.login.submit') }}</x-button>
-            </div>
-        </x-safe-form>
-
-        <p class="mt-4 text-center">
-            <a href="{{ route('signup') }}">{{ __('signup.create_account') }}</a>
-        </p>
-
-        <p class="mt-3 text-center small">
-            <a href="{{ route('legal.terms') }}">{{ __('legal.terms_link') }}</a> ·
-            <a href="{{ route('legal.privacy') }}">{{ __('legal.privacy_link') }}</a>
-        </p>
-    </div>
+        <div class="d-grid gap-3">
+            <x-button size="lg">{{ __('auth.login.submit') }}</x-button>
+            <x-button size="lg" variant="outline-secondary" :href="route('signup')">{{ __('signup.create_account') }}</x-button>
+        </div>
+    </x-safe-form>
 @endsection

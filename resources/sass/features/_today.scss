@@ -1,0 +1,579 @@
+// resources/sass/features/_today.scss
+// Today, the teacher's dashboard (from the teacher reference: number cards with a label, a big value and a
+// small note; card titles with a short grey line under them; a quiet "View" button top-right; charts with
+// dot legends).
+//   Phones: stats (2 x 2), the lesson card and getting started, then what's waiting and the chart.
+//   Desktops: stats across the top; what's waiting and the chart on the left, the lesson and setup on the right.
+
+.teos-dashboard {
+    display: grid;
+    gap: var(--teos-space-4);
+    grid-template-areas:
+        'stats'
+        'side'
+        'main';
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.teos-dashboard-stats {
+    grid-area: stats;
+}
+
+.teos-dashboard-side {
+    grid-area: side;
+    display: grid;
+    gap: var(--teos-space-4);
+    align-content: start;
+}
+
+.teos-dashboard-main {
+    grid-area: main;
+    display: grid;
+    gap: var(--teos-space-4);
+    align-content: start;
+}
+
+@media (min-width: 992px) {
+    .teos-dashboard {
+        gap: var(--teos-space-5);
+        grid-template-areas:
+            'stats stats'
+            'main side';
+        grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+    }
+
+    .teos-dashboard-main,
+    .teos-dashboard-side {
+        gap: var(--teos-space-5);
+    }
+}
+
+// Number cards
+.teos-stat-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--teos-space-3);
+}
+
+@media (min-width: 768px) {
+    .teos-stat-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: var(--teos-space-4);
+    }
+}
+
+.teos-stat-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    min-width: 0;
+    padding: var(--teos-space-3) var(--teos-space-4) var(--teos-space-4);
+    color: var(--teos-text);
+    text-decoration: none;
+    background: var(--teos-surface);
+    border: 1px solid var(--teos-border);
+    border-radius: var(--teos-radius-lg);
+    box-shadow: var(--teos-shadow-1);
+    transition:
+        box-shadow var(--teos-duration-fast) ease,
+        border-color var(--teos-duration-fast) ease,
+        transform var(--teos-duration-press) var(--teos-ease-out);
+}
+
+a.teos-stat-card {
+    &:hover {
+        color: var(--teos-text);
+        border-color: rgba(var(--teos-primary-rgb), 0.3);
+        box-shadow: var(--teos-shadow-2);
+    }
+
+    &:active {
+        transform: scale(0.98);
+    }
+}
+
+.teos-stat-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--teos-space-2);
+    margin-bottom: var(--teos-space-2);
+}
+
+.teos-stat-label {
+    font-size: var(--teos-text-sm);
+    font-weight: 500;
+    line-height: 1.3;
+    color: var(--teos-muted);
+}
+
+.teos-stat-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: 2rem;
+    height: 2rem;
+    color: var(--teos-primary);
+    background: var(--teos-secondary-soft);
+    border-radius: var(--teos-radius-md);
+
+    &.is-warning {
+        color: var(--teos-warning);
+        background: var(--teos-warning-soft);
+    }
+
+    &.is-danger {
+        color: var(--teos-danger);
+        background: var(--teos-danger-soft);
+    }
+}
+
+.teos-stat-value {
+    font-family: var(--teos-font-heading);
+    font-size: var(--teos-text-3xl);
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: var(--teos-ink);
+    font-variant-numeric: tabular-nums;
+}
+
+.teos-stat-note {
+    font-size: var(--teos-text-xs);
+    color: var(--teos-muted);
+}
+
+// The lesson on now: the one blue card on the screen
+.teos-lesson-card {
+    position: relative;
+    overflow: hidden;
+    padding: var(--teos-space-4) var(--teos-space-4) var(--teos-space-3);
+    color: var(--teos-on-primary);
+    background: var(--teos-primary);
+    background-image:
+        radial-gradient(120% 120% at 100% 0%, rgba(var(--teos-secondary-rgb), 0.5) 0%, transparent 55%),
+        radial-gradient(60% 80% at 0% 100%, rgba(var(--teos-primary-strong-rgb), 0.6) 0%, transparent 70%);
+    border-radius: var(--teos-radius-lg);
+    box-shadow: 0 8px 24px -8px rgba(var(--teos-primary-rgb), 0.5);
+
+    p {
+        margin: 0;
+    }
+}
+
+.teos-lesson-card-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.125rem 0.625rem;
+    font-size: var(--teos-text-xs);
+    font-weight: 600;
+    background: rgba(var(--teos-on-primary-rgb), 0.16);
+    border-radius: var(--teos-radius-pill);
+}
+
+.teos-lesson-card-title {
+    margin-top: var(--teos-space-3) !important;
+    font-family: var(--teos-font-heading);
+    font-size: var(--teos-text-2xl);
+    font-weight: 600;
+    line-height: var(--teos-leading-tight);
+    letter-spacing: -0.015em;
+}
+
+.teos-lesson-card-meta {
+    margin-top: var(--teos-space-1) !important;
+    font-size: var(--teos-text-sm);
+    font-variant-numeric: tabular-nums;
+    opacity: 0.92;
+}
+
+.teos-lesson-card-next {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--teos-space-2) var(--teos-space-3);
+    margin-top: var(--teos-space-4);
+    padding-top: var(--teos-space-3);
+    font-size: var(--teos-text-sm);
+    border-top: 1px solid rgba(var(--teos-on-primary-rgb), 0.22);
+}
+
+.teos-lesson-card-then {
+    font-weight: 600;
+}
+
+.teos-lesson-card-link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--teos-space-1);
+    min-height: var(--teos-tap);
+    font-weight: 600;
+    color: var(--teos-on-primary);
+    text-decoration: none;
+
+    &:hover {
+        color: var(--teos-on-primary);
+        text-decoration: underline;
+    }
+}
+
+// Getting started
+.teos-setup-count {
+    font-size: var(--teos-text-sm);
+    font-weight: 600;
+    color: var(--teos-primary);
+    white-space: nowrap;
+}
+
+.teos-setup-steps {
+    margin: var(--teos-space-4) 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+        display: flex;
+        align-items: center;
+        gap: var(--teos-space-3);
+        min-height: 2.25rem;
+        font-size: var(--teos-text-sm);
+        color: var(--teos-text);
+    }
+
+    .is-done {
+        color: var(--teos-muted);
+    }
+
+    .is-next {
+        font-weight: 600;
+        color: var(--teos-ink);
+    }
+}
+
+.teos-setup-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: 1.375rem;
+    height: 1.375rem;
+    border: 2px solid var(--teos-border-strong);
+    border-radius: 50%;
+
+    .is-done & {
+        color: var(--teos-on-success);
+        background: var(--teos-success-fill);
+        border-color: var(--teos-success-fill);
+    }
+
+    .is-next & {
+        border-color: var(--teos-primary);
+        box-shadow: inset 0 0 0 3px var(--teos-surface), inset 0 0 0 8px var(--teos-primary);
+    }
+}
+
+// Waiting for you
+.teos-todo {
+    margin: 0 calc(var(--teos-space-4) * -1) calc(var(--teos-space-2) * -1);
+    padding: 0;
+    list-style: none;
+
+    li {
+        display: flex;
+        align-items: center;
+        gap: var(--teos-space-3);
+        min-height: 3.5rem;
+        padding: var(--teos-space-2) var(--teos-space-4);
+        border-top: 1px solid var(--teos-border);
+    }
+
+    .btn {
+        flex: 0 0 auto;
+        min-width: 4.5rem;
+    }
+}
+
+.teos-todo-text {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: var(--teos-text-sm);
+    font-weight: 500;
+    color: var(--teos-ink);
+}
+
+.teos-todo-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: 2.25rem;
+    height: 2.25rem;
+    color: var(--teos-primary);
+    background: var(--teos-secondary-soft);
+    border-radius: var(--teos-radius-md);
+
+    &.is-warning {
+        color: var(--teos-warning);
+        background: var(--teos-warning-soft);
+    }
+
+    &.is-danger {
+        color: var(--teos-danger);
+        background: var(--teos-danger-soft);
+    }
+
+    &.is-success {
+        color: var(--teos-success);
+        background: var(--teos-success-soft);
+    }
+}
+
+.teos-all-clear {
+    display: flex;
+    align-items: center;
+    gap: var(--teos-space-3);
+}
+
+.teos-card-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--teos-space-3);
+    font-size: var(--teos-text-sm);
+}
+
+// Charts (shared look; see resources/js/shared/charts.js)
+.teos-chart {
+    position: relative;
+    height: 11rem;
+}
+
+@media (min-width: 768px) {
+    .teos-chart {
+        height: 14rem;
+    }
+}
+
+.teos-chart-short {
+    height: 12rem;
+}
+
+.teos-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--teos-space-2) var(--teos-space-5);
+    margin: var(--teos-space-3) 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--teos-text-xs);
+    color: var(--teos-muted);
+
+    li {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--teos-space-2);
+    }
+}
+
+.teos-legend-dot {
+    width: 0.5625rem;
+    height: 0.5625rem;
+    border-radius: 50%;
+    background: var(--teos-primary);
+
+    &.is-muted {
+        background: var(--teos-border-strong);
+    }
+
+    &.is-secondary {
+        background: var(--teos-secondary);
+    }
+}
+
+.teos-chart-table {
+    margin-top: var(--teos-space-3);
+
+    summary {
+        display: inline-flex;
+        align-items: center;
+        min-height: 2.25rem;
+        font-size: var(--teos-text-xs);
+        font-weight: 600;
+        color: var(--teos-primary);
+        cursor: pointer;
+    }
+
+    .table {
+        margin-top: var(--teos-space-2);
+    }
+}
+
+.teos-chart-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--teos-space-2);
+    min-height: 9rem;
+    font-size: var(--teos-text-sm);
+    color: var(--teos-muted);
+    background: repeating-linear-gradient(
+        to bottom,
+        transparent 0,
+        transparent 2.2rem,
+        var(--teos-border) 2.2rem,
+        var(--teos-border) calc(2.2rem + 1px)
+    );
+    border-radius: var(--teos-radius-md);
+
+    .teos-icon {
+        color: var(--teos-subtle);
+    }
+}
+
+// Quick actions (desktop)
+.teos-quick {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--teos-space-2);
+}
+
+.teos-quick-link {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--teos-space-2);
+    padding: var(--teos-space-3);
+    font-size: var(--teos-text-sm);
+    font-weight: 500;
+    color: var(--teos-ink);
+    text-decoration: none;
+    background: var(--teos-surface-sunken);
+    border-radius: var(--teos-radius-md);
+    transition:
+        background-color var(--teos-duration-fast) ease,
+        transform var(--teos-duration-press) var(--teos-ease-out);
+
+    &:hover {
+        color: var(--teos-ink);
+        background: var(--teos-secondary-soft);
+    }
+
+    &:active {
+        transform: scale(0.97);
+    }
+}
+
+// Today's attendance as a small ring (conic gradient), in place of the card icon
+@property --teos-ring {
+    syntax: '<number>';
+    inherits: false;
+    initial-value: 0;
+}
+
+.teos-stat-ring {
+    --teos-ring: var(--teos-ring-value, 0);
+
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 2.25rem;
+    height: 2.25rem;
+    color: var(--teos-primary);
+    background: conic-gradient(var(--teos-primary) calc(var(--teos-ring) * 1%), var(--teos-secondary-soft) 0);
+    border-radius: 50%;
+    // Fills once as the page appears (browsers without @property just show it filled)
+    transition: --teos-ring calc(var(--teos-duration-page) * 1.5) var(--teos-ease-out);
+
+    @starting-style {
+        --teos-ring: 0;
+    }
+
+    > .teos-icon {
+        box-sizing: content-box;
+        padding: 0.4375rem;
+        background: var(--teos-surface);
+        border-radius: 50%;
+    }
+}
+
+// This week so far: five day bars; the 3D canvas, when drawn, sits over them
+.teos-week-stage {
+    position: relative;
+    margin-bottom: var(--teos-space-3);
+
+    canvas {
+        position: absolute;
+        inset: 0 0 1.5rem;
+        display: block;
+        width: 100% !important;
+        height: calc(100% - 1.5rem) !important;
+        opacity: 0;
+        transition: opacity var(--teos-duration-page) var(--teos-ease-out);
+    }
+
+    &.is-3d {
+        canvas {
+            opacity: 1;
+        }
+
+        .teos-week-bar {
+            visibility: hidden;
+        }
+    }
+}
+
+.teos-week-bars {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--teos-space-2);
+    height: 7.5rem;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+
+    > li {
+        display: grid;
+        grid-template-rows: 1fr auto;
+        gap: var(--teos-space-1);
+        min-width: 0;
+        text-align: center;
+    }
+
+    .is-future .teos-week-bar {
+        background: repeating-linear-gradient(-45deg, var(--teos-surface-sunken) 0 6px, transparent 6px 12px);
+    }
+}
+
+.teos-week-bar {
+    display: flex;
+    align-items: flex-end;
+    overflow: hidden;
+    background: var(--teos-surface-sunken);
+    border-radius: var(--teos-radius-md);
+
+    > span {
+        display: block;
+        width: 100%;
+        height: var(--teos-fill);
+        background: linear-gradient(var(--teos-secondary), var(--teos-primary));
+        border-radius: var(--teos-radius-md);
+    }
+}
+
+.teos-week-day {
+    font-size: var(--teos-text-xs);
+    color: var(--teos-muted);
+}
+
+.teos-week-tasks {
+    display: grid;
+    gap: var(--teos-space-1);
+    font-size: var(--teos-text-sm);
+
+    .progress {
+        height: 0.375rem;
+    }
+}

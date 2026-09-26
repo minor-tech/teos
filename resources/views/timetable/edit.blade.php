@@ -6,7 +6,7 @@
 
 @section('content')
     <div class="teos-narrow">
-        <h1 class="teos-page-title">{{ __('timetable.title') }}</h1>
+        <x-page-header :title="__('timetable.title')" />
         @include('timetable.partials.links', ['active' => 'edit'])
 
         @if ($options === [])

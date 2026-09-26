@@ -1,12 +1,12 @@
 {{-- resources/views/signup/school.blade.php --}}
-@extends('layouts.app')
+@extends('layouts.auth')
 
 @section('title', __('signup.school_title'))
 
 @section('content')
-    <div class="teos-narrow">
-        <h1 class="teos-page-title">{{ __('signup.school_title') }}</h1>
-        <p class="text-muted">{{ __('signup.school_intro') }}</p>
+    <div>
+        <h1 class="teos-auth-title">{{ __('signup.school_title') }}</h1>
+        <p class="teos-auth-lead">{{ __('signup.school_intro') }}</p>
 
         {{-- Works without JavaScript (submits and reloads); with it, results appear while typing. --}}
         <form

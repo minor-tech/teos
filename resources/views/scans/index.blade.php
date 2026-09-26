@@ -5,7 +5,7 @@
 @section('title', __('scans.my_scans'))
 
 @section('content')
-    <h1 class="teos-page-title">{{ __('scans.my_scans') }}</h1>
+    <x-page-header :title="__('scans.my_scans')" />
     @include('scans.partials.test-mode')
 
     @forelse ($scans as $scan)

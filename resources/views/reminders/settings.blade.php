@@ -6,9 +6,7 @@
 
 @section('content')
     <div class="teos-narrow">
-        <p class="mb-1"><a href="{{ route('reminders.index') }}">{{ __('reminders.back') }}</a></p>
-        <h1 class="teos-page-title">{{ __('reminders.settings.title') }}</h1>
-
+        <x-page-header :title="__('reminders.settings.title')" :back="route('reminders.index')" :back-label="__('reminders.back')" />
         <x-safe-form :action="route('reminders.settings.update')" method="PUT">
             @foreach ($types as $type)
                 <div class="teos-list-row mb-2">

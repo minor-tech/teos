@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\CalendarController;
 use App\Http\Controllers\Admin\ClaimController;
 use App\Http\Controllers\Admin\ConsoleController;
 use App\Http\Controllers\Admin\CurriculumController as AdminCurriculumController;
+use App\Http\Controllers\Admin\MessageController;
 use App\Http\Controllers\Admin\SbaDeadlineController;
 use App\Http\Controllers\Admin\ScanAccuracyController;
 use App\Http\Controllers\Admin\SchoolController;
@@ -34,13 +35,32 @@ use App\Http\Controllers\SbaController;
 use App\Http\Controllers\ScanController;
 use App\Http\Controllers\SchoolClaimController;
 use App\Http\Controllers\SchoolMembershipController;
+use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\SignupController;
+use App\Http\Controllers\Site\ContactController;
+use App\Http\Controllers\Site\DemoController;
+use App\Http\Controllers\Site\PageController;
 use App\Http\Controllers\TimetableController;
 use App\Http\Controllers\UiKitController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/terms', [LegalController::class, 'terms'])->name('legal.terms');
 Route::get('/privacy', [LegalController::class, 'privacy'])->name('legal.privacy');
+
+// The public website: open to everyone, signed in or not.
+Route::get('/about', [PageController::class, 'about'])->name('about');
+Route::get('/contact', [ContactController::class, 'show'])->name('contact');
+Route::post('/contact', [ContactController::class, 'store'])->middleware('throttle:contact')->name('contact.store');
+Route::get('/contact/thanks', [ContactController::class, 'thanks'])->name('contact.thanks');
+Route::get('/sitemap.xml', [PageController::class, 'sitemap'])->name('sitemap');
+
+// "Try the demo": fixed sample data, read-only (nothing on these pages saves).
+Route::prefix('demo')->name('demo')->controller(DemoController::class)->group(function () {
+    Route::get('/', 'today');
+    Route::get('/attendance', 'attendance')->name('.attendance');
+    Route::get('/rubric', 'rubric')->name('.rubric');
+    Route::get('/progress', 'progress')->name('.progress');
+});
 
 // Plain-text health check for hosting monitors; no HTML and no external assets.
 Route::get('/up', fn () => response('OK', 200, ['Content-Type' => 'text/plain']))->name('health');
@@ -78,8 +98,10 @@ Route::middleware('guest')->group(function () {
         ->name('signup.school.search');
 });
 
+// Guests see the TEOS website; signed-in teachers see Today (the super admin goes to the console).
+Route::get('/', HomeController::class)->name('home');
+
 Route::middleware('auth')->group(function () {
-    Route::get('/', HomeController::class)->name('home');
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
 
     Route::get('/legal/accept', [LegalController::class, 'showAccept'])->name('legal.accept');
@@ -97,6 +119,9 @@ Route::middleware('auth')->group(function () {
 
     // Everything that doesn't fit the bottom bar.
     Route::get('/more', MoreController::class)->name('more');
+
+    // How TEOS looks on this device (theme, 3D touches).
+    Route::get('/settings', SettingsController::class)->name('settings');
 
     // A teacher in a personal workspace joins their real school.
     Route::get('/school/join', [SchoolMembershipController::class, 'join'])->name('school.join');
@@ -247,6 +272,8 @@ Route::middleware('auth')->group(function () {
     Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/', ConsoleController::class)->middleware('permission:admin.console')->name('home');
         Route::get('/scan-accuracy', ScanAccuracyController::class)->middleware('permission:admin.console')->name('scan-accuracy');
+        Route::get('/messages', [MessageController::class, 'index'])->middleware('permission:admin.console')->name('messages.index');
+        Route::get('/messages/{message}', [MessageController::class, 'show'])->middleware('permission:admin.console')->whereNumber('message')->name('messages.show');
 
         Route::middleware('permission:calendar.manage')->group(function () {
             Route::get('/calendar', [CalendarController::class, 'index'])->name('calendar.index');

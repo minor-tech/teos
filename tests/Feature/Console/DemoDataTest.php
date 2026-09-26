@@ -17,6 +17,7 @@ use App\Models\AttendanceChange;
 use App\Models\AttendanceMark;
 use App\Models\AttendanceRegister;
 use App\Models\AuditLog;
+use App\Models\ContactMessage;
 use App\Models\KnecUpload;
 use App\Models\Learner;
 use App\Models\LearnerClass;
@@ -51,7 +52,7 @@ class DemoDataTest extends TestCase
         'schools', 'users', 'school_classes', 'learners', 'learner_classes', 'learning_areas', 'strands', 'sub_strands',
         'teaching_assignments', 'timetable_slots', 'attendance_registers', 'attendance_marks', 'attendance_changes',
         'tasks', 'notifications', 'scans', 'ai_calls', 'school_claims', 'streams', 'terms', 'academic_years',
-        'assessments', 'assessment_sub_strands', 'assessment_marks', 'assessment_levels', 'sba_deadlines', 'knec_uploads',
+        'assessments', 'assessment_sub_strands', 'assessment_marks', 'assessment_levels', 'sba_deadlines', 'knec_uploads', 'contact_messages',
     ];
 
     protected function setUp(): void
@@ -181,9 +182,11 @@ class DemoDataTest extends TestCase
         $this->get(route('progress.index', ['subject' => $class->id.'-'.$assessment->learning_area_id]))->assertSee(__('progress.falling_title'))->assertDontSee(__('progress.falling_none'));
 
         $this->signInFresh(User::role(Role::SuperAdmin->value)->first() ?? $this->userWithRole(Role::SuperAdmin));
-        foreach ([route('admin.home'), route('admin.schools.index'), route('admin.claims.index'), route('admin.schools.show', $mwangaza), route('admin.scan-accuracy'), route('admin.sba-deadlines.index')] as $url) {
+        foreach ([route('admin.home'), route('admin.schools.index'), route('admin.claims.index'), route('admin.schools.show', $mwangaza), route('admin.scan-accuracy'), route('admin.sba-deadlines.index'), route('admin.messages.index')] as $url) {
             $this->get($url)->assertOk();
         }
+        $this->get(route('admin.messages.index'))->assertSee('DEMO Wanjiku Mwangi');
+        $this->assertSame(4, ContactMessage::query()->count());
     }
 
     public function test_existing_fills_every_teacher_without_changing_their_own_data(): void

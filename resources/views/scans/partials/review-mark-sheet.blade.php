@@ -4,7 +4,7 @@
 @if (! isset($assessment))
     <x-alert type="warning">{{ __('assessments.not_marks') }}</x-alert>
 @else
-    <h1 class="teos-page-title mb-1">{{ __('scans.marks_review_title') }}</h1>
+    <x-page-header :title="__('scans.marks_review_title')" />
     <p class="mb-1">{{ __('scans.into_assessment', ['name' => $assessment->name, 'subject' => $assessment->subject(), 'out_of' => $assessment->out_of]) }}</p>
     <p class="small text-muted">
         {{ __('scans.marks_review_help') }}
@@ -23,6 +23,7 @@
 
     <x-safe-form :action="route('scans.confirm', $scan)">
         <x-field-error for="rows" class="d-block mb-2" />
+        <x-review-summary :rows="$rows" />
         <x-review-grid :columns="$columns" :rows="$rows" :selectable="false" />
         <div class="teos-sticky-actions d-grid"><x-button>{{ __('assessments.save_marks') }}</x-button></div>
     </x-safe-form>

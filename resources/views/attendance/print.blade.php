@@ -7,8 +7,8 @@
 @section('content')
     <div class="teos-no-print d-flex flex-wrap gap-2 mb-3">
         <a href="{{ route('attendance.index') }}" class="btn btn-outline-secondary btn-sm">{{ __('attendance.back') }}</a>
-        <a href="{{ route('attendance.print', [$class, 'month' => $from->copy()->subMonth()->format('Y-m')]) }}" class="btn btn-outline-secondary btn-sm">‹ {{ $from->copy()->subMonth()->translatedFormat('M') }}</a>
-        <a href="{{ route('attendance.print', [$class, 'month' => $from->copy()->addMonth()->format('Y-m')]) }}" class="btn btn-outline-secondary btn-sm">{{ $from->copy()->addMonth()->translatedFormat('M') }} ›</a>
+        <a href="{{ route('attendance.print', [$class, 'month' => $from->copy()->subMonth()->format('Y-m')]) }}" class="btn btn-outline-secondary btn-sm"><x-icon name="back" :size="16" />{{ $from->copy()->subMonth()->translatedFormat('M') }}</a>
+        <a href="{{ route('attendance.print', [$class, 'month' => $from->copy()->addMonth()->format('Y-m')]) }}" class="btn btn-outline-secondary btn-sm">{{ $from->copy()->addMonth()->translatedFormat('M') }}<x-icon name="next" :size="16" /></a>
         <button type="button" class="btn btn-primary btn-sm" data-teos-print>{{ __('attendance.print.print') }}</button>
         <a href="{{ route('attendance.export', [$class, 'month' => $from->format('Y-m')]) }}" class="btn btn-outline-primary btn-sm">{{ __('attendance.print.export') }}</a>
     </div>
@@ -24,6 +24,7 @@
     @if ($totals['days'] === [])
         <p>{{ __('attendance.print.no_days') }}</p>
     @else
+        <div class="teos-print-scroll" tabindex="0" role="region" aria-label="{{ __('ui.table') }}">
         <table class="teos-print-table">
             <thead>
                 <tr>
@@ -72,6 +73,7 @@
                 @endforeach
             </tfoot>
         </table>
+        </div>
         <p class="small mt-2">{{ __('attendance.print.key') }}</p>
     @endif
 @endsection

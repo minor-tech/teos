@@ -6,8 +6,7 @@
 
 @section('content')
     <div class="teos-narrow">
-        <h1 class="teos-page-title">{{ __('assessments.title') }}</h1>
-
+        <x-page-header :title="__('assessments.title')" />
         @if ($subjects === [])
             <x-empty-state :title="__('timetable.no_assignments')" :text="__('assessments.no_subjects_help')">
                 <div class="d-grid"><x-button :href="route('assignments.create')">{{ __('timetable.choose_teaching') }}</x-button></div>

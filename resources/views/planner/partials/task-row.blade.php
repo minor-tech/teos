@@ -11,7 +11,7 @@
         type="submit"
         class="teos-task-check"
         aria-label="{{ $task->isDone() ? __('planner.mark_undone', ['title' => $task->title]) : __('planner.mark_done', ['title' => $task->title]) }}"
-    >@if ($task->isDone())✓@endif</button>
+    >@if ($task->isDone())<x-icon name="check" :size="16" />@endif</button>
     <a href="{{ route('planner.tasks.edit', $task) }}" class="teos-task-body">
         <span class="teos-task-title">{{ $task->title }}</span>
         <span class="small text-muted">

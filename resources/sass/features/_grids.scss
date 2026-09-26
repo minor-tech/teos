@@ -1,0 +1,299 @@
+// resources/sass/features/_grids.scss
+// The tap grids: attendance register (P/A/L/E), rubric levels (EE/ME/AE/BE) and the marks grid.
+// One row per learner, big targets, instant feedback on tap (no animation on repeated fast taps
+// beyond a 120ms press; colour change is immediate).
+
+.teos-register-toolbar {
+    position: sticky;
+    top: calc(var(--teos-topbar-height) + env(safe-area-inset-top));
+    z-index: calc(var(--teos-z-sticky) + 5);
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--teos-space-2);
+    margin: 0 calc(var(--teos-space-4) * -1) var(--teos-space-2);
+    padding: var(--teos-space-2) var(--teos-space-4);
+    background: var(--teos-background);
+    border-bottom: 1px solid var(--teos-border);
+
+    .btn {
+        flex: 0 0 auto;
+    }
+
+    .teos-chip {
+        padding: 0 0.5rem;
+    }
+}
+
+@media (min-width: 768px) {
+    .teos-register-toolbar {
+        margin-left: 0;
+        margin-right: 0;
+        padding-left: 0;
+        padding-right: 0;
+    }
+}
+
+.teos-register-counts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    min-width: 0;
+}
+
+.teos-register-list {
+    background: var(--teos-surface);
+    border: 1px solid var(--teos-border);
+    border-radius: var(--teos-radius-lg);
+    box-shadow: var(--teos-shadow-1);
+}
+
+.teos-register-row,
+.teos-mark-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--teos-space-2) var(--teos-space-3);
+    min-height: 3.75rem;
+    padding: var(--teos-space-2) var(--teos-space-3);
+    border-bottom: 1px solid var(--teos-border);
+    transition: background-color var(--teos-duration-fast) ease;
+
+    &:last-child {
+        border-bottom: 0;
+    }
+}
+
+// A learner not marked present stands out a little, so exceptions are easy to review.
+.teos-register-row:has(input[value='absent']:checked) {
+    background: rgba(var(--teos-danger-rgb), 0.05);
+}
+
+.teos-register-row:has(input[value='late']:checked) {
+    background: rgba(var(--teos-warning-rgb), 0.06);
+}
+
+.teos-register-name,
+.teos-mark-name {
+    flex: 1 1 0;
+    min-width: 0;
+    font-weight: 600;
+    color: var(--teos-ink);
+    overflow-wrap: anywhere;
+
+    .small {
+        font-weight: 400;
+        font-variant-numeric: tabular-nums;
+    }
+}
+
+.teos-register-choices {
+    display: flex;
+    flex: 0 0 auto;
+    gap: 0.25rem;
+}
+
+@media (min-width: 400px) {
+    .teos-register-choices {
+        gap: 0.375rem;
+    }
+}
+
+.teos-mark {
+    --bs-btn-padding-x: 0;
+    --bs-btn-padding-y: 0;
+    width: 2.5rem;
+    min-height: var(--teos-tap);
+    font-size: var(--teos-text-sm);
+    font-weight: 750;
+    color: var(--teos-muted);
+    background: var(--teos-surface);
+    border: 1.5px solid var(--teos-border-strong);
+    border-radius: var(--teos-radius-md);
+    // colour swaps instantly: this is tapped 45 times in a row
+    transition: transform var(--teos-duration-press) var(--teos-ease-out);
+
+    &:hover {
+        color: var(--teos-ink);
+        border-color: var(--teos-subtle);
+    }
+}
+
+// Chosen, with no colour of its own (e.g. "not set")
+.btn-check:checked + .teos-mark {
+    color: var(--teos-ink);
+    border-color: var(--teos-subtle);
+}
+
+.btn-check:focus-visible + .teos-mark {
+    outline: 3px solid var(--teos-focus);
+    outline-offset: 2px;
+}
+
+@mixin teos-mark-on($fill, $on) {
+    color: var(--teos-#{$on});
+    background: var(--teos-#{$fill});
+    border-color: var(--teos-#{$fill});
+}
+
+.btn-check:checked + .teos-mark-present {
+    @include teos-mark-on('success-fill', 'on-success');
+}
+
+.btn-check:checked + .teos-mark-absent {
+    @include teos-mark-on('danger-fill', 'on-danger');
+}
+
+.btn-check:checked + .teos-mark-late {
+    @include teos-mark-on('warning-fill', 'on-warning');
+}
+
+.btn-check:checked + .teos-mark-excused {
+    @include teos-mark-on('info-fill', 'on-info');
+}
+
+@each $level in ('ee', 'me', 'ae', 'be') {
+    .btn-check:checked + .teos-mark.teos-level-#{$level} {
+        @include teos-mark-on('level-#{$level}', 'on-level-#{$level}');
+    }
+
+    // In the grid a level button is a plain button until chosen
+    .teos-mark.teos-level-#{$level} {
+        min-height: var(--teos-tap);
+    }
+}
+
+.teos-register-choices .teos-mark.teos-level-ee,
+.teos-register-choices .teos-mark.teos-level-me,
+.teos-register-choices .teos-mark.teos-level-ae,
+.teos-register-choices .teos-mark.teos-level-be {
+    color: var(--teos-muted);
+    background: var(--teos-surface);
+    border-color: var(--teos-border-strong);
+}
+
+@each $level in ('ee', 'me', 'ae', 'be') {
+    .teos-register-choices .btn-check:checked + .teos-mark.teos-level-#{$level} {
+        @include teos-mark-on('level-#{$level}', 'on-level-#{$level}');
+    }
+}
+
+// Marks grid
+.teos-mark-entry {
+    display: flex;
+    align-items: center;
+    gap: var(--teos-space-3);
+
+    .form-control {
+        width: 5.5rem;
+        font-weight: 650;
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+    }
+
+    label {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--teos-space-2);
+        min-height: var(--teos-tap);
+        cursor: pointer;
+    }
+}
+
+// The wide class grid (learners down, sub-strands across) on tablets and desktops
+.teos-level-grid {
+    th,
+    td {
+        text-align: center;
+        white-space: nowrap;
+    }
+
+    tbody th {
+        text-align: left;
+        font-weight: 600;
+        color: var(--teos-ink);
+    }
+}
+
+// Register page: one comfortable column, even on desktops
+.teos-register-layout {
+    max-width: 46rem;
+}
+
+.teos-daypicker {
+    display: flex;
+    align-items: center;
+    gap: var(--teos-space-2);
+    margin-bottom: var(--teos-space-4);
+    padding: var(--teos-space-2) !important;
+}
+
+.teos-daypicker-field {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 0;
+    text-align: center;
+
+    .form-control {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        cursor: pointer;
+    }
+
+    &:focus-within .teos-daypicker-label {
+        outline: 3px solid var(--teos-focus);
+        outline-offset: 2px;
+    }
+}
+
+.teos-daypicker-label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--teos-tap);
+    margin: 0;
+    font-weight: 600;
+    color: var(--teos-ink);
+    border-radius: var(--teos-radius-md);
+}
+
+.teos-list-row-inline {
+    flex-direction: row;
+}
+
+@media (min-width: 992px) {
+    .teos-register-toolbar {
+        top: 4rem;
+    }
+}
+
+// Phones: the register runs edge to edge so names get the room
+@media (max-width: 575.98px) {
+    .teos-register-list {
+        margin: 0 calc(var(--teos-space-4) * -1);
+        border-left: 0;
+        border-right: 0;
+        border-radius: 0;
+    }
+
+    .teos-register-row {
+        padding-left: var(--teos-space-4);
+        padding-right: var(--teos-space-3);
+    }
+}
+
+// The whole-class rubric grid: the sub-strand being entered is tinted
+.teos-level-grid .is-current {
+    background: var(--teos-secondary-soft);
+}
+
+.teos-level-grid thead .is-current {
+    color: var(--teos-primary);
+}
+
+.teos-day-tabs .btn .teos-icon {
+    margin-left: 0.125rem;
+}

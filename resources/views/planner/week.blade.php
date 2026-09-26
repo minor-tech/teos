@@ -5,24 +5,26 @@
 @section('title', __('planner.tabs.week'))
 
 @section('content')
-    <div class="teos-narrow">
-        <h1 class="teos-page-title">{{ __('planner.title') }}</h1>
+    <div class="teos-planner">
+        <x-page-header :title="__('planner.title')" />
         @include('planner.partials.links', ['active' => 'week'])
 
-        <div class="d-flex justify-content-between align-items-center mb-3">
-            <a href="{{ route('planner.week', ['week' => $previous]) }}" class="btn btn-outline-secondary btn-sm" aria-label="{{ __('planner.previous_week') }}">‹</a>
-            <span class="fw-semibold">{{ __('planner.week_of', ['date' => $start->translatedFormat('j M')]) }}</span>
-            <a href="{{ route('planner.week', ['week' => $next]) }}" class="btn btn-outline-secondary btn-sm" aria-label="{{ __('planner.next_week') }}">›</a>
+        <div class="teos-card teos-daypicker">
+            <a href="{{ route('planner.week', ['week' => $previous]) }}" class="teos-icon-btn" aria-label="{{ __('planner.previous_week') }}"><x-icon name="back" /></a>
+            <span class="teos-daypicker-field"><span class="teos-daypicker-label">{{ __('planner.week_of', ['date' => $start->translatedFormat('j M')]) }}</span></span>
+            <a href="{{ route('planner.week', ['week' => $next]) }}" class="teos-icon-btn" aria-label="{{ __('planner.next_week') }}"><x-icon name="next" /></a>
         </div>
 
         @foreach ($days as $day)
             <section @class(['teos-week-day', 'is-today' => $day['date']->isToday()])>
-                <h2 class="h6 mb-2">{{ $day['date']->translatedFormat('l j M') }}</h2>
+                <h2 class="teos-group-label">{{ $day['date']->translatedFormat('l j M') }}</h2>
 
                 @if ($day['lessons'] !== [])
-                    <p class="small text-muted mb-2">
-                        {{ implode(' · ', array_map(fn ($lesson) => $lesson['time'].' '.$lesson['slot']->label(), $day['lessons'])) }}
-                    </p>
+                    <ul class="teos-lesson-chips">
+                        @foreach ($day['lessons'] as $lesson)
+                            <li><span class="teos-num">{{ $lesson['time'] }}</span> {{ $lesson['slot']->label() }}</li>
+                        @endforeach
+                    </ul>
                 @endif
 
                 @foreach ($day['tasks'] as $task)

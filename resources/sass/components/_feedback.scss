@@ -1,0 +1,527 @@
+// resources/sass/components/_feedback.scss
+// Alerts, badges, status and level chips, empty / loading / error states, the save-and-retry banner,
+// toasts, progress bars.
+
+// Alerts: a tinted panel with an accent bar on the left; text stays ink for contrast.
+.alert {
+    --bs-alert-border-radius: var(--teos-radius-md);
+    --bs-alert-padding-y: var(--teos-space-3);
+    --bs-alert-padding-x: var(--teos-space-4);
+    --bs-alert-margin-bottom: var(--teos-space-4);
+    display: flex;
+    align-items: flex-start;
+    gap: var(--teos-space-3);
+    color: var(--teos-ink);
+    border: 1px solid transparent;
+    border-left-width: 4px;
+
+    > .teos-icon {
+        flex: 0 0 auto;
+        margin-top: 0.125rem;
+    }
+
+    .alert-body {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+
+    a:not(.btn) {
+        color: inherit;
+        font-weight: 600;
+    }
+}
+
+@each $type, $token in (info: 'info', success: 'success', warning: 'warning', danger: 'danger', primary: 'primary', secondary: 'muted') {
+    .alert-#{$type} {
+        --bs-alert-color: var(--teos-ink);
+        --bs-alert-bg: var(--teos-#{if($token == 'muted', 'surface-sunken', $token + '-soft')});
+        --bs-alert-border-color: rgba(var(--teos-#{$token}-rgb), 0.25);
+        --bs-alert-link-color: var(--teos-ink);
+        border-left-color: var(--teos-#{$token});
+
+        > .teos-icon {
+            color: var(--teos-#{$token});
+        }
+    }
+}
+
+.alert-dismissible {
+    padding-right: var(--teos-space-4);
+
+    .btn-close {
+        position: static;
+        flex: 0 0 auto;
+        margin: -0.5rem -0.5rem -0.5rem auto;
+        padding: 0;
+        width: var(--teos-tap);
+        height: var(--teos-tap);
+    }
+}
+
+.btn-close {
+    --bs-btn-close-color: var(--teos-ink);
+    --bs-btn-close-opacity: 0.6;
+    --bs-btn-close-hover-opacity: 1;
+    --bs-btn-close-focus-shadow: 0 0 0 3px rgba(var(--teos-focus-rgb), 0.3);
+    background: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--teos-ink);
+
+    &::before {
+        content: '';
+        width: 0.875rem;
+        height: 0.875rem;
+        background: currentColor;
+        clip-path: polygon(14% 0, 50% 36%, 86% 0, 100% 14%, 64% 50%, 100% 86%, 86% 100%, 50% 64%, 14% 100%, 0 86%, 36% 50%, 0 14%);
+    }
+}
+
+.alert.fade {
+    transition: opacity var(--teos-duration-base) ease;
+}
+
+// Badges: small, calm, tinted. Filled only when the colour itself carries the meaning.
+.badge {
+    --bs-badge-font-size: var(--teos-text-xs);
+    --bs-badge-font-weight: 600;
+    --bs-badge-border-radius: var(--teos-radius-pill);
+    --bs-badge-padding-y: 0.3em;
+    --bs-badge-padding-x: 0.65em;
+    letter-spacing: 0.01em;
+    vertical-align: 0.1em;
+}
+
+@each $type, $token in (primary: 'primary', secondary: 'muted', success: 'success', warning: 'warning', danger: 'danger', info: 'info', accent: 'secondary') {
+    .text-bg-#{$type} {
+        color: var(--teos-#{if($token == 'muted', 'text', if($token == 'secondary', 'primary-strong', $token))}) !important;
+        background-color: var(--teos-#{if($token == 'muted', 'surface-sunken', $token + '-soft')}) !important;
+        box-shadow: inset 0 0 0 1px rgba(var(--teos-#{$token}-rgb), 0.28);
+    }
+}
+
+// Status chips: attendance and task states. Always icon/letter + text, never colour alone.
+.teos-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-height: 1.75rem;
+    padding: 0 0.625rem;
+    font-size: var(--teos-text-xs);
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--teos-text);
+    background: var(--teos-surface-sunken);
+    border-radius: var(--teos-radius-pill);
+    font-variant-numeric: tabular-nums;
+}
+
+@each $status, $token in (present: 'success', late: 'warning', absent: 'danger', excused: 'info', done: 'success', due: 'warning', overdue: 'danger', info: 'info') {
+    .teos-chip-#{$status} {
+        color: var(--teos-#{$token});
+        background: var(--teos-#{$token}-soft);
+    }
+}
+
+.teos-chip-dark {
+    color: var(--teos-ink);
+}
+
+// Performance levels: the same four colours everywhere (grid cells, charts, badges), with the level text.
+.teos-level {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.25rem;
+    min-height: 1.75rem;
+    padding: 0 0.5rem;
+    font-size: var(--teos-text-xs);
+    font-weight: 750;
+    letter-spacing: 0.02em;
+    border-radius: var(--teos-radius-sm);
+}
+
+@each $level in ('ee', 'me', 'ae', 'be') {
+    .teos-level-#{$level} {
+        color: var(--teos-on-level-#{$level});
+        background: var(--teos-level-#{$level});
+    }
+}
+
+.teos-level-none {
+    color: var(--teos-muted);
+    background: var(--teos-surface-sunken);
+}
+
+// Levels as coloured text (learner progress lists)
+.teos-level-text {
+    font-weight: 700;
+}
+
+.teos-level-text-ee {
+    color: var(--teos-primary-strong);
+}
+
+.teos-level-text-me {
+    color: var(--teos-secondary-strong);
+}
+
+.teos-level-text-ae {
+    color: var(--teos-warning);
+}
+
+.teos-level-text-be {
+    color: var(--teos-danger);
+}
+
+// Empty states: say what's missing and offer the next step.
+.teos-empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: var(--teos-space-6) var(--teos-space-4);
+    text-align: center;
+    background: var(--teos-surface);
+    border: 1px dashed var(--teos-border-strong);
+    border-radius: var(--teos-radius-lg);
+
+    > .d-grid,
+    > .btn {
+        width: 100%;
+        max-width: 20rem;
+    }
+}
+
+.teos-empty-state-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    margin-bottom: var(--teos-space-3);
+    color: var(--teos-primary);
+    background: var(--teos-secondary-soft);
+    border-radius: var(--teos-radius-lg);
+}
+
+.teos-empty-state-title {
+    margin-bottom: var(--teos-space-1);
+    font-family: var(--teos-font-heading);
+    font-size: var(--teos-text-lg);
+    font-weight: 700;
+    color: var(--teos-ink);
+}
+
+.teos-empty-state-text {
+    max-width: 30rem;
+    margin-bottom: var(--teos-space-4);
+    color: var(--teos-muted);
+}
+
+// Loading
+.teos-loading {
+    display: flex;
+    align-items: center;
+    gap: var(--teos-space-3);
+    padding: var(--teos-space-4) 0;
+    color: var(--teos-muted);
+}
+
+.spinner-border {
+    --bs-spinner-animation-speed: 0.65s;
+    color: var(--teos-primary);
+}
+
+.btn .spinner-border {
+    color: currentColor;
+}
+
+// Skeletons match the shape of what's coming; a soft shimmer, still under reduced motion.
+.teos-skeleton {
+    display: block;
+    height: 0.875rem;
+    margin-bottom: var(--teos-space-2);
+    border-radius: var(--teos-radius-sm);
+    background: linear-gradient(
+            90deg,
+            transparent 0%,
+            rgba(var(--teos-surface-rgb), 0.55) 50%,
+            transparent 100%
+        )
+        var(--teos-surface-sunken);
+    background-size: 200% 100%;
+    background-repeat: no-repeat;
+    animation: teos-shimmer 1.4s linear infinite;
+}
+
+.teos-skeleton-block {
+    height: 3.5rem;
+    border-radius: var(--teos-radius-lg);
+}
+
+.teos-skeleton-title {
+    width: 45%;
+    height: 1.25rem;
+}
+
+@keyframes teos-shimmer {
+    from {
+        background-position: 150% 0;
+    }
+
+    to {
+        background-position: -50% 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .teos-skeleton {
+        animation: none;
+    }
+}
+
+// Save-and-retry: the banner a safe form shows when a save fails. Everything typed stays on screen.
+.teos-form-status:empty {
+    display: none;
+}
+
+.teos-form-status {
+    position: sticky;
+    top: calc(var(--teos-topbar-height) + var(--teos-space-2));
+    z-index: var(--teos-z-sticky);
+    margin-bottom: var(--teos-space-4);
+
+    .alert {
+        margin-bottom: 0;
+        box-shadow: var(--teos-shadow-2);
+        animation: teos-drop-in var(--teos-duration-base) var(--teos-ease-out);
+    }
+
+    .alert-body {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--teos-space-2) var(--teos-space-3);
+    }
+
+    .btn {
+        flex: 0 0 auto;
+    }
+}
+
+.teos-saving {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--teos-space-2);
+}
+
+@keyframes teos-drop-in {
+    from {
+        opacity: 0;
+        transform: translateY(-6px);
+    }
+}
+
+// Toasts: small white cards with a coloured icon. Top-right on desktops, top on phones.
+.teos-toasts {
+    position: fixed;
+    top: calc(var(--teos-topbar-height) + env(safe-area-inset-top) + var(--teos-space-2));
+    left: var(--teos-space-3);
+    right: var(--teos-space-3);
+    z-index: var(--teos-z-toast);
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--teos-space-2);
+    pointer-events: none;
+}
+
+.teos-flash {
+    display: contents;
+}
+
+.teos-toast {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--teos-space-3);
+    padding: var(--teos-space-3) var(--teos-space-2) var(--teos-space-3) var(--teos-space-4);
+    font-size: var(--teos-text-sm);
+    font-weight: 500;
+    line-height: 1.4;
+    color: var(--teos-ink);
+    background: var(--teos-surface);
+    border: 1px solid var(--teos-border);
+    border-radius: var(--teos-radius-lg);
+    box-shadow: var(--teos-shadow-3);
+    pointer-events: auto;
+    transition:
+        opacity var(--teos-duration-base) var(--teos-ease-out),
+        transform var(--teos-duration-base) var(--teos-ease-out);
+
+    @starting-style {
+        opacity: 0;
+        transform: translateY(-8px) scale(0.98);
+    }
+
+    &.is-leaving {
+        opacity: 0;
+        transform: translateY(-6px);
+        transition-duration: var(--teos-duration-fast);
+    }
+
+    > .teos-icon {
+        margin-top: 0.1rem;
+    }
+}
+
+.teos-toast-text {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding-top: 0.1rem;
+}
+
+.teos-toast-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: 2rem;
+    height: 2rem;
+    margin: -0.25rem 0;
+    padding: 0;
+    color: var(--teos-muted);
+    background: none;
+    border: 0;
+    border-radius: var(--teos-radius-md);
+
+    &:hover {
+        color: var(--teos-ink);
+        background: var(--teos-surface-sunken);
+    }
+}
+
+.teos-toast-success > .teos-icon {
+    color: var(--teos-success);
+}
+
+.teos-toast-info > .teos-icon {
+    color: var(--teos-primary);
+}
+
+.teos-toast-warning > .teos-icon {
+    color: var(--teos-warning);
+}
+
+.teos-toast-danger {
+    border-color: rgba(var(--teos-danger-rgb), 0.3);
+
+    > .teos-icon {
+        color: var(--teos-danger);
+    }
+}
+
+@media (min-width: 576px) {
+    .teos-toasts {
+        left: auto;
+        width: 22rem;
+    }
+}
+
+@media (min-width: 992px) {
+    .teos-toasts {
+        top: calc(4rem + var(--teos-space-3));
+        right: var(--teos-space-5);
+    }
+}
+
+// Progress bars
+.progress {
+    --bs-progress-bg: var(--teos-surface-sunken);
+    --bs-progress-bar-bg: var(--teos-primary);
+    --bs-progress-border-radius: var(--teos-radius-pill);
+    --bs-progress-height: 0.5rem;
+}
+
+.progress-bar {
+    transition: width var(--teos-duration-page) var(--teos-ease-out);
+}
+
+// A stacked bar of counts (level spread, SBA completion): each part sized by its count, labelled with text.
+.teos-stack {
+    display: flex;
+    gap: 2px;
+    height: 2rem;
+    overflow: hidden;
+    border-radius: var(--teos-radius-md);
+
+    .teos-stack-part {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 2rem;
+        border-radius: 0;
+        font-size: var(--teos-text-xs);
+        font-weight: 700;
+        transform-origin: left;
+        animation: teos-grow var(--teos-duration-page) var(--teos-ease-out) both;
+    }
+}
+
+@keyframes teos-grow {
+    from {
+        transform: scaleX(0.6);
+        opacity: 0;
+    }
+}
+
+.teos-table-link {
+    font-weight: 600;
+    color: var(--teos-ink);
+    text-decoration: none;
+
+    &:hover {
+        color: var(--teos-primary);
+        text-decoration: underline;
+    }
+}
+
+// Reduced motion: things still fade in and out, but nothing slides, grows or pops.
+@keyframes teos-fade {
+    from {
+        opacity: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .teos-form-status .alert,
+    .teos-stack .teos-stack-part {
+        animation-name: teos-fade;
+    }
+
+    .teos-toast,
+    .teos-toast.is-leaving,
+    .teos-menu {
+        transform: none;
+
+        @starting-style {
+            transform: none;
+        }
+    }
+
+    .teos-sheet,
+    .teos-sheet:not([open]),
+    .teos-sheet[open] {
+        transform: none;
+
+        @starting-style {
+            opacity: 0;
+            transform: none;
+        }
+    }
+
+    .teos-sheet:not([open]) {
+        opacity: 0;
+    }
+}

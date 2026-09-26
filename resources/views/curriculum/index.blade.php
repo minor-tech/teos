@@ -4,14 +4,12 @@
 @section('title', __('curriculum.school_title'))
 
 @section('content')
-    <h1 class="teos-page-title">{{ __('curriculum.school_title') }}</h1>
-    <p class="text-muted">{{ __('curriculum.school_intro') }}</p>
-
-    <nav class="btn-group w-100 mb-3" aria-label="{{ __('curriculum.school_title') }}">
+    <x-page-header :title="__('curriculum.school_title')" :description="__('curriculum.school_intro')" />
+    <nav class="teos-tabs" aria-label="{{ __('curriculum.school_title') }}">
         @foreach ($grades as $option)
             <a
                 href="{{ route('curriculum.index', ['grade' => $option->value]) }}"
-                @class(['btn', 'btn-primary' => $option === $grade, 'btn-outline-primary' => $option !== $grade])
+                
                 @if ($option === $grade) aria-current="page" @endif
             >{{ $option->label() }}</a>
         @endforeach

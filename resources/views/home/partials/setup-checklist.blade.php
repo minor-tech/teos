@@ -1,26 +1,35 @@
 {{-- resources/views/home/partials/setup-checklist.blade.php --}}
-{{-- "Get started" steps; hidden once classes and learners exist. --}}
-<div class="card mb-3" data-teos-setup-checklist>
-    <div class="card-body">
-        <h2 class="h6 mb-3">{{ __('home.setup.title') }}</h2>
-        <ol class="list-unstyled mb-0">
-            @foreach ($steps as $step)
-                <li @class(['d-flex align-items-center justify-content-between gap-2', 'mb-2' => ! $loop->last, 'text-muted' => $step['soon']])>
-                    <span>
-                        <span class="me-1" aria-hidden="true">{{ $step['done'] ? '✓' : $loop->iteration.'.' }}</span>
-                        <span @class(['text-decoration-line-through' => $step['done'], 'fw-semibold' => $step['next']])>{{ __('home.setup.'.$step['key']) }}</span>
-                        @if ($step['done'])
-                            <span class="visually-hidden">{{ __('home.setup.done') }}</span>
-                        @endif
-                        @if ($step['soon'])
-                            <span class="small">· {{ __('home.setup.soon') }}</span>
-                        @endif
-                    </span>
-                    @if ($step['next'] && $step['href'])
-                        <x-button size="sm" :href="$step['href']">{{ __('home.setup.start') }}</x-button>
-                    @endif
-                </li>
-            @endforeach
-        </ol>
+{{-- "Get started" as progress: how many steps are done, a bar, and the next step as a button. Hidden once set up. --}}
+@php
+    $done = count(array_filter($steps, fn ($step) => $step['done']));
+    $total = count($steps);
+    $next = collect($steps)->first(fn ($step) => $step['next']);
+@endphp
+
+<section class="teos-card teos-setup" data-teos-setup-checklist aria-labelledby="setup-title">
+    <div class="teos-card-head">
+        <h2 id="setup-title" class="teos-card-title">{{ __('home.setup.title') }}</h2>
+        <span class="teos-setup-count">{{ __('today.setup.progress', ['done' => $done, 'total' => $total]) }}</span>
     </div>
-</div>
+    <div class="progress" role="progressbar" aria-label="{{ __('home.setup.title') }}" aria-valuenow="{{ $done }}" aria-valuemin="0" aria-valuemax="{{ $total }}">
+        <div class="progress-bar" style="width: {{ $total ? round($done / $total * 100) : 0 }}%"></div>
+    </div>
+
+    <ol class="teos-setup-steps">
+        @foreach ($steps as $step)
+            <li @class(['is-done' => $step['done'], 'is-next' => $step['next']])>
+                <span class="teos-setup-mark" aria-hidden="true">@if ($step['done'])<x-icon name="check" :size="14" />@endif</span>
+                <span>{{ __('home.setup.'.$step['key']) }}</span>
+                @if ($step['done'])
+                    <span class="visually-hidden">{{ __('home.setup.done') }}</span>
+                @endif
+            </li>
+        @endforeach
+    </ol>
+
+    @if ($next && $next['href'])
+        <div class="d-grid">
+            <x-button :href="$next['href']">{{ __('home.setup.'.$next['key']) }}<x-icon name="arrow-right" :size="18" /></x-button>
+        </div>
+    @endif
+</section>

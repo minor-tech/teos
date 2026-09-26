@@ -6,9 +6,7 @@
 
 @section('content')
     <div class="teos-narrow">
-        <p class="mb-1"><a href="{{ route('sba.index') }}">{{ __('sba.back') }}</a></p>
-        <h1 class="teos-page-title">{{ $subject['class']->name }} · {{ $subject['area']->name }}</h1>
-
+        <x-page-header :title="$subject['class']->name.' · '.$subject['area']->name" :back="route('sba.index')" :back-label="__('sba.back')" />
         @if ($subject['deadline'])
             <x-alert :type="$subject['deadline']->due_on->isPast() ? 'warning' : 'info'">
                 <strong>{{ $subject['deadline']->title }}</strong>: {{ __('sba.due_full', ['date' => $subject['deadline']->due_on->translatedFormat('l j F Y')]) }}

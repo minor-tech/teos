@@ -15,6 +15,7 @@ use App\Models\User;
 use App\Support\SetupChecklist;
 use App\Support\Timetable\MyTimetable;
 use App\Support\Today\TodayList;
+use App\Support\Today\TodayStats;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -24,8 +25,12 @@ class HomeController extends Controller
 {
     public function __invoke(Request $request, CountColleagues $countColleagues): View|RedirectResponse
     {
-        /** @var User $user */
+        /** @var User|null $user */
         $user = $request->user();
+
+        if ($user === null) {
+            return view('public.home');
+        }
 
         if ($user->isSuperAdmin()) {
             return redirect()->route('admin.home');
@@ -60,6 +65,7 @@ class HomeController extends Controller
             'setupSteps' => SetupChecklist::for($user),
             'today' => $user->checkPermissionTo(Permission::TimetableOwn->value) ? MyTimetable::today($user) : null,
             'pending' => TodayList::pending($user),
+            'stats' => $user->school_id !== null && $user->checkPermissionTo(Permission::AttendanceMark->value) ? TodayStats::for($user) : null,
         ]);
     }
 }

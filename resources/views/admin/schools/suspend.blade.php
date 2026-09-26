@@ -5,8 +5,7 @@
 
 @section('content')
     <div class="teos-narrow">
-        <h1 class="teos-page-title">{{ __('admin.schools.suspend_title', ['school' => $school->name]) }}</h1>
-
+        <x-page-header :title="__('admin.schools.suspend_title', ['school' => $school->name])" />
         <x-alert type="warning">{{ trans_choice('admin.schools.suspend_warning', $teachers, ['count' => $teachers]) }}</x-alert>
 
         <x-safe-form :action="route('admin.schools.suspend', $school)">

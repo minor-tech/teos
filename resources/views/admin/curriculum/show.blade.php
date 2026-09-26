@@ -4,8 +4,7 @@
 @section('title', $area->name)
 
 @section('content')
-    <p class="mb-1"><a href="{{ route('admin.curriculum.index', ['grade' => $area->grade->value]) }}">{{ __('curriculum.back') }}</a></p>
-    <h1 class="teos-page-title">{{ $area->grade->label() }} · {{ $area->name }}</h1>
+    <x-page-header :title="$area->grade->label().' · '.$area->name" :back="route('admin.curriculum.index', ['grade' => $area->grade->value])" :back-label="__('curriculum.back')" />
     <p><a href="{{ route('admin.curriculum.show', [$area, 'edit' => 'area']) }}" class="small">{{ __('curriculum.rename') }}</a></p>
 
     @if ($editing)

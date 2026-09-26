@@ -6,8 +6,7 @@
 
 @section('content')
     <div class="teos-narrow">
-        <p class="mb-1"><a href="{{ $fallbackUrl }}">{{ __('scans.back.'.$kind->value) }}</a></p>
-        <h1 class="teos-page-title">{{ __('scans.create_title.'.$kind->value) }}</h1>
+        <x-page-header :title="__('scans.create_title.'.$kind->value)" :back="$fallbackUrl" :back-label="__('scans.back.'.$kind->value)" />
         @include('scans.partials.test-mode')
 
         @if ($blocked)

@@ -5,8 +5,7 @@
 
 @section('content')
     <div class="teos-narrow">
-        <h1 class="teos-page-title">{{ $class ? __('classes.edit_title', ['name' => $class->name]) : __('classes.add') }}</h1>
-
+        <x-page-header :title="$class ? __('classes.edit_title', ['name' => $class->name]) : __('classes.add')" />
         <x-safe-form :action="$class ? route('classes.update', $class) : route('classes.store')" :method="$class ? 'PUT' : 'POST'">
             <x-select name="grade" :label="__('classes.grade_label')" :options="$grades" :selected="$class?->grade->value" required />
             <x-input name="stream" :label="__('classes.stream')" :help="__('classes.stream_help')" :value="$class?->stream?->name" list="teos-streams" autocomplete="off" maxlength="50" />

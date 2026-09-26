@@ -4,8 +4,7 @@
 @section('title', __('admin.claims.title'))
 
 @section('content')
-    <h1 class="teos-page-title">{{ __('admin.claims.title') }}</h1>
-
+    <x-page-header :title="__('admin.claims.title')" />
     <form method="GET" action="{{ route('admin.claims.index') }}" class="mb-3">
         <div class="row g-2 align-items-end">
             <div class="col">

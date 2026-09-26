@@ -1,0 +1,7 @@
+// resources/sass/public.scss
+// Extra styles for the public website (landing, about, contact, demo). Loaded only on those pages,
+// after app.scss, so it can use every token and component.
+
+@import 'public/site';
+@import 'public/sections';
+@import 'public/demo';

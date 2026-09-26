@@ -5,7 +5,7 @@
 
 @section('content')
     <div class="teos-narrow">
-        <h1 class="teos-page-title">{{ __('admin.support.confirm_title', ['name' => $target->name]) }}</h1>
+        <x-page-header :title="__('admin.support.confirm_title', ['name' => $target->name])" />
         <x-alert type="warning">
             {{ __('admin.support.confirm_intro', ['name' => $target->name, 'school' => $target->school?->name ?? '—', 'minutes' => \App\Support\SupportMode::MINUTES]) }}
         </x-alert>

@@ -24,6 +24,7 @@
     @if ($sheet['assessments']->isEmpty())
         <p>{{ __('sba.no_assessments') }}</p>
     @else
+        <div class="teos-print-scroll" tabindex="0" role="region" aria-label="{{ __('ui.table') }}">
         <table class="teos-print-table">
             <thead>
                 <tr>
@@ -50,6 +51,7 @@
                 @endforeach
             </tbody>
         </table>
+        </div>
         <p class="small mt-2">{{ __('sba.keying.legend') }}</p>
     @endif
 @endsection

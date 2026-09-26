@@ -5,7 +5,7 @@
 @section('title', __('learners.import.review_title'))
 
 @section('content')
-    <h1 class="teos-page-title">{{ __('learners.import.review_title') }}</h1>
+    <x-page-header :title="__('learners.import.review_title')" />
     <p class="mb-1">{{ __('learners.import.review_intro', ['class' => \App\Support\Learners\ManagedClasses::label($class)]) }}</p>
     <p class="small text-muted">
         {{ $draft['file'] ? __('learners.import.from_file', ['file' => $draft['file']]) : __('learners.import.from_paste') }}
@@ -31,6 +31,7 @@
         <x-safe-form :action="route('learners.import.confirm')">
             <x-field-error for="rows" class="d-block mb-2" />
 
+            <x-review-summary :rows="$rows" />
             <x-review-grid :columns="$columns" :rows="$rows" />
 
             <div class="teos-sticky-actions d-grid">

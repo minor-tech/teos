@@ -42,4 +42,9 @@ function updateCounts() {
     });
 
     $('[data-teos-review-submit]').prop('disabled', count === 0);
+
+    // Grids without tick boxes save every row, so their count never changes.
+    if ($('[data-teos-review-include]').length) {
+        $('[data-teos-review-saving]').text(count);
+    }
 }

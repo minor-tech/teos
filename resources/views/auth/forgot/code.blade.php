@@ -1,13 +1,13 @@
 {{-- resources/views/auth/forgot/code.blade.php --}}
 {{-- Looks the same whether or not the number has an account. --}}
-@extends('layouts.app')
+@extends('layouts.auth')
 
 @section('title', __('signup.verify_title'))
 
 @section('content')
-    <div class="teos-narrow">
-        <h1 class="teos-page-title">{{ __('signup.verify_title') }}</h1>
-        <p class="text-muted">
+    <div>
+        <h1 class="teos-auth-title">{{ __('signup.verify_title') }}</h1>
+        <p class="teos-auth-lead">
             {{ __('auth.reset.code_intro', ['phone' => $reset->phone_display, 'minutes' => config('teos.signup.code_minutes')]) }}
         </p>
 

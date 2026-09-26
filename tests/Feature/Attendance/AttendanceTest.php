@@ -17,6 +17,7 @@ use App\Models\SchoolClass;
 use App\Models\Term;
 use App\Models\User;
 use App\Services\Reminders\ReminderEngine;
+use App\Support\Today\TodayStats;
 use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Support\Carbon;
 use Illuminate\Testing\TestResponse;
@@ -254,6 +255,24 @@ class AttendanceTest extends TestCase
         $this->mark($class)->assertOk();
         $this->get('/')->assertDontSee(__('today.register_not_marked', ['class' => 'Grade 7 East']));
         $this->assertSame(0, $engine->run(Carbon::parse('2026-09-29 10:00')), 'Tuesday: not marked yet, but it is after the test\'s "now".');
+    }
+
+    public function test_today_shows_this_weeks_registers_and_todays_attendance_ring(): void
+    {
+        $teacher = $this->signInAsTeacher();
+        $class = $this->addClass();
+        [, $brian] = $this->addLearners($class);
+
+        $this->get('/')->assertSee(__('today.progress.registers', ['done' => 0, 'due' => 1]));
+
+        $this->mark($class, [$brian->id => 'absent'])->assertOk();
+        $this->get('/')->assertOk()
+            ->assertSee(__('today.progress.registers', ['done' => 1, 'due' => 1]))
+            ->assertSee('--teos-ring-value: 67', false)
+            ->assertSee(__('today.progress.later'));
+
+        $stats = TodayStats::for($teacher->fresh());
+        $this->assertSame([100, null, null, null, null], array_column($stats['progress']['days'], 'share'));
     }
 
     public function test_a_learner_in_a_register_cannot_be_deleted(): void

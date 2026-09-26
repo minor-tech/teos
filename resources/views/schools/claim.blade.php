@@ -5,9 +5,7 @@
 
 @section('content')
     <div class="teos-narrow">
-        <h1 class="teos-page-title">{{ __('schools.claim.title', ['school' => $school->name]) }}</h1>
-        <p class="text-muted">{{ __('schools.claim.intro') }}</p>
-
+        <x-page-header :title="__('schools.claim.title', ['school' => $school->name])" :description="__('schools.claim.intro')" />
         <x-safe-form :action="route('school.claim.store')">
             <x-select
                 name="position"

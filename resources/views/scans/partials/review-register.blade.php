@@ -1,7 +1,7 @@
 {{-- resources/views/scans/partials/review-register.blade.php --}}
 {{-- The marks read from a paper register, on the shared review grid: every learner of the class, with
      the ones the photo didn't show clearly (or at all) highlighted. Saved like the on-screen register. --}}
-<h1 class="teos-page-title">{{ __('scans.register_review_title') }}</h1>
+<x-page-header :title="__('scans.register_review_title')" />
 @if ($class)
     <p class="mb-1">{{ __('scans.register_review_intro', ['class' => $class->name, 'date' => $date->translatedFormat('l j F')]) }}</p>
 @endif
@@ -21,6 +21,7 @@
     <x-safe-form :action="route('scans.confirm', $scan)">
         <x-field-error for="rows" class="d-block mb-2" />
         <x-field-error for="date" class="d-block mb-2" />
+        <x-review-summary :rows="$rows" />
         <x-review-grid :columns="$columns" :rows="$rows" :selectable="false" />
 
         <div class="teos-sticky-actions d-grid"><x-button>{{ __('attendance.save') }}</x-button></div>

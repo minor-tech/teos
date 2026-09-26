@@ -6,9 +6,7 @@
 
 @section('content')
     <div class="teos-narrow">
-        <h1 class="teos-page-title">{{ __('schools.join.join_title') }}</h1>
-        <p class="text-muted">{{ __('schools.join.join_intro') }}</p>
-
+        <x-page-header :title="__('schools.join.join_title')" :description="__('schools.join.join_intro')" />
         @if ($selected)
             <div class="card mb-4">
                 <div class="card-body">

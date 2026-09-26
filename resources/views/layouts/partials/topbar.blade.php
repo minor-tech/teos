@@ -1,40 +1,60 @@
 {{-- resources/views/layouts/partials/topbar.blade.php --}}
+{{-- The section title (from the menu), reminders with an unread dot, and the account menu (avatar, name, settings, sign out). --}}
+@php
+    $user = auth()->user();
+    $section = $user ? \App\Support\Navigation::current($user) : null;
+@endphp
 <header class="teos-topbar">
-    <div class="container">
-        <a href="{{ auth()->check() ? route('home') : route('login') }}" class="teos-wordmark">{{ __('ui.app_name') }}</a>
+    <p class="teos-topbar-title">
+        <a href="{{ $user ? route('home') : url('/') }}" aria-label="{{ __('ui.app_name') }} {{ __('ui.home') }}">@include('partials.brand-mark')</a>
+        <span>{{ $section['label'] ?? $__env->yieldContent('title', __('ui.app_name')) }}</span>
+    </p>
 
-        @auth
-            {{-- On tablets and desktops the main navigation sits here instead of the bottom bar. --}}
-            <nav class="teos-topbar-nav" aria-label="{{ __('ui.nav.main') }}">
-                @include('layouts.partials.nav-slots')
-            </nav>
-
-            {{-- In-app reminders, with the number not yet read. --}}
-            @php($unreadReminders = once(fn () => auth()->user()->unreadNotifications()->count()))
+    @if ($user)
+        <div class="teos-topbar-actions">
+            @php
+                $unreadReminders = once(fn () => $user->unreadNotifications()->count());
+            @endphp
             <a
                 href="{{ route('reminders.index') }}"
-                class="teos-topbar-bell"
+                class="teos-icon-btn"
                 aria-label="{{ $unreadReminders > 0 ? trans_choice('reminders.unread', $unreadReminders, ['count' => $unreadReminders]) : __('reminders.title') }}"
             >
                 <span class="teos-nav-icon">
-                    <x-icon name="bell" />
+                    <x-icon name="bell" :size="22" />
                     @if ($unreadReminders > 0)
                         <span class="teos-nav-count" aria-hidden="true">{{ $unreadReminders }}</span>
                     @endif
                 </span>
             </a>
 
-            @if (\App\Support\SupportMode::active())
-                <form method="POST" action="{{ route('support.exit') }}" class="teos-topbar-signout">
-                    @csrf
-                    <button type="submit" class="btn btn-sm teos-topbar-btn">{{ __('admin.support.exit') }}</button>
-                </form>
-            @else
-                <form method="POST" action="{{ route('logout') }}" class="teos-topbar-signout">
-                    @csrf
-                    <button type="submit" class="btn btn-sm teos-topbar-btn">{{ __('auth.logout') }}</button>
-                </form>
-            @endif
-        @endauth
-    </div>
+            <details class="teos-account" data-teos-menu>
+                <summary aria-label="{{ __('nav.account_menu') }}">
+                    <span class="teos-avatar" aria-hidden="true">{{ \App\Support\Initials::of($user->name) }}</span>
+                    <span class="teos-account-name">{{ $user->name }}</span>
+                    <x-icon name="down" :size="16" class="teos-account-chevron" />
+                </summary>
+                <div class="teos-menu">
+                    <div class="teos-menu-head">
+                        <strong>{{ $user->name }}</strong>
+                        <span>{{ $user->school?->name ?? __('ui.app_name') }}</span>
+                    </div>
+                    <a href="{{ route('settings') }}"><x-icon name="settings" :size="18" />{{ __('nav.settings') }}</a>
+                    <a href="{{ route('password.change') }}"><x-icon name="lock" :size="18" />{{ __('nav.password') }}</a>
+                    <hr>
+                    @if (\App\Support\SupportMode::active())
+                        <form method="POST" action="{{ route('support.exit') }}">
+                            @csrf
+                            <button type="submit"><x-icon name="sign-out" :size="18" />{{ __('admin.support.exit') }}</button>
+                        </form>
+                    @else
+                        <form method="POST" action="{{ route('logout') }}">
+                            @csrf
+                            <button type="submit"><x-icon name="sign-out" :size="18" />{{ __('auth.logout') }}</button>
+                        </form>
+                    @endif
+                </div>
+            </details>
+        </div>
+    @endif
 </header>

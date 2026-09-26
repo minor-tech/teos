@@ -6,9 +6,7 @@
 
 @section('content')
     <div class="teos-narrow">
-        <p class="mb-1"><a href="{{ route('admin.home') }}">{{ __('admin.accuracy.back') }}</a></p>
-        <h1 class="teos-page-title">{{ __('sba.admin.title') }}</h1>
-        <p class="text-muted">{{ __('sba.admin.intro') }}</p>
+        <x-page-header :title="__('sba.admin.title')" :back="route('admin.home')" :back-label="__('admin.accuracy.back')" :description="__('sba.admin.intro')" />
         <div class="d-grid mb-3"><x-button :href="route('admin.sba-deadlines.create')">{{ __('sba.admin.add') }}</x-button></div>
 
         @forelse ($deadlines as $deadline)

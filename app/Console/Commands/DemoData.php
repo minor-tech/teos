@@ -66,6 +66,11 @@ class DemoData extends Command
 
         $syncRoles->handle();
 
+        // Website messages for the super admin's Messages screen (Phase D): added once, on any run.
+        if (($messages = DB::transaction(fn () => $builder->contactMessages())) > 0) {
+            $this->components->info("Added {$messages} demo contact messages.");
+        }
+
         if ($this->option('teacher')) {
             return $this->fillOne($builder, $tracker, (string) $this->option('teacher'));
         }

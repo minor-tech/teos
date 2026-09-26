@@ -6,7 +6,7 @@
 
 @section('content')
     <div class="teos-narrow">
-        <h1 class="teos-page-title">{{ __('learners.import.columns_title') }}</h1>
+        <x-page-header :title="__('learners.import.columns_title')" />
         <p>{{ __('learners.import.columns_intro', ['file' => $file]) }}</p>
 
         <x-safe-form :action="route('learners.import.columns.store')">

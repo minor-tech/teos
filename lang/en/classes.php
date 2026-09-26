@@ -5,6 +5,9 @@
 return [
     'nav' => 'Classes',
     'title' => 'Classes',
+    'col_class' => 'Class',
+    'col_teacher' => 'Class teacher',
+    'col_learners' => 'Learners',
     'grade' => 'Grade :number',
     'add' => 'Add class',
     'edit_title' => 'Edit :name',

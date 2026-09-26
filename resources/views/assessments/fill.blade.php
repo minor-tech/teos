@@ -6,10 +6,7 @@
 
 @section('content')
     <div class="teos-narrow">
-        <p class="mb-1"><a href="{{ route('assessments.show', $assessment) }}">{{ __('assessments.fill.back') }}</a></p>
-        <h1 class="teos-page-title mb-1">{{ __('assessments.fill.title') }}</h1>
-        <p class="small text-muted">{{ $assessment->name }} · {{ $assessment->subject() }} · {{ __('assessments.out_of_short', ['out_of' => $assessment->out_of]) }}</p>
-
+        <x-page-header :title="__('assessments.fill.title')" :back="route('assessments.show', $assessment)" :back-label="__('assessments.fill.back')" :description="$assessment->name.' · '.$assessment->subject().' · '.__('assessments.out_of_short', ['out_of' => $assessment->out_of])" />
         <div class="d-grid gap-2 mb-4">
             <x-button :href="route('scans.create', ['kind' => 'mark_sheet', 'assessment' => $assessment->id])">{{ __('assessments.fill.mark_sheet') }}</x-button>
             <x-button variant="outline-primary" :href="route('scans.create', ['kind' => 'script_cover', 'assessment' => $assessment->id])">{{ __('assessments.fill.script_covers') }}</x-button>

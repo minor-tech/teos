@@ -1,0 +1,764 @@
+// resources/sass/features/_features.scss
+// Styles that belong to one feature each: review grid, scans, timetable, planner, Today, SBA, schools, print.
+
+// Review grid (<x-review-grid>): what TEOS read, before anything is saved.
+.teos-review-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--teos-space-2) var(--teos-space-4);
+    margin-bottom: var(--teos-space-3);
+    font-size: var(--teos-text-sm);
+    color: var(--teos-muted);
+
+    span {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--teos-space-2);
+    }
+
+    i {
+        display: inline-block;
+        width: 0.875rem;
+        height: 0.875rem;
+        border-radius: 0.2rem;
+        border: 2px solid var(--teos-border-strong);
+    }
+
+    .is-doubtful-key {
+        border-color: var(--teos-warning-fill);
+        background: var(--teos-warning-soft);
+    }
+
+    .is-problem-key {
+        border-color: var(--teos-danger);
+        background: var(--teos-danger-soft);
+    }
+}
+
+.teos-review-row {
+    padding: var(--teos-space-3);
+    margin-bottom: var(--teos-space-2);
+    background: var(--teos-surface);
+    border: 1px solid var(--teos-border);
+    border-left: 4px solid var(--teos-border-strong);
+    border-radius: var(--teos-radius-md);
+    transition: opacity var(--teos-duration-fast) ease;
+
+    &.has-problems {
+        border-left-color: var(--teos-danger);
+    }
+
+    &.has-doubts {
+        border-left-color: var(--teos-warning-fill);
+    }
+
+    &.is-excluded {
+        opacity: 0.5;
+    }
+
+    &.is-skipped {
+        background: var(--teos-surface-sunken);
+        border-left-color: var(--teos-subtle);
+    }
+}
+
+.teos-review-row-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--teos-space-1) var(--teos-space-2);
+    margin-bottom: var(--teos-space-2);
+
+    .form-check {
+        min-height: 2rem;
+    }
+}
+
+.teos-review-cells {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: var(--teos-space-2);
+}
+
+.teos-review-cell {
+    grid-column: span var(--span, 3);
+    min-width: 0;
+}
+
+@media (min-width: 768px) {
+    .teos-review-cells {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
+
+    .teos-review-cell {
+        grid-column: span var(--span-wide, 2);
+    }
+}
+
+.teos-review-label {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    margin-bottom: 0.125rem;
+    font-size: var(--teos-text-xs);
+    font-weight: 600;
+    color: var(--teos-muted);
+}
+
+.teos-review-static {
+    padding: 0.5rem 0;
+    font-weight: 600;
+    color: var(--teos-ink);
+}
+
+// AI wasn't sure: amber ring plus a "check" label (never colour alone).
+.teos-review .is-doubtful {
+    border-color: var(--teos-warning-fill);
+    background-color: var(--teos-warning-soft);
+    box-shadow: 0 0 0 2px rgba(var(--teos-warning-rgb), 0.35);
+}
+
+.teos-review-flag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: var(--teos-text-xs);
+    font-weight: 700;
+    color: var(--teos-warning);
+}
+
+.teos-review-doubtful-note {
+    color: var(--teos-warning);
+    font-weight: 600;
+}
+
+.teos-review-top {
+    margin-bottom: var(--teos-space-4);
+}
+
+.teos-review-summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--teos-space-2);
+    margin-bottom: var(--teos-space-3);
+}
+
+.teos-review-stat {
+    display: flex;
+    flex-direction: column;
+    padding: var(--teos-space-3);
+    background: var(--teos-surface);
+    border: 1px solid var(--teos-border);
+    border-radius: var(--teos-radius-lg);
+    box-shadow: var(--teos-shadow-1);
+
+    &.is-warning {
+        background: var(--teos-warning-soft);
+        border-color: rgba(var(--teos-warning-rgb), 0.35);
+
+        .teos-review-stat-value {
+            color: var(--teos-warning);
+        }
+    }
+
+    &.is-primary .teos-review-stat-value {
+        color: var(--teos-primary);
+    }
+}
+
+.teos-review-stat-value {
+    font-size: var(--teos-text-2xl);
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--teos-ink);
+    font-variant-numeric: tabular-nums;
+}
+
+.teos-review-stat-label {
+    font-size: var(--teos-text-xs);
+    font-weight: 500;
+    color: var(--teos-muted);
+}
+
+// Whole row ticks a box: big targets for lists of learners
+.teos-check-row {
+    display: flex;
+    align-items: center;
+    gap: var(--teos-space-3);
+    min-height: 3.25rem;
+    padding: var(--teos-space-2) var(--teos-space-3);
+    margin-bottom: var(--teos-space-2);
+    cursor: pointer;
+    background: var(--teos-surface);
+    border: 1px solid var(--teos-border);
+    border-radius: var(--teos-radius-md);
+    transition:
+        border-color var(--teos-duration-fast) ease,
+        background-color var(--teos-duration-fast) ease;
+
+    &:has(:checked) {
+        background: var(--teos-primary-soft);
+        border-color: rgba(var(--teos-primary-rgb), 0.4);
+    }
+
+    .form-check-input {
+        margin: 0;
+    }
+}
+
+// Scans: photo thumbnails before upload
+.teos-scan-pages {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr));
+    gap: var(--teos-space-2);
+}
+
+.teos-scan-page {
+    margin: 0;
+    text-align: center;
+    font-size: var(--teos-text-xs);
+    color: var(--teos-muted);
+
+    img {
+        width: 100%;
+        aspect-ratio: 3 / 4;
+        object-fit: cover;
+        border: 1px solid var(--teos-border);
+        border-radius: var(--teos-radius-md);
+        box-shadow: var(--teos-shadow-1);
+    }
+}
+
+.teos-dropzone {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--teos-space-2);
+    padding: var(--teos-space-5) var(--teos-space-4);
+    text-align: center;
+    background: var(--teos-surface);
+    border: 2px dashed rgba(var(--teos-primary-rgb), 0.35);
+    border-radius: var(--teos-radius-lg);
+}
+
+// Timetable
+.teos-lesson-now {
+    border-color: rgba(var(--teos-primary-rgb), 0.5);
+    box-shadow:
+        inset 4px 0 0 var(--teos-primary),
+        var(--teos-shadow-2);
+}
+
+.teos-period-break {
+    display: flex;
+    align-items: center;
+    gap: var(--teos-space-2);
+    margin: var(--teos-space-2) 0;
+    font-size: var(--teos-text-sm);
+    color: var(--teos-muted);
+
+    &::before,
+    &::after {
+        content: '';
+        flex: 1 1 auto;
+        border-top: 1px dashed var(--teos-border-strong);
+    }
+}
+
+.teos-week {
+    font-size: var(--teos-text-xs);
+    table-layout: fixed;
+    min-width: 34rem;
+
+    th:first-child {
+        width: 3.5rem;
+    }
+
+    td {
+        height: 3.5rem;
+        overflow-wrap: anywhere;
+        hyphens: auto;
+        vertical-align: top;
+    }
+
+    thead a {
+        display: block;
+        color: var(--teos-ink);
+        text-decoration: none;
+    }
+
+    .teos-week-today {
+        background: var(--teos-primary-soft);
+    }
+
+    thead .teos-week-today a {
+        color: var(--teos-primary-strong);
+    }
+}
+
+.teos-week-area {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    color: var(--teos-muted);
+}
+
+// Planner: a round tick on the left, the task on the right
+.teos-task {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 var(--teos-space-1);
+    padding-left: var(--teos-space-2);
+    margin-bottom: var(--teos-space-2);
+    background: var(--teos-surface);
+    border: 1px solid var(--teos-border);
+    border-radius: var(--teos-radius-lg);
+    box-shadow: var(--teos-shadow-1);
+
+    &.is-overdue {
+        border-color: rgba(var(--teos-danger-rgb), 0.5);
+        box-shadow: inset 4px 0 0 var(--teos-danger);
+    }
+
+    .teos-form-status {
+        position: static;
+        flex: 1 0 100%;
+        padding: var(--teos-space-2) var(--teos-space-2) 0 0;
+    }
+}
+
+.teos-task-check {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: var(--teos-tap);
+    height: var(--teos-tap);
+    padding: 0;
+    color: var(--teos-on-success);
+    background: transparent;
+    border: 0;
+    border-radius: 50%;
+    transition: transform var(--teos-duration-press) var(--teos-ease-out);
+
+    &::before {
+        content: '';
+        position: absolute;
+        width: 1.625rem;
+        height: 1.625rem;
+        border: 2px solid var(--teos-subtle);
+        border-radius: 50%;
+        transition:
+            background-color var(--teos-duration-fast) ease,
+            border-color var(--teos-duration-fast) ease;
+    }
+
+    &:hover::before {
+        border-color: var(--teos-primary);
+    }
+
+    &:active {
+        transform: scale(0.9);
+    }
+
+    .teos-icon {
+        position: relative;
+    }
+}
+
+.teos-task.is-done .teos-task-check::before {
+    background: var(--teos-success-fill);
+    border-color: var(--teos-success-fill);
+}
+
+.teos-task-body {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+    min-height: 3.5rem;
+    padding: var(--teos-space-2) var(--teos-space-3) var(--teos-space-2) 0;
+    color: var(--teos-text);
+    text-decoration: none;
+
+    &:hover {
+        color: var(--teos-text);
+    }
+}
+
+.teos-task-title {
+    font-weight: 600;
+    color: var(--teos-ink);
+    overflow-wrap: anywhere;
+}
+
+.teos-task.is-done .teos-task-title {
+    text-decoration: line-through;
+    text-decoration-color: var(--teos-subtle);
+    color: var(--teos-muted);
+}
+
+.teos-week-day {
+    padding: 0 0 var(--teos-space-2);
+
+    &.is-today .teos-group-label {
+        color: var(--teos-primary);
+    }
+}
+
+// SBA: a deadline has passed and scores are still missing
+.teos-sba-late {
+    border-color: rgba(var(--teos-danger-rgb), 0.45);
+    box-shadow: inset 4px 0 0 var(--teos-danger);
+}
+
+// School search rows (signup)
+.teos-school-results {
+    display: flex;
+    flex-direction: column;
+    gap: var(--teos-space-2);
+}
+
+.teos-school-row-btn {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 0.125rem var(--teos-space-3);
+    width: 100%;
+    min-height: 3.5rem;
+    padding: var(--teos-space-3) var(--teos-space-4);
+    text-align: left;
+    color: var(--teos-text);
+    background: var(--teos-surface);
+    border: 1px solid var(--teos-border);
+    border-radius: var(--teos-radius-lg);
+    box-shadow: var(--teos-shadow-1);
+    text-decoration: none;
+    transition:
+        border-color var(--teos-duration-fast) ease,
+        transform var(--teos-duration-press) var(--teos-ease-out);
+
+    &:hover,
+    &:focus-visible {
+        border-color: var(--teos-primary);
+    }
+
+    &:active {
+        transform: scale(0.985);
+    }
+}
+
+.teos-school-row-name {
+    font-weight: 600;
+    color: var(--teos-ink);
+}
+
+.teos-school-row-meta {
+    grid-column: 1;
+    font-size: var(--teos-text-sm);
+    color: var(--teos-muted);
+
+    &:empty {
+        display: none;
+    }
+}
+
+.teos-school-row-action {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    font-size: var(--teos-text-sm);
+    font-weight: 600;
+    color: var(--teos-primary);
+}
+
+// Printed pages (register, learner record): paper colours, A4 landscape for the register
+@page register {
+    size: A4 landscape;
+    margin: 10mm;
+}
+
+.teos-print {
+    page: register;
+    padding: var(--teos-space-4);
+    color: var(--teos-print-ink);
+    background: var(--teos-print-paper);
+}
+
+.teos-print-table {
+    width: 100%;
+    font-size: 0.6875rem;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+
+    th,
+    td {
+        padding: 0.125rem 0.1875rem;
+        text-align: center;
+        border: 1px solid var(--teos-print-rule);
+    }
+
+    .teos-print-name {
+        text-align: left;
+        white-space: nowrap;
+    }
+
+    .is-absent {
+        font-weight: 700;
+    }
+}
+
+// On a phone screen the A4 sheet scrolls sideways in its own box; on paper it prints whole.
+.teos-print-scroll {
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+@media print {
+    .teos-print-scroll {
+        overflow: visible;
+    }
+
+    .teos-no-print,
+    .teos-sidebar,
+    .teos-bottomnav,
+    .teos-topbar,
+    .teos-toasts {
+        display: none !important;
+    }
+
+    .teos-app {
+        padding: 0 !important;
+    }
+
+    .teos-print {
+        padding: 0;
+    }
+
+    body {
+        background: var(--teos-print-paper);
+    }
+}
+
+// Attendance: one card per class
+.teos-class-grid {
+    display: grid;
+    gap: var(--teos-space-3);
+}
+
+@media (min-width: 768px) {
+    .teos-class-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--teos-space-4);
+    }
+}
+
+@media (min-width: 1200px) {
+    .teos-class-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+.teos-class-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--teos-space-4);
+    padding: var(--teos-space-4);
+    background: var(--teos-surface);
+    border: 1px solid var(--teos-border);
+    border-radius: var(--teos-radius-lg);
+    box-shadow: var(--teos-shadow-1);
+}
+
+.teos-class-card-head {
+    display: flex;
+    align-items: center;
+    gap: var(--teos-space-3);
+
+    .teos-card-title {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+}
+
+.teos-class-card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--teos-space-2);
+    margin-top: auto;
+
+    .btn-primary,
+    .btn-outline-secondary {
+        flex: 1 1 auto;
+    }
+}
+
+// Planner
+.teos-planner {
+    max-width: 48rem;
+}
+
+.teos-group-label {
+    margin: var(--teos-space-5) 0 var(--teos-space-2);
+    font-size: var(--teos-text-sm);
+    font-weight: 600;
+    color: var(--teos-muted);
+
+    &.is-danger {
+        color: var(--teos-danger);
+    }
+}
+
+.teos-done-tasks {
+    margin-top: var(--teos-space-5);
+
+    > summary {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--teos-space-2);
+        min-height: var(--teos-tap);
+        font-weight: 600;
+        color: var(--teos-ink);
+        cursor: pointer;
+    }
+}
+
+.teos-lesson-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--teos-space-2);
+    margin: 0 0 var(--teos-space-3);
+    padding: 0;
+    list-style: none;
+
+    li {
+        padding: 0.25rem 0.625rem;
+        font-size: var(--teos-text-xs);
+        font-weight: 500;
+        color: var(--teos-primary-strong);
+        background: var(--teos-secondary-soft);
+        border-radius: var(--teos-radius-pill);
+    }
+}
+
+// A day of lessons (timetable today): times on the left, the lesson on the right
+.teos-day {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.teos-day-lesson {
+    display: grid;
+    grid-template-columns: 3.75rem 1fr;
+    gap: var(--teos-space-3);
+    margin-bottom: var(--teos-space-2);
+}
+
+.teos-day-time {
+    display: flex;
+    flex-direction: column;
+    padding-top: var(--teos-space-3);
+    font-size: var(--teos-text-sm);
+    font-variant-numeric: tabular-nums;
+    color: var(--teos-muted);
+
+    strong {
+        color: var(--teos-ink);
+    }
+}
+
+.teos-day-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    min-height: 3.75rem;
+    padding: var(--teos-space-3) var(--teos-space-4);
+    background: var(--teos-surface);
+    border: 1px solid var(--teos-border);
+    border-radius: var(--teos-radius-lg);
+    box-shadow: var(--teos-shadow-1);
+}
+
+.teos-day-meta {
+    display: flex;
+    align-items: center;
+    gap: var(--teos-space-2);
+    font-size: var(--teos-text-xs);
+    color: var(--teos-muted);
+}
+
+.teos-day-title {
+    font-weight: 600;
+    color: var(--teos-ink);
+}
+
+.teos-day-lesson.is-now .teos-day-body {
+    color: var(--teos-on-primary);
+    background: var(--teos-primary);
+    border-color: var(--teos-primary);
+    box-shadow: 0 8px 20px -8px rgba(var(--teos-primary-rgb), 0.55);
+
+    .teos-day-meta,
+    .teos-day-title {
+        color: var(--teos-on-primary);
+    }
+
+    .badge {
+        color: var(--teos-primary-strong) !important;
+        background: var(--teos-surface) !important;
+        box-shadow: none;
+    }
+}
+
+.teos-day-lesson.is-free .teos-day-body {
+    background: transparent;
+    border-style: dashed;
+    box-shadow: none;
+
+    .teos-day-title {
+        font-weight: 500;
+        color: var(--teos-muted);
+    }
+}
+
+.teos-day .teos-period-break {
+    margin: var(--teos-space-2) 0 var(--teos-space-3) 4.5rem;
+}
+
+// SBA tracker cards
+.teos-sba-card {
+    gap: var(--teos-space-3);
+    color: var(--teos-text);
+    text-decoration: none;
+    transition:
+        border-color var(--teos-duration-fast) ease,
+        box-shadow var(--teos-duration-fast) ease,
+        transform var(--teos-duration-press) var(--teos-ease-out);
+
+    &:hover {
+        color: var(--teos-text);
+        border-color: rgba(var(--teos-primary-rgb), 0.35);
+        box-shadow: var(--teos-shadow-2);
+    }
+
+    &:active {
+        transform: scale(0.985);
+    }
+
+    .teos-class-card-head {
+        align-items: flex-start;
+    }
+}
+
+.teos-sba-progress {
+    display: grid;
+    gap: var(--teos-space-1);
+}
+
+.progress-bar.bg-success {
+    background-color: var(--teos-success-fill) !important;
+}

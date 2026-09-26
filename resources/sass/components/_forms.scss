@@ -1,0 +1,295 @@
+// resources/sass/components/_forms.scss
+// Fields: label above, 16px text (no zoom on phones), 44px tall, a clear 3:1 border, errors below.
+
+$teos-dark: map-get($teos-themes, 'dark');
+
+@function teos-chevron($colour) {
+    @return escape-svg(url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path fill='none' stroke='#{$colour}' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m3.5 6 4.5 4.5L12.5 6'/></svg>"));
+}
+
+@function teos-tick($colour) {
+    @return escape-svg(url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'><path fill='none' stroke='#{$colour}' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='m5.5 10.5 3 3 6-7'/></svg>"));
+}
+
+@function teos-dot($colour) {
+    @return escape-svg(url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'><circle r='2' fill='#{$colour}'/></svg>"));
+}
+
+@function teos-knob($colour) {
+    @return escape-svg(url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'><circle r='3' fill='#{$colour}'/></svg>"));
+}
+
+:root {
+    --teos-select-chevron: #{teos-chevron(map-get($teos-light, 'muted'))};
+    --teos-check-tick: #{teos-tick(map-get($teos-light, 'on-primary'))};
+    --teos-radio-dot: #{teos-dot(map-get($teos-light, 'on-primary'))};
+    --teos-switch-knob: #{teos-knob(map-get($teos-light, 'subtle'))};
+    --teos-switch-knob-on: #{teos-knob(map-get($teos-light, 'on-primary'))};
+}
+
+@mixin teos-dark-form-icons {
+    --teos-select-chevron: #{teos-chevron(map-get($teos-dark, 'muted'))};
+    --teos-check-tick: #{teos-tick(map-get($teos-dark, 'on-primary'))};
+    --teos-radio-dot: #{teos-dot(map-get($teos-dark, 'on-primary'))};
+    --teos-switch-knob: #{teos-knob(map-get($teos-dark, 'subtle'))};
+    --teos-switch-knob-on: #{teos-knob(map-get($teos-dark, 'on-primary'))};
+}
+
+:root[data-theme='dark'] {
+    @include teos-dark-form-icons;
+}
+
+.form-label {
+    font-size: var(--teos-text-sm);
+    font-weight: 600;
+    color: var(--teos-ink);
+}
+
+.form-control,
+.form-select {
+    min-height: var(--teos-tap);
+    font-size: var(--teos-text-md);
+    color: var(--teos-ink);
+    background-color: var(--teos-surface);
+    border: 1px solid var(--teos-control);
+    border-radius: var(--teos-radius-md);
+    transition:
+        border-color var(--teos-duration-fast) ease,
+        box-shadow var(--teos-duration-fast) ease;
+
+    &::placeholder {
+        color: var(--teos-subtle);
+        opacity: 1;
+    }
+
+    &:hover:not(:disabled):not(:focus) {
+        border-color: var(--teos-muted);
+    }
+
+    &:focus {
+        color: var(--teos-ink);
+        background-color: var(--teos-surface);
+        border-color: var(--teos-primary);
+        outline: 0;
+        box-shadow: 0 0 0 3px rgba(var(--teos-focus-rgb), 0.28);
+    }
+
+    &:disabled,
+    &[readonly] {
+        color: var(--teos-muted);
+        background-color: var(--teos-surface-sunken);
+        border-color: var(--teos-border-strong);
+    }
+
+    &.is-invalid {
+        border-color: var(--teos-danger);
+        background-image: none;
+        padding-right: 0.75rem;
+
+        &:focus {
+            box-shadow: 0 0 0 3px rgba(var(--teos-danger-rgb), 0.25);
+        }
+    }
+}
+
+.form-control-sm,
+.form-select-sm {
+    min-height: 2.5rem;
+    font-size: var(--teos-text-md); // stays 16px: phones zoom into smaller inputs
+    border-radius: var(--teos-radius-sm);
+}
+
+.form-select {
+    padding-right: 2.5rem;
+    background-image: var(--teos-select-chevron);
+    background-size: 1rem;
+    background-position: right 0.875rem center;
+
+    &.is-invalid {
+        background-image: var(--teos-select-chevron);
+        padding-right: 2.5rem;
+    }
+}
+
+textarea.form-control {
+    min-height: 6rem;
+    line-height: var(--teos-leading-body);
+}
+
+input[type='file'].form-control {
+    padding: 0.5rem;
+
+    &::file-selector-button {
+        margin: -0.5rem 0.75rem -0.5rem -0.5rem;
+        padding: 0 1rem;
+        min-height: calc(var(--teos-tap) - 2px);
+        font-weight: 600;
+        color: var(--teos-primary-strong);
+        background: var(--teos-secondary-soft);
+        border: 0;
+        border-right: 1px solid var(--teos-border);
+    }
+}
+
+.form-text {
+    font-size: var(--teos-text-sm);
+}
+
+.invalid-feedback {
+    font-size: var(--teos-text-sm);
+    font-weight: 500;
+    color: var(--teos-danger);
+}
+
+// Field errors show whenever they have text (also after an input group, where Bootstrap's sibling rule can't reach).
+.invalid-feedback:not(:empty) {
+    display: block;
+}
+
+// Checkboxes, radios, switches
+.form-check {
+    display: flex;
+    align-items: center;
+    gap: var(--teos-space-3);
+    min-height: var(--teos-tap);
+    padding-left: 0;
+
+    .form-check-input {
+        float: none;
+        margin: 0;
+    }
+}
+
+.form-check-label {
+    cursor: pointer;
+}
+
+.form-check-input {
+    flex: 0 0 auto;
+    width: 1.375rem;
+    height: 1.375rem;
+    background-color: var(--teos-surface);
+    border: 1.5px solid var(--teos-subtle);
+    cursor: pointer;
+    transition:
+        background-color var(--teos-duration-fast) ease,
+        border-color var(--teos-duration-fast) ease;
+
+    &[type='checkbox'] {
+        border-radius: var(--teos-radius-sm);
+    }
+
+    &:checked {
+        background-color: var(--teos-primary);
+        border-color: var(--teos-primary);
+    }
+
+    &:checked[type='checkbox'] {
+        background-image: var(--teos-check-tick);
+    }
+
+    &:checked[type='radio'] {
+        background-image: var(--teos-radio-dot);
+    }
+
+    &:focus {
+        border-color: var(--teos-primary);
+        box-shadow: 0 0 0 3px rgba(var(--teos-focus-rgb), 0.28);
+    }
+
+    &.is-invalid {
+        border-color: var(--teos-danger);
+    }
+}
+
+.form-switch {
+    padding-left: 0;
+
+    .form-check-input {
+        width: 2.75rem;
+        height: 1.5rem;
+        margin: 0;
+        border-radius: var(--teos-radius-pill);
+        background-image: var(--teos-switch-knob);
+        background-position: left center;
+        transition:
+            background-position var(--teos-duration-base) var(--teos-ease-out),
+            background-color var(--teos-duration-fast) ease;
+
+        &:checked {
+            background-image: var(--teos-switch-knob-on);
+            background-position: right center;
+        }
+
+        &:focus {
+            background-image: var(--teos-switch-knob);
+        }
+
+        &:checked:focus {
+            background-image: var(--teos-switch-knob-on);
+        }
+    }
+}
+
+.input-group {
+    > .form-control:focus {
+        z-index: 3;
+    }
+
+    > .btn {
+        border-color: var(--teos-subtle);
+    }
+}
+
+.input-group-text {
+    color: var(--teos-muted);
+    background: var(--teos-surface-sunken);
+    border-color: var(--teos-subtle);
+}
+
+// A field block with a small gap rhythm
+.teos-field {
+    margin-bottom: var(--teos-space-4);
+}
+
+fieldset legend {
+    font-size: var(--teos-text-sm);
+    font-weight: 600;
+    color: var(--teos-ink);
+}
+
+// Forms with fields on a narrow page sit on a white card (as in the references); button-only forms don't.
+.teos-narrow > form:has(.form-control, .form-select, .form-check-input:not(.btn-check)):not(:has(.card, .teos-card, .teos-list-row)),
+.teos-planner > form:has(.form-control, .form-select) {
+    padding: var(--teos-space-4);
+    margin-bottom: var(--teos-space-4);
+    background: var(--teos-surface);
+    border: 1px solid var(--teos-border);
+    border-radius: var(--teos-radius-lg);
+    box-shadow: var(--teos-shadow-1);
+
+    .teos-sticky-actions {
+        margin-left: calc(var(--teos-space-4) * -1);
+        margin-right: calc(var(--teos-space-4) * -1);
+        margin-bottom: calc(var(--teos-space-4) * -1);
+        padding-left: var(--teos-space-4);
+        padding-right: var(--teos-space-4);
+        background: var(--teos-surface);
+        border-radius: 0 0 var(--teos-radius-lg) var(--teos-radius-lg);
+    }
+}
+
+@media (min-width: 992px) {
+    .teos-narrow > form:has(.form-control, .form-select, .form-check-input:not(.btn-check)):not(:has(.card, .teos-card, .teos-list-row)),
+    .teos-planner > form:has(.form-control, .form-select) {
+        padding: var(--teos-space-5);
+
+        .teos-sticky-actions {
+            margin-left: calc(var(--teos-space-5) * -1);
+            margin-right: calc(var(--teos-space-5) * -1);
+            margin-bottom: calc(var(--teos-space-5) * -1);
+            padding-left: var(--teos-space-5);
+            padding-right: var(--teos-space-5);
+        }
+    }
+}
