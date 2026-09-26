@@ -283,10 +283,10 @@ Every teacher screen redesigned, starting with Today, then Attendance, Timetable
 
 **Done when:** every teacher screen works at 360px in both themes with no console errors.
 
-### 🟡 Sprint D4 — School admin and super admin screens
+### ✅ Sprint D4 — School admin and super admin screens (done 2026-09-26)
 Staff, school settings, school day, level ranges; schools, claims, merges, support banner, platform numbers, AI costs, scan accuracy, KNEC calendar, contact messages, login history and audit log.
 
-### ⬜ Sprint D5 — Charts and the Today 3D element
+### 🟡 Sprint D5 — Charts and the Today 3D element
 Chart.js with one shared TEOS theme helper and a "view as table" alternative for every chart; the optional Today week-progress 3D visual with a flat fallback.
 
 ### ⬜ Sprint D6 — Motion polish

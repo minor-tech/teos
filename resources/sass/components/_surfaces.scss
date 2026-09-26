@@ -639,3 +639,103 @@ h6 {
         border-radius: 50%;
     }
 }
+
+@media (min-width: 992px) {
+    .teos-filters-4 {
+        grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr) auto;
+    }
+}
+
+// A detail page (a school): facts, the main lists, then actions. Desktops: lists left, facts and actions right.
+.teos-detail {
+    display: grid;
+    gap: var(--teos-space-4);
+    grid-template-areas:
+        'facts'
+        'main'
+        'actions';
+    align-items: start;
+
+    > div {
+        display: grid;
+        gap: var(--teos-space-4);
+        min-width: 0;
+    }
+
+    .teos-card + .teos-card {
+        margin-top: 0;
+    }
+}
+
+.teos-detail-facts {
+    grid-area: facts;
+}
+
+.teos-detail-main {
+    grid-area: main;
+}
+
+.teos-detail-actions {
+    grid-area: actions;
+}
+
+@media (min-width: 992px) {
+    .teos-detail {
+        grid-template-areas:
+            'main facts'
+            'main actions';
+        grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+        grid-template-rows: auto 1fr;
+        gap: var(--teos-space-5);
+    }
+}
+
+// Rows whose action button wraps under the text on phones
+.teos-rows-wrap {
+    flex-wrap: wrap;
+
+    > .btn,
+    > .teos-actions {
+        margin-left: auto;
+    }
+}
+
+// A percentage with a small bar (scan correction rate)
+.teos-rate {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--teos-space-2);
+
+    .progress {
+        width: 4rem;
+    }
+}
+
+.teos-reader {
+    overflow-wrap: anywhere;
+}
+
+.progress-bar.bg-warning {
+    background-color: var(--teos-warning-fill) !important;
+}
+
+@media (min-width: 768px) {
+    .text-md-end {
+        text-align: right !important;
+    }
+}
+
+// Older detail pages group content in .teos-section blocks: they sit on white cards too,
+// unless the section already holds cards of its own (the UI kit).
+.teos-main .teos-section:not(:has(.card, .teos-card, .teos-stat-grid, .teos-stat-card, .teos-list, .teos-swatches, .teos-register-list, .alert, .teos-grid-scroll, .teos-empty-state, .teos-kit-toasts, .teos-chart)) {
+    padding: var(--teos-space-4);
+    margin-bottom: var(--teos-space-4);
+    background: var(--teos-surface);
+    border: 1px solid var(--teos-border);
+    border-radius: var(--teos-radius-lg);
+    box-shadow: var(--teos-shadow-1);
+
+    .teos-list-row {
+        box-shadow: none;
+    }
+}

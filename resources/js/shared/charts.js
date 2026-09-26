@@ -49,7 +49,8 @@ function options(config, Chart) {
         ...base,
         interaction: { mode: 'index', intersect: false },
         scales: {
-            x: { grid: { display: false }, border: { display: false }, ticks: { color: token('subtle') } },
+            // Flat labels; on a narrow phone some are skipped rather than tilted.
+            x: { grid: { display: false }, border: { display: false }, ticks: { color: token('subtle'), maxRotation: 0, autoSkip: true, autoSkipPadding: 12 } },
             y: {
                 beginAtZero: true,
                 suggestedMax: config.max,

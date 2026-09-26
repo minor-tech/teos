@@ -556,3 +556,13 @@ Decisions made along the way, newest at the bottom: Kelvoh's own, and (from Phas
 - **"What I teach"** is a card per class with a Remove button per learning area; **Classes** is a table (cards on phones).
 - **Print pages** scroll sideways on a phone screen; paper still prints the whole A4 sheet.
 - **Blade `@php(...)` one-liners in files that also use `@php ... @endphp` blocks were changed to blocks**: Blade can mis-compile the mix (it broke the planner once).
+
+### Sprint D4 — School admin and super admin screens (2026-09-26)
+- **Console home follows the admin reference:** number cards for the platform numbers, then four charts from the brief (teachers and schools joining, teachers active each week, AI cost per week in US$, scan correction rate), each with an insight line and a table, then "Needs your attention" and new schools. The eight weeks of numbers come from a new `App\Actions\Admin\PlatformTrends` (one small query per series, grouped in PHP so MySQL and SQLite behave the same). "Active" means a teacher signed in that week (audit log `user.login`).
+- **AI cost shows in US$**, as the AI calls are logged (millionths of a dollar); converting to shillings needs a rate Kelvoh chooses.
+- **Schools list** is a filter card (search, county, status side by side on desktops) and a table (cards on phones). **A school's page** is grouped into cards: facts and setup first, then teachers (with "Sign in as"), join requests, claims and possible duplicates, then plan and status. On desktops the lists sit left and facts and actions right. Suspending is an outline red button; unsuspending stays green.
+- **Scan accuracy** is a table (cards on phones) with the corrected share as a number and a small bar (amber from 10%).
+- **Older detail pages** (claim, merge, suspend, support sign-in, calendar and deadline forms) get the card look through the shared `.teos-section` and form-card styles rather than one by one.
+- **School admin screens** (teachers asking to join, claim, school day, levels and positions) use the same page header, cards and forms as the teacher app; they need nothing of their own.
+- **Login history and the audit log screen don't exist yet** (Sprint 3.0), so there is nothing to redesign; they will follow `docs/DESIGN.md` when built.
+- **Chart labels stay flat**; on narrow phones some are skipped instead of tilted.

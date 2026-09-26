@@ -36,6 +36,9 @@ return [
 
     'schools' => [
         'title' => 'Schools',
+        'col_school' => 'School',
+        'col_teachers' => 'Teachers',
+        'open' => 'Open',
         'search' => 'Search by name',
         'county' => 'County',
         'any_county' => 'All counties',
