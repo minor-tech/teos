@@ -1,0 +1,205 @@
+// resources/sass/components/_buttons.scss
+// Buttons: 44px tall, press feedback (scale 0.97), colours from tokens in both themes.
+//   primary: the one main action on a screen
+//   secondary: light-blue tint, the helpful second action
+//   outline-secondary: neutral, for cancel / back / less important actions
+//   outline-primary: a clear but quieter call to action
+//   ghost / link: tertiary
+
+.btn {
+    --bs-btn-font-weight: 600;
+    --bs-btn-border-radius: var(--teos-radius-md);
+    --bs-btn-focus-box-shadow: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--teos-space-2);
+    min-height: var(--teos-tap);
+    letter-spacing: -0.005em;
+    -webkit-user-select: none;
+    user-select: none;
+    transition:
+        background-color var(--teos-duration-fast) ease,
+        border-color var(--teos-duration-fast) ease,
+        color var(--teos-duration-fast) ease,
+        box-shadow var(--teos-duration-fast) ease,
+        transform var(--teos-duration-press) var(--teos-ease-out);
+
+    &:active:not(:disabled):not(.disabled) {
+        transform: scale(0.97);
+    }
+
+    &:focus-visible {
+        outline: 3px solid var(--teos-focus);
+        outline-offset: 2px;
+        box-shadow: none;
+    }
+
+    .teos-icon {
+        flex: 0 0 auto;
+    }
+}
+
+.btn-sm {
+    --bs-btn-border-radius: var(--teos-radius-md);
+    min-height: 2.25rem;
+}
+
+.btn-lg {
+    --bs-btn-border-radius: var(--teos-radius-lg);
+    min-height: 3.25rem;
+}
+
+// Pressable with a finger: still 44px tall when "small" on phones
+@media (pointer: coarse) {
+    .btn-sm {
+        min-height: var(--teos-tap);
+    }
+}
+
+@mixin teos-btn-fill($fill, $on, $hover) {
+    --bs-btn-color: var(--teos-#{$on});
+    --bs-btn-bg: var(--teos-#{$fill});
+    --bs-btn-border-color: var(--teos-#{$fill});
+    --bs-btn-hover-color: var(--teos-#{$on});
+    --bs-btn-hover-bg: var(--teos-#{$hover});
+    --bs-btn-hover-border-color: var(--teos-#{$hover});
+    --bs-btn-active-color: var(--teos-#{$on});
+    --bs-btn-active-bg: var(--teos-#{$hover});
+    --bs-btn-active-border-color: var(--teos-#{$hover});
+    --bs-btn-disabled-color: var(--teos-#{$on});
+    --bs-btn-disabled-bg: var(--teos-#{$fill});
+    --bs-btn-disabled-border-color: var(--teos-#{$fill});
+}
+
+.btn-primary {
+    @include teos-btn-fill('primary', 'on-primary', 'primary-strong');
+    box-shadow:
+        0 1px 2px rgba(var(--teos-primary-strong-rgb), 0.25),
+        inset 0 1px 0 rgba(var(--teos-on-primary-rgb), 0.12);
+}
+
+.btn-success {
+    @include teos-btn-fill('success-fill', 'on-success', 'success');
+}
+
+.btn-danger {
+    @include teos-btn-fill('danger-fill', 'on-danger', 'danger');
+}
+
+.btn-warning {
+    @include teos-btn-fill('warning-fill', 'on-warning', 'warning-fill');
+}
+
+.btn-secondary {
+    --bs-btn-color: var(--teos-primary-strong);
+    --bs-btn-bg: var(--teos-secondary-soft);
+    --bs-btn-border-color: transparent;
+    --bs-btn-hover-color: var(--teos-primary-strong);
+    --bs-btn-hover-bg: rgba(var(--teos-secondary-rgb), 0.28);
+    --bs-btn-hover-border-color: transparent;
+    --bs-btn-active-color: var(--teos-primary-strong);
+    --bs-btn-active-bg: rgba(var(--teos-secondary-rgb), 0.36);
+    --bs-btn-active-border-color: transparent;
+    --bs-btn-disabled-color: var(--teos-primary-strong);
+    --bs-btn-disabled-bg: var(--teos-secondary-soft);
+    --bs-btn-disabled-border-color: transparent;
+}
+
+.btn-outline-primary {
+    --bs-btn-color: var(--teos-primary);
+    --bs-btn-bg: var(--teos-surface);
+    --bs-btn-border-color: rgba(var(--teos-primary-rgb), 0.45);
+    --bs-btn-hover-color: var(--teos-primary-strong);
+    --bs-btn-hover-bg: var(--teos-primary-soft);
+    --bs-btn-hover-border-color: var(--teos-primary);
+    --bs-btn-active-color: var(--teos-primary-strong);
+    --bs-btn-active-bg: var(--teos-primary-soft);
+    --bs-btn-active-border-color: var(--teos-primary);
+    --bs-btn-disabled-color: var(--teos-primary);
+    --bs-btn-disabled-bg: transparent;
+    --bs-btn-disabled-border-color: rgba(var(--teos-primary-rgb), 0.45);
+}
+
+.btn-outline-secondary {
+    --bs-btn-color: var(--teos-ink);
+    --bs-btn-bg: var(--teos-surface);
+    --bs-btn-border-color: var(--teos-border-strong);
+    --bs-btn-hover-color: var(--teos-ink);
+    --bs-btn-hover-bg: var(--teos-surface-sunken);
+    --bs-btn-hover-border-color: var(--teos-subtle);
+    --bs-btn-active-color: var(--teos-ink);
+    --bs-btn-active-bg: var(--teos-surface-sunken);
+    --bs-btn-active-border-color: var(--teos-subtle);
+    --bs-btn-disabled-color: var(--teos-muted);
+    --bs-btn-disabled-bg: var(--teos-surface);
+    --bs-btn-disabled-border-color: var(--teos-border);
+}
+
+.btn-outline-danger {
+    --bs-btn-color: var(--teos-danger);
+    --bs-btn-bg: var(--teos-surface);
+    --bs-btn-border-color: rgba(var(--teos-danger-rgb), 0.45);
+    --bs-btn-hover-color: var(--teos-danger);
+    --bs-btn-hover-bg: var(--teos-danger-soft);
+    --bs-btn-hover-border-color: var(--teos-danger);
+    --bs-btn-active-color: var(--teos-danger);
+    --bs-btn-active-bg: var(--teos-danger-soft);
+    --bs-btn-active-border-color: var(--teos-danger);
+}
+
+.btn-ghost {
+    --bs-btn-color: var(--teos-primary);
+    --bs-btn-bg: transparent;
+    --bs-btn-border-color: transparent;
+    --bs-btn-hover-color: var(--teos-primary-strong);
+    --bs-btn-hover-bg: var(--teos-primary-soft);
+    --bs-btn-hover-border-color: transparent;
+    --bs-btn-active-color: var(--teos-primary-strong);
+    --bs-btn-active-bg: var(--teos-primary-soft);
+    --bs-btn-active-border-color: transparent;
+}
+
+.btn-link {
+    --bs-btn-color: var(--teos-primary);
+    --bs-btn-hover-color: var(--teos-primary-strong);
+    --bs-btn-active-color: var(--teos-primary-strong);
+    --bs-btn-disabled-color: var(--teos-muted);
+    font-weight: 600;
+}
+
+.btn:disabled,
+.btn.disabled {
+    opacity: 0.55;
+}
+
+// Saving state: the label stays, a small spinner leads it
+.btn .spinner-border {
+    --bs-spinner-width: 1rem;
+    --bs-spinner-height: 1rem;
+    --bs-spinner-border-width: 0.15em;
+    --bs-spinner-animation-speed: 0.6s;
+}
+
+.btn-group > .btn:active {
+    transform: none;
+}
+
+// Button rows: primary last on desktop, full width on phones when .teos-actions-stack
+.teos-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--teos-space-2);
+}
+
+.teos-actions-stack {
+    display: grid;
+    gap: var(--teos-space-2);
+}
+
+@media (min-width: 576px) {
+    .teos-actions-stack {
+        display: flex;
+        flex-wrap: wrap;
+    }
+}

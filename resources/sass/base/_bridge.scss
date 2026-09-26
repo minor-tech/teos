@@ -1,0 +1,81 @@
+// resources/sass/base/_bridge.scss
+// Points Bootstrap's run-time custom properties at the TEOS tokens, so every Bootstrap part follows
+// the light/dark theme without Bootstrap's own dark mode.
+
+:root {
+    --bs-body-font-family: var(--teos-font-body);
+    --bs-body-font-size: var(--teos-text-md);
+    --bs-body-line-height: var(--teos-leading-body);
+    --bs-body-color: var(--teos-text);
+    --bs-body-color-rgb: var(--teos-text-rgb);
+    --bs-body-bg: var(--teos-background);
+    --bs-body-bg-rgb: var(--teos-background-rgb);
+    --bs-emphasis-color: var(--teos-ink);
+    --bs-emphasis-color-rgb: var(--teos-ink-rgb);
+    --bs-heading-color: var(--teos-ink);
+    --bs-secondary-color: var(--teos-muted);
+    --bs-secondary-color-rgb: var(--teos-muted-rgb);
+    --bs-secondary-bg: var(--teos-surface-sunken);
+    --bs-secondary-bg-rgb: var(--teos-surface-sunken-rgb);
+    --bs-tertiary-color: var(--teos-subtle);
+    --bs-tertiary-bg: var(--teos-surface-sunken);
+    --bs-tertiary-bg-rgb: var(--teos-surface-sunken-rgb);
+    --bs-border-color: var(--teos-border);
+    --bs-border-color-translucent: var(--teos-border);
+    --bs-border-radius: var(--teos-radius-md);
+    --bs-border-radius-sm: var(--teos-radius-sm);
+    --bs-border-radius-lg: var(--teos-radius-lg);
+    --bs-border-radius-xl: var(--teos-radius-xl);
+    --bs-border-radius-pill: var(--teos-radius-pill);
+    --bs-link-color: var(--teos-primary);
+    --bs-link-color-rgb: var(--teos-primary-rgb);
+    --bs-link-hover-color: var(--teos-primary-strong);
+    --bs-link-hover-color-rgb: var(--teos-primary-strong-rgb);
+    --bs-focus-ring-color: rgba(var(--teos-focus-rgb), 0.4);
+    --bs-highlight-bg: var(--teos-warning-soft);
+    --bs-highlight-color: var(--teos-ink);
+    --bs-code-color: var(--teos-primary-strong);
+    --bs-form-valid-color: var(--teos-success);
+    --bs-form-valid-border-color: var(--teos-success);
+    --bs-form-invalid-color: var(--teos-danger);
+    --bs-form-invalid-border-color: var(--teos-danger);
+
+    --bs-primary: var(--teos-primary);
+    --bs-primary-rgb: var(--teos-primary-rgb);
+    --bs-secondary: var(--teos-muted);
+    --bs-secondary-rgb: var(--teos-muted-rgb);
+    --bs-success: var(--teos-success);
+    --bs-success-rgb: var(--teos-success-rgb);
+    --bs-info: var(--teos-info);
+    --bs-info-rgb: var(--teos-info-rgb);
+    --bs-warning: var(--teos-warning);
+    --bs-warning-rgb: var(--teos-warning-rgb);
+    --bs-danger: var(--teos-danger);
+    --bs-danger-rgb: var(--teos-danger-rgb);
+    --bs-light-rgb: var(--teos-surface-sunken-rgb);
+    --bs-dark-rgb: var(--teos-ink-rgb);
+    --bs-white-rgb: var(--teos-surface-rgb);
+    --bs-black-rgb: var(--teos-ink-rgb);
+
+    // Soft (subtle) versions: a tint behind ink-coloured text
+    --bs-primary-bg-subtle: var(--teos-primary-soft);
+    --bs-primary-border-subtle: rgba(var(--teos-primary-rgb), 0.3);
+    --bs-primary-text-emphasis: var(--teos-primary-strong);
+    --bs-secondary-bg-subtle: var(--teos-surface-sunken);
+    --bs-secondary-border-subtle: var(--teos-border);
+    --bs-secondary-text-emphasis: var(--teos-text);
+    --bs-info-bg-subtle: var(--teos-info-soft);
+    --bs-info-border-subtle: rgba(var(--teos-info-rgb), 0.3);
+    --bs-info-text-emphasis: var(--teos-ink);
+    --bs-success-bg-subtle: var(--teos-success-soft);
+    --bs-success-border-subtle: rgba(var(--teos-success-rgb), 0.3);
+    --bs-success-text-emphasis: var(--teos-ink);
+    --bs-warning-bg-subtle: var(--teos-warning-soft);
+    --bs-warning-border-subtle: rgba(var(--teos-warning-rgb), 0.35);
+    --bs-warning-text-emphasis: var(--teos-ink);
+    --bs-danger-bg-subtle: var(--teos-danger-soft);
+    --bs-danger-border-subtle: rgba(var(--teos-danger-rgb), 0.3);
+    --bs-danger-text-emphasis: var(--teos-ink);
+    --bs-light-bg-subtle: var(--teos-surface-sunken);
+    --bs-dark-bg-subtle: var(--teos-surface-sunken);
+}

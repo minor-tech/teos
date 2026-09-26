@@ -1,0 +1,144 @@
+// resources/sass/base/_base.scss
+// Page-wide basics: background, type, focus, numbers.
+
+html {
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+}
+
+body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    background: var(--teos-background);
+    color: var(--teos-text);
+    font-family: var(--teos-font-body);
+    font-optical-sizing: auto;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+.h1,
+.h2,
+.h3,
+.h4,
+.h5,
+.h6 {
+    font-family: var(--teos-font-heading);
+    color: var(--teos-ink);
+    letter-spacing: -0.015em;
+    line-height: var(--teos-leading-snug);
+    text-wrap: balance;
+}
+
+h1,
+.h1 {
+    letter-spacing: -0.025em;
+    line-height: var(--teos-leading-tight);
+}
+
+p,
+li,
+dd {
+    text-wrap: pretty;
+}
+
+a {
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: 1px;
+}
+
+a:hover {
+    text-decoration-thickness: 2px;
+}
+
+strong,
+b {
+    font-weight: 650;
+    color: var(--teos-ink);
+}
+
+small,
+.small {
+    line-height: 1.45;
+}
+
+::selection {
+    background: var(--teos-secondary-soft);
+    color: var(--teos-ink);
+}
+
+// One visible focus style everywhere (keyboard only).
+:focus-visible {
+    outline: 3px solid var(--teos-focus);
+    outline-offset: 2px;
+}
+
+:focus:not(:focus-visible) {
+    outline: none;
+}
+
+// Numbers that line up: marks, totals, counts, times, dates in tables.
+.teos-num,
+table,
+.table,
+input[inputmode='decimal'],
+input[inputmode='numeric'],
+input[type='number'],
+input[type='date'],
+input[type='time'] {
+    font-variant-numeric: tabular-nums;
+}
+
+.text-muted,
+.form-text {
+    color: var(--teos-muted) !important;
+}
+
+.text-danger {
+    color: var(--teos-danger) !important;
+}
+
+.text-success {
+    color: var(--teos-success) !important;
+}
+
+.text-warning {
+    color: var(--teos-warning) !important;
+}
+
+.text-primary {
+    color: var(--teos-primary) !important;
+}
+
+.visually-hidden-focusable:not(:focus):not(:focus-within) {
+    position: absolute !important;
+}
+
+hr {
+    border-color: var(--teos-border);
+    opacity: 1;
+}
+
+.teos-measure {
+    max-width: var(--teos-measure);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    html {
+        scroll-behavior: smooth;
+    }
+}
+
+// Icons from the sprite take the text colour (the sprite's own fill doesn't reach <use>)
+.teos-icon {
+    flex: 0 0 auto;
+    fill: currentColor;
+    vertical-align: -0.2em;
+}

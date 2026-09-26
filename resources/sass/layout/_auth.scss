@@ -1,0 +1,202 @@
+// resources/sass/layout/_auth.scss
+// Sign in, sign up, verification, password reset, school setup, legal acceptance and error pages.
+// Phones: the form alone, brand on top. Desktops: a calm blue panel on the left, the form on the right.
+
+.teos-auth {
+    display: grid;
+    min-height: 100vh;
+    min-height: 100dvh;
+}
+
+.teos-auth-aside {
+    display: none;
+}
+
+.teos-auth-main {
+    display: flex;
+    flex-direction: column;
+    padding: calc(var(--teos-space-4) + env(safe-area-inset-top)) var(--teos-space-4) calc(var(--teos-space-6) + env(safe-area-inset-bottom));
+}
+
+.teos-auth-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--teos-space-3);
+    margin-bottom: var(--teos-space-5);
+}
+
+.teos-auth-body {
+    width: 100%;
+    max-width: 26rem;
+    margin: 0 auto;
+}
+
+.teos-auth-body-wide {
+    max-width: 34rem;
+}
+
+.teos-auth-title {
+    margin: 0 0 var(--teos-space-2);
+    font-size: var(--teos-text-2xl);
+    font-weight: 750;
+}
+
+.teos-auth-lead {
+    margin-bottom: var(--teos-space-5);
+    color: var(--teos-muted);
+}
+
+.teos-auth-foot {
+    margin-top: var(--teos-space-5);
+    padding-top: var(--teos-space-4);
+    font-size: var(--teos-text-sm);
+    text-align: center;
+    color: var(--teos-muted);
+    border-top: 1px solid var(--teos-border);
+}
+
+// Steps of sign-up: 1 Your details, 2 Verify, 3 Your school
+.teos-progress-steps {
+    display: flex;
+    gap: var(--teos-space-1);
+    margin: 0 0 var(--teos-space-4);
+    padding: 0;
+    list-style: none;
+
+    li {
+        flex: 1 1 0;
+        height: 0.25rem;
+        background: var(--teos-border);
+        border-radius: var(--teos-radius-pill);
+
+        &.is-done,
+        &.is-current {
+            background: var(--teos-primary);
+        }
+    }
+}
+
+@media (min-width: 992px) {
+    .teos-auth {
+        grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    }
+
+    .teos-auth-aside {
+        position: sticky;
+        top: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        height: 100vh;
+        height: 100dvh;
+        padding: var(--teos-space-6);
+        overflow: hidden;
+        color: var(--teos-on-primary);
+        background: var(--teos-primary-strong);
+        background-image:
+            radial-gradient(90% 70% at 100% 0%, rgba(var(--teos-secondary-rgb), 0.45) 0%, transparent 60%),
+            radial-gradient(70% 60% at 0% 100%, rgba(var(--teos-primary-rgb), 0.9) 0%, transparent 70%);
+
+        .teos-brand {
+            color: var(--teos-on-primary);
+        }
+    }
+
+    .teos-auth-quote {
+        max-width: 26rem;
+        font-family: var(--teos-font-heading);
+        font-size: var(--teos-text-3xl);
+        font-weight: 700;
+        line-height: var(--teos-leading-tight);
+        letter-spacing: -0.02em;
+        color: var(--teos-on-primary);
+    }
+
+    .teos-auth-points {
+        margin: var(--teos-space-5) 0 0;
+        padding: 0;
+        list-style: none;
+
+        li {
+            display: flex;
+            align-items: center;
+            gap: var(--teos-space-3);
+            margin-bottom: var(--teos-space-3);
+            font-weight: 500;
+        }
+
+        .teos-icon {
+            flex: 0 0 auto;
+            padding: 0.3rem;
+            width: 1.75rem;
+            height: 1.75rem;
+            color: var(--teos-on-primary);
+            background: rgba(var(--teos-on-primary-rgb), 0.14);
+            border-radius: var(--teos-radius-sm);
+        }
+    }
+
+    .teos-auth-main {
+        justify-content: center;
+        padding: var(--teos-space-6);
+    }
+
+    .teos-auth-top .teos-brand {
+        visibility: hidden;
+    }
+}
+
+// Error pages
+.teos-error {
+    max-width: 28rem;
+    margin: 0 auto;
+    padding: var(--teos-space-6) 0;
+    text-align: center;
+}
+
+.teos-error-code {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: var(--teos-space-4);
+    padding: var(--teos-space-1) var(--teos-space-3);
+    font-family: var(--teos-font-heading);
+    font-size: var(--teos-text-sm);
+    font-weight: 700;
+    color: var(--teos-primary-strong);
+    background: var(--teos-secondary-soft);
+    border-radius: var(--teos-radius-pill);
+    font-variant-numeric: tabular-nums;
+}
+
+.teos-error-art {
+    display: block;
+    margin: 0 auto var(--teos-space-4);
+    color: var(--teos-primary);
+}
+
+// Legal documents (terms, privacy): comfortable reading
+.teos-legal {
+    max-width: 42rem;
+    margin: 0 auto;
+    line-height: 1.65;
+
+    h1 {
+        font-size: var(--teos-text-3xl);
+    }
+
+    h2 {
+        margin-top: var(--teos-space-6);
+        font-size: var(--teos-text-xl);
+    }
+
+    p,
+    li {
+        max-width: var(--teos-measure);
+    }
+
+    ul {
+        padding-left: 1.25rem;
+    }
+}

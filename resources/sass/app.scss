@@ -1,0 +1,23 @@
+// resources/sass/app.scss
+// The one stylesheet every signed-in and auth page loads. Colours: resources/design/tokens.json only.
+// Design system rules: docs/DESIGN.md.
+
+@import 'bootstrap';
+
+@import 'base/fonts';
+@import 'base/root';
+@import 'base/bridge';
+@import 'base/base';
+
+@import 'layout/shell';
+@import 'layout/auth';
+
+@import 'components/buttons';
+@import 'components/forms';
+@import 'components/surfaces';
+@import 'components/feedback';
+@import 'components/data';
+
+@import 'features/grids';
+@import 'features/features';
+@import 'features/ui-kit';

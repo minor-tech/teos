@@ -16,13 +16,25 @@ Business model: a teacher signs up alone and pays per term (teacher plan). A sch
 ## Stack
 
 - Laravel 13, PHP 8.3, MySQL 8
-- Blade + jQuery + Bootstrap 5, all bundled locally with Vite. No CDN scripts or styles.
+- Blade + jQuery + Bootstrap 5, all bundled locally with Vite. No CDN scripts, styles or fonts.
+- Bootstrap is fully custom-themed through Sass (`resources/sass/`); it must never look like default Bootstrap.
+- Chart.js for charts (one shared theme helper), three.js for the few 3D touches (lazy-loaded, only where `docs/DESIGN.md` allows), both bundled locally.
+- Fonts self-hosted from npm (`@fontsource-variable`): Manrope for headings, Geist for body and UI. Icons: Phosphor, built into one local sprite (`npm run icons`).
 - spatie/laravel-permission for roles and permissions
 - Website first: a responsive, mobile-first web app. A mobile app (Flutter) comes later in Phase 5, so keep business logic in actions/services (not controllers) so a future API can reuse it.
 - PHPUnit on in-memory SQLite, parallel testing enabled
 - Laravel Pint for code style
+- Dev only: Playwright and `@axe-core/playwright` for the design QA sweep (`npm run qa`).
 
-Do not add any other package without asking first.
+Do not add any other package without asking first (Phase D: log the reason in `docs/DECISIONS.md`).
+
+## Design
+
+- `docs/DESIGN.md` is the design system: tokens, type, spacing, components, motion, charts and 3D rules. Every screen follows it.
+- Colours live only in `resources/design/tokens.json`. No hex, rgb or hsl value anywhere else (CSS, Sass, Blade, JS); use the `--teos-*` custom properties.
+- Brand: blue and light blue. Light and dark themes; dark follows the device unless the teacher picks one in Settings.
+- Text meets WCAG AA in both themes; performance levels and statuses always show their text, never colour alone.
+- Check new screens with `npm run qa` (360/768/1280px, light and dark, console errors, axe).
 
 ## Built from scratch
 

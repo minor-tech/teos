@@ -49,6 +49,7 @@ final class MoreMenu
                 $school?->is_personal ? ['label' => __('schools.workspace.join_action'), 'url' => route('school.join')] : null,
             ])),
             __('more.groups.account') => [
+                ['label' => __('settings.title'), 'url' => route('settings')],
                 ['label' => __('more.change_password'), 'url' => route('password.change')],
                 ['label' => __('more.terms'), 'url' => route('legal.terms')],
                 ['label' => __('more.privacy'), 'url' => route('legal.privacy')],

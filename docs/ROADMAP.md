@@ -258,6 +258,45 @@ Status: ⬜ not started · 🟡 in progress · ✅ done (with date)
 
 ---
 
+## PHASE D — Full redesign (design system, public website)
+
+Brief: `docs/DESIGN_BRIEF.md` (where it disagrees with earlier visual decisions, the brief wins). Functionality from Phases 0–2 stays; every page is redesigned, and the public website, guest demo and admin Messages screen are added. Branch `phase-d-design`. The design system is written down in `docs/DESIGN.md`; every later phase follows it.
+
+### 🟡 Sprint D1 — Design audit and system
+**Batches**
+1. Audit every page (`docs/DESIGN_AUDIT.md`).
+2. Tokens (colour, type, spacing, radius, shadow, motion) in one place, self-hosted fonts, one icon set, dark mode with a manual choice in Settings, Bootstrap fully re-themed through Sass.
+3. Component library and the UI kit page. **Checkpoint:** UI kit screenshots (light and dark, phone and desktop) approved by Kelvoh.
+
+**Done when:** no colour value exists outside the token file, the UI kit shows every component, axe finds no serious or critical issues on it.
+
+### ⬜ Sprint D2 — Public website
+**Batches**
+1. Landing page with a light 3D hero, about, contact (with the admin Messages screen), privacy and terms as documents.
+2. Guest demo: Today, Attendance, Rubric grid and Learner progress with fixed sample data, read-only.
+3. Auth pages and error pages redesigned; SEO basics (titles, descriptions, Open Graph image, sitemap).
+
+**Done when:** a teacher on a phone can read what TEOS does, try the demo and sign up; nothing in the demo can be saved.
+
+### ⬜ Sprint D3 — Teacher app
+Every teacher screen redesigned, starting with Today, then Attendance, Timetable, Planner, Learners, Classes and curriculum, Assessments (rubric grid, marks grid, scan review), SBA, KNEC, progress, reminders and settings.
+
+**Done when:** every teacher screen works at 360px in both themes with no console errors.
+
+### ⬜ Sprint D4 — School admin and super admin screens
+Staff, school settings, school day, level ranges; schools, claims, merges, support banner, platform numbers, AI costs, scan accuracy, KNEC calendar, contact messages, login history and audit log.
+
+### ⬜ Sprint D5 — Charts and the Today 3D element
+Chart.js with one shared TEOS theme helper and a "view as table" alternative for every chart; the optional Today week-progress 3D visual with a flat fallback.
+
+### ⬜ Sprint D6 — Motion polish
+Review and improve animations with the animation skills; fix what they flag.
+
+### ⬜ Sprint D7 — Quality pass
+Full Playwright and axe sweep, performance numbers on slow 4G, no leftover colours outside the tokens, Figma export if available, final docs.
+
+---
+
 ## PHASE 3 — Pilot and teacher launch
 
 ### ⬜ Sprint 3.0 — Pre-pilot readiness

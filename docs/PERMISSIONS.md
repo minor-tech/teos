@@ -232,6 +232,7 @@ Added to the `web` middleware group, so every route gets them automatically:
 | GET | `/school/claim` | `school.claim` | Permission: `schools.request-claim` | `web`, `auth`, `permission:schools.request-claim` | Ask to manage your own teacher-mode school; one pending request per teacher |
 | POST | `/school/claim` | `school.claim.store` | Permission: `schools.request-claim` | `web`, `auth`, `permission:schools.request-claim` | Sends the request (position, optional note) |
 | POST | `/school/claim/{claim}/cancel` | `school.claim.cancel` | Permission: `schools.request-claim` | `web`, `auth`, `permission:schools.request-claim` | Cancel your own pending request; someone else's claim answers 404 |
+| GET | `/settings` | `settings` | Signed in | `web`, `auth` | Appearance on this device (theme, 3D touches). Choices are browser cookies (`teos_theme`, `teos_3d`); `?theme=` / `?effects=` set them without JavaScript. No database change |
 | GET | `/signup` | `signup` | Guest | `web`, `guest` | Signup form (step 1) |
 | POST | `/signup` | `signup.store` | Guest | `web`, `guest`, `throttle:signup` | Starts a pending signup and sends the code. Limits: 10 per IP per hour; SMS limits per phone and daily cap |
 | GET | `/signup/verify` | `signup.verify` | Guest | `web`, `guest` | Code form; needs a pending signup in this session |

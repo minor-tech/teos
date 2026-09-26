@@ -1,0 +1,487 @@
+// resources/sass/layout/_shell.scss
+// The signed-in app frame.
+//   Phones (< 768px):    top bar + content + bottom navigation (thumb reach).
+//   Tablets (768-1199):  a slim icon rail on the left replaces the bottom navigation.
+//   Desktops (>= 1200):  a full sidebar with labels and every section.
+
+.teos-skip-link {
+    position: absolute;
+    left: var(--teos-space-2);
+    top: var(--teos-space-2);
+    z-index: var(--teos-z-skip);
+    padding: var(--teos-space-2) var(--teos-space-4);
+    font-weight: 600;
+    color: var(--teos-on-primary);
+    background: var(--teos-primary);
+    border-radius: var(--teos-radius-md);
+    transform: translateY(-200%);
+}
+
+.teos-skip-link:focus {
+    transform: none;
+}
+
+// Brand: the mark (a page with a tick) and the wordmark
+.teos-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--teos-space-2);
+    min-height: var(--teos-tap);
+    font-family: var(--teos-font-heading);
+    font-size: var(--teos-text-lg);
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    color: var(--teos-ink);
+    text-decoration: none;
+
+    &:hover {
+        color: var(--teos-ink);
+    }
+}
+
+.teos-brand-mark {
+    flex: 0 0 auto;
+    width: 2rem;
+    height: 2rem;
+}
+
+// Top bar
+.teos-topbar {
+    position: sticky;
+    top: 0;
+    z-index: var(--teos-z-nav);
+    display: flex;
+    align-items: center;
+    gap: var(--teos-space-2);
+    min-height: calc(var(--teos-topbar-height) + env(safe-area-inset-top));
+    padding: env(safe-area-inset-top) var(--teos-space-4) 0;
+    background: var(--teos-surface);
+    border-bottom: 1px solid var(--teos-border);
+}
+
+.teos-topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--teos-space-1);
+    margin-left: auto;
+}
+
+.teos-icon-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--teos-tap);
+    height: var(--teos-tap);
+    padding: 0;
+    color: var(--teos-muted);
+    background: transparent;
+    border: 0;
+    border-radius: var(--teos-radius-pill);
+    transition:
+        background-color var(--teos-duration-fast) ease,
+        color var(--teos-duration-fast) ease,
+        transform var(--teos-duration-press) var(--teos-ease-out);
+
+    &:hover {
+        color: var(--teos-ink);
+        background: var(--teos-surface-sunken);
+    }
+
+    &:active {
+        transform: scale(0.94);
+    }
+}
+
+// Counts on icons (reminders unread, claims waiting)
+.teos-nav-icon {
+    position: relative;
+    display: inline-flex;
+}
+
+.teos-nav-count {
+    position: absolute;
+    top: -0.3rem;
+    right: -0.55rem;
+    min-width: 1.15rem;
+    height: 1.15rem;
+    padding: 0 0.3rem;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    line-height: 1.15rem;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    color: var(--teos-on-danger);
+    background: var(--teos-danger-fill);
+    border: 2px solid var(--teos-surface);
+    border-radius: var(--teos-radius-pill);
+    box-sizing: content-box;
+}
+
+// Content
+.teos-main {
+    flex: 1 0 auto;
+    padding: var(--teos-space-4) 0 calc(var(--teos-bottomnav-height) + env(safe-area-inset-bottom) + var(--teos-space-6));
+}
+
+.teos-container {
+    width: 100%;
+    max-width: var(--teos-content-width);
+    margin: 0 auto;
+    padding: 0 var(--teos-space-4);
+}
+
+.teos-narrow {
+    max-width: var(--teos-narrow-width);
+    margin-left: auto;
+    margin-right: auto;
+}
+
+// Bottom navigation (phones)
+.teos-bottomnav {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: var(--teos-z-nav);
+    padding-bottom: env(safe-area-inset-bottom);
+    background: var(--teos-surface);
+    border-top: 1px solid var(--teos-border);
+    box-shadow: 0 -4px 16px -8px rgba(var(--teos-shadow-rgb), 0.12);
+}
+
+.teos-nav-list {
+    display: flex;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.teos-bottomnav .teos-nav-list {
+    min-height: var(--teos-bottomnav-height);
+}
+
+.teos-nav-slot {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.teos-nav-link {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.125rem;
+    width: 100%;
+    height: 100%;
+    min-height: var(--teos-tap);
+    padding: var(--teos-space-2) var(--teos-space-1);
+    font-size: var(--teos-text-xs);
+    font-weight: 600;
+    color: var(--teos-muted);
+    text-decoration: none;
+    -webkit-user-select: none;
+    user-select: none;
+
+    &:hover {
+        color: var(--teos-ink);
+    }
+
+    // The pill behind the icon marks where you are.
+    .teos-nav-pill {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 3.5rem;
+        height: 2rem;
+        border-radius: var(--teos-radius-pill);
+        transition:
+            background-color var(--teos-duration-fast) ease,
+            transform var(--teos-duration-press) var(--teos-ease-out);
+    }
+
+    &:active .teos-nav-pill {
+        transform: scale(0.92);
+    }
+
+    .teos-nav-label {
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    &.is-active {
+        color: var(--teos-primary-strong);
+
+        .teos-nav-pill {
+            background: var(--teos-primary-soft);
+        }
+    }
+
+    .teos-icon-fill {
+        display: none;
+    }
+
+    &.is-active .teos-icon-fill {
+        display: inline;
+    }
+
+    &.is-active .teos-icon-line {
+        display: none;
+    }
+}
+
+// Sidebar (tablets: rail, desktops: full)
+.teos-sidebar {
+    display: none;
+}
+
+.teos-sidebar-account {
+    display: none;
+}
+
+@media (min-width: 768px) {
+    .teos-bottomnav {
+        display: none;
+    }
+
+    .teos-has-sidebar .teos-app {
+        padding-left: var(--teos-rail-width);
+    }
+
+    .teos-sidebar {
+        position: fixed;
+        inset: 0 auto 0 0;
+        z-index: var(--teos-z-nav);
+        display: flex;
+        flex-direction: column;
+        width: var(--teos-rail-width);
+        padding: var(--teos-space-3) var(--teos-space-2) var(--teos-space-4);
+        overflow-y: auto;
+        background: var(--teos-surface);
+        border-right: 1px solid var(--teos-border);
+    }
+
+    .teos-sidebar .teos-brand {
+        justify-content: center;
+        margin-bottom: var(--teos-space-4);
+    }
+
+    .teos-sidebar .teos-brand-word {
+        display: none;
+    }
+
+    .teos-sidebar .teos-nav-list {
+        flex-direction: column;
+        gap: var(--teos-space-1);
+    }
+
+    .teos-sidebar .teos-nav-link {
+        padding: var(--teos-space-2) 0;
+        font-size: 0.6875rem;
+    }
+
+    .teos-sidebar-extra {
+        display: none;
+    }
+
+    .teos-has-sidebar .teos-topbar .teos-brand {
+        display: none;
+    }
+
+    .teos-topbar {
+        padding-left: var(--teos-space-5);
+        padding-right: var(--teos-space-5);
+    }
+
+    .teos-main {
+        padding: var(--teos-space-5) 0 var(--teos-space-7);
+    }
+
+    .teos-container {
+        padding: 0 var(--teos-space-5);
+    }
+}
+
+@media (min-width: 1200px) {
+    .teos-has-sidebar .teos-app {
+        padding-left: var(--teos-sidebar-width);
+    }
+
+    .teos-sidebar {
+        width: var(--teos-sidebar-width);
+        padding: var(--teos-space-4) var(--teos-space-3);
+    }
+
+    .teos-sidebar .teos-brand {
+        justify-content: flex-start;
+        padding: 0 var(--teos-space-3);
+    }
+
+    .teos-sidebar .teos-brand-word {
+        display: inline;
+    }
+
+    .teos-sidebar .teos-nav-link {
+        flex-direction: row;
+        justify-content: flex-start;
+        gap: var(--teos-space-3);
+        padding: 0 var(--teos-space-3);
+        font-size: var(--teos-text-sm);
+        border-radius: var(--teos-radius-md);
+        transition: background-color var(--teos-duration-fast) ease;
+
+        .teos-nav-pill {
+            width: auto;
+            height: auto;
+            background: none;
+        }
+
+        &:hover {
+            background: var(--teos-surface-sunken);
+        }
+
+        &.is-active {
+            background: var(--teos-primary-soft);
+        }
+    }
+
+    .teos-sidebar-extra {
+        display: block;
+        margin-top: var(--teos-space-5);
+    }
+
+    .teos-sidebar-heading {
+        margin: var(--teos-space-4) 0 var(--teos-space-1);
+        padding: 0 var(--teos-space-3);
+        font-family: var(--teos-font-body);
+        font-size: var(--teos-text-xs);
+        font-weight: 600;
+        color: var(--teos-muted);
+    }
+
+    .teos-sidebar-extra a {
+        display: flex;
+        align-items: center;
+        min-height: 2.25rem;
+        padding: 0 var(--teos-space-3);
+        font-size: var(--teos-text-sm);
+        color: var(--teos-text);
+        text-decoration: none;
+        border-radius: var(--teos-radius-md);
+
+        &:hover {
+            background: var(--teos-surface-sunken);
+            color: var(--teos-ink);
+        }
+
+        &[aria-current='page'] {
+            color: var(--teos-primary-strong);
+            font-weight: 600;
+            background: var(--teos-primary-soft);
+        }
+    }
+
+    .teos-sidebar-account {
+        display: block;
+        margin-top: auto;
+        padding-top: var(--teos-space-4);
+        border-top: 1px solid var(--teos-border);
+    }
+
+    .teos-main {
+        padding-top: var(--teos-space-6);
+    }
+
+    .teos-container {
+        padding: 0 var(--teos-space-6);
+    }
+}
+
+// Support mode: impossible to miss, never hides the page
+.teos-support-banner {
+    position: relative;
+    z-index: var(--teos-z-banner);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--teos-space-2);
+    padding: calc(var(--teos-space-2) + env(safe-area-inset-top)) var(--teos-space-4) var(--teos-space-2);
+    font-size: var(--teos-text-sm);
+    font-weight: 600;
+    color: var(--teos-on-warning);
+    background: var(--teos-warning-fill);
+
+    .btn {
+        --bs-btn-color: var(--teos-on-warning);
+        --bs-btn-border-color: var(--teos-on-warning);
+        --bs-btn-hover-color: var(--teos-warning-fill);
+        --bs-btn-hover-bg: var(--teos-on-warning);
+        --bs-btn-hover-border-color: var(--teos-on-warning);
+    }
+}
+
+// The mark's colours follow the theme
+.teos-brand-mark-bg {
+    fill: var(--teos-primary);
+}
+
+.teos-brand-mark-page {
+    fill: var(--teos-on-primary);
+}
+
+.teos-brand-mark-fold {
+    fill: var(--teos-secondary);
+}
+
+.teos-brand-mark-tick {
+    fill: none;
+    stroke: var(--teos-primary);
+    stroke-width: 4.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+// The mark's colours follow the theme
+.teos-brand-mark-bg {
+    fill: var(--teos-primary);
+}
+
+.teos-brand-mark-page {
+    fill: var(--teos-on-primary);
+}
+
+.teos-brand-mark-fold {
+    fill: var(--teos-secondary);
+}
+
+.teos-brand-mark-tick {
+    fill: none;
+    stroke: var(--teos-primary);
+    stroke-width: 4.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.teos-sidebar-user {
+    display: flex;
+    align-items: center;
+    gap: var(--teos-space-2);
+    margin-bottom: var(--teos-space-3);
+    padding: 0 var(--teos-space-2);
+    min-width: 0;
+}
+
+.teos-sidebar-name {
+    min-width: 0;
+    overflow: hidden;
+    font-size: var(--teos-text-sm);
+    font-weight: 600;
+    color: var(--teos-ink);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.min-w-0 {
+    min-width: 0;
+}

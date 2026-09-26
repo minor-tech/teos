@@ -1,0 +1,311 @@
+// resources/sass/components/_surfaces.scss
+// Cards, tappable list rows, page headers, sections, number tiles, label/value pairs.
+
+// Cards: a white surface on the blue-grey page, soft shadow, no heavy border.
+.card,
+.teos-card {
+    --bs-card-bg: var(--teos-surface);
+    --bs-card-border-color: var(--teos-border);
+    --bs-card-border-radius: var(--teos-radius-lg);
+    --bs-card-inner-border-radius: calc(var(--teos-radius-lg) - 1px);
+    --bs-card-color: var(--teos-text);
+    --bs-card-title-color: var(--teos-ink);
+    --bs-card-cap-bg: transparent;
+    background: var(--teos-surface);
+    border: 1px solid var(--teos-border);
+    border-radius: var(--teos-radius-lg);
+    box-shadow: var(--teos-shadow-1);
+}
+
+.teos-card {
+    padding: var(--teos-space-4);
+}
+
+.teos-card + .teos-card,
+.card + .card {
+    margin-top: var(--teos-space-3);
+}
+
+.teos-card-title {
+    margin: 0 0 var(--teos-space-2);
+    font-family: var(--teos-font-heading);
+    font-size: var(--teos-text-lg);
+    font-weight: 700;
+    color: var(--teos-ink);
+}
+
+// A quiet grouping with no elevation (use instead of a card when nothing needs to stand out)
+.teos-panel {
+    padding: var(--teos-space-4);
+    background: var(--teos-surface-sunken);
+    border-radius: var(--teos-radius-lg);
+}
+
+// Tappable rows for lists (schools, tasks, pending items). Whole row is the target.
+.teos-list-row {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.125rem;
+    min-height: 3.5rem;
+    padding: var(--teos-space-3) var(--teos-space-4);
+    margin-bottom: var(--teos-space-2);
+    color: var(--teos-text);
+    background: var(--teos-surface);
+    border: 1px solid var(--teos-border);
+    border-radius: var(--teos-radius-lg);
+    box-shadow: var(--teos-shadow-1);
+    text-decoration: none;
+    transition:
+        border-color var(--teos-duration-fast) ease,
+        box-shadow var(--teos-duration-fast) ease,
+        transform var(--teos-duration-press) var(--teos-ease-out);
+
+    .fw-semibold {
+        color: var(--teos-ink);
+    }
+}
+
+a.teos-list-row {
+    padding-right: 2.75rem;
+
+    // A chevron says "this opens"
+    &::after {
+        content: '';
+        position: absolute;
+        right: var(--teos-space-4);
+        top: 50%;
+        width: 0.5rem;
+        height: 0.5rem;
+        border-top: 2px solid var(--teos-subtle);
+        border-right: 2px solid var(--teos-subtle);
+        transform: translateY(-50%) rotate(45deg);
+    }
+
+    &:hover {
+        color: var(--teos-text);
+        border-color: rgba(var(--teos-primary-rgb), 0.45);
+        box-shadow: var(--teos-shadow-2);
+    }
+
+    &:active {
+        transform: scale(0.985);
+    }
+}
+
+// Several rows joined into one card (settings-style list)
+.teos-list {
+    margin: 0 0 var(--teos-space-4);
+    padding: 0;
+    list-style: none;
+    background: var(--teos-surface);
+    border: 1px solid var(--teos-border);
+    border-radius: var(--teos-radius-lg);
+    box-shadow: var(--teos-shadow-1);
+    overflow: hidden;
+
+    > li + li {
+        border-top: 1px solid var(--teos-border);
+    }
+
+    .teos-list-row {
+        margin: 0;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+    }
+
+    a.teos-list-row:hover {
+        background: var(--teos-surface-sunken);
+        box-shadow: none;
+    }
+}
+
+.teos-list-row-lead {
+    display: flex;
+    align-items: center;
+    gap: var(--teos-space-3);
+}
+
+.teos-list-row-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: 2.5rem;
+    height: 2.5rem;
+    color: var(--teos-primary-strong);
+    background: var(--teos-primary-soft);
+    border-radius: var(--teos-radius-md);
+}
+
+// Page header: back link, title, one line of context, and actions
+.teos-back {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--teos-space-1);
+    min-height: var(--teos-tap);
+    margin: calc(var(--teos-space-2) * -1) 0 0 calc(var(--teos-space-2) * -1);
+    padding: 0 var(--teos-space-2);
+    font-size: var(--teos-text-sm);
+    font-weight: 600;
+    color: var(--teos-muted);
+    text-decoration: none;
+    border-radius: var(--teos-radius-md);
+
+    &:hover {
+        color: var(--teos-primary);
+    }
+}
+
+.teos-page-header {
+    margin-bottom: var(--teos-space-5);
+}
+
+.teos-page-header-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--teos-space-3);
+}
+
+.teos-page-title {
+    margin: 0 0 var(--teos-space-4);
+    font-size: var(--teos-text-2xl);
+    font-weight: 750;
+    color: var(--teos-ink);
+    overflow-wrap: anywhere;
+}
+
+.teos-page-header .teos-page-title {
+    margin-bottom: 0;
+}
+
+.teos-page-subtitle {
+    margin: var(--teos-space-1) 0 0;
+    color: var(--teos-muted);
+}
+
+@media (min-width: 768px) {
+    .teos-page-title {
+        font-size: var(--teos-text-3xl);
+    }
+}
+
+// Sections within a page
+.teos-section {
+    margin-bottom: var(--teos-space-6);
+}
+
+.teos-section-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--teos-space-2);
+    margin: 0 0 var(--teos-space-3);
+    font-family: var(--teos-font-heading);
+    font-size: var(--teos-text-lg);
+    font-weight: 700;
+    color: var(--teos-ink);
+}
+
+// Small headings used as group labels (h2.h6)
+.h6,
+h6 {
+    font-size: var(--teos-text-md);
+    font-weight: 700;
+    margin-bottom: var(--teos-space-2);
+}
+
+// Number tiles
+.teos-number,
+.teos-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    height: 100%;
+    padding: var(--teos-space-3) var(--teos-space-4);
+    background: var(--teos-surface);
+    border: 1px solid var(--teos-border);
+    border-radius: var(--teos-radius-lg);
+    box-shadow: var(--teos-shadow-1);
+}
+
+.teos-stat {
+    align-items: flex-start;
+    text-align: left;
+    font-weight: 600;
+    color: var(--teos-muted);
+}
+
+.teos-number-value,
+.teos-stat-value {
+    font-family: var(--teos-font-heading);
+    font-size: var(--teos-text-2xl);
+    font-weight: 800;
+    line-height: 1.1;
+    color: var(--teos-ink);
+    font-variant-numeric: tabular-nums;
+}
+
+.teos-number-label {
+    font-size: var(--teos-text-sm);
+    font-weight: 600;
+    color: var(--teos-text);
+}
+
+.teos-number-note {
+    font-size: var(--teos-text-xs);
+    color: var(--teos-muted);
+}
+
+// Label / value pairs
+.teos-facts {
+    display: grid;
+    grid-template-columns: minmax(7rem, auto) 1fr;
+    gap: var(--teos-space-2) var(--teos-space-4);
+    margin: 0;
+
+    dt {
+        font-size: var(--teos-text-sm);
+        font-weight: 600;
+        color: var(--teos-muted);
+    }
+
+    dd {
+        margin: 0;
+        color: var(--teos-ink);
+        overflow-wrap: anywhere;
+    }
+}
+
+// "Term 2, week 5" chip
+.teos-calendar-line {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--teos-space-2);
+    padding: 0.25rem 0.75rem;
+    margin-bottom: var(--teos-space-4);
+    font-size: var(--teos-text-sm);
+    font-weight: 600;
+    color: var(--teos-primary-strong);
+    background: var(--teos-secondary-soft);
+    border-radius: var(--teos-radius-pill);
+}
+
+// Initials avatar (a rounded square, not a circle)
+.teos-avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: 2.25rem;
+    height: 2.25rem;
+    font-size: var(--teos-text-sm);
+    font-weight: 700;
+    color: var(--teos-primary-strong);
+    background: var(--teos-secondary-soft);
+    border-radius: var(--teos-radius-md);
+}

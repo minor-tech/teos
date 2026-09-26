@@ -3,7 +3,7 @@
 
 import $ from 'jquery';
 import 'bootstrap/js/dist/alert';
-import { followSystemTheme } from './shared/theme';
+import { initAppearance } from './shared/theme';
 import { initPasswordReveal } from './shared/password-reveal';
 import { initSafeForms } from './shared/safe-form';
 import { initSchoolSearch } from './features/signup/school-search';
@@ -13,9 +13,8 @@ import { initScanStatus } from './features/scans/status';
 import { initRegister } from './features/attendance/register';
 import { initMarksGrid } from './features/assessments/marks';
 
-followSystemTheme();
-
 $(() => {
+    initAppearance();
     initSafeForms();
     initPasswordReveal();
     initSchoolSearch();

@@ -1,0 +1,21 @@
+<?php
+
+// lang/en/settings.php
+
+return [
+    'title' => 'Settings',
+    'appearance' => 'Appearance',
+    'appearance_help' => 'Saved on this phone or computer only.',
+    'theme' => 'Theme',
+    'themes' => [
+        'system' => 'Same as phone',
+        'light' => 'Light',
+        'dark' => 'Dark',
+    ],
+    'effects' => '3D touches',
+    'effects_help' => 'A small moving picture on Today. TEOS shows a flat picture instead on slow connections or when your phone asks for less motion.',
+    'save' => 'Save',
+    'account' => 'Account',
+    'reminders' => 'Reminder settings',
+    'password' => 'Change password',
+];

@@ -9,9 +9,12 @@ return [
     'loading' => 'Loading…',
     'show' => 'Show',
     'hide' => 'Hide',
+    'home' => 'home',
+    'back' => 'Back',
 
     'nav' => [
         'main' => 'Main navigation',
+        'sections' => 'All sections',
     ],
 
     'form' => [

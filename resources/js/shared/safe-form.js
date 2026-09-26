@@ -9,6 +9,8 @@
 //   no connection / timeout / 5xx / 429 -> keep inputs, show message + retry button
 
 import $ from 'jquery';
+import { icon } from './icons';
+import { toast } from './toast';
 
 const TIMEOUT_MS = 30000;
 
@@ -73,7 +75,9 @@ function onSaved($form, response) {
         $form[0].reset();
     }
 
-    showStatus($form, 'success', response.message || $form.data('msgSaved'));
+    // A short toast: the teacher can keep going. Screen readers hear it through the live region.
+    $form.find('[data-teos-form-status]').empty();
+    toast(response.message || $form.data('msgSaved'));
 }
 
 function onFailed($form, xhr) {
@@ -135,7 +139,7 @@ function setSaving($form, saving) {
         if (saving) {
             $button.data('teosLabel', $button.html());
             $button.prop('disabled', true).empty()
-                .append($('<span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>'))
+                .append($('<span class="spinner-border spinner-border-sm" aria-hidden="true"></span>'))
                 .append(document.createTextNode($form.data('msgSaving')));
         } else if ($button.data('teosLabel') !== undefined) {
             $button.prop('disabled', false).html($button.data('teosLabel'));
@@ -143,25 +147,31 @@ function setSaving($form, saving) {
     });
 }
 
+const STATUS_ICONS = { success: 'success', danger: 'alert', warning: 'warning', info: 'info' };
+
 function showStatus($form, type, message) {
     const $status = $form.find('[data-teos-form-status]').first();
-    const $alert = $('<div class="alert mb-3"></div>')
+    const $body = $('<div class="alert-body"></div>').append($('<span></span>').text(message));
+    const $alert = $('<div class="alert"></div>')
         .addClass('alert-' + type)
         .attr('role', type === 'danger' ? 'alert' : 'status')
-        .text(message);
+        .append(icon(STATUS_ICONS[type] || 'info', 20))
+        .append($body);
 
     $status.empty().append($alert);
     scrollIntoView($status[0]);
 
-    return $alert;
+    return $body;
 }
 
+// Failed save: the message, and a retry button. Nothing typed has been touched.
 function showFailure($form, message) {
-    const $alert = showStatus($form, 'danger', message);
-    const $retry = $('<button type="button" class="btn btn-danger btn-sm d-block" data-teos-retry></button>')
-        .text($form.data('msgRetry'));
+    const $body = showStatus($form, 'danger', message);
+    const $retry = $('<button type="button" class="btn btn-danger btn-sm" data-teos-retry></button>')
+        .append(icon('retry', 18))
+        .append(document.createTextNode($form.data('msgRetry')));
 
-    $alert.append($retry);
+    $body.append($retry);
 }
 
 function clearErrors($form) {

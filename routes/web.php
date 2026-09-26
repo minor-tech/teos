@@ -34,6 +34,7 @@ use App\Http\Controllers\SbaController;
 use App\Http\Controllers\ScanController;
 use App\Http\Controllers\SchoolClaimController;
 use App\Http\Controllers\SchoolMembershipController;
+use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\SignupController;
 use App\Http\Controllers\TimetableController;
 use App\Http\Controllers\UiKitController;
@@ -97,6 +98,9 @@ Route::middleware('auth')->group(function () {
 
     // Everything that doesn't fit the bottom bar.
     Route::get('/more', MoreController::class)->name('more');
+
+    // How TEOS looks on this device (theme, 3D touches).
+    Route::get('/settings', SettingsController::class)->name('settings');
 
     // A teacher in a personal workspace joins their real school.
     Route::get('/school/join', [SchoolMembershipController::class, 'join'])->name('school.join');

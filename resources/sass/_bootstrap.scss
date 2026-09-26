@@ -1,0 +1,172 @@
+// resources/sass/_bootstrap.scss
+// Bootstrap 5.3, custom-themed: only the parts TEOS uses, with its Sass variables set from the tokens.
+// Sass needs real colours at build time (the light theme); at run time every --bs-* property is
+// re-pointed at the --teos-* tokens (base/_bootstrap-bridge.scss), which is what makes dark mode work.
+
+@import 'bootstrap/scss/functions';
+
+$teos-light: map-get($teos-themes, 'light');
+$teos-neutral: map-get($teos-scales, 'neutral');
+
+// Colours (build-time values only; see the bridge for run time)
+$primary: map-get($teos-light, 'primary');
+$secondary: map-get($teos-light, 'muted');
+$success: map-get($teos-light, 'success');
+$info: map-get($teos-light, 'info');
+$warning: map-get($teos-light, 'warning-fill');
+$danger: map-get($teos-light, 'danger-fill');
+$light: map-get($teos-light, 'surface-sunken');
+$dark: map-get($teos-light, 'ink');
+$white: map-get($teos-neutral, '0');
+$black: map-get($teos-light, 'ink');
+$body-bg: map-get($teos-light, 'background');
+$body-color: map-get($teos-light, 'text');
+$gray-100: map-get($teos-neutral, '25');
+$gray-200: map-get($teos-neutral, '50');
+$gray-300: map-get($teos-neutral, '100');
+$gray-400: map-get($teos-neutral, '200');
+$gray-500: map-get($teos-neutral, '300');
+$gray-600: map-get($teos-neutral, '500');
+$gray-700: map-get($teos-neutral, '600');
+$gray-800: map-get($teos-neutral, '700');
+$gray-900: map-get($teos-neutral, '900');
+$blue: $primary;
+$cyan: map-get($teos-light, 'secondary');
+$green: $success;
+$red: $danger;
+$yellow: $warning;
+$orange: $warning;
+$indigo: $primary;
+$purple: $primary;
+$pink: $danger;
+$teal: $cyan;
+$min-contrast-ratio: 4.5;
+
+// Features
+$enable-dark-mode: false;
+$enable-shadows: false;
+$enable-gradients: false;
+$enable-negative-margins: false;
+$enable-reduced-motion: true;
+$enable-smooth-scroll: false;
+
+// Type
+$font-family-sans-serif: var(--teos-font-body);
+$headings-font-family: var(--teos-font-heading);
+$headings-font-weight: 700;
+$headings-margin-bottom: 0.5rem;
+$font-size-base: 1rem;
+$font-size-sm: 0.875rem;
+$font-size-lg: 1.125rem;
+$h1-font-size: 1.875rem;
+$h2-font-size: 1.5rem;
+$h3-font-size: 1.25rem;
+$h4-font-size: 1.125rem;
+$h5-font-size: 1rem;
+$h6-font-size: 1rem;
+$small-font-size: 0.875rem;
+$line-height-base: 1.5;
+
+// Shape and spacing
+$border-radius: 0.625rem;
+$border-radius-sm: 0.375rem;
+$border-radius-lg: 0.875rem;
+$border-radius-xl: 1.25rem;
+$border-radius-pill: 999px;
+$border-color: map-get($teos-light, 'border');
+$spacer: 1rem;
+$grid-gutter-width: 1rem;
+$container-padding-x: 2rem; // 16px each side at 360px
+$container-max-widths: (sm: 540px, md: 720px, lg: 960px, xl: 1140px, xxl: 1200px);
+
+// Controls
+$input-btn-padding-y: 0.625rem;
+$input-btn-padding-x: 1rem;
+$input-btn-font-size: 1rem;
+$input-btn-focus-width: 3px;
+$btn-font-weight: 600;
+$btn-padding-y-sm: 0.375rem;
+$btn-padding-x-sm: 0.75rem;
+$btn-font-size-sm: 0.875rem;
+$btn-padding-y-lg: 0.75rem;
+$btn-padding-x-lg: 1.25rem;
+$btn-font-size-lg: 1.0625rem;
+$btn-transition: none; // TEOS sets its own, per property (components/_buttons.scss)
+$input-transition: none;
+$form-label-font-weight: 600;
+$form-label-margin-bottom: 0.375rem;
+$form-text-margin-top: 0.375rem;
+$form-check-input-width: 1.25em;
+
+// Cards, alerts, badges
+$card-border-radius: 0.875rem;
+$card-spacer-y: 1rem;
+$card-spacer-x: 1rem;
+$alert-padding-y: 0.75rem;
+$alert-padding-x: 1rem;
+$alert-border-radius: 0.625rem;
+$badge-font-weight: 600;
+$badge-padding-y: 0.3em;
+$badge-padding-x: 0.6em;
+$badge-border-radius: 999px;
+$progress-height: 0.5rem;
+$progress-border-radius: 999px;
+$table-cell-padding-y: 0.625rem;
+$table-cell-padding-x: 0.75rem;
+$table-cell-padding-y-sm: 0.375rem;
+$table-cell-padding-x-sm: 0.5rem;
+
+@import 'bootstrap/scss/variables';
+
+// Only the colour variants TEOS uses (no light/dark button and alert variants).
+$theme-colors: (
+    'primary': $primary,
+    'secondary': $secondary,
+    'success': $success,
+    'info': $info,
+    'warning': $warning,
+    'danger': $danger,
+);
+@import 'bootstrap/scss/maps';
+@import 'bootstrap/scss/mixins';
+@import 'bootstrap/scss/utilities';
+
+// Utilities TEOS doesn't use (keeps the stylesheet small on mobile data).
+$utilities: map-remove(
+    $utilities,
+    'opacity', 'overflow-x', 'overflow-y', 'shadow', 'focus-ring', 'position', 'top', 'bottom', 'start', 'end',
+    'translate-middle', 'border', 'border-top', 'border-end', 'border-bottom', 'border-start', 'border-color',
+    'subtle-border-color', 'border-width', 'border-opacity', 'max-width', 'viewport-width', 'min-viewport-width',
+    'max-height', 'viewport-height', 'min-viewport-height', 'flex', 'order', 'row-gap', 'column-gap', 'font-family',
+    'font-style', 'text-opacity', 'text-color', 'link-opacity', 'link-offset', 'link-underline', 'link-underline-opacity',
+    'background-color', 'bg-opacity', 'subtle-background-color', 'gradient', 'user-select', 'pointer-events',
+    'rounded', 'rounded-top', 'rounded-end', 'rounded-bottom', 'rounded-start', 'visibility', 'z-index', 'object-fit',
+    'line-height', 'text-transform', 'letter-spacing', 'negative-margin', 'height'
+);
+
+// Utilities are phone-first and not responsive, except display (d-md-none ...).
+@each $key, $utility in $utilities {
+    @if $key != 'display' and type-of($utility) == 'map' {
+        $utilities: map-merge($utilities, ($key: map-merge($utility, ('responsive': false))));
+    }
+}
+
+@import 'bootstrap/scss/root';
+@import 'bootstrap/scss/reboot';
+@import 'bootstrap/scss/type';
+@import 'bootstrap/scss/containers';
+@import 'bootstrap/scss/grid';
+@import 'bootstrap/scss/tables';
+@import 'bootstrap/scss/forms';
+@import 'bootstrap/scss/buttons';
+@import 'bootstrap/scss/transitions';
+@import 'bootstrap/scss/button-group';
+@import 'bootstrap/scss/card';
+@import 'bootstrap/scss/alert';
+@import 'bootstrap/scss/badge';
+@import 'bootstrap/scss/close';
+@import 'bootstrap/scss/pagination';
+@import 'bootstrap/scss/progress';
+@import 'bootstrap/scss/spinners';
+@import 'bootstrap/scss/helpers';
+@import 'bootstrap/scss/utilities/api';
