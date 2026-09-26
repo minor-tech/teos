@@ -34,11 +34,18 @@ final class GuestDemo
         return [
             'teacher' => self::TEACHER,
             'school' => self::SCHOOL,
+            // The same shape as App\Support\Today\TodayStats and RecordDailyStats, with fixed sample numbers.
             'stats' => [
-                ['icon' => 'attendance', 'tone' => 'primary', 'label' => __('today.stats.attendance'), 'value' => '94%', 'note' => __('today.stats.attendance_note', ['present' => 42, 'total' => 45])],
-                ['icon' => 'scan', 'tone' => 'warning', 'label' => __('today.stats.scans'), 'value' => '2', 'note' => trans_choice('today.stats.scans_note', 2)],
-                ['icon' => 'sba', 'tone' => 'danger', 'label' => __('today.stats.sba'), 'value' => '3', 'note' => trans_choice('today.stats.sba_note', 3)],
-                ['icon' => 'planner', 'tone' => 'warning', 'label' => __('today.stats.tasks'), 'value' => '4', 'note' => trans_choice('today.stats.tasks_note', 4)],
+                'attendance' => [
+                    'present' => 42, 'total' => 45, 'rate' => 93, 'marked' => 1, 'classes' => 1, 'trend' => 2,
+                    'days' => array_map(fn (string $label, int $rate, bool $today) => ['label' => $label, 'rate' => $rate, 'today' => $today], ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'], [91, 95, 90, 94, 93], [false, false, false, false, true]),
+                ],
+                'scans' => 2, 'sba' => 3, 'tasks' => 4,
+            ],
+            'history' => [
+                'scans' => ['points' => [3, 1, 4, 2, 3, 3, 2], 'change' => -1, 'since' => now()->subDay()],
+                'sba' => ['points' => [6, 6, 5, 5, 4, 4, 3], 'change' => -1, 'since' => now()->subDay()],
+                'tasks' => ['points' => [2, 3, 3, 2, 4, 2, 4], 'change' => 2, 'since' => now()->subDay()],
             ],
             'lesson' => [
                 'label' => 'Grade 8 East · Integrated Science',
@@ -49,15 +56,10 @@ final class GuestDemo
                 'next_starts' => '10:10',
             ],
             'pending' => [
-                ['icon' => 'attendance', 'tone' => 'is-warning', 'text' => __('today.register_not_marked', ['class' => self::CLASS_NAME]), 'action' => __('today.actions.register'), 'url' => route('demo.attendance')],
-                ['icon' => 'scan', 'tone' => '', 'text' => trans_choice('today.scans_waiting', 2, ['count' => 2]), 'action' => __('today.actions.scans'), 'url' => null],
-                ['icon' => 'sba', 'tone' => 'is-danger', 'text' => trans_choice('today.sba_missing', 3, ['count' => 3, 'date' => now()->addDays(9)->translatedFormat('j M')]), 'action' => __('today.actions.sba'), 'url' => route('demo.rubric')],
-                ['icon' => 'planner', 'tone' => 'is-warning', 'text' => trans_choice('today.tasks_due', 4, ['count' => 4]), 'action' => __('today.actions.tasks'), 'url' => null],
-            ],
-            'week' => [
-                'days' => ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'],
-                'this' => [93, 96, 91, 95, 94],
-                'last' => [90, 92, 89, 93, 88],
+                ['icon' => 'attendance', 'tone' => 'is-warning', 'button' => 'soft-warning', 'text' => __('today.register_not_marked', ['class' => self::CLASS_NAME]), 'action' => __('today.actions.register'), 'url' => route('demo.attendance')],
+                ['icon' => 'scan', 'tone' => 'is-solid', 'button' => 'primary', 'text' => trans_choice('today.scans_waiting', 2, ['count' => 2]), 'action' => __('today.actions.scans'), 'url' => null],
+                ['icon' => 'sba', 'tone' => 'is-danger', 'button' => 'soft-danger', 'text' => trans_choice('today.sba_missing', 3, ['count' => 3, 'date' => now()->addDays(9)->translatedFormat('j M')]), 'action' => __('today.actions.sba'), 'url' => route('demo.rubric')],
+                ['icon' => 'planner', 'tone' => '', 'button' => 'secondary', 'text' => trans_choice('today.tasks_due', 4, ['count' => 4]), 'action' => __('today.actions.tasks'), 'url' => null],
             ],
         ];
     }

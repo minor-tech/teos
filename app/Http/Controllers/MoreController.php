@@ -16,6 +16,6 @@ class MoreController extends Controller
         /** @var User $user */
         $user = $request->user();
 
-        return view('more', ['groups' => MoreMenu::for($user)]);
+        return view('more', ['sections' => MoreMenu::for($user)]);
     }
 }

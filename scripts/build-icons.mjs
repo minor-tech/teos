@@ -102,6 +102,9 @@ const icons = {
     timer: 'timer',
     layers: 'stack',
     send: 'paper-plane-tilt',
+    sidebar: 'sidebar-simple',
+    'trend-up': 'arrow-up',
+    'trend-down': 'arrow-down',
 };
 
 /** Icons that also get a filled version (id "<name>-fill"), used for the active navigation item. */

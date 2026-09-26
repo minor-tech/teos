@@ -18,13 +18,16 @@ class HomePageTest extends TestCase
             ->assertSee('<meta name="description"', false);
     }
 
-    public function test_home_page_greets_the_signed_in_user(): void
+    public function test_home_page_shows_the_date_not_a_greeting(): void
     {
         $user = $this->signIn();
 
+        // The name is already in the top bar; Today's header is the date and term line only.
         $this->get('/')
             ->assertOk()
-            ->assertSee(__('home.greeting', ['name' => $user->name]))
+            ->assertSee(now()->translatedFormat('l j F'))
+            ->assertSee('<h1 class="visually-hidden">'.__('today.nav').'</h1>', false)
+            ->assertDontSee(__('home.greeting', ['name' => $user->name]))
             ->assertSee(__('today.all_clear'));
     }
 

@@ -34,6 +34,8 @@ return [
         'sba_note' => '{0} Every score is in|[1,*] Classes missing scores',
         'tasks' => 'Tasks due',
         'tasks_note' => '{0} All done|[1,*] Today or overdue',
+        'days_label' => 'Attendance on the last five school days: :days',
+        'no_days' => 'No registers marked in the last two weeks yet.',
     ],
 
     'quick' => [
@@ -70,13 +72,14 @@ return [
         'up' => 'up :points points',
         'down' => 'down :points points',
     ],
-    'progress' => [
-        'title' => 'This week so far',
-        'registers' => ':done of :due registers marked',
-        'bars_label' => 'Registers marked each day this week',
-        'day' => ':marked marked',
-        'later' => 'Later this week',
-        'tasks' => ':done of :total tasks done',
-        'tasks_label' => 'Tasks done this week',
+    'trend' => [
+        'up' => 'Up',
+        'down' => 'Down',
+        'same' => 'No change',
+        'no_change' => 'Same',
+        'since_yesterday' => 'since yesterday',
+        'since_day' => 'since :day',
+        'vs_last_week' => 'vs last week',
+        'points' => ' pts',
     ],
 ];

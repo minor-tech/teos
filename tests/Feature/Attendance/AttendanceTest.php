@@ -257,22 +257,31 @@ class AttendanceTest extends TestCase
         $this->assertSame(0, $engine->run(Carbon::parse('2026-09-29 10:00')), 'Tuesday: not marked yet, but it is after the test\'s "now".');
     }
 
-    public function test_today_shows_this_weeks_registers_and_todays_attendance_ring(): void
+    public function test_today_shows_present_today_with_the_last_five_school_days_and_a_real_trend(): void
     {
         $teacher = $this->signInAsTeacher();
         $class = $this->addClass();
         [, $brian] = $this->addLearners($class);
 
-        $this->get('/')->assertSee(__('today.progress.registers', ['done' => 0, 'due' => 1]));
+        $this->get('/')->assertSee(trans_choice('today.stats.registers', 1, ['marked' => 0, 'classes' => 1]))->assertSee(__('today.stats.no_days'));
 
+        // Today (Monday): 2 of 3 present. No earlier days yet, so no trend.
         $this->mark($class, [$brian->id => 'absent'])->assertOk();
         $this->get('/')->assertOk()
-            ->assertSee(__('today.progress.registers', ['done' => 1, 'due' => 1]))
-            ->assertSee('--teos-ring-value: 67', false)
-            ->assertSee(__('today.progress.later'));
+            ->assertSee(trans_choice('today.stats.registers', 1, ['marked' => 1, 'classes' => 1]))
+            ->assertSee('teos-mini-bar is-today', false)
+            ->assertDontSee(__('today.trend.vs_last_week'));
 
         $stats = TodayStats::for($teacher->fresh());
-        $this->assertSame([100, null, null, null, null], array_column($stats['progress']['days'], 'share'));
+        $this->assertSame(67, $stats['attendance']['rate']);
+        $this->assertSame(['Tue', 'Wed', 'Thu', 'Fri', 'Mon'], array_column($stats['attendance']['days'], 'label'));
+        $this->assertSame([null, null, null, null, 67], array_column($stats['attendance']['days'], 'rate'));
+        $this->assertNull($stats['attendance']['trend']);
+
+        // Last Monday everyone was there: today is 33 points down on the five school days before, shown in red.
+        $this->mark($class, [], '2026-09-21')->assertOk();
+        $this->assertSame(-33, TodayStats::for($teacher->fresh())['attendance']['trend']);
+        $this->get('/')->assertSee(__('today.trend.vs_last_week'))->assertSee('teos-trend is-bad', false);
     }
 
     public function test_a_learner_in_a_register_cannot_be_deleted(): void

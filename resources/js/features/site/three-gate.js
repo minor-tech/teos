@@ -1,4 +1,4 @@
-// resources/js/shared/three-gate.js
+// resources/js/features/site/three-gate.js
 // Whether a light 3D touch is worth drawing on this device, and a helper to start it once the page is idle.
 // Never with reduced motion, data saver, a slow connection, little memory, or with 3D touches off in Settings.
 

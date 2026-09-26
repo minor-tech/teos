@@ -1,8 +1,10 @@
 // resources/sass/layout/_shell.scss
 // The signed-in app frame, phone first.
-//   Phones and tablets (< 992px): top bar (section title, reminders, account) + content + bottom bar
+//   Phones (< 768px): top bar (section title, scans, reminders, account) + content + bottom bar
 //   (four main places and "More", which opens a sheet with everything else).
-//   Desktops (>= 992px): a white sidebar with the whole grouped menu, a 64px top bar, content.
+//   Tablets (768-991px): the sidebar as an icon rail. Desktops (>= 992px): the white sidebar (main list,
+//   collapsible School setup / Admin groups, Settings and Collapse pinned at the bottom), or the rail
+//   when collapsed; a 64px top bar.
 // Taken from the teacher and admin references: white sidebar, light-blue active pill with a blue icon,
 // small-caps group labels, avatar + name + chevron account menu, bell with a dot.
 
@@ -131,6 +133,11 @@
 
     &:active {
         transform: scale(0.94);
+    }
+
+    &.is-active {
+        color: var(--teos-primary);
+        background: var(--teos-secondary-soft);
     }
 }
 
@@ -406,7 +413,7 @@
     display: none;
 }
 
-// Menu lists (the sidebar and the More sheet share these)
+// Menu lists (the sidebar, the tablet rail and the More sheet share these)
 .teos-menu-group + .teos-menu-group {
     margin-top: var(--teos-space-4);
 }
@@ -429,28 +436,40 @@
 }
 
 .teos-menu-link {
+    position: relative;
     display: flex;
     align-items: center;
     gap: var(--teos-space-3);
+    width: 100%;
     min-height: var(--teos-tap);
     padding: 0 var(--teos-space-3);
     margin-bottom: 0.125rem;
     font-size: var(--teos-text-sm);
     font-weight: 500;
     color: var(--teos-text);
+    text-align: left;
     text-decoration: none;
+    background: none;
+    border: 0;
     border-radius: var(--teos-radius-md);
     transition:
         background-color var(--teos-duration-fast) ease,
         color var(--teos-duration-fast) ease;
 
     .teos-icon {
+        width: 1.25rem;
+        height: 1.25rem;
         color: var(--teos-subtle);
     }
 
     &:hover {
         color: var(--teos-ink);
         background: var(--teos-surface-sunken);
+    }
+
+    &:focus-visible {
+        outline: 3px solid var(--teos-focus);
+        outline-offset: -3px;
     }
 
     &.is-active {
@@ -462,14 +481,257 @@
             color: var(--teos-primary);
         }
     }
+
+    .teos-nav-count {
+        position: static;
+        margin-left: auto;
+    }
 }
 
-// Sidebar (desktops)
+// Sub-items (inside Assessments): indented, smaller, a dot that turns blue when active
+.teos-menu-sub {
+    margin: 0 0 var(--teos-space-2);
+    padding: 0 0 0 1.375rem;
+    list-style: none;
+}
+
+.teos-menu-sublink {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 2.125rem;
+    padding: 0 var(--teos-space-3) 0 1.5rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--teos-muted);
+    text-decoration: none;
+    border-radius: var(--teos-radius-md);
+    transition:
+        background-color var(--teos-duration-fast) ease,
+        color var(--teos-duration-fast) ease;
+
+    &::before {
+        content: '';
+        position: absolute;
+        left: 0.625rem;
+        top: 50%;
+        width: 0.3125rem;
+        height: 0.3125rem;
+        background: var(--teos-border-strong);
+        border-radius: 50%;
+        transform: translateY(-50%);
+    }
+
+    &:hover {
+        color: var(--teos-ink);
+        background: var(--teos-surface-sunken);
+    }
+
+    &:focus-visible {
+        outline: 3px solid var(--teos-focus);
+        outline-offset: -3px;
+    }
+
+    &.is-active {
+        font-weight: 600;
+        color: var(--teos-primary);
+
+        &::before {
+            background: var(--teos-primary);
+        }
+    }
+}
+
+// A group that opens and closes (School setup, Admin)
+.teos-menu-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 2rem;
+    padding: 0 var(--teos-space-3);
+    margin-bottom: 0.125rem;
+    background: none;
+    border: 0;
+    border-radius: var(--teos-radius-md);
+    cursor: pointer;
+
+    .teos-menu-label {
+        margin: 0;
+        padding: 0;
+    }
+
+    &:hover {
+        background: var(--teos-surface-sunken);
+
+        .teos-menu-label {
+            color: var(--teos-ink);
+        }
+    }
+
+    &:focus-visible {
+        outline: 3px solid var(--teos-focus);
+        outline-offset: -3px;
+    }
+}
+
+.teos-menu-chevron {
+    color: var(--teos-subtle);
+    transition: transform var(--teos-duration-fast) var(--teos-ease-out);
+}
+
+.teos-menu-collapse {
+    display: grid;
+    grid-template-rows: 1fr;
+    transition:
+        grid-template-rows var(--teos-duration-fast) var(--teos-ease-out),
+        opacity var(--teos-duration-fast) var(--teos-ease-out),
+        visibility 0s;
+
+    > div {
+        min-height: 0;
+        overflow: hidden;
+    }
+}
+
+.teos-menu-group.is-closed {
+    .teos-menu-chevron {
+        transform: rotate(-90deg);
+    }
+
+    > .teos-menu-collapse {
+        grid-template-rows: 0fr;
+        opacity: 0;
+        visibility: hidden;
+        transition:
+            grid-template-rows var(--teos-duration-fast) var(--teos-ease-out),
+            opacity var(--teos-duration-fast) var(--teos-ease-out),
+            visibility 0s linear var(--teos-duration-fast);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .teos-menu-collapse,
+    .teos-menu-group.is-closed > .teos-menu-collapse,
+    .teos-menu-chevron {
+        transition: none;
+    }
+}
+
+// Shown in one sidebar width only (the collapse button's label)
+.teos-when-rail {
+    display: none;
+}
+
+// Tooltip for the icon rail (one element, placed by shared/sidebar.js)
+.teos-tip {
+    position: fixed;
+    z-index: var(--teos-z-toast);
+    padding: 0.3125rem var(--teos-space-2);
+    font-size: var(--teos-text-xs);
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--teos-surface);
+    background: var(--teos-ink);
+    border-radius: var(--teos-radius-sm);
+    box-shadow: var(--teos-shadow-2);
+    pointer-events: none;
+    transform: translateY(-50%);
+}
+
+// Sidebar (tablets as an icon rail, desktops full or as a rail when collapsed)
 .teos-sidebar {
     display: none;
 }
 
-@media (min-width: 992px) {
+// The icon rail: icons only, labels as tooltips, every group shown (no toggles)
+@mixin teos-rail($b) {
+    #{$b} .teos-app {
+        padding-left: var(--teos-rail-width);
+    }
+
+    #{$b} .teos-sidebar {
+        width: var(--teos-rail-width);
+    }
+
+    #{$b} .teos-sidebar-head {
+        padding: 0 var(--teos-space-2);
+
+        .teos-brand {
+            justify-content: center;
+            padding: 0;
+        }
+
+        .teos-brand-word {
+            display: none;
+        }
+    }
+
+    #{$b} .teos-sidebar-scroll,
+    #{$b} .teos-sidebar-foot {
+        padding-left: var(--teos-space-3);
+        padding-right: var(--teos-space-3);
+    }
+
+    #{$b} .teos-sidebar {
+        .teos-menu-link {
+            justify-content: center;
+            gap: 0;
+            padding: 0;
+
+            .teos-nav-count {
+                position: absolute;
+                top: 0.125rem;
+                right: 0.125rem;
+            }
+        }
+
+        .teos-menu-text {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+            white-space: nowrap;
+        }
+
+        .teos-menu-sub,
+        .teos-menu-toggle {
+            display: none;
+        }
+
+        .teos-menu-group + .teos-menu-group {
+            margin-top: var(--teos-space-3);
+            padding-top: var(--teos-space-3);
+            border-top: 1px solid var(--teos-border);
+        }
+
+        .teos-menu-group.is-closed > .teos-menu-collapse,
+        .teos-menu-collapse {
+            grid-template-rows: 1fr;
+            opacity: 1;
+            visibility: visible;
+        }
+    }
+
+    #{$b} .teos-when-rail {
+        display: inline;
+    }
+
+    #{$b} .teos-when-full {
+        display: none;
+    }
+
+    #{$b} .teos-collapse-btn .teos-icon {
+        transform: scaleX(-1);
+    }
+}
+
+@media (min-width: 768px) {
+    :root {
+        --teos-bottomnav-height: 0rem;
+    }
+
     .teos-bottomnav {
         display: none;
     }
@@ -478,6 +740,7 @@
         padding-left: var(--teos-sidebar-width);
     }
 
+    // Fixed to the screen height; only the menu in the middle scrolls, with no visible scrollbar.
     .teos-sidebar {
         position: fixed;
         inset: 0 auto 0 0;
@@ -485,25 +748,105 @@
         display: flex;
         flex-direction: column;
         width: var(--teos-sidebar-width);
-        padding: 0 var(--teos-space-4) var(--teos-space-5);
-        overflow-y: auto;
+        height: 100vh;
+        height: 100dvh;
         background: var(--teos-surface);
         border-right: 1px solid var(--teos-border);
+    }
+
+    .teos-sidebar-head {
+        flex: 0 0 auto;
+        padding: 0 var(--teos-space-4);
 
         .teos-brand {
             min-height: 4rem;
-            margin-bottom: var(--teos-space-3);
             padding: 0 var(--teos-space-3);
         }
     }
 
-    .teos-topbar {
-        min-height: 4rem;
-        padding: 0 var(--teos-space-6);
+    // A soft fade at the bottom edge when there is more menu below (instead of a scrollbar)
+    .teos-sidebar-body {
+        position: relative;
+        display: flex;
+        flex: 1 1 auto;
+        min-height: 0;
+
+        &::after {
+            content: '';
+            position: absolute;
+            inset: auto 0 0;
+            height: 2.5rem;
+            background: linear-gradient(rgba(var(--teos-surface-rgb), 0), var(--teos-surface));
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity var(--teos-duration-fast) ease;
+        }
+
+        &.has-more::after {
+            opacity: 1;
+        }
+    }
+
+    .teos-sidebar-scroll {
+        flex: 1 1 auto;
+        min-height: 0;
+        padding: var(--teos-space-1) var(--teos-space-4) var(--teos-space-4);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scrollbar-width: none;
+
+        &::-webkit-scrollbar {
+            display: none;
+        }
+
+        .teos-menu-link {
+            min-height: 2.5rem;
+        }
+    }
+
+    .teos-sidebar-foot {
+        flex: 0 0 auto;
+        padding: var(--teos-space-2) var(--teos-space-4) var(--teos-space-3);
+        border-top: 1px solid var(--teos-border);
+
+        .teos-menu-link {
+            min-height: 2.5rem;
+        }
+
+        .teos-menu-list .teos-menu-link {
+            margin-bottom: 0.125rem;
+        }
+    }
+
+    .teos-collapse-btn {
+        color: var(--teos-muted);
+        cursor: pointer;
     }
 
     .teos-topbar-title .teos-brand-mark {
         display: none;
+    }
+
+    .teos-main {
+        padding-bottom: var(--teos-space-7);
+    }
+}
+
+// Tablets: always the rail (no collapse button: there is nothing wider to go back to)
+@media (min-width: 768px) and (max-width: 991.98px) {
+    @include teos-rail('body.teos-has-sidebar');
+
+    .teos-collapse-btn {
+        display: none;
+    }
+}
+
+@media (min-width: 992px) {
+    @include teos-rail('body.teos-has-sidebar.teos-rail');
+
+    .teos-topbar {
+        min-height: 4rem;
+        padding: 0 var(--teos-space-6);
     }
 
     .teos-account .teos-account-name,

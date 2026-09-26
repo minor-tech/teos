@@ -90,14 +90,10 @@
 
     <section class="teos-section">
         <h2 class="teos-section-title">{{ __('ui_kit.sections.stats') }}</h2>
-        <div class="teos-stat-grid">
-            @foreach ([['attendance', 'primary', '94%', 'stat_1', 'note_1', 94], ['scan', 'warning', '2', 'stat_4', 'note_4', null], ['sba', 'danger', '12', 'stat_2', 'note_2', null], ['planner', 'primary', '3', 'stat_3', 'note_3', null]] as [$icon, $tone, $value, $label, $note, $ring])
-                @php
-                    $card = ['icon' => $icon, 'tone' => $tone, 'value' => $value, 'label' => __('ui_kit.lists.'.$label), 'note' => __('ui_kit.lists.'.$note), 'ring' => $ring];
-                @endphp
-                <div class="teos-stat-card">@include('home.partials.stat-body')</div>
-            @endforeach
-        </div>
+        @php
+            $kitToday = \App\Support\Site\GuestDemo::today();
+        @endphp
+        @include('home.partials.stats', ['stats' => $kitToday['stats'], 'history' => $kitToday['history'], 'links' => ['attendance' => null, 'scans' => null, 'sba' => null, 'tasks' => null]])
     </section>
 
     <section class="teos-section">

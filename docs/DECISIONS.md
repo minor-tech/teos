@@ -592,3 +592,73 @@ Audited with the improve-animations and find-animation-opportunities skills (Emi
 - **No colour literals remain** in Sass, JS or views; the favicon is generated from the tokens.
 - **Figma "TEOS — Design v1"** was created in Kelvoh's Figma drafts but is still empty. Capturing pages into it needs Figma's capture script, and the project's no-CDN rule keeps that script out of the layout. Injecting it at runtime from a script needs Kelvoh's go-ahead.
 - **Before/after:** the "after" screenshots are in `storage/app/qa/final` (landing, Today, register, rubric grid at 360 and 1280). No "before" render was made in D7. The D1 checkpoint compare images are the side-by-side record.
+
+### Phase D polish — sidebar, Today, corners and green (2026-09-27, branch `phase-d-polish`)
+**Sidebar**
+- **Main list (no label):** Today, Attendance, Assessments, Timetable, Planner, Learners, in that order.
+  - Assessments' sub-items (All assessments, SBA tracker, Progress) show only inside the section.
+  - The sub-item is called "Progress", as asked. Its page keeps its title, "Who needs help".
+- **No "KNEC export" sub-item.** There is no page of its own for it: the KNEC export and keying sheet live on each SBA subject page, which the SBA tracker opens. A KNEC export page is in `docs/IDEAS.md`.
+- **School setup:** Classes, Teaching, Curriculum, **and School day.** Teachers manage their own school day too, and it is setup, not daily work.
+- **Admin group:**
+  - School admins get "Teachers asking to join".
+  - The super admin gets SBA deadlines, Curriculum and Scan accuracy. The super admin's main list is Home, Schools, Claims, Messages and Calendar.
+- **Items moved out of the sidebar:**
+  - My scans: now a top-bar button next to the bell, with a count of scans waiting for review.
+  - Reminders: already the bell.
+  - Levels and positions: reached from the link on the Assessments page (it counts as inside Assessments).
+  - Claim your school and Join your school: moved to the profile menu and the More sheet's Account group.
+  - Settings: pinned at the bottom.
+  - Change password: stays in the profile menu.
+- **Remembering open groups and Collapse:**
+  - Kept in a plain cookie, `teos_nav`, holding "<user id>:<flags>", read by the server so the sidebar is right from the first paint (no flash).
+  - The user id means teachers sharing one computer don't get each other's choices.
+  - No database column is needed.
+- **Tablets (768–991px):** the sidebar becomes the icon rail and replaces the bottom bar. It is the same menu in the same order, with labels as tooltips; the groups show as icons between thin lines.
+- **Link height:** sidebar links are 40px tall on tablets and desktops (mouse and trackpad), so the whole menu fits 1280×720. Phones keep 44px in the More sheet.
+- **Group open and close:** 160ms (height and fade), instant under reduced motion.
+
+**Today**
+- **Header:** the page title is a hidden heading ("Today") for screen readers; on screen there is only the date and term line, plus a normal-size Take attendance button (no longer full width on phones).
+- **Present today:**
+  - It shows the rate, the learners and registers, and bars for the last five school days (Monday to Friday, today's in blue).
+  - Its trend is the average of those days against the five school days before, in points.
+  - Days with no register (holidays, weekends) are left out, and there is no trend unless both sides have data.
+- **Small cards' history:**
+  - It comes from a new `daily_stats` table (one row per teacher per day, written when Today opens, updated later the same day).
+  - The trend compares with the last saved day ("since yesterday", or "since Thu").
+  - The history can't be rebuilt for SBA gaps, and a trend is never guessed, so without an earlier row there is no sparkline and no trend.
+  - Before the migration is run, Today works with no trends.
+- **Sparklines** are inline SVG, not Chart.js. With the week chart gone, Today no longer loads Chart.js at all.
+- **Waiting for you, button colours:** Review = solid blue with a solid blue icon tile; Open (tasks) = light blue with a light blue tile (the tasks tile was amber); See gaps = soft red; Mark (an unmarked register, not in the request) = soft amber, matching its amber tile.
+- **Icon tiles:** Present today is green; a small card's tile turns green when its number is 0.
+- **Removed:** the "This week so far" card with its 3D bars and task count, and the "Attendance this week" chart.
+  - **The Today 3D element is removed.**
+  - The 3D setting in Settings now only affects the website's landing page, and its help text says so.
+  - `week-scene.js` is deleted, and the three.js helpers moved back into `features/site/`.
+- **Guest demo Today and UI kit:** both use the same bento with fixed sample numbers and trends.
+
+**Corners and green (whole app)**
+- **Radius tokens:**
+
+  | Token | Before | Now | Used for |
+  |---|---|---|---|
+  | `sm` | 6px | 4px | Cells, bars, tooltips |
+  | `md` | 8px | 6px | Buttons, inputs, menu items |
+  | `lg` | 12px | 8px | Cards, toasts, menus |
+  | `xl` | 16px | 12px | Sheets, modals, the sign-in card |
+
+  - Bootstrap's own radius variables match.
+  - Large buttons use 6px.
+  - The website's bento cells and closing banner use the card radius (8px).
+  - Fully round stays only for small pills.
+- **Green tokens:** `green` #4ADE80, `green-soft` #EAF8EF and `green-strong` #15803D (dark theme: #4ADE80, #10301F and #4ADE80). `success-soft` now equals `green-soft`, and success text stays #166534.
+- **Where green is used:**
+  - positive trend chips;
+  - complete progress bars (the SBA tracker and setup checklist when finished);
+  - icon tiles for Present today, a zero count and every third quick action;
+  - "Schools" in the console's joining chart, with the matching legend dot;
+  - `btn-soft-success`.
+  - Never as text on white.
+- **New QA scripts:** `scripts/qa-viewport.mjs` (one exact viewport) and `scripts/qa-nav.mjs` (checks the sidebar's scrollbar, fit, active item and scan badge at 1280×720 and 1440×900).
+

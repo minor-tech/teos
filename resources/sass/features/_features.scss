@@ -759,6 +759,7 @@
     gap: var(--teos-space-1);
 }
 
+// Complete: the fresh green (the text beside it says "done", never the colour alone)
 .progress-bar.bg-success {
-    background-color: var(--teos-success-fill) !important;
+    background-color: var(--teos-green) !important;
 }

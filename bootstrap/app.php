@@ -7,6 +7,7 @@ use App\Http\Middleware\RequirePasswordChange;
 use App\Http\Middleware\SetCurrentSchool;
 use App\Http\Middleware\SupportModeGuard;
 use App\Support\Appearance;
+use App\Support\NavState;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -44,7 +45,7 @@ return Application::configure(basePath: dirname(__DIR__))
         }
 
         // Look-and-feel choices are written by the browser (Settings), so they can't be encrypted.
-        $middleware->encryptCookies(except: [Appearance::THEME_COOKIE, Appearance::EFFECTS_COOKIE]);
+        $middleware->encryptCookies(except: [Appearance::THEME_COOKIE, Appearance::EFFECTS_COOKIE, NavState::COOKIE]);
 
         $middleware->redirectGuestsTo(fn () => route('login'));
         $middleware->redirectUsersTo(fn () => route('home'));

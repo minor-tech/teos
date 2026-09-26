@@ -18,6 +18,7 @@ use App\Models\AttendanceMark;
 use App\Models\AttendanceRegister;
 use App\Models\AuditLog;
 use App\Models\ContactMessage;
+use App\Models\DailyStat;
 use App\Models\KnecUpload;
 use App\Models\Learner;
 use App\Models\LearnerClass;
@@ -52,7 +53,7 @@ class DemoDataTest extends TestCase
         'schools', 'users', 'school_classes', 'learners', 'learner_classes', 'learning_areas', 'strands', 'sub_strands',
         'teaching_assignments', 'timetable_slots', 'attendance_registers', 'attendance_marks', 'attendance_changes',
         'tasks', 'notifications', 'scans', 'ai_calls', 'school_claims', 'streams', 'terms', 'academic_years',
-        'assessments', 'assessment_sub_strands', 'assessment_marks', 'assessment_levels', 'sba_deadlines', 'knec_uploads', 'contact_messages',
+        'assessments', 'assessment_sub_strands', 'assessment_marks', 'assessment_levels', 'sba_deadlines', 'knec_uploads', 'contact_messages', 'daily_stats',
     ];
 
     protected function setUp(): void
@@ -178,6 +179,9 @@ class DemoDataTest extends TestCase
             $this->get($url)->assertOk();
         }
         $this->get('/')->assertSee(__('today.to_do'))->assertSee(__('timetable.next'))->assertSee(route('sba.index'));
+        // Six days of history: the small number cards show sparklines and trends straight away.
+        $this->assertSame(7, DailyStat::acrossSchools()->where('user_id', $principal->id)->count(), 'Six demo days plus today, written when Today opened.');
+        $this->get('/')->assertSee('teos-sparkline', false)->assertSee(__('today.trend.since_yesterday'));
         $this->get(route('sba.index'))->assertSee(__('sba.upload.badge'))->assertSee('DEMO — Term 3 SBA upload');
         $this->get(route('progress.index', ['subject' => $class->id.'-'.$assessment->learning_area_id]))->assertSee(__('progress.falling_title'))->assertDontSee(__('progress.falling_none'));
 

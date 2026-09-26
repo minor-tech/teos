@@ -6,6 +6,7 @@ namespace App\Http\Controllers;
 
 use App\Actions\Schools\CountColleagues;
 use App\Actions\Schools\RequestSchoolClaim;
+use App\Actions\Today\RecordDailyStats;
 use App\Enums\JoinRequestStatus;
 use App\Enums\Permission;
 use App\Models\SchoolClaim;
@@ -23,7 +24,7 @@ use Illuminate\View\View;
 
 class HomeController extends Controller
 {
-    public function __invoke(Request $request, CountColleagues $countColleagues): View|RedirectResponse
+    public function __invoke(Request $request, CountColleagues $countColleagues, RecordDailyStats $recordDailyStats): View|RedirectResponse
     {
         /** @var User|null $user */
         $user = $request->user();
@@ -37,6 +38,7 @@ class HomeController extends Controller
         }
 
         $school = $user->school;
+        $stats = $user->school_id !== null && $user->checkPermissionTo(Permission::AttendanceMark->value) ? TodayStats::for($user) : null;
 
         return view('home', [
             'school' => $school,
@@ -65,7 +67,8 @@ class HomeController extends Controller
             'setupSteps' => SetupChecklist::for($user),
             'today' => $user->checkPermissionTo(Permission::TimetableOwn->value) ? MyTimetable::today($user) : null,
             'pending' => TodayList::pending($user),
-            'stats' => $user->school_id !== null && $user->checkPermissionTo(Permission::AttendanceMark->value) ? TodayStats::for($user) : null,
+            'stats' => $stats,
+            'history' => $stats !== null ? $recordDailyStats->handle($user, $stats) : null,
         ]);
     }
 }

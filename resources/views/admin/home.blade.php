@@ -61,7 +61,7 @@
             'series' => [__('admin.trends.teachers') => $t['new_teachers'], __('admin.trends.schools') => $t['new_schools']],
             'chart' => ['type' => 'bars', 'labels' => $t['labels'], 'series' => [
                 ['label' => __('admin.trends.teachers'), 'data' => $t['new_teachers'], 'tone' => 'primary'],
-                ['label' => __('admin.trends.schools'), 'data' => $t['new_schools'], 'tone' => 'muted'],
+                ['label' => __('admin.trends.schools'), 'data' => $t['new_schools'], 'tone' => 'green'],
             ]],
         ])
         @include('admin.partials.trend-card', [

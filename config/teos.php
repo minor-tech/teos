@@ -2,6 +2,7 @@
 
 use App\Models\Assessment;
 use App\Models\AttendanceRegister;
+use App\Models\DailyStat;
 use App\Models\KnecUpload;
 use App\Models\Learner;
 use App\Models\Scan;
@@ -80,6 +81,7 @@ return [
         AttendanceRegister::class,
         Assessment::class,
         KnecUpload::class,
+        DailyStat::class,
     ],
 
     /*

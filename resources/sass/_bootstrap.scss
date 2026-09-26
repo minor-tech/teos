@@ -68,10 +68,10 @@ $small-font-size: 0.875rem;
 $line-height-base: 1.5;
 
 // Shape and spacing
-$border-radius: 0.625rem;
-$border-radius-sm: 0.375rem;
-$border-radius-lg: 0.875rem;
-$border-radius-xl: 1.25rem;
+$border-radius: 0.375rem;
+$border-radius-sm: 0.25rem;
+$border-radius-lg: 0.5rem;
+$border-radius-xl: 0.75rem;
 $border-radius-pill: 999px;
 $border-color: map-get($teos-light, 'border');
 $spacer: 1rem;
@@ -99,12 +99,12 @@ $form-text-margin-top: 0.375rem;
 $form-check-input-width: 1.25em;
 
 // Cards, alerts, badges
-$card-border-radius: 0.875rem;
+$card-border-radius: 0.5rem;
 $card-spacer-y: 1rem;
 $card-spacer-x: 1rem;
 $alert-padding-y: 0.75rem;
 $alert-padding-x: 1rem;
-$alert-border-radius: 0.625rem;
+$alert-border-radius: 0.5rem;
 $badge-font-weight: 600;
 $badge-padding-y: 0.3em;
 $badge-padding-x: 0.6em;

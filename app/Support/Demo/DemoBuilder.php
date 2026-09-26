@@ -27,6 +27,7 @@ use App\Models\AttendanceChange;
 use App\Models\AttendanceRegister;
 use App\Models\AuditLog;
 use App\Models\ContactMessage;
+use App\Models\DailyStat;
 use App\Models\KnecUpload;
 use App\Models\Learner;
 use App\Models\LearnerClass;
@@ -190,6 +191,7 @@ final class DemoBuilder
         $this->notifications($teacher, $made[0]);
         $this->scans($teacher, $made[0]);
         $this->assessments($teacher, $made[0]);
+        $this->dailyStats($teacher);
 
         if ($full) {
             $teacher->forceFill(['reminder_settings' => [
@@ -582,6 +584,31 @@ final class DemoBuilder
         $next = $yesterday->replicate(['done_at']);
         $next->forceFill(['due_on' => $today->toDateString(), 'previous_id' => $yesterday->id, 'done_at' => null])->save();
         $this->tracker->add($next);
+    }
+
+    /**
+     * The last six days of Today's small numbers (scans to check, SBA gaps, tasks due), so the cards show
+     * sparklines and trends straight away. Today's own row is written when the teacher opens Today. A day the
+     * teacher already has a row for is left alone.
+     */
+    private function dailyStats(User $teacher): void
+    {
+        $series = ['scans' => [3, 4, 2, 3, 1, 3], 'sba' => [10, 10, 9, 9, 8, 9], 'tasks' => [3, 4, 4, 6, 3, 4]];
+
+        foreach (range(6, 1) as $index => $daysAgo) {
+            $date = now()->subDays($daysAgo)->toDateString();
+
+            if (DailyStat::acrossSchools()->where('user_id', $teacher->id)->whereDate('date', $date)->exists()) {
+                continue;
+            }
+
+            $row = (new DailyStat)->forceFill([
+                'school_id' => $teacher->school_id, 'user_id' => $teacher->id, 'date' => $date,
+                'scans' => $series['scans'][$index], 'sba' => $series['sba'][$index], 'tasks' => $series['tasks'][$index],
+            ]);
+            $row->save();
+            $this->tracker->add($row);
+        }
     }
 
     /**
