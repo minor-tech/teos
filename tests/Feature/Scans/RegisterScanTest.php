@@ -4,11 +4,14 @@
 
 namespace Tests\Feature\Scans;
 
+use App\Enums\Role;
 use App\Enums\ScanStatus;
 use App\Models\AttendanceMark;
 use App\Models\Learner;
+use App\Models\LearningArea;
 use App\Models\Scan;
 use App\Models\SchoolClass;
+use App\Models\TeachingAssignment;
 use Illuminate\Http\Client\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
@@ -76,6 +79,44 @@ class RegisterScanTest extends TestCase
             AttendanceMark::query()->get()->mapWithKeys(fn ($mark) => [$mark->learner_id => $mark->status->value])->sortKeys()->all(),
         );
         $this->assertSame(ScanStatus::Saved, $scan->fresh()->status);
+    }
+
+    public function test_a_paper_register_can_be_for_a_learning_area_register_the_teacher_keeps(): void
+    {
+        Storage::fake('local');
+        config(['teos.ai.provider' => 'anthropic', 'teos.ai.providers.anthropic.api_key' => 'test-key']);
+        Http::fake(['https://api.anthropic.com/v1/messages' => Http::response([
+            'type' => 'message', 'model' => 'claude-opus-5', 'stop_reason' => 'end_turn', 'usage' => ['input_tokens' => 10, 'output_tokens' => 10],
+            'content' => [['type' => 'text', 'text' => json_encode(['note' => '', 'learners' => []])]],
+        ])]);
+        $this->travelTo(Carbon::parse('2026-09-28 09:00'));
+        $teacher = $this->signInAsTeacher();
+        $this->postJson('/classes', ['grade' => 7, 'stream' => 'East', 'year' => 2026])->assertOk();
+        $class = SchoolClass::acrossSchools()->sole();
+        $maths = tap(new LearningArea)->forceFill(['school_id' => $class->school_id, 'grade' => 7, 'name' => 'Mathematics']);
+        $maths->save();
+        $science = tap(new LearningArea)->forceFill(['school_id' => $class->school_id, 'grade' => 7, 'name' => 'Integrated Science']);
+        $science->save();
+        (new TeachingAssignment)->forceFill(['school_id' => $class->school_id, 'owner_id' => $class->owner_id, 'teacher_id' => $teacher->id, 'school_class_id' => $class->id, 'learning_area_id' => $maths->id])->save();
+
+        // The form lists the teacher's registers: the Class register and Mathematics, not Integrated Science.
+        $this->get(route('scans.create', ['kind' => 'register', 'class' => $class->id, 'area' => $maths->id]))->assertOk()
+            ->assertSee(__('attendance.which_register'))
+            ->assertSee('value="'.$class->id.':'.$maths->id.'"', false)
+            ->assertDontSee('Integrated Science');
+
+        $send = fn (string $key) => $this->post(route('scans.store'), [
+            'kind' => 'register', 'class_id' => $key, 'date' => '2026-09-28', 'photos' => [UploadedFile::fake()->image('register.jpg')],
+        ], ['Accept' => 'application/json']);
+
+        $send($class->id.':'.$maths->id)->assertOk();
+        $this->assertSame(['class_id' => $class->id, 'area_id' => $maths->id, 'date' => '2026-09-28'], Scan::acrossSchools()->sole()->context);
+
+        // A colleague's learning-area register is refused.
+        $colleague = $this->userWithRole(Role::Teacher, ['school_id' => $class->school_id]);
+        (new TeachingAssignment)->forceFill(['school_id' => $class->school_id, 'owner_id' => $class->owner_id, 'teacher_id' => $colleague->id, 'school_class_id' => $class->id, 'learning_area_id' => $science->id])->save();
+        $send($class->id.':'.$science->id)->assertForbidden();
+        $this->assertSame(1, Scan::acrossSchools()->count());
     }
 
     public function test_a_register_scan_needs_a_day_that_can_have_a_register(): void

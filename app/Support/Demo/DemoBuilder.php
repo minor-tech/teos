@@ -23,6 +23,7 @@ use App\Models\AiCall;
 use App\Models\Assessment;
 use App\Models\AssessmentLevel;
 use App\Models\AssessmentMark;
+use App\Models\AttendanceBook;
 use App\Models\AttendanceChange;
 use App\Models\AttendanceRegister;
 use App\Models\AuditLog;
@@ -48,6 +49,7 @@ use App\Models\User;
 use App\Notifications\ReminderNotification;
 use App\Support\Assessment\SbaTracker;
 use App\Support\Attendance\ClassRoll;
+use App\Support\Attendance\Register;
 use App\Support\Attendance\RegisterDays;
 use App\Support\Timetable\SchoolDay;
 use Illuminate\Database\Eloquent\Model;
@@ -186,7 +188,7 @@ final class DemoBuilder
         }
 
         $this->timetable($teacher);
-        $this->attendance($teacher, $made[0]);
+        $this->attendance($teacher, $made);
         $this->tasks($teacher, $made);
         $this->notifications($teacher, $made[0]);
         $this->scans($teacher, $made[0]);
@@ -476,50 +478,79 @@ final class DemoBuilder
     }
 
     /**
-     * Registers for every register day of the term up to yesterday (today is left for the teacher),
-     * mostly present with some absences, lates and excused, one learner absent for the last 3 days,
-     * and two corrections recorded.
+     * Registers like the paper book, for this term so far: the Class register of the teacher's first class and a
+     * register for each class and learning area they teach. Most days marked (a few absences, lates and excused,
+     * one learner absent three days running), a few past days left unmarked, today left for the teacher to try,
+     * and two corrections recorded. A book already there is left alone.
+     *
+     * @param  list<SchoolClass>  $classes
      */
-    private function attendance(User $teacher, SchoolClass $class): void
+    private function attendance(User $teacher, array $classes): void
     {
         $term = $this->days->currentTerm();
-        if ($term === null) {
+        if ($term === null || $classes === []) {
             return;
         }
 
-        $learners = Learner::acrossSchools()
-            ->where('status', LearnerStatus::Active->value)
-            ->whereHas('classes', fn ($query) => $query->where('school_class_id', $class->id)->where('year', $class->year))
-            ->orderBy('last_name')->orderBy('first_name')
-            ->pluck('id')->all();
+        $registers = [new Register($classes[0])];
+        $assignments = TeachingAssignment::acrossSchools()
+            ->where('teacher_id', $teacher->id)
+            ->whereIn('school_class_id', array_map(fn (SchoolClass $class) => $class->id, $classes))
+            ->with(['schoolClass' => fn ($query) => $query->withoutGlobalScopes(), 'learningArea'])
+            ->get();
+        foreach ($assignments as $assignment) {
+            $registers[] = new Register($assignment->schoolClass, $assignment->learningArea);
+        }
 
-        $days = $this->days->between($class, $term[0], now()->subDay());
+        foreach ($registers as $number => $register) {
+            $this->book($teacher, $register, $term[0], $number);
+        }
+    }
+
+    private function book(User $teacher, Register $register, Carbon $termStart, int $number): void
+    {
+        $class = $register->class;
+        if ($register->book() !== null) {
+            return;
+        }
+
+        $learners = ClassRoll::inRegisterOrder($class)->pluck('id')->all();
+        $days = $this->days->between($class, $termStart, now()->subDay());
         if ($learners === [] || $days === []) {
             return;
         }
 
-        $done = AttendanceRegister::acrossSchools()->where('school_class_id', $class->id)->pluck('date')->map(fn ($date) => Carbon::parse($date)->toDateString())->flip();
+        $book = (new AttendanceBook)->forceFill([
+            'school_id' => $class->school_id, 'owner_id' => $class->owner_id,
+            'school_class_id' => $class->id, 'learning_area_id' => $register->area?->id,
+        ]);
+        $book->save();
+        $this->tracker->add($book);
+
         $streakLearner = $learners[2] ?? $learners[0];
         $lastDays = array_map(fn (Carbon $day) => $day->toDateString(), array_slice($days, -3));
-        $registers = [];
+        $made = [];
 
         foreach ($days as $index => $day) {
             $date = $day->toDateString();
-            if ($done->has($date)) {
+            // A few past days never marked (a lesson missed, a busy morning), never in the last three days.
+            $skip = ($index * 7 + $number * 3 + $class->id) % 11 === 0 && ! in_array($date, $lastDays, true);
+            if ($skip) {
                 continue;
             }
 
-            $register = (new AttendanceRegister)->forceFill([
-                'school_id' => $class->school_id, 'owner_id' => $class->owner_id, 'school_class_id' => $class->id, 'date' => $date,
-                'marked_by' => $teacher->id, 'marked_at' => $day->copy()->setTime(8, 5 + $index % 20),
+            $sheet = (new AttendanceRegister)->forceFill([
+                'school_id' => $class->school_id, 'owner_id' => $class->owner_id, 'school_class_id' => $class->id,
+                'attendance_book_id' => $book->id, 'date' => $date,
+                'marked_by' => $teacher->id, 'marked_at' => $day->copy()->setTime(8 + $number % 6, 5 + $index % 20),
             ]);
-            $register->save();
-            $this->tracker->add($register);
-            $registers[] = $register;
+            $sheet->save();
+            $this->tracker->add($sheet);
+            $made[] = $sheet;
 
             $rows = [];
             foreach ($learners as $position => $learnerId) {
-                $roll = ($class->id * 97 + $index * 31 + $position * 17) % 100;
+                $roll = ($class->id * 97 + $index * 31 + $position * 17 + $number * 13) % 100;
                 $status = match (true) {
                     $learnerId === $streakLearner && in_array($date, $lastDays, true) => AttendanceStatus::Absent,
                     $roll < 5 => AttendanceStatus::Absent,
@@ -527,23 +558,23 @@ final class DemoBuilder
                     $roll < 11 => AttendanceStatus::Excused,
                     default => AttendanceStatus::Present,
                 };
-                $rows[] = ['attendance_register_id' => $register->id, 'learner_id' => $learnerId, 'status' => $status->value];
+                $rows[] = ['attendance_register_id' => $sheet->id, 'learner_id' => $learnerId, 'status' => $status->value];
             }
-            DB::table('attendance_marks')->insert($rows); // go with their register when it is removed
+            DB::table('attendance_marks')->insert($rows); // go with their day when it is removed
         }
 
-        // Two corrections on the first register, as a colleague would make them.
-        if ($registers !== []) {
+        // Two corrections on the first day, as a colleague would make them.
+        if ($made !== [] && $number === 0) {
             foreach (array_slice($learners, 0, 2) as $learnerId) {
-                DB::table('attendance_marks')->where('attendance_register_id', $registers[0]->id)->where('learner_id', $learnerId)->update(['status' => AttendanceStatus::Late->value]);
+                DB::table('attendance_marks')->where('attendance_register_id', $made[0]->id)->where('learner_id', $learnerId)->update(['status' => AttendanceStatus::Late->value]);
                 $change = (new AttendanceChange)->forceFill([
-                    'attendance_register_id' => $registers[0]->id, 'learner_id' => $learnerId,
+                    'attendance_register_id' => $made[0]->id, 'learner_id' => $learnerId,
                     'from_status' => AttendanceStatus::Absent->value, 'to_status' => AttendanceStatus::Late->value, 'user_id' => $teacher->id,
                 ]);
                 $change->save();
                 $this->tracker->add($change);
             }
-            $registers[0]->forceFill(['updated_by' => $teacher->id])->save();
+            $made[0]->forceFill(['updated_by' => $teacher->id])->save();
         }
     }
 

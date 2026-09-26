@@ -133,7 +133,9 @@ function setSaving($form, saving) {
     $form.data('teosSaving', saving);
     $form.attr('aria-busy', saving ? 'true' : 'false');
 
-    $form.find('button[type="submit"]').each(function () {
+    // The form's own submit buttons (form.elements follows form="…": a button inside this form that submits
+    // another one is left alone, and one outside that submits this one is included).
+    $(Array.from($form[0].elements)).filter('button[type="submit"]').each(function () {
         const $button = $(this);
 
         if (saving) {

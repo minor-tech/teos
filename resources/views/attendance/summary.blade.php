@@ -1,9 +1,9 @@
 {{-- resources/views/attendance/summary.blade.php --}}
-{{-- Totals worked out from the registers for this week, month or term: the class rate, attendance by day
-     (chart and table), who is absent most, and every learner's counts with absence streaks. --}}
+{{-- Totals worked out from one register for this week, month or term: the rate, attendance by day (chart and
+     table), who is absent most, and every learner's counts with absence streaks. --}}
 @extends('layouts.app')
 
-@section('title', __('attendance.summary_title', ['class' => $class->name]))
+@section('title', __('attendance.summary_title', ['class' => $register->title()]))
 
 @section('content')
     @php
@@ -33,21 +33,21 @@
     @endphp
 
     <x-page-header
-        :title="__('attendance.summary_title', ['class' => $class->name])"
+        :title="__('attendance.summary_title', ['class' => $register->title()])"
         :back="route('attendance.index')"
         :back-label="__('attendance.back')"
         :subtitle="$from->translatedFormat('j M').' - '.$to->translatedFormat('j M Y')"
         :compact-actions="true"
     >
         <x-slot:actions>
-            <x-button variant="outline-secondary" :href="route('attendance.show', $class)"><x-icon name="attendance" :size="18" />{{ __('attendance.open_register') }}</x-button>
-            <x-button variant="outline-secondary" :href="route('attendance.print', $class)"><x-icon name="print" :size="18" />{{ __('attendance.print_link') }}</x-button>
+            <x-button variant="outline-secondary" :href="route('attendance.show', $register->params())"><x-icon name="attendance" :size="18" />{{ __('attendance.open_register') }}</x-button>
+            <x-button variant="outline-secondary" :href="route('attendance.print', $register->params())"><x-icon name="print" :size="18" />{{ __('attendance.print.button') }}</x-button>
         </x-slot:actions>
     </x-page-header>
 
     <nav class="teos-tabs" aria-label="{{ __('attendance.period') }}">
         @foreach (['week', 'month', 'term'] as $option)
-            <a href="{{ route('attendance.summary', [$class, 'period' => $option]) }}" @if ($period === $option) aria-current="page" @endif>{{ __('attendance.periods.'.$option) }}</a>
+            <a href="{{ route('attendance.summary', $register->params(['period' => $option])) }}" @if ($period === $option) aria-current="page" @endif>{{ __('attendance.periods.'.$option) }}</a>
         @endforeach
     </nav>
 
@@ -82,7 +82,7 @@
                     <ul class="list-unstyled small mb-0 mt-2">
                         @foreach ($totals['per_day'] as $date => $counts)
                             <li class="py-1">
-                                <a href="{{ route('attendance.show', [$class, 'date' => $date]) }}">{{ \Illuminate\Support\Carbon::parse($date)->translatedFormat('D j M') }}</a>:
+                                <a href="{{ route('attendance.show', $register->params(['date' => $date])) }}">{{ \Illuminate\Support\Carbon::parse($date)->translatedFormat('D j M') }}</a>:
                                 {{ __('attendance.day_line', $counts) }}
                             </li>
                         @endforeach

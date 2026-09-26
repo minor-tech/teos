@@ -23,3 +23,4 @@ Ideas outside the current sprint. One line each; Kelvoh decides if and when they
 - A teacher profile page (photo, TSC number, subjects) behind the account menu, if teachers ask for one (Phase D: "Profile" is Settings for now).
 - Toasts: when one leaves, slide the others up instead of jumping (FLIP measure in toast.js). (Sprint D6)
 - A "KNEC export" page listing every class and subject with its export and keying sheet, then a sidebar sub-item under Assessments. (Phase D polish)
+- Remind a subject teacher when a learning-area register isn't marked on a day they had that lesson (from the timetable). (Attendance redesign)

@@ -32,10 +32,10 @@
                 <x-button
                     variant="outline-primary"
                     :href="$scan->kind === \App\Enums\ScanKind::Register
-                        ? route('attendance.show', [$scan->contextValue('class_id'), 'date' => $scan->contextValue('date')])
+                        ? route('attendance.show', array_filter(['class' => $scan->contextValue('class_id'), 'area' => $scan->contextValue('area_id'), 'date' => $scan->contextValue('date')]))
                         : route('learners.import', ['via' => 'paste', 'class' => $scan->contextValue('class_id')])"
                 >{{ __('scans.instead.'.$scan->kind->value) }}</x-button>
-                <x-button variant="outline-primary" :href="route('scans.create', array_filter(['kind' => $scan->kind->value, 'class' => $scan->contextValue('class_id'), 'date' => $scan->contextValue('date')]))">{{ __('scans.new_photo') }}</x-button>
+                <x-button variant="outline-primary" :href="route('scans.create', array_filter(['kind' => $scan->kind->value, 'class' => $scan->contextValue('class_id'), 'area' => $scan->contextValue('area_id'), 'date' => $scan->contextValue('date')]))">{{ __('scans.new_photo') }}</x-button>
             </div>
             <x-safe-form :action="route('scans.destroy', $scan)" method="DELETE" class="mt-2">
                 <div class="d-grid"><x-button variant="outline-secondary">{{ __('scans.cancel') }}</x-button></div>

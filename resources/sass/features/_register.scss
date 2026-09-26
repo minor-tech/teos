@@ -1,0 +1,721 @@
+// resources/sass/features/_register.scss
+// Attendance registers, like the paper book (views/attendance):
+//   - marking a day: search, the absent list as chips (A → L → E), the summary line, Save / Everyone is present;
+//   - the register: the filled-in header, four weeks of M T W T F + TOTAL, sticky header row and S/N + NAME
+//     columns, scrolling sideways inside its own box; the same grid on A4 landscape paper.
+// Marks: ✓ in green, A in red, L in amber, E in blue; days that aren't school days are grey.
+
+.teos-book-page {
+    display: grid;
+    gap: var(--teos-space-4);
+    min-width: 0;
+}
+
+// --- Marking a day -------------------------------------------------------------------------------
+
+.teos-marking .teos-card-head {
+    flex-wrap: wrap;
+}
+
+.teos-marking-closed {
+    display: flex;
+    align-items: center;
+    gap: var(--teos-space-3);
+    font-weight: 500;
+    color: var(--teos-muted);
+}
+
+.teos-marking-search {
+    position: relative;
+    margin-bottom: var(--teos-space-4);
+
+    .form-control {
+        min-height: 3rem;
+        font-size: var(--teos-text-md);
+    }
+}
+
+// Without JavaScript: every learner with a checkbox, in a scrolling box. With it: a dropdown while typing.
+.teos-marking-results {
+    max-height: 20rem;
+    margin: var(--teos-space-2) 0 0;
+    padding: var(--teos-space-1);
+    overflow-y: auto;
+    list-style: none;
+    background: var(--teos-surface);
+    border: 1px solid var(--teos-border);
+    border-radius: var(--teos-radius-md);
+
+    > li {
+        display: flex;
+        align-items: center;
+        gap: var(--teos-space-2);
+        min-height: var(--teos-tap);
+        padding: 0 var(--teos-space-3);
+        border-radius: var(--teos-radius-sm);
+        cursor: pointer;
+
+        &:hover,
+        &:focus {
+            background: var(--teos-secondary-soft);
+            outline: none;
+        }
+
+        &:focus-visible {
+            outline: 3px solid var(--teos-focus);
+            outline-offset: -3px;
+        }
+
+        label {
+            cursor: pointer;
+        }
+    }
+
+    &.is-enhanced {
+        position: absolute;
+        inset: 100% 0 auto;
+        z-index: var(--teos-z-sheet);
+        max-height: 16rem;
+        margin-top: var(--teos-space-1);
+        box-shadow: var(--teos-shadow-3);
+    }
+}
+
+.teos-marking-adm {
+    margin-left: auto;
+    font-size: var(--teos-text-xs);
+    color: var(--teos-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.teos-marking-nomatch {
+    margin: var(--teos-space-2) 0 0;
+    font-size: var(--teos-text-sm);
+    color: var(--teos-muted);
+}
+
+.teos-marking-list-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 var(--teos-space-3);
+    margin-bottom: var(--teos-space-2);
+}
+
+.teos-marking-label {
+    margin: 0;
+    font-size: var(--teos-text-sm);
+    font-weight: 600;
+    color: var(--teos-ink);
+}
+
+.teos-marking-help,
+.teos-marking-nobody {
+    margin: 0;
+    font-size: var(--teos-text-xs);
+    color: var(--teos-muted);
+}
+
+.teos-marking-nobody {
+    margin-bottom: var(--teos-space-3);
+    font-size: var(--teos-text-sm);
+}
+
+// The absent list: one chip per learner, the letter in a small circle
+.teos-marking-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--teos-space-2);
+    margin: 0 0 var(--teos-space-3);
+    padding: 0;
+    list-style: none;
+
+    &:empty {
+        margin: 0;
+    }
+}
+
+.teos-marking-chip {
+    --chip-text: var(--teos-danger);
+    --chip-soft: var(--teos-danger-soft);
+    --chip-fill: var(--teos-danger-fill);
+    --chip-on: var(--teos-on-danger);
+
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+    color: var(--chip-text);
+    background: var(--chip-soft);
+    border-radius: var(--teos-radius-pill);
+
+    &.is-late {
+        --chip-text: var(--teos-warning);
+        --chip-soft: var(--teos-warning-soft);
+        --chip-fill: var(--teos-warning-fill);
+        --chip-on: var(--teos-on-warning);
+    }
+
+    &.is-excused {
+        --chip-text: var(--teos-info);
+        --chip-soft: var(--teos-info-soft);
+        --chip-fill: var(--teos-info-fill);
+        --chip-on: var(--teos-on-info);
+    }
+
+    button {
+        display: inline-flex;
+        align-items: center;
+        min-height: var(--teos-tap);
+        color: inherit;
+        background: none;
+        border: 0;
+        border-radius: var(--teos-radius-pill);
+        cursor: pointer;
+
+        &:focus-visible {
+            outline: 3px solid var(--teos-focus);
+            outline-offset: -3px;
+        }
+    }
+}
+
+.teos-marking-chip-toggle {
+    gap: var(--teos-space-2);
+    min-width: 0;
+    padding: 0 var(--teos-space-1) 0 0.375rem;
+    font-size: var(--teos-text-sm);
+    font-weight: 600;
+    transition: transform var(--teos-duration-press) var(--teos-ease-out);
+
+    > span:nth-child(2) {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    &:active {
+        transform: scale(0.97);
+    }
+}
+
+.teos-marking-chip-letter {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 1.75rem;
+    height: 1.75rem;
+    font-size: var(--teos-text-xs);
+    font-weight: 700;
+    color: var(--chip-on);
+    background: var(--chip-fill);
+    border-radius: 50%;
+}
+
+.teos-marking-chip-remove {
+    justify-content: center;
+    width: 2.25rem;
+    opacity: 0.8;
+
+    &:hover {
+        opacity: 1;
+    }
+}
+
+.teos-marking-summary {
+    margin: 0 0 var(--teos-space-4);
+    padding: var(--teos-space-3) var(--teos-space-4);
+    font-size: var(--teos-text-lg);
+    font-weight: 600;
+    color: var(--teos-ink);
+    background: var(--teos-green-soft);
+    border-radius: var(--teos-radius-md);
+    font-variant-numeric: tabular-nums;
+}
+
+.teos-marking-actions {
+    display: grid;
+    gap: var(--teos-space-2);
+}
+
+@media (min-width: 576px) {
+    .teos-marking-actions {
+        display: flex;
+        flex-wrap: wrap;
+    }
+}
+
+// Changing one mark: four big choices, two by two on phones
+.teos-cell-choices {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--teos-space-2);
+
+    .teos-mark {
+        width: auto;
+        min-width: 0;
+        height: auto;
+        min-height: var(--teos-tap);
+        gap: var(--teos-space-2);
+    }
+}
+
+@media (min-width: 576px) {
+    .teos-cell-choices {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+// --- The register ---------------------------------------------------------------------------------
+
+.teos-book-card {
+    min-width: 0;
+}
+
+.teos-book-head {
+    margin-bottom: var(--teos-space-3);
+    text-align: center;
+}
+
+.teos-book-school {
+    margin: 0;
+    font-size: var(--teos-text-sm);
+    font-weight: 600;
+    text-transform: uppercase;
+    color: var(--teos-ink);
+
+    span {
+        font-weight: 500;
+        color: var(--teos-muted);
+    }
+}
+
+.teos-book-title {
+    margin: var(--teos-space-1) 0 var(--teos-space-3);
+    font-size: var(--teos-text-md);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--teos-ink);
+}
+
+// TEACHER / REG NO, LEARNING AREA / TERM / YEAR, GRADE / TOTAL NO. OF PUPILS: label then a dotted line
+.teos-book-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--teos-space-2) var(--teos-space-4);
+    margin: 0;
+    text-align: left;
+
+    > div {
+        display: flex;
+        align-items: baseline;
+        gap: 0.375rem;
+        min-width: 0;
+    }
+
+    dt {
+        flex: none;
+        font-size: 0.6875rem;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--teos-muted);
+    }
+
+    dd {
+        flex: 1 1 auto;
+        min-width: 0;
+        min-height: 1.35em;
+        margin: 0;
+        overflow: hidden;
+        font-size: var(--teos-text-sm);
+        font-weight: 600;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        color: var(--teos-ink);
+        border-bottom: 1px dotted var(--teos-border-strong);
+    }
+
+    // On phones only TERM and YEAR share a row; the rest are long enough to need a whole row
+    > div:not(:nth-child(4), :nth-child(5)) {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (min-width: 768px) {
+    .teos-book-fields {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+
+        > div:nth-child(1) {
+            grid-column: span 4;
+        }
+
+        > div:nth-child(2) {
+            grid-column: span 2;
+        }
+
+        > div:nth-child(3),
+        > div:nth-child(4),
+        > div:nth-child(5) {
+            grid-column: span 2;
+        }
+
+        > div:nth-child(6),
+        > div:nth-child(7) {
+            grid-column: span 3;
+        }
+    }
+}
+
+.teos-book-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--teos-space-2);
+    margin: 0 0 var(--teos-space-3);
+
+    .is-disabled {
+        opacity: 0.35;
+        pointer-events: none;
+    }
+}
+
+.teos-book-nav-label {
+    min-width: 7rem;
+    font-weight: 600;
+    text-align: center;
+    color: var(--teos-ink);
+}
+
+.teos-book-key {
+    margin: var(--teos-space-2) 0 0;
+    font-size: var(--teos-text-xs);
+    color: var(--teos-muted);
+}
+
+// The grid scrolls in its own box (both ways), never the page
+.teos-book-scroll {
+    --name-width: 7.75rem;
+    --sn-width: 2.25rem;
+
+    // Positioned, so the screen-reader-only labels in the cells stay inside the box instead of widening the page
+    position: relative;
+    max-width: 100%;
+    max-height: 70vh;
+    overflow: auto;
+    overscroll-behavior-x: contain;
+    border: 1px solid var(--teos-border);
+    border-radius: var(--teos-radius-md);
+
+    &:focus-visible {
+        outline: 3px solid var(--teos-focus);
+        outline-offset: 2px;
+    }
+}
+
+@media (min-width: 576px) {
+    .teos-book-scroll {
+        --name-width: 10rem;
+    }
+}
+
+@media (min-width: 992px) {
+    .teos-book-scroll {
+        --name-width: 13rem;
+    }
+}
+
+.teos-book {
+    min-width: 100%;
+    font-size: var(--teos-text-sm);
+    border-collapse: separate;
+    border-spacing: 0;
+    font-variant-numeric: tabular-nums;
+
+    th,
+    td {
+        height: 2.25rem;
+        padding: 0;
+        text-align: center;
+        vertical-align: middle;
+        background: var(--teos-surface);
+        border-right: 1px solid var(--teos-border);
+        border-bottom: 1px solid var(--teos-border);
+    }
+
+    thead th {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        font-size: var(--teos-text-xs);
+        font-weight: 600;
+        color: var(--teos-muted);
+        background: var(--teos-surface-sunken);
+    }
+
+    // The second header row sits under the WEEK row
+    thead tr:nth-child(2) th {
+        top: 2rem;
+        height: 2.5rem;
+    }
+
+    thead tr:first-child th {
+        height: 2rem;
+    }
+}
+
+.teos-book-sn,
+.teos-book-name {
+    position: sticky;
+    z-index: 1;
+}
+
+.teos-book-sn {
+    left: 0;
+    width: var(--teos-sn-width, 2.25rem);
+    min-width: 2.25rem;
+    color: var(--teos-muted);
+    font-size: var(--teos-text-xs);
+}
+
+.teos-book-name {
+    left: 2.25rem;
+    width: var(--name-width);
+    min-width: var(--name-width);
+    max-width: var(--name-width);
+    padding: 0 var(--teos-space-2) !important;
+    overflow: hidden;
+    font-weight: 500;
+    text-align: left !important;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--teos-ink);
+    box-shadow: 4px 0 6px -4px rgba(var(--teos-shadow-rgb), 0.18);
+}
+
+.teos-book thead .teos-book-sn,
+.teos-book thead .teos-book-name {
+    z-index: 3;
+    color: var(--teos-ink);
+}
+
+.teos-book-week {
+    font-weight: 700 !important;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--teos-ink) !important;
+    border-right: 2px solid var(--teos-border-strong) !important;
+}
+
+.teos-book-day {
+    width: 2.25rem;
+    min-width: 2.25rem;
+    line-height: 1.1;
+
+    > span {
+        display: block;
+    }
+
+    .teos-book-date {
+        font-size: 0.625rem;
+        font-weight: 500;
+    }
+
+    &.is-today {
+        color: var(--teos-on-primary) !important;
+        background: var(--teos-primary) !important;
+    }
+}
+
+.teos-book-total {
+    width: 2.75rem;
+    min-width: 2.75rem;
+    font-weight: 700;
+    color: var(--teos-ink);
+    background: var(--teos-surface-sunken) !important;
+    border-right: 2px solid var(--teos-border-strong) !important;
+}
+
+// Cells: the mark in its colour; today's column tinted; grey when not a school day
+.teos-book-cell {
+    font-weight: 700;
+
+    &.is-today {
+        background: var(--teos-primary-soft);
+    }
+
+    &.is-present {
+        color: var(--teos-green-strong);
+    }
+
+    &.is-absent {
+        color: var(--teos-danger);
+    }
+
+    &.is-late {
+        color: var(--teos-warning);
+    }
+
+    &.is-excused {
+        color: var(--teos-info);
+    }
+}
+
+.teos-book .is-out {
+    background: repeating-linear-gradient(-45deg, var(--teos-surface-sunken) 0 4px, var(--teos-border) 4px 5px);
+}
+
+.teos-book-mark {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    min-height: 2.25rem;
+    padding: 0;
+    font: inherit;
+    color: inherit;
+    text-decoration: none;
+    background: none;
+    border: 0;
+    cursor: pointer;
+
+    &:hover {
+        background: var(--teos-secondary-soft);
+    }
+
+    &:focus-visible {
+        outline: 3px solid var(--teos-focus);
+        outline-offset: -3px;
+    }
+}
+
+// A school day that was never marked: blank, with a faint dash only on hover or focus
+.teos-book-cell.is-unmarked .teos-book-mark:is(:hover, :focus-visible)::after {
+    content: '–';
+    color: var(--teos-subtle);
+}
+
+.teos-book tfoot th,
+.teos-book tfoot td {
+    font-weight: 700;
+    color: var(--teos-ink);
+    background: var(--teos-surface-sunken);
+    border-bottom: 0;
+}
+
+.teos-book tfoot .teos-book-cell.is-today {
+    background: var(--teos-primary-soft);
+}
+
+.teos-book-empty {
+    padding: var(--teos-space-4) !important;
+    color: var(--teos-muted);
+}
+
+// --- On paper (A4 landscape): the whole grid, no boxes, a row never splits ------------------------
+
+.teos-print-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--teos-space-2);
+    margin-bottom: var(--teos-space-4);
+}
+
+.teos-book-paper {
+    // On a phone screen the sheet scrolls sideways in its box; on paper it prints whole (below).
+    .teos-book-scroll {
+        max-height: none;
+        border: 0;
+    }
+
+    .teos-book {
+        width: 100%;
+        font-size: 0.6875rem;
+        color: var(--teos-print-ink);
+
+        th,
+        td {
+            height: 1.35rem;
+            color: var(--teos-print-ink);
+            background: var(--teos-print-paper);
+            border-right: 1px solid var(--teos-print-rule);
+            border-bottom: 1px solid var(--teos-print-rule);
+        }
+
+        tr > :first-child {
+            border-left: 1px solid var(--teos-print-rule);
+        }
+
+        thead tr:first-child th {
+            border-top: 1px solid var(--teos-print-rule);
+        }
+
+        thead th {
+            position: static;
+            color: var(--teos-print-ink);
+        }
+
+        tr {
+            break-inside: avoid;
+        }
+
+        .is-out {
+            background: var(--teos-surface-sunken);
+        }
+
+        .teos-book-day.is-today,
+        .is-today {
+            color: var(--teos-print-ink) !important;
+            background: var(--teos-print-paper) !important;
+        }
+    }
+
+    .teos-book-sn,
+    .teos-book-name {
+        position: static;
+        box-shadow: none;
+    }
+
+    .teos-book-name {
+        --name-width: 11rem;
+    }
+
+    .teos-book-week,
+    .teos-book-total {
+        border-right: 2px solid var(--teos-print-ink) !important;
+    }
+
+    .teos-book-fields dd,
+    .teos-book-fields dt,
+    .teos-book-school,
+    .teos-book-title,
+    .teos-book-key {
+        color: var(--teos-print-ink);
+    }
+
+    .teos-book-fields dd {
+        border-bottom-color: var(--teos-print-rule);
+    }
+}
+
+@media print {
+    .teos-book-paper {
+        .teos-book-scroll {
+            overflow: visible;
+        }
+
+        .teos-book {
+            font-size: 8pt;
+        }
+
+        thead {
+            display: table-header-group;
+        }
+
+        tfoot {
+            display: table-footer-group;
+        }
+    }
+}

@@ -11,9 +11,9 @@ use App\Enums\ScanKind;
 use App\Enums\ScanStatus;
 use App\Models\Assessment;
 use App\Models\Scan;
-use App\Models\SchoolClass;
 use App\Models\User;
 use App\Support\Attendance\ClassRoll;
+use App\Support\Attendance\Register;
 use App\Support\Attendance\RegisterMatcher;
 use App\Support\Scans\MarkScanReview;
 use Illuminate\Support\Carbon;
@@ -103,8 +103,9 @@ class SaveScan
      */
     private function register(User $actor, Scan $scan, array $rows): array
     {
-        $class = SchoolClass::acrossSchools()->where('school_id', $actor->school_id)->find((int) $scan->contextValue('class_id'))
-            ?? throw ValidationException::withMessages(['rows' => __('learners.class_invalid')]);
+        $register = Register::forScan($actor, $scan)
+            ?? throw ValidationException::withMessages(['rows' => __('attendance.register_invalid')]);
+        $class = $register->class;
 
         $marks = [];
         foreach ($rows as $row) {
@@ -120,10 +121,10 @@ class SaveScan
             }
         }
 
-        $result = $this->saveRegister->handle($actor, $class, Carbon::parse((string) $scan->contextValue('date')), $marks);
+        $result = $this->saveRegister->handle($actor, $register, Carbon::parse((string) $scan->contextValue('date')), $marks);
 
         return [
-            __('attendance.saved', ['class' => $class->loadMissing('stream')->name, ...$result['counts']]),
+            __('attendance.saved', ['register' => $register->title(), ...$result['counts']]),
             count($read),
             count(array_filter($read, fn (string $status, int $learnerId) => ($marks[$learnerId] ?? $status) !== $status, ARRAY_FILTER_USE_BOTH)),
         ];

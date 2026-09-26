@@ -662,3 +662,52 @@ Audited with the improve-animations and find-animation-opportunities skills (Emi
   - Never as text on white.
 - **New QA scripts:** `scripts/qa-viewport.mjs` (one exact viewport) and `scripts/qa-nav.mjs` (checks the sidebar's scrollbar, fit, active item and scan badge at 1280×720 and 1440×900).
 
+### Attendance redesign — registers like the paper book (2026-09-27, branch `phase-d-attendance-register`)
+**How registers work**
+- **A register** is a class plus one learning area (`attendance_books`), or no learning area for the class teacher's **Class register**.
+  - The row is made on the register's first save, so every class and learning area a teacher teaches has a register from the start.
+  - Each marked day is still an `attendance_registers` row, now linked to its register. Marks and the change history are unchanged.
+- **Who keeps which register:**
+  - A learning area's register: the teacher of that learning area in that class (the teaching assignment).
+  - The Class register: the class teacher, or the class's owner when there is none.
+  - School admins can open every register. In teacher mode the owner can open every register of their own classes.
+  - Other teachers of the class can no longer open the Class register, and nobody else can open a colleague's learning-area register.
+- **Moving the old records** is a separate, re-runnable command (`php artisan teos:attendance-books`, with `--check` to count first), not part of the migration. Per CLAUDE.md, backfills are manual steps.
+  - Every old daily register becomes a day of its class's Class register.
+  - Making `attendance_book_id` required waits for a later migration, after you confirm.
+- **Only Class registers count** for Today's attendance card, the "register not marked" reminder and item, and the attendance on a learner's progress record. Otherwise a learner would be counted once per lesson.
+  - Learning-area registers have their own totals and print.
+  - Reminding subject teachers per lesson (from the timetable) is in `docs/IDEAS.md`.
+
+**The register page and grid**
+- **Rows are in admission-number order**, with numbers of different lengths in number order (99 before 100). The rest of the app still lists learners by name.
+- **Week numbering:**
+  - Week 1 is the week the term starts in.
+  - With no calendar loaded, it is the week of 1 January.
+  - On holiday, the grid shows the last term that started this year.
+- **Blocks and totals:**
+  - The grid shows four weeks at a time (1–4, 5–8…), opening on the block with today in it.
+  - "Back to this week" appears only when you are on another block.
+  - TOTAL counts days present *or late* (both were in school); excused doesn't count.
+  - A week with nothing marked has no total.
+  - The bottom row counts learners present or late each day.
+- **Marking a past day that was never marked:** you open that day for marking (the same absent-list panel, "Marking Wednesday 23 September").
+- **Correcting a cell** is only for days already marked; each change is recorded with who and when, as before.
+- **"Everyone is present"** is a second small form on the page, so it saves with nothing on the list. The safe form now touches only its own buttons (`form.elements`), so the two buttons don't both show "Saving…".
+- **Print / Download PDF** uses the browser's "Save as PDF" on an A4 landscape page. Making PDFs on the server would need a new package.
+- **REG NO** is the teacher's TSC number from their profile, blank when not set. For a learning-area register the teacher is the one who teaches it; for the Class register it is the class teacher.
+
+**Everywhere else**
+- **Paper-register scans** now ask "Which register?" (the teacher's registers). The scan remembers the class and learning area.
+- **The public demo register and the landing page's preview** now show the absent-list way of marking. The landing copy no longer says "one-tap".
+- **Demo data:**
+  - Each demo teacher gets a Class register for their first class and one register per class and learning area they teach.
+  - Every school day this term is marked, except a few past days left unmarked, with absences, lates and excused.
+  - One learner is absent three days running, two corrections are recorded, and today is left unmarked.
+
+**Checking it**
+- **QA clock:** a new local-only `TEOS_QA_NOW` setting runs the app as if it were that moment, so a school-day screen can be checked on a weekend. It is ignored unless `APP_ENV=local`.
+- **Throwaway database for screenshots:** the Playwright checks and screenshots ran on a throwaway SQLite database in my scratch folder, migrated and filled with demo data, on a second local server. Your MySQL was not touched.
+- **`scripts/qa.mjs --as=teacher`** signs in for pages given as plain paths.
+- **Reference image:** `docs/design-references/attendance-register.png` isn't in the repo, so the layout follows the written description of the paper register.
+

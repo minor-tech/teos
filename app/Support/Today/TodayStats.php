@@ -7,6 +7,7 @@ namespace App\Support\Today;
 use App\Enums\AttendanceStatus;
 use App\Enums\Permission;
 use App\Enums\ScanStatus;
+use App\Models\AttendanceBook;
 use App\Models\AttendanceMark;
 use App\Models\AttendanceRegister;
 use App\Models\Scan;
@@ -19,7 +20,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
- * The numbers at the top of the Today screen: today's attendance in the teacher's registers (with the last
+ * The numbers at the top of the Today screen: today's attendance in the teacher's Class registers (with the last
  * five school days and the change against the five before), scans to check, SBA gaps and planner tasks due.
  * Registers counted are the classes the teacher keeps the register for (class teacher, or owner in teacher
  * mode). The small cards' trends come from App\Actions\Today\RecordDailyStats.
@@ -49,7 +50,7 @@ final class TodayStats
                 'present' => $present,
                 'total' => $total,
                 'rate' => $total > 0 ? (int) round($present / $total * 100) : null,
-                'marked' => $classIds === [] ? 0 : AttendanceRegister::acrossSchools()->whereIn('school_class_id', $classIds)->whereDate('date', $now->toDateString())->count(),
+                'marked' => $classIds === [] ? 0 : AttendanceRegister::acrossSchools()->ofClassRegisters()->whereIn('school_class_id', $classIds)->whereDate('date', $now->toDateString())->count(),
                 'classes' => count($classIds),
                 ...self::recent($classIds, $now),
             ],
@@ -111,10 +112,14 @@ final class TodayStats
         $attended = array_map(fn (AttendanceStatus $status) => $status->value, array_filter(AttendanceStatus::cases(), fn (AttendanceStatus $status) => $status->attended()));
         $marks = (new AttendanceMark)->getTable();
         $registers = (new AttendanceRegister)->getTable();
+        $books = (new AttendanceBook)->getTable();
 
         // Dates are compared up to the end of the last day: SQLite keeps a time on them.
         return DB::table($marks)
             ->join($registers, "{$registers}.id", '=', "{$marks}.attendance_register_id")
+            // Class registers only (the daily roll): a learner is counted once a day, not once per lesson.
+            ->join($books, "{$books}.id", '=', "{$registers}.attendance_book_id")
+            ->whereNull("{$books}.learning_area_id")
             ->whereIn("{$registers}.school_class_id", $classIds)
             ->whereBetween("{$registers}.date", [$from->toDateString(), $to->copy()->endOfDay()->toDateTimeString()])
             ->when($byDay, fn ($query) => $query->groupBy("{$registers}.date")->addSelect("{$registers}.date"))

@@ -9,12 +9,11 @@ use App\Enums\ScanStatus;
 use App\Enums\Scoring;
 use App\Jobs\ReadScan;
 use App\Models\Assessment;
-use App\Models\AttendanceRegister;
 use App\Models\Learner;
 use App\Models\Scan;
 use App\Models\User;
 use App\Services\Ai\AiSpend;
-use App\Support\Attendance\ClassRoll;
+use App\Support\Attendance\Register;
 use App\Support\Attendance\RegisterDays;
 use App\Support\Learners\ManagedClasses;
 use App\Support\Scans\ScanAllowance;
@@ -47,7 +46,8 @@ class StartScan
             'kind' => ['required', Rule::enum(ScanKind::class)],
             'photos' => ['required', 'array', 'min:1', 'max:'.$maxPages],
             'photos.*' => ['file', 'mimes:jpg,jpeg,png,webp', 'max:'.(int) config('teos.scans.max_photo_kb')],
-            'class_id' => ['nullable', 'integer'],
+            // A class id, or for a register "class:learning area" (see Register::key()).
+            'class_id' => ['nullable', 'regex:/^\d+(:\d+)?$/'],
             'date' => ['nullable', 'date_format:Y-m-d'],
             'assessment_id' => ['nullable', 'integer'],
         ], [
@@ -115,16 +115,16 @@ class StartScan
                 return ['class_id' => $class->id];
             })(),
             ScanKind::Register => (function () use ($actor, $data): array {
-                $class = ClassRoll::classesFor($actor)->find((int) ($data['class_id'] ?? 0))
-                    ?? throw ValidationException::withMessages(['class_id' => __('learners.class_invalid')]);
-                Gate::forUser($actor)->authorize('mark', [AttendanceRegister::class, $class]);
+                // class_id names the register: "7" (the Class register) or "7:12" (class 7, learning area 12).
+                $register = Register::fromKey($actor, $data['class_id'] ?? null)
+                    ?? throw ValidationException::withMessages(['class_id' => __('attendance.register_invalid')]);
 
                 $date = Carbon::createFromFormat('Y-m-d', (string) ($data['date'] ?? now()->toDateString()))->startOfDay();
-                if (($problem = app(RegisterDays::class)->problem($class, $date)) !== null) {
+                if (($problem = app(RegisterDays::class)->problem($register->class, $date)) !== null) {
                     throw ValidationException::withMessages(['date' => $problem]);
                 }
 
-                return ['class_id' => $class->id, 'date' => $date->toDateString()];
+                return ['class_id' => $register->class->id, 'area_id' => $register->area?->id, 'date' => $date->toDateString()];
             })(),
             ScanKind::MarkSheet, ScanKind::ScriptCover => (function () use ($actor, $data): array {
                 $assessment = self::marksAssessment($actor, $data['assessment_id'] ?? null);

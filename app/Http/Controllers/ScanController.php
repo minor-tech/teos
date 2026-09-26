@@ -16,10 +16,10 @@ use App\Models\Assessment;
 use App\Models\AttendanceRegister;
 use App\Models\Learner;
 use App\Models\Scan;
-use App\Models\SchoolClass;
 use App\Models\User;
 use App\Services\Ai\AiSpend;
 use App\Support\Attendance\ClassRoll;
+use App\Support\Attendance\Register;
 use App\Support\Attendance\RegisterMatcher;
 use App\Support\Learners\ManagedClasses;
 use App\Support\Scans\MarkScanReview;
@@ -68,10 +68,10 @@ class ScanController extends Controller
             'perTerm' => ScanAllowance::perTerm(),
             'classes' => match ($kind) {
                 ScanKind::ClassList => ManagedClasses::options($user),
-                ScanKind::Register => ClassRoll::classesFor($user)->get()->mapWithKeys(fn (SchoolClass $class) => [$class->id => $class->name])->all(),
+                ScanKind::Register => Register::options($user),
                 ScanKind::MarkSheet, ScanKind::ScriptCover => [],
             },
-            'classId' => $request->integer('class') ?: null,
+            'classId' => $request->integer('class') ? $request->integer('class').($kind === ScanKind::Register && $request->integer('area') ? ':'.$request->integer('area') : '') : null,
             'date' => preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $request->query('date')) === 1 ? (string) $request->query('date') : now()->toDateString(),
             'canUse' => match ($kind) {
                 ScanKind::ClassList => Gate::allows('create', Learner::class),
@@ -80,7 +80,7 @@ class ScanController extends Controller
             },
             'fallbackUrl' => match ($kind) {
                 ScanKind::ClassList => route('learners.import', ['via' => 'paste', 'class' => $request->integer('class') ?: null]),
-                ScanKind::Register => $request->integer('class') ? route('attendance.show', [$request->integer('class'), 'date' => $request->query('date')]) : route('attendance.index'),
+                ScanKind::Register => $request->integer('class') ? route('attendance.show', array_filter(['class' => $request->integer('class'), 'area' => $request->integer('area') ?: null, 'date' => $request->query('date')])) : route('attendance.index'),
                 ScanKind::MarkSheet, ScanKind::ScriptCover => route('assessments.show', $assessment),
             },
         ]);
@@ -116,12 +116,14 @@ class ScanController extends Controller
         }
 
         if ($scan->status === ScanStatus::Ready && $scan->kind === ScanKind::Register) {
-            $class = ClassRoll::classesFor($this->user($request))->find((int) $scan->contextValue('class_id'));
+            $register = Register::forScan($this->user($request), $scan);
+            $class = $register?->class;
             $learners = $class ? ClassRoll::learners($class) : collect();
             $matched = RegisterMatcher::match($learners, $scan->result['rows'] ?? []);
 
             $data += [
                 'class' => $class,
+                'register' => $register,
                 'date' => Carbon::parse((string) $scan->contextValue('date')),
                 'unmatched' => $matched['unmatched'],
                 'columns' => [

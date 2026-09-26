@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Assessment;
+use App\Models\AttendanceBook;
 use App\Models\AttendanceRegister;
 use App\Models\DailyStat;
 use App\Models\KnecUpload;
@@ -30,6 +31,12 @@ return [
     | classes) use AJAX search and never return more than this many results.
     |
     */
+
+    /*
+    | Local QA only: pretend it is this moment (e.g. "2026-09-28 09:30") so screens that depend on the day
+    | (a school day's register) can be checked on any day. Ignored unless APP_ENV=local.
+    */
+    'qa_now' => env('TEOS_QA_NOW'),
 
     'pagination' => [
         'per_page' => 25,
@@ -78,6 +85,7 @@ return [
         Scan::class,
         TimetableSlot::class,
         Task::class,
+        AttendanceBook::class,
         AttendanceRegister::class,
         Assessment::class,
         KnecUpload::class,

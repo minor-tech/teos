@@ -96,6 +96,19 @@ Shown on the UI kit page (`/ui-kit`, local only).
 - **Status and levels:** `.teos-chip-present|absent|late|excused`, `.teos-level-ee|me|ae|be` (always with text).
 - **Sheet:** `<dialog class="teos-sheet">` (bottom sheet on phones, centred on desktops), opened by `[data-teos-sheet-open]`.
 
+- **Attendance register** (`views/attendance`, `features/_register.scss`), laid out like the paper class attendance register:
+  - **Marking a day** comes first: "Today — Monday 28 September", then a search box ("Search a learner to mark absent"; first, middle or last name, or admission number) with a dropdown of matches.
+    - A tap puts the learner on the absent list as a chip marked A. Tapping the chip switches A → L → E; ✕ removes it.
+    - The summary on light green reads "42 present · 3 absent · 1 late · 0 excused".
+    - "Save register" marks everyone else present; "Everyone is present" (soft green) saves in one tap.
+    - Without JavaScript the list shows every learner with a checkbox.
+  - **The register**: the header filled in from TEOS (SCHOOL, CLASS ATTENDANCE REGISTER, TEACHER and REG NO, LEARNING AREA, TERM, YEAR, GRADE, TOTAL NO. OF PUPILS, each with a dotted line), then four weeks of M T W T F and TOTAL.
+    - Marks: ✓ green, A red, L amber, E blue.
+    - Today's column is blue; weekends are left out; days outside the term or in half-term are hatched grey.
+    - A tap on a marked cell opens the "change the mark" sheet; an unmarked past day links to marking that day.
+    - The header row and the S/N and NAME columns are sticky; the grid scrolls both ways inside its own box and opens with today's column in view.
+  - **On paper** (`attendance/print`): A4 landscape, the same header and block, the header row repeated on every page, and no row split across pages. PDF comes from the browser's "Save as PDF".
+
 ## 6. Charts
 - Chart.js through `resources/js/shared/charts.js` only, loaded on pages that have a chart. A chart is `<canvas data-teos-chart='{"type": "bars|donut|line", "labels": [...], "series": [...], "unit": "%"}'>`.
 - Style from the teacher reference: thin paired bars with rounded tops, this period in blue and the last in grey (`border-strong`); dashed grid lines; small grey axis labels; no chart legend (the page draws a dot legend); a navy tooltip.

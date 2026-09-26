@@ -142,7 +142,8 @@ final class LearnerProgress
 
         AttendanceMark::query()
             ->where('learner_id', $learner->id)
-            ->whereHas('register', fn ($query) => $query->withoutGlobalScopes()->whereYear('date', $year))
+            // The Class register (the daily roll): one mark a day, not one per lesson.
+            ->whereHas('register', fn ($query) => $query->withoutGlobalScopes()->ofClassRegisters()->whereYear('date', $year))
             ->toBase()
             ->selectRaw('status, count(*) as total')
             ->groupBy('status')

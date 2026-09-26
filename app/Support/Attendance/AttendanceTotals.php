@@ -8,13 +8,13 @@ use App\Enums\AttendanceStatus;
 use App\Models\AttendanceMark;
 use App\Models\AttendanceRegister;
 use App\Models\Learner;
-use App\Models\SchoolClass;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Carbon;
 
 /**
- * Attendance worked out from the registers, never typed: per learner and per day for a period
- * (a day, a week, a month, the term), attendance rates, and absence streaks. Two queries per period.
+ * Attendance worked out from one register (a class and learning area, or the Class register), never typed:
+ * per learner and per day for a period (a day, a week, a month, the term), attendance rates, and absence
+ * streaks. Two queries per period.
  */
 final class AttendanceTotals
 {
@@ -31,13 +31,15 @@ final class AttendanceTotals
      *     class: array{present: int, absent: int, late: int, excused: int, marked_days: int, open_days: int, rate: int|null},
      * }
      */
-    public static function between(SchoolClass $class, Carbon $from, Carbon $to): array
+    public static function between(Register $register, Carbon $from, Carbon $to): array
     {
+        $class = $register->class;
         $days = app(RegisterDays::class)->between($class, $from, $to);
-        $learners = ClassRoll::learners($class);
+        $learners = ClassRoll::inRegisterOrder($class);
+        $book = $register->book();
 
         $registers = AttendanceRegister::acrossSchools()
-            ->where('school_class_id', $class->id)
+            ->where('attendance_book_id', $book?->id ?? 0)
             ->whereDate('date', '>=', $from->toDateString())
             ->whereDate('date', '<=', $to->toDateString())
             ->orderBy('date')

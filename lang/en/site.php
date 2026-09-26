@@ -48,7 +48,7 @@ return [
     ],
 
     'strip' => [
-        'attendance' => 'One-tap attendance',
+        'attendance' => 'The register, done for you',
         'scan' => 'Mark lists from a photo',
         'sba' => 'SBA before KNEC deadlines',
         'day' => 'Your day in one place',
@@ -58,7 +58,7 @@ return [
         'title' => 'What TEOS does for you',
         'lead' => 'The jobs that eat your evenings, done in minutes on the phone you already have.',
         'attendance_title' => 'The register in seconds',
-        'attendance_text' => 'Everyone starts present. Tap only the learners who are absent or late, then save. Totals and absence streaks count themselves.',
+        'attendance_text' => 'The same register book you already keep, filled in for you. Search the few learners who are absent, save, and everyone else is marked present. Weekly totals and absence streaks count themselves, and it prints like the paper one.',
         'scan_title' => 'Photograph the mark list',
         'scan_text' => 'Take a photo of a handwritten or printed mark list. TEOS reads it, shows you anything it is unsure of, and saves only after you check.',
         'sba_title' => 'SBA before the deadline',

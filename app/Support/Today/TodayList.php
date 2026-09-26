@@ -35,10 +35,11 @@ final class TodayList
         $now ??= now();
         $items = [];
 
-        // Registers not marked today, for the classes this teacher is class teacher of.
+        // Class registers (the daily roll) not marked today, for the classes this teacher is class teacher of.
         $classes = $registers ? ClassRoll::classTeacherOf($user, $now->year)->get() : collect();
         if ($registers && $classes->isNotEmpty() && ! $now->isWeekend()) {
             $marked = AttendanceRegister::acrossSchools()
+                ->ofClassRegisters()
                 ->whereIn('school_class_id', $classes->modelKeys())
                 ->whereDate('date', $now->toDateString())
                 ->pluck('school_class_id')

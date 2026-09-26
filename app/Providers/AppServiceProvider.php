@@ -13,6 +13,7 @@ use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\Paginator;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
@@ -42,6 +43,11 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureModels();
+
+        // Local QA only (config teos.qa_now): run the whole app as if it were that moment.
+        if ($this->app->environment('local') && filled(config('teos.qa_now'))) {
+            Carbon::setTestNow(Carbon::parse((string) config('teos.qa_now')));
+        }
 
         Event::subscribe(RecordAuditLog::class);
 
