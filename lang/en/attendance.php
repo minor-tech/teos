@@ -32,6 +32,7 @@ return [
     'previous_day' => 'Previous school day',
     'next_day' => 'Next school day',
     'all_present' => 'Everyone present',
+    'all_present_short' => 'All present',
     'save' => 'Save register',
     'save_changes' => 'Save changes',
     'saved' => ':class saved: :present present, :absent absent, :late late, :excused excused.',

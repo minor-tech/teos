@@ -8,6 +8,11 @@ return [
 
     'sections' => [
         'colours' => 'Colours',
+        'page_header' => 'Page header',
+        'stats' => 'Number cards',
+        'toasts' => 'Toasts',
+        'chart' => 'Chart',
+        'table_card' => 'Table (cards on phones)',
         'typography' => 'Typography',
         'buttons' => 'Buttons',
         'forms' => 'Form fields',
@@ -56,7 +61,7 @@ return [
         'small' => 'Small text for extra details.',
         'link' => 'A text link',
         'numbers' => 'Tabular numbers line up',
-        'fonts' => 'Headings: Manrope. Everything else: Geist.',
+        'fonts' => 'One family: DM Sans, with tabular numbers for marks and totals.',
     ],
 
     'buttons' => [
@@ -110,7 +115,20 @@ return [
         'tasks' => 'Tasks',
     ],
 
+    'header' => [
+        'title' => 'Grade 8 East register',
+        'back' => 'Attendance',
+        'description' => 'Friday 25 September. Marked by Peter Odhiambo at 08:09.',
+        'primary' => 'Add learners',
+        'secondary' => 'Print',
+    ],
+
     'lists' => [
+        'stat_4' => 'Scans to check',
+        'note_1' => '38 of 41 learners',
+        'note_2' => 'Classes missing scores',
+        'note_3' => 'Today or overdue',
+        'note_4' => 'Ready for your review',
         'row_title' => 'Grade 8 East',
         'row_meta' => '45 learners · Integrated Science',
         'grouped' => 'Grouped list',

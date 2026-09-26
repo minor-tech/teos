@@ -8,9 +8,14 @@ use Tests\TestCase;
 
 class HomePageTest extends TestCase
 {
-    public function test_guests_are_sent_to_the_login_page(): void
+    public function test_guests_see_the_website(): void
     {
-        $this->get('/')->assertRedirect(route('login'));
+        $this->get('/')
+            ->assertOk()
+            ->assertSee(__('site.hero.title_after'))
+            ->assertSee(route('signup'), false)
+            ->assertSee(route('login'), false)
+            ->assertSee('<meta name="description"', false);
     }
 
     public function test_home_page_greets_the_signed_in_user(): void
@@ -44,9 +49,10 @@ class HomePageTest extends TestCase
         $this->withSession(['success' => 'Attendance saved.', 'error' => 'Not saved.'])
             ->get('/')
             ->assertSee('Attendance saved.')
-            ->assertSee('alert-success', false)
+            ->assertSee('teos-toast-success', false)
             ->assertSee('Not saved.')
-            ->assertSee('alert-danger', false);
+            ->assertSee('teos-toast-danger', false)
+            ->assertSee('data-teos-toast-sticky', false);
     }
 
     public function test_health_check_is_plain_text(): void

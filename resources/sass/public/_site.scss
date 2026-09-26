@@ -1,1 +1,407 @@
 // resources/sass/public/_site.scss
+// The public website (from the SaaS landing reference): a slim white header, a full-width blue hero with
+// white text, a word underlined by hand, a white button and a text link, and a real piece of the app
+// overlapping the bottom of the blue; then light sections with icon cards.
+
+.teos-site {
+    background: var(--teos-surface);
+}
+
+.teos-site-container {
+    width: 100%;
+    max-width: 72rem;
+    margin: 0 auto;
+    padding: 0 var(--teos-space-4);
+}
+
+@media (min-width: 768px) {
+    .teos-site-container {
+        padding: 0 var(--teos-space-6);
+    }
+}
+
+// Header
+.teos-site-header {
+    position: sticky;
+    top: 0;
+    z-index: var(--teos-z-nav);
+    background: rgba(var(--teos-surface-rgb), 0.96);
+    border-bottom: 1px solid var(--teos-border);
+}
+
+.teos-site-header-row {
+    display: flex;
+    align-items: center;
+    gap: var(--teos-space-4);
+    min-height: 4rem;
+}
+
+.teos-site-nav {
+    display: none;
+    gap: var(--teos-space-5);
+    margin-left: var(--teos-space-5);
+
+    a {
+        font-size: var(--teos-text-sm);
+        font-weight: 500;
+        color: var(--teos-text);
+        text-decoration: none;
+
+        &:hover {
+            color: var(--teos-primary);
+        }
+    }
+}
+
+.teos-site-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--teos-space-1);
+    margin-left: auto;
+
+    .btn {
+        padding-left: var(--teos-space-3);
+        padding-right: var(--teos-space-3);
+    }
+}
+
+@media (min-width: 768px) {
+    .teos-site-nav {
+        display: flex;
+    }
+
+    .teos-site-actions {
+        gap: var(--teos-space-2);
+    }
+}
+
+// Hero: the blue band
+.teos-hero {
+    position: relative;
+    overflow: hidden;
+    padding: var(--teos-space-6) 0 var(--teos-space-6);
+    color: var(--teos-on-primary);
+    background: var(--teos-primary);
+    background-image:
+        radial-gradient(60% 80% at 85% 20%, rgba(var(--teos-secondary-rgb), 0.55) 0%, transparent 60%),
+        linear-gradient(160deg, var(--teos-primary) 0%, var(--teos-primary-strong) 100%);
+}
+
+// Soft rings, like the reference's circles behind the product
+.teos-hero::before {
+    content: '';
+    position: absolute;
+    right: -10rem;
+    top: -6rem;
+    width: 34rem;
+    height: 34rem;
+    border: 3.5rem solid rgba(var(--teos-on-primary-rgb), 0.07);
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.teos-hero-grid {
+    position: relative;
+    display: grid;
+    gap: var(--teos-space-6);
+}
+
+.teos-hero-title {
+    margin: 0 0 var(--teos-space-4);
+    font-size: clamp(2.25rem, 9vw, 3.5rem);
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: -0.035em;
+    color: var(--teos-on-primary);
+}
+
+// The word underlined by hand (a drawn stroke under "90%")
+.teos-hero-mark {
+    position: relative;
+    display: inline-block;
+    white-space: nowrap;
+
+    &::after {
+        content: '';
+        position: absolute;
+        left: -0.1em;
+        right: -0.1em;
+        bottom: -0.12em;
+        height: 0.22em;
+        border-bottom: 0.08em solid var(--teos-secondary-200);
+        border-radius: 0 0 50% 50% / 0 0 100% 100%;
+    }
+}
+
+.teos-hero-lead {
+    max-width: 30rem;
+    margin: 0 0 var(--teos-space-5);
+    font-size: var(--teos-text-lg);
+    line-height: 1.55;
+    color: rgba(var(--teos-on-primary-rgb), 0.9);
+}
+
+.teos-hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--teos-space-3) var(--teos-space-5);
+
+    .btn {
+        flex: 1 1 100%;
+    }
+}
+
+@media (min-width: 576px) {
+    .teos-hero-actions .btn {
+        flex: 0 0 auto;
+    }
+}
+
+.teos-btn-on-blue {
+    --bs-btn-color: var(--teos-primary-strong);
+    --bs-btn-bg: var(--teos-neutral-0);
+    --bs-btn-border-color: var(--teos-neutral-0);
+    --bs-btn-hover-color: var(--teos-primary-strong);
+    --bs-btn-hover-bg: var(--teos-secondary-soft);
+    --bs-btn-hover-border-color: var(--teos-secondary-soft);
+    --bs-btn-active-color: var(--teos-primary-strong);
+    --bs-btn-active-bg: var(--teos-secondary-soft);
+    --bs-btn-active-border-color: var(--teos-secondary-soft);
+    min-width: 11rem;
+    box-shadow: 0 8px 20px -8px rgba(var(--teos-shadow-rgb), 0.5);
+}
+
+.teos-hero-link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--teos-space-2);
+    min-height: var(--teos-tap);
+    font-weight: 600;
+    color: var(--teos-on-primary);
+    text-decoration: none;
+
+    &:hover {
+        color: var(--teos-on-primary);
+        text-decoration: underline;
+    }
+
+    .teos-icon {
+        transition: transform var(--teos-duration-fast) var(--teos-ease-out);
+    }
+
+    &:hover .teos-icon {
+        transform: translateX(3px);
+    }
+}
+
+// The preview: real components on a white window
+.teos-hero-preview {
+    position: relative;
+    color: var(--teos-text);
+}
+
+.teos-preview-window {
+    padding: var(--teos-space-4);
+    background: var(--teos-background);
+    border: 1px solid rgba(var(--teos-on-primary-rgb), 0.6);
+    border-radius: var(--teos-radius-xl);
+    box-shadow: 0 24px 48px -16px rgba(var(--teos-shadow-rgb), 0.45);
+}
+
+.teos-preview-greeting {
+    margin: 0 0 var(--teos-space-3);
+    font-weight: 600;
+    color: var(--teos-ink);
+}
+
+.teos-preview-stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--teos-space-2);
+    margin-bottom: var(--teos-space-3);
+
+    .teos-stat-card {
+        padding: var(--teos-space-3);
+    }
+
+    .teos-stat-value {
+        font-size: var(--teos-text-2xl);
+    }
+}
+
+.teos-preview-register {
+    padding: var(--teos-space-3);
+    background: var(--teos-surface);
+    border: 1px solid var(--teos-border);
+    border-radius: var(--teos-radius-lg);
+}
+
+.teos-preview-register-title {
+    margin: 0 0 var(--teos-space-2);
+    font-size: var(--teos-text-sm);
+    font-weight: 600;
+    color: var(--teos-ink);
+}
+
+.teos-preview-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--teos-space-2);
+    padding: var(--teos-space-2) 0;
+    font-size: var(--teos-text-sm);
+    color: var(--teos-ink);
+    border-top: 1px solid var(--teos-border);
+}
+
+.teos-preview-marks {
+    display: flex;
+    gap: 0.25rem;
+}
+
+.teos-preview-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    font-size: var(--teos-text-xs);
+    font-weight: 700;
+    color: var(--teos-muted);
+    border: 1px solid var(--teos-border-strong);
+    border-radius: var(--teos-radius-sm);
+
+    &.is-present {
+        color: var(--teos-on-success);
+        background: var(--teos-success-fill);
+        border-color: var(--teos-success-fill);
+    }
+
+    &.is-absent {
+        color: var(--teos-on-danger);
+        background: var(--teos-danger-fill);
+        border-color: var(--teos-danger-fill);
+    }
+}
+
+.teos-preview-toast {
+    position: absolute;
+    right: var(--teos-space-3);
+    bottom: calc(var(--teos-space-5) * -1);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--teos-space-2);
+    padding: var(--teos-space-2) var(--teos-space-4);
+    font-size: var(--teos-text-sm);
+    font-weight: 600;
+    color: var(--teos-ink);
+    background: var(--teos-surface);
+    border-radius: var(--teos-radius-lg);
+    box-shadow: var(--teos-shadow-3);
+
+    .teos-icon {
+        color: var(--teos-success);
+    }
+}
+
+@media (min-width: 992px) {
+    .teos-hero {
+        padding: var(--teos-space-8) 0 var(--teos-space-8);
+    }
+
+    .teos-hero-grid {
+        grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+        align-items: center;
+        gap: var(--teos-space-7);
+    }
+
+    .teos-preview-window {
+        transform: rotate(-1.5deg);
+    }
+}
+
+// The strip of what TEOS does, under the hero
+.teos-site-strip {
+    padding: var(--teos-space-7) 0 var(--teos-space-6);
+}
+
+.teos-strip {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--teos-space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+        display: flex;
+        flex-direction: column;
+        gap: var(--teos-space-3);
+        padding: var(--teos-space-4);
+        font-weight: 600;
+        line-height: 1.3;
+        color: var(--teos-ink);
+        background: var(--teos-surface);
+        border: 1px solid var(--teos-border);
+        border-radius: var(--teos-radius-lg);
+        box-shadow: var(--teos-shadow-1);
+    }
+}
+
+.teos-strip-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    color: var(--teos-on-primary);
+    background: linear-gradient(145deg, var(--teos-secondary) 0%, var(--teos-primary) 100%);
+    border-radius: var(--teos-radius-md);
+    box-shadow: 0 6px 14px -6px rgba(var(--teos-primary-rgb), 0.6);
+}
+
+@media (min-width: 768px) {
+    .teos-strip {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: var(--teos-space-4);
+    }
+}
+
+// Footer
+.teos-site-footer {
+    padding: var(--teos-space-6) 0 calc(var(--teos-space-6) + env(safe-area-inset-bottom));
+    background: var(--teos-background);
+    border-top: 1px solid var(--teos-border);
+}
+
+.teos-site-footer-row {
+    display: grid;
+    gap: var(--teos-space-4);
+}
+
+.teos-site-footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--teos-space-1) var(--teos-space-5);
+
+    a {
+        display: inline-flex;
+        align-items: center;
+        min-height: var(--teos-tap);
+        font-size: var(--teos-text-sm);
+        color: var(--teos-text);
+        text-decoration: none;
+
+        &:hover {
+            color: var(--teos-primary);
+        }
+    }
+}
+
+@media (min-width: 768px) {
+    .teos-site-footer-row {
+        grid-template-columns: 2fr 1fr auto;
+        align-items: center;
+    }
+}

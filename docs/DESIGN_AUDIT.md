@@ -18,14 +18,14 @@ Design read: *a trust-first product tool for Kenyan Junior School teachers on ch
 | Area | Problem | Fix in Phase D |
 |---|---|---|
 | Colour | Teal + marigold palette (off-brand; brand is blue and light blue); raw `rgb()` and `#000/#fff` values in CSS and the `theme-color` meta | One token file (`resources/design/tokens.json`), blue / light-blue system, scales 50–900, dark theme from the same system |
-| Type | Phone system font; only 400/700 weights; proportional numbers in marks and totals | Manrope (headings) + Geist (body), self-hosted; 500–800 weights; tabular numbers in tables, grids and inputs |
+| Type | Phone system font; only 400/700 weights; proportional numbers in marks and totals | DM Sans, self-hosted (one family, as in the references); 400-700 weights; tabular numbers in tables, grids and inputs |
 | Bootstrap | Default Bootstrap CSS bundle (all of it) with variables patched at run time; default shadows/radii show through (dropdown arrows, focus glows, badges) | Bootstrap compiled from Sass with only the parts used, every variable from tokens; `--bs-*` bridged to `--teos-*` |
-| Navigation | Bottom bar on phones, but on tablets/desktops the same five items squeezed into a teal top bar; grey "coming soon" placeholder slots; sign-out button in the top bar | Bottom nav (phones), icon rail (tablets), full sidebar with every section and the account (desktops); placeholders removed |
+| Navigation | Bottom bar on phones, but on tablets/desktops the same five items squeezed into a teal top bar; grey "coming soon" placeholder slots; sign-out button in the top bar | Bottom bar with four places and a More sheet (phones and tablets); a white grouped sidebar and a top bar with the account menu (desktops); one menu source; placeholders removed |
 | Icons | Hand-drawn inline SVG paths for 12 icons; text glyphs as icons elsewhere (‹ › ✓) | Phosphor, one local sprite, filled weight for the active nav item |
 | Surfaces | Cards = border only, flat white page; everything looked the same weight | Blue-grey page, white cards with soft navy-tinted shadows, three elevation levels |
 | Page headers | "‹ Back" as a plain paragraph link above an h1; inconsistent spacing; many `h2.h6` group labels | `<x-page-header>` (back link, title, subtitle, actions); section titles |
 | States | Empty states had no icon or visual; spinner-only loading; success shown as an inline alert that pushed content | Empty states with icon and next action; skeletons shaped like the content; toasts for success |
-| Dark mode | Followed the phone only, no manual choice; Bootstrap's own dark mode partly overrode the theme | Device setting by default, manual choice in Settings (cookie, no flash) |
+| Dark mode | Followed the phone only, no manual choice; Bootstrap's own dark mode partly overrode the theme | Light always by default; dark only as a manual choice in Settings (cookie, no flash) |
 | Motion | None, except a skeleton pulse | Press feedback on every button, sheet/toast/banner transitions, 120–320ms, reduced-motion aware |
 | Public site | None: `/` sent guests straight to sign in | Landing, demo, about, contact (Sprint D2) |
 

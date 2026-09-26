@@ -1,12 +1,12 @@
 {{-- resources/views/signup/join.blade.php --}}
 {{-- Confirm before joining, so a mis-tap doesn't put a teacher in the wrong school. --}}
-@extends('layouts.app')
+@extends('layouts.auth')
 
 @section('title', __('signup.confirm_title', ['school' => $school->name]))
 
 @section('content')
-    <div class="teos-narrow">
-        <h1 class="teos-page-title">{{ __('signup.confirm_title', ['school' => $school->name]) }}</h1>
+    <div>
+        <h1 class="teos-auth-title">{{ __('signup.confirm_title', ['school' => $school->name]) }}</h1>
         <p class="text-muted mb-2">{{ collect([$school->sub_county, $school->county])->filter()->implode(' · ') }}</p>
 
         <p>{{ trans_choice('signup.confirm_colleagues', $colleagues, ['count' => $colleagues]) }}</p>

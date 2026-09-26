@@ -1,11 +1,11 @@
 {{-- resources/views/legal/accept.blade.php --}}
-@extends('layouts.app')
+@extends('layouts.auth')
 
 @section('title', __('legal.accept_title'))
 
 @section('content')
-    <div class="teos-narrow">
-        <h1 class="teos-page-title">{{ __('legal.accept_title') }}</h1>
+    <div>
+        <h1 class="teos-auth-title">{{ __('legal.accept_title') }}</h1>
         <p class="text-muted">{{ __('legal.accept_intro') }}</p>
 
         <x-safe-form :action="route('legal.accept.store')">

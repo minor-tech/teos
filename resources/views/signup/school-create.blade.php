@@ -1,11 +1,11 @@
 {{-- resources/views/signup/school-create.blade.php --}}
-@extends('layouts.app')
+@extends('layouts.auth')
 
 @section('title', __('signup.create_title'))
 
 @section('content')
-    <div class="teos-narrow">
-        <h1 class="teos-page-title">{{ __('signup.create_title') }}</h1>
+    <div>
+        <h1 class="teos-auth-title">{{ __('signup.create_title') }}</h1>
 
         @if ($suggestions->isNotEmpty())
             <div class="mb-4">

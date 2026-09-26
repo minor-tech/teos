@@ -83,7 +83,7 @@ Added to the `web` middleware group, so every route gets them automatically:
 
 | Method | URI | Route name | Who can access | Middleware | Policy / notes |
 |---|---|---|---|---|---|
-| GET | `/` | `home` | Signed in | `web`, `auth` | Home: for teachers the Today screen (lesson now and next, what is waiting), plus notices; the super admin is sent to `/admin` |
+| GET | `/` | `home` | Public | `web` | Guests: the TEOS website (landing page). Signed in: the Today screen for teachers (numbers, lesson now and next, what is waiting, this week's attendance), plus notices; the super admin is sent to `/admin` |
 | GET | `/admin` | `admin.home` | Permission: `admin.console` | `web`, `auth`, `permission:admin.console` | Console home; the super admin's `/` redirects here |
 | GET | `/admin/scan-accuracy` | `admin.scan-accuracy` | Permission: `admin.console` | `web`, `auth`, `permission:admin.console` | Accuracy log: values read and corrected per kind of scan and reader (90 days) |
 | GET | `/admin/sba-deadlines` | `admin.sba-deadlines.index` | Permission: `sba.deadlines.manage` | `web`, `auth`, `permission:sba.deadlines.manage` | KNEC SBA deadlines, latest first, 25 per page |

@@ -35,12 +35,6 @@ $teos-dark: map-get($teos-themes, 'dark');
     --teos-switch-knob-on: #{teos-knob(map-get($teos-dark, 'on-primary'))};
 }
 
-@media (prefers-color-scheme: dark) {
-    :root:not([data-theme='light']) {
-        @include teos-dark-form-icons;
-    }
-}
-
 :root[data-theme='dark'] {
     @include teos-dark-form-icons;
 }
@@ -57,7 +51,7 @@ $teos-dark: map-get($teos-themes, 'dark');
     font-size: var(--teos-text-md);
     color: var(--teos-ink);
     background-color: var(--teos-surface);
-    border: 1px solid var(--teos-subtle);
+    border: 1px solid var(--teos-control);
     border-radius: var(--teos-radius-md);
     transition:
         border-color var(--teos-duration-fast) ease,

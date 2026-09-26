@@ -5,7 +5,13 @@
 return [
     'nav' => 'Learners',
     'title' => 'Learners',
+    'index_intro' => 'Everyone in your classes this year.',
     'add' => 'Add learner',
+    'add_one' => 'Add one',
+    'col_name' => 'Name',
+    'col_admission' => 'Admission no.',
+    'col_class' => 'Class',
+    'col_status' => 'Status',
     'edit_title' => 'Edit :name',
     'empty' => 'No learners yet',
     'empty_help' => 'Add your first learner to start.',

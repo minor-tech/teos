@@ -4,6 +4,9 @@
 import $ from 'jquery';
 import 'bootstrap/js/dist/alert';
 import { initAppearance } from './shared/theme';
+import { initToasts } from './shared/toast';
+import { initMenus } from './shared/menus';
+import { initCharts } from './shared/charts';
 import { initPasswordReveal } from './shared/password-reveal';
 import { initSafeForms } from './shared/safe-form';
 import { initSchoolSearch } from './features/signup/school-search';
@@ -15,6 +18,8 @@ import { initMarksGrid } from './features/assessments/marks';
 
 $(() => {
     initAppearance();
+    initToasts();
+    initMenus();
     initSafeForms();
     initPasswordReveal();
     initSchoolSearch();
@@ -23,4 +28,5 @@ $(() => {
     initScanStatus();
     initRegister();
     initMarksGrid();
+    initCharts();
 });

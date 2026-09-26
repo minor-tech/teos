@@ -1,1 +1,10 @@
-{ "ui-kit": { "path": "/ui-kit", "as": "guest" } }
+{
+    "signin": { "path": "/login", "as": "guest" },
+    "signup": { "path": "/signup", "as": "guest" },
+    "landing": { "path": "/", "as": "guest" },
+    "today": { "path": "/", "as": "teacher" },
+    "register": { "path": "/attendance/4?date=2026-09-25", "as": "teacher" },
+    "learners": { "path": "/learners", "as": "teacher" },
+    "admin": { "path": "/admin", "as": "admin" },
+    "ui-kit": { "path": "/ui-kit", "as": "teacher" }
+}

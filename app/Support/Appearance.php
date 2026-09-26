@@ -18,21 +18,20 @@ class Appearance
     public const EFFECTS_COOKIE = 'teos_3d';
 
     /** @var list<string> */
-    public const THEMES = ['system', 'light', 'dark'];
+    public const THEMES = ['light', 'dark'];
 
     /**
-     * 'light' or 'dark' when the teacher chose one; null means "follow the phone".
+     * 'dark' when the teacher chose it in Settings; null means the default light theme.
+     * The phone's own dark setting is not followed (Kelvoh, Phase D).
      */
     public static function forcedTheme(?Request $request = null): ?string
     {
-        $theme = ($request ?? request())->cookie(self::THEME_COOKIE);
-
-        return in_array($theme, ['light', 'dark'], true) ? $theme : null;
+        return ($request ?? request())->cookie(self::THEME_COOKIE) === 'dark' ? 'dark' : null;
     }
 
     public static function theme(?Request $request = null): string
     {
-        return self::forcedTheme($request) ?? 'system';
+        return self::forcedTheme($request) ?? 'light';
     }
 
     /**

@@ -1,11 +1,11 @@
 {{-- resources/views/auth/forgot/new-password.blade.php --}}
-@extends('layouts.app')
+@extends('layouts.auth')
 
 @section('title', __('auth.reset.new_title'))
 
 @section('content')
-    <div class="teos-narrow">
-        <h1 class="teos-page-title">{{ __('auth.reset.new_title') }}</h1>
+    <div>
+        <h1 class="teos-auth-title">{{ __('auth.reset.new_title') }}</h1>
 
         <x-safe-form :action="route('password.forgot.update')">
             <x-input

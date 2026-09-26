@@ -5,10 +5,9 @@
 return [
     'title' => 'Settings',
     'appearance' => 'Appearance',
-    'appearance_help' => 'Saved on this phone or computer only.',
+    'appearance_help' => 'TEOS is light unless you choose dark. Saved on this phone or computer only.',
     'theme' => 'Theme',
     'themes' => [
-        'system' => 'Same as phone',
         'light' => 'Light',
         'dark' => 'Dark',
     ],

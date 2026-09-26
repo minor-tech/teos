@@ -1,22 +1,18 @@
 // scripts/qa-shots.mjs
 // Screen-sized screenshots down one page (for looking closely at a phone layout).
-// Usage: node scripts/qa-shots.mjs /ui-kit 360 light [out-prefix]
+// Usage: node scripts/qa-shots.mjs /ui-kit 360 light [out-prefix] [guest|teacher|admin]
 import { chromium } from 'playwright';
+import { signIn } from './qa-env.mjs';
 
-const [path = '/', width = '360', theme = 'light', prefix = 'storage/app/qa/shot'] = process.argv.slice(2);
+const [path = '/', width = '360', theme = 'light', prefix = 'storage/app/qa/shot', who = 'guest'] = process.argv.slice(2);
 const base = process.env.TEOS_QA_BASE || 'http://127.0.0.1:8000';
 const height = Number(width) < 768 ? 780 : 900;
 const browser = await chromium.launch();
 const context = await browser.newContext({ viewport: { width: Number(width), height }, deviceScaleFactor: 1 });
 await context.addCookies([{ name: 'teos_theme', value: theme, url: base }]);
 
-if (process.env.TEOS_QA_PHONE) {
-    const login = await context.newPage();
-    await login.goto(base + '/login');
-    await login.fill('input[name="login"]', process.env.TEOS_QA_PHONE);
-    await login.fill('input[name="password"]', process.env.TEOS_QA_PASSWORD);
-    await Promise.all([login.waitForLoadState('networkidle'), login.click('button[type="submit"]')]);
-    await login.close();
+if (who !== 'guest' && !(await signIn(context, base, who))) {
+    console.log('sign in failed for ' + who);
 }
 
 const page = await context.newPage();

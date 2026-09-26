@@ -1,0 +1,104 @@
+// resources/js/shared/charts.js
+// Every TEOS chart goes through here. Chart.js is loaded only on pages that have a chart
+// (<canvas data-teos-chart='{"type": "bars", ...}'>), and every colour comes from the theme tokens.
+// Style from the teacher reference: thin paired bars with rounded tops, dashed grid lines, small grey
+// axis labels, no chart legend (the page draws a dot legend), a dark navy tooltip. Each chart has a
+// "view as table" alternative in the page itself.
+//
+// Chart data: { type: 'bars' | 'donut' | 'line', labels: [...], series: [{ label, data, tone }], unit: '%' }
+// tone: 'primary' | 'secondary' | 'muted' | 'success' | 'warning' | 'danger' | 'level-ee' ...
+
+const token = (name) => getComputedStyle(document.documentElement).getPropertyValue('--teos-' + name).trim();
+const rgba = (name, alpha) => `rgba(${token(name + '-rgb')}, ${alpha})`;
+
+const TONES = { primary: 'primary', secondary: 'secondary', muted: 'border-strong', success: 'success-fill', warning: 'warning-fill', danger: 'danger-fill' };
+const toneColour = (tone) => token(TONES[tone] || tone || 'primary');
+
+function options(config, Chart) {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const unit = config.unit || '';
+
+    Chart.defaults.font.family = token('font-body');
+    Chart.defaults.font.size = 11;
+    Chart.defaults.color = token('muted');
+
+    const tooltip = {
+        backgroundColor: token('ink'),
+        titleColor: token('surface'),
+        bodyColor: token('surface'),
+        padding: 10,
+        cornerRadius: 8,
+        displayColors: false,
+        callbacks: { label: (context) => `${context.dataset.label}: ${context.parsed.y ?? context.parsed}${unit}` },
+    };
+
+    const base = {
+        responsive: true,
+        maintainAspectRatio: false,
+        animation: reduced ? false : { duration: 500, easing: 'easeOutQuart' },
+        plugins: { legend: { display: false }, tooltip },
+    };
+
+    if (config.type === 'donut') {
+        tooltip.callbacks.label = (context) => `${context.label}: ${context.parsed}${unit}`;
+
+        return { ...base, cutout: '72%' };
+    }
+
+    return {
+        ...base,
+        interaction: { mode: 'index', intersect: false },
+        scales: {
+            x: { grid: { display: false }, border: { display: false }, ticks: { color: token('subtle') } },
+            y: {
+                beginAtZero: true,
+                suggestedMax: config.max,
+                // Chart.js 4: border.dash draws the grid lines dashed.
+                border: { display: false, dash: [4, 4] },
+                grid: { color: rgba('border-strong', 0.9), drawTicks: false },
+                ticks: { color: token('subtle'), padding: 8, maxTicksLimit: 5, callback: (value) => value + unit },
+            },
+        },
+    };
+}
+
+function datasets(config) {
+    return config.series.map((series) => {
+        const colour = toneColour(series.tone);
+
+        if (config.type === 'donut') {
+            return { label: series.label, data: series.data, backgroundColor: series.tones.map(toneColour), borderWidth: 0 };
+        }
+
+        if (config.type === 'line') {
+            return { label: series.label, data: series.data, borderColor: colour, backgroundColor: colour, borderWidth: 2.5, tension: 0.35, pointRadius: 0, pointHoverRadius: 4, spanGaps: true };
+        }
+
+        return { label: series.label, data: series.data, backgroundColor: colour, borderRadius: 4, borderSkipped: false, barThickness: 8, maxBarThickness: 10, categoryPercentage: 0.5 };
+    });
+}
+
+export function initCharts() {
+    const canvases = document.querySelectorAll('canvas[data-teos-chart]');
+
+    if (!canvases.length) {
+        return;
+    }
+
+    // Loaded after the page is interactive, as its own cached file.
+    import('chart.js/auto').then(({ default: Chart }) => {
+        canvases.forEach((canvas) => {
+            const config = JSON.parse(canvas.getAttribute('data-teos-chart'));
+            const chartOptions = options(config, Chart);
+
+            canvas.teosChart = new Chart(canvas, {
+                type: config.type === 'donut' ? 'doughnut' : config.type === 'line' ? 'line' : 'bar',
+                data: { labels: config.labels, datasets: datasets(config) },
+                options: chartOptions,
+            });
+        });
+
+        // Redraw with the other theme's colours when the teacher switches it in Settings.
+        document.addEventListener('teos:theme', () => window.location.reload(), { once: true });
+    });
+}

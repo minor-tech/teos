@@ -20,7 +20,7 @@ class SettingsTest extends TestCase
 
         $this->get('/settings')
             ->assertOk()
-            ->assertSee(__('settings.themes.system'))
+            ->assertSee(__('settings.themes.light'))
             ->assertSee(__('settings.themes.dark'))
             ->assertSee('data-teos-theme-choice', false)
             ->assertSee(__('settings.effects'));
@@ -45,7 +45,7 @@ class SettingsTest extends TestCase
             ->assertCookieMissing(Appearance::THEME_COOKIE);
     }
 
-    public function test_a_chosen_theme_is_on_the_page_from_the_first_paint(): void
+    public function test_dark_is_on_the_page_from_the_first_paint_when_chosen(): void
     {
         $this->signIn();
 
@@ -53,8 +53,17 @@ class SettingsTest extends TestCase
             ->get('/settings')
             ->assertSee('data-theme="dark"', false)
             ->assertSee('<meta name="color-scheme" content="dark">', false);
+    }
 
-        $this->withUnencryptedCookie(Appearance::THEME_COOKIE, 'system')
+    public function test_light_is_the_default_and_the_phones_dark_setting_is_not_followed(): void
+    {
+        $this->signIn();
+
+        $this->get('/settings')
+            ->assertDontSee('data-theme="', false)
+            ->assertSee('<meta name="color-scheme" content="light">', false);
+
+        $this->withUnencryptedCookie(Appearance::THEME_COOKIE, 'light')
             ->get('/settings')
             ->assertDontSee('data-theme="', false);
     }

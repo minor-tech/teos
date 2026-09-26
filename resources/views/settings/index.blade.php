@@ -15,7 +15,7 @@
                 <fieldset class="mb-4">
                     <legend class="mb-2">{{ __('settings.theme') }}</legend>
                     <div class="teos-segmented" role="radiogroup">
-                        @foreach (['system' => 'system', 'light' => 'sun', 'dark' => 'moon'] as $value => $iconName)
+                        @foreach (['light' => 'sun', 'dark' => 'moon'] as $value => $iconName)
                             <input type="radio" class="btn-check" name="theme" id="theme-{{ $value }}" value="{{ $value }}" @checked($theme === $value) data-teos-theme-choice>
                             <label for="theme-{{ $value }}"><x-icon :name="$iconName" :size="18" />{{ __('settings.themes.'.$value) }}</label>
                         @endforeach

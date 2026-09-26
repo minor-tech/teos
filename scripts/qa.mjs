@@ -5,13 +5,14 @@
 // Usage:
 //   npm run qa -- --pages=ui-kit,login            (names from scripts/qa-pages.json, or paths like /login)
 //   npm run qa -- --all --out=docs/design-screenshots
-//   Signed-in pages: set TEOS_QA_PHONE and TEOS_QA_PASSWORD (a demo teacher from teos:demo-data),
-//   and TEOS_QA_ADMIN_PHONE / TEOS_QA_ADMIN_PASSWORD for super admin pages.
+//   Signed-in pages use the logins in .env: TEOS_QA_TEACHER_PHONE / TEOS_QA_TEACHER_PASSWORD (a demo teacher)
+//   and TEOS_QA_ADMIN_PHONE / TEOS_QA_ADMIN_PASSWORD (super admin).
 //   --base=http://127.0.0.1:8000  --widths=360,1280  --themes=light  --no-axe  --throttle (slow 4G timing)
 
 import { chromium } from 'playwright';
 import AxeBuilder from '@axe-core/playwright';
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { signIn } from './qa-env.mjs';
 
 const args = Object.fromEntries(
     process.argv.slice(2).map((arg) => {
@@ -23,7 +24,7 @@ const args = Object.fromEntries(
 const base = args.base || 'http://127.0.0.1:8000';
 const out = args.out || 'storage/app/qa';
 const widths = String(args.widths || '360,768,1280').split(',').map(Number);
-const themes = String(args.themes || 'light,dark').split(',');
+const themes = String(args.themes || 'light').split(',');
 const catalogue = existsSync('scripts/qa-pages.json') ? JSON.parse(readFileSync('scripts/qa-pages.json', 'utf8')) : {};
 const names = args.all ? Object.keys(catalogue) : String(args.pages || 'ui-kit').split(',');
 const pages = names.map((name) => (name.startsWith('/') ? { name: name.replace(/\W+/g, '-').replace(/^-|-$/g, '') || 'root', path: name, as: 'guest' } : { name, ...catalogue[name] }));
@@ -32,24 +33,6 @@ mkdirSync(out, { recursive: true });
 
 const browser = await chromium.launch();
 const report = [];
-
-async function signIn(context, who) {
-    const phone = who === 'admin' ? process.env.TEOS_QA_ADMIN_PHONE : process.env.TEOS_QA_PHONE;
-    const password = who === 'admin' ? process.env.TEOS_QA_ADMIN_PASSWORD : process.env.TEOS_QA_PASSWORD;
-
-    if (!phone || !password) {
-        return false;
-    }
-
-    const page = await context.newPage();
-    await page.goto(base + '/login');
-    await page.fill('input[name="login"], input[name="phone"]', phone);
-    await page.fill('input[name="password"]', password);
-    await Promise.all([page.waitForLoadState('networkidle'), page.click('button[type="submit"]')]);
-    await page.close();
-
-    return true;
-}
 
 for (const theme of themes) {
     const contexts = {};
@@ -61,7 +44,7 @@ for (const theme of themes) {
             contexts[who] = await browser.newContext({ deviceScaleFactor: 1 });
             await contexts[who].addCookies([{ name: 'teos_theme', value: theme, url: base }]);
 
-            if (who !== 'guest' && !(await signIn(contexts[who], who))) {
+            if (who !== 'guest' && !(await signIn(contexts[who], base, who))) {
                 console.log(`skip ${target.name}: no ${who} login in the environment`);
                 continue;
             }

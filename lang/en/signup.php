@@ -80,4 +80,11 @@ return [
     'welcome' => 'Welcome to TEOS, :name.',
 
     'sms_message' => 'Your TEOS code is :code. It expires in :minutes minutes. Do not share it.',
+
+    'steps' => [
+        'label' => 'Step :current of :total',
+        '1' => 'Your details',
+        '2' => 'Verify your phone',
+        '3' => 'Your school',
+    ],
 ];

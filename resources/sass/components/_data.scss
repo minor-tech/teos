@@ -236,6 +236,20 @@
     }
 }
 
+.teos-sheet-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--teos-space-2);
+    padding: var(--teos-space-1) var(--teos-space-2) 0 var(--teos-space-4);
+}
+
+.teos-sheet-title {
+    margin: 0;
+    font-size: var(--teos-text-lg);
+    font-weight: 600;
+}
+
 .teos-sheet-body {
     padding: var(--teos-space-3) var(--teos-space-4) calc(var(--teos-space-5) + env(safe-area-inset-bottom));
 }

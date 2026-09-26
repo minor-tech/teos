@@ -79,8 +79,10 @@ Route::middleware('guest')->group(function () {
         ->name('signup.school.search');
 });
 
+// Guests see the TEOS website; signed-in teachers see Today (the super admin goes to the console).
+Route::get('/', HomeController::class)->name('home');
+
 Route::middleware('auth')->group(function () {
-    Route::get('/', HomeController::class)->name('home');
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
 
     Route::get('/legal/accept', [LegalController::class, 'showAccept'])->name('legal.accept');

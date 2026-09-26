@@ -1,11 +1,11 @@
 {{-- resources/views/auth/forgot/phone.blade.php --}}
-@extends('layouts.app')
+@extends('layouts.auth')
 
 @section('title', __('auth.reset.title'))
 
 @section('content')
-    <div class="teos-narrow">
-        <h1 class="teos-page-title">{{ __('auth.reset.title') }}</h1>
+    <div>
+        <h1 class="teos-auth-title">{{ __('auth.reset.title') }}</h1>
         <p class="text-muted">{{ __('auth.reset.intro') }}</p>
 
         <x-safe-form :action="route('password.forgot.store')">

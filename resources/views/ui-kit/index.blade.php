@@ -5,10 +5,21 @@
 @section('title', __('ui_kit.title'))
 
 @section('content')
+    @php
+        $kitChart = [
+            'type' => 'bars', 'unit' => '%', 'max' => 100,
+            'labels' => ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'],
+            'series' => [
+                ['label' => __('today.week.this'), 'data' => [91, 94, 88, 95, 92], 'tone' => 'primary'],
+                ['label' => __('today.week.last'), 'data' => [87, 90, 89, 86, 91], 'tone' => 'muted'],
+            ],
+        ];
+    @endphp
+
     <x-page-header :title="__('ui_kit.title')" :subtitle="__('ui_kit.intro')">
         <x-slot:actions>
             <div class="teos-segmented" role="radiogroup" aria-label="{{ __('settings.theme') }}">
-                @foreach (['system' => 'system', 'light' => 'sun', 'dark' => 'moon'] as $value => $iconName)
+                @foreach (['light' => 'sun', 'dark' => 'moon'] as $value => $iconName)
                     <input type="radio" class="btn-check" name="kit_theme" id="kit-theme-{{ $value }}" value="{{ $value }}" @checked(\App\Support\Appearance::theme() === $value) data-teos-theme-choice>
                     <label for="kit-theme-{{ $value }}"><x-icon :name="$iconName" :size="18" />{{ __('settings.themes.'.$value) }}</label>
                 @endforeach
@@ -63,6 +74,64 @@
             </table>
             <p class="small text-muted mt-2 mb-0">{{ __('ui_kit.typography.fonts') }}</p>
         </div>
+    </section>
+
+    <section class="teos-section">
+        <h2 class="teos-section-title">{{ __('ui_kit.sections.page_header') }}</h2>
+        <div class="teos-card">
+            <x-page-header :title="__('ui_kit.header.title')" :back="'#'" :back-label="__('ui_kit.header.back')" :description="__('ui_kit.header.description')" class="mb-0">
+                <x-slot:actions>
+                    <x-button type="button" variant="outline-secondary"><x-icon name="print" :size="18" />{{ __('ui_kit.header.secondary') }}</x-button>
+                    <x-button type="button"><x-icon name="plus" :size="18" />{{ __('ui_kit.header.primary') }}</x-button>
+                </x-slot:actions>
+            </x-page-header>
+        </div>
+    </section>
+
+    <section class="teos-section">
+        <h2 class="teos-section-title">{{ __('ui_kit.sections.stats') }}</h2>
+        <div class="teos-stat-grid">
+            @foreach ([['attendance', 'primary', '94%', 'stat_1', 'note_1'], ['scan', 'warning', '2', 'stat_4', 'note_4'], ['sba', 'danger', '12', 'stat_2', 'note_2'], ['planner', 'primary', '3', 'stat_3', 'note_3']] as [$icon, $tone, $value, $label, $note])
+                <div class="teos-stat-card">
+                    <span class="teos-stat-top"><span class="teos-stat-label">{{ __('ui_kit.lists.'.$label) }}</span><span class="teos-stat-icon is-{{ $tone }}"><x-icon :name="$icon" :size="18" /></span></span>
+                    <span class="teos-stat-value">{{ $value }}</span>
+                    <span class="teos-stat-note">{{ __('ui_kit.lists.'.$note) }}</span>
+                </div>
+            @endforeach
+        </div>
+    </section>
+
+    <section class="teos-section">
+        <h2 class="teos-section-title">{{ __('ui_kit.sections.toasts') }}</h2>
+        <div class="teos-kit-toasts">
+            @foreach (['success' => 'success', 'info' => 'info', 'warning' => 'warning', 'danger' => 'alert'] as $type => $iconName)
+                <div class="teos-toast teos-toast-{{ $type }}">
+                    <x-icon :name="$iconName" />
+                    <span class="teos-toast-text">{{ __('ui_kit.alerts.'.$type) }}</span>
+                    <button type="button" class="teos-toast-close" aria-label="{{ __('ui.close') }}"><x-icon name="close" :size="16" /></button>
+                </div>
+            @endforeach
+        </div>
+    </section>
+
+    <section class="teos-section">
+        <h2 class="teos-section-title">{{ __('ui_kit.sections.chart') }}</h2>
+        <section class="teos-card">
+            <div class="teos-card-head">
+                <div>
+                    <h3 class="teos-card-title">{{ __('today.week.title') }}</h3>
+                    <p class="teos-card-subtitle">{{ __('today.week.insight', ['rate' => 92, 'change' => __('today.week.up', ['points' => 3])]) }}</p>
+                </div>
+                <button type="button" class="btn btn-sm btn-outline-secondary">{{ __('ui_kit.buttons.link') }}</button>
+            </div>
+            <div class="teos-chart">
+                <canvas data-teos-chart="{{ json_encode($kitChart) }}" role="img" aria-label="{{ __('today.week.title') }}"></canvas>
+            </div>
+            <ul class="teos-legend">
+                <li><span class="teos-legend-dot is-primary"></span>{{ __('today.week.this') }}</li>
+                <li><span class="teos-legend-dot is-muted"></span>{{ __('today.week.last') }}</li>
+            </ul>
+        </section>
     </section>
 
     <section class="teos-section">
@@ -231,6 +300,25 @@
                                 @php($level = \App\Enums\Level::cases()[($index + $column) % 4])
                                 <td><span class="teos-level teos-level-{{ strtolower($level->value) }}">{{ $level->value }}</span></td>
                             @endforeach
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="teos-section">
+        <h2 class="teos-section-title">{{ __('ui_kit.sections.table_card') }}</h2>
+        <div class="teos-card teos-table-card">
+            <table class="teos-table">
+                <thead><tr><th scope="col">{{ __('learners.col_name') }}</th><th scope="col">{{ __('learners.col_admission') }}</th><th scope="col">{{ __('learners.col_class') }}</th><th scope="col"><span class="visually-hidden">{{ __('learners.edit') }}</span></th></tr></thead>
+                <tbody>
+                    @foreach (__('ui_kit.grid.learners') as $index => $name)
+                        <tr>
+                            <th scope="row" class="teos-table-name">{{ $name }}</th>
+                            <td data-label="{{ __('learners.col_admission') }}">{{ 1041 + $index }}</td>
+                            <td data-label="{{ __('learners.col_class') }}">Grade 8 East</td>
+                            <td class="teos-table-action"><button type="button" class="btn btn-sm btn-outline-secondary">{{ __('learners.edit') }}</button></td>
                         </tr>
                     @endforeach
                 </tbody>

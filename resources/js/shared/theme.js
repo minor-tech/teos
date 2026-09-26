@@ -1,5 +1,5 @@
 // resources/js/shared/theme.js
-// Settings > Appearance: light / dark / follow the phone, and the optional 3D touches.
+// Settings > Appearance: light (default) or dark, and the optional 3D touches.
 // The choice is a cookie for this device (read by the server on the next page, so there's no flash);
 // it's also applied straight away here.
 
@@ -12,8 +12,9 @@ function remember(name, value) {
 function applyTheme(theme) {
     const root = document.documentElement;
 
-    if (theme === 'light' || theme === 'dark') {
-        root.setAttribute('data-theme', theme);
+    // Light is the default; dark only when chosen.
+    if (theme === 'dark') {
+        root.setAttribute('data-theme', 'dark');
     } else {
         root.removeAttribute('data-theme');
     }
@@ -21,7 +22,7 @@ function applyTheme(theme) {
     const scheme = document.querySelector('meta[name="color-scheme"]');
 
     if (scheme) {
-        scheme.setAttribute('content', theme === 'light' || theme === 'dark' ? theme : 'light dark');
+        scheme.setAttribute('content', theme === 'dark' ? 'dark' : 'light');
     }
 }
 

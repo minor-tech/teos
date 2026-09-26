@@ -1,5 +1,5 @@
 {{-- resources/views/layouts/app.blade.php --}}
-{{-- The signed-in app: sidebar (tablet/desktop), top bar, content, bottom navigation (phones). --}}
+{{-- The signed-in app: sidebar (desktops), top bar, content, bottom bar + More sheet (phones), toasts. --}}
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" @if (\App\Support\Appearance::forcedTheme()) data-theme="{{ \App\Support\Appearance::forcedTheme() }}" @endif>
 <head>
@@ -25,13 +25,15 @@
 
         <main id="main" class="teos-main" tabindex="-1">
             <div class="teos-container">
-                @include('layouts.partials.flash')
                 @yield('content')
             </div>
         </main>
     </div>
 
     @include('layouts.partials.bottom-nav')
-    <div class="teos-toasts" data-teos-toasts aria-live="polite"></div>
+
+    <div class="teos-toasts" data-teos-toasts data-close-label="{{ __('ui.close') }}" aria-live="polite">
+        @include('layouts.partials.flash')
+    </div>
 </body>
 </html>

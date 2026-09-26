@@ -1,5 +1,4 @@
 // resources/sass/base/_fonts.scss
-// Self-hosted variable fonts from npm (@fontsource-variable). unicode-range means a phone only
-// downloads the Latin files it needs (about 40 KB for both families).
-@import '@fontsource-variable/manrope/wght.css';
-@import '@fontsource-variable/geist/wght.css';
+// DM Sans, self-hosted from npm (@fontsource-variable), with its weight and optical-size axes, so small
+// labels stay open and readable on cheap screens. unicode-range means a phone only downloads the Latin file.
+@import '@fontsource-variable/dm-sans/opsz.css';

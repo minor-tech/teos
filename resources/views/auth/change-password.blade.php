@@ -1,11 +1,11 @@
 {{-- resources/views/auth/change-password.blade.php --}}
-@extends('layouts.app')
+@extends('layouts.auth')
 
 @section('title', __('auth.change_password.title'))
 
 @section('content')
-    <div class="teos-narrow">
-        <h1 class="teos-page-title">{{ __('auth.change_password.title') }}</h1>
+    <div>
+        <h1 class="teos-auth-title">{{ __('auth.change_password.title') }}</h1>
 
         @if ($mustChange)
             <x-alert type="warning">{{ __('auth.must_change_password') }}</x-alert>

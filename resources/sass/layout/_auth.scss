@@ -1,6 +1,13 @@
 // resources/sass/layout/_auth.scss
-// Sign in, sign up, verification, password reset, school setup, legal acceptance and error pages.
-// Phones: the form alone, brand on top. Desktops: a calm blue panel on the left, the form on the right.
+// Sign in, sign up, verification, password reset and school setup (from the sign-in reference):
+//   Phones: a white page; a small picture on top; heading and form full width; 24px side gutters.
+//   Desktops: one white card (16px radius, soft shadow) on the light page background; the form on the left,
+//   centred at 360px wide; a light-blue brand side on the right with the promise and the picture.
+// Also the error pages and the legal documents.
+
+.teos-auth-page {
+    background: var(--teos-surface);
+}
 
 .teos-auth {
     display: grid;
@@ -8,14 +15,11 @@
     min-height: 100dvh;
 }
 
-.teos-auth-aside {
-    display: none;
-}
-
-.teos-auth-main {
+.teos-auth-form-side {
     display: flex;
     flex-direction: column;
-    padding: calc(var(--teos-space-4) + env(safe-area-inset-top)) var(--teos-space-4) calc(var(--teos-space-6) + env(safe-area-inset-bottom));
+    min-width: 0;
+    padding: calc(var(--teos-space-3) + env(safe-area-inset-top)) var(--teos-space-5) calc(var(--teos-space-4) + env(safe-area-inset-bottom));
 }
 
 .teos-auth-top {
@@ -23,44 +27,108 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--teos-space-3);
-    margin-bottom: var(--teos-space-5);
 }
 
-.teos-auth-body {
+.teos-auth-main {
+    flex: 1 0 auto;
     width: 100%;
-    max-width: 26rem;
+    max-width: 24rem;
     margin: 0 auto;
+    padding: var(--teos-space-5) 0 var(--teos-space-6);
+    outline: none;
 }
 
-.teos-auth-body-wide {
-    max-width: 34rem;
+.teos-auth-main-wide {
+    max-width: 32rem;
 }
 
 .teos-auth-title {
     margin: 0 0 var(--teos-space-2);
-    font-size: var(--teos-text-2xl);
-    font-weight: 750;
+    font-size: var(--teos-text-3xl);
+    font-weight: 500;
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+    text-align: center;
 }
 
 .teos-auth-lead {
-    margin-bottom: var(--teos-space-5);
+    margin-bottom: var(--teos-space-6);
     color: var(--teos-muted);
+    text-align: center;
 }
 
-.teos-auth-foot {
-    margin-top: var(--teos-space-5);
-    padding-top: var(--teos-space-4);
+.teos-auth-main .form-control,
+.teos-auth-main .form-select {
+    min-height: 2.875rem;
+}
+
+.teos-auth-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 var(--teos-space-3);
+    margin: calc(var(--teos-space-2) * -1) 0 var(--teos-space-4);
+
+    > .mb-3 {
+        margin-bottom: 0 !important;
+    }
+
+    .form-check-label {
+        font-size: var(--teos-text-sm);
+        font-weight: 500;
+        color: var(--teos-ink);
+    }
+}
+
+.teos-auth-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--teos-tap);
+    font-size: var(--teos-text-sm);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.teos-auth-switch {
+    margin: var(--teos-space-5) 0 0;
     font-size: var(--teos-text-sm);
     text-align: center;
     color: var(--teos-muted);
-    border-top: 1px solid var(--teos-border);
+
+    a {
+        font-weight: 600;
+        text-decoration: none;
+    }
 }
 
-// Steps of sign-up: 1 Your details, 2 Verify, 3 Your school
+.teos-auth-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--teos-space-1) var(--teos-space-4);
+    font-size: var(--teos-text-xs);
+    color: var(--teos-muted);
+
+    a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 2rem;
+        color: var(--teos-muted);
+        text-decoration: none;
+
+        &:hover {
+            color: var(--teos-primary);
+        }
+    }
+}
+
+// Sign-up steps: 1 Your details, 2 Verify, 3 Your school
 .teos-progress-steps {
     display: flex;
     gap: var(--teos-space-1);
-    margin: 0 0 var(--teos-space-4);
+    margin: 0 0 var(--teos-space-5);
     padding: 0;
     list-style: none;
 
@@ -77,44 +145,174 @@
     }
 }
 
+// The brand side (desktop)
+.teos-auth-aside {
+    display: none;
+}
+
+// The picture: a blue circle behind frosted glass (after the reference)
+.teos-art {
+    position: relative;
+    width: 7.5rem;
+    height: 5.5rem;
+    margin: 0 auto;
+}
+
+.teos-art-sun {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    width: 4.5rem;
+    height: 4.5rem;
+    background: linear-gradient(160deg, var(--teos-secondary) 0%, var(--teos-primary) 70%);
+    border-radius: 50%;
+    transform: translateX(-50%);
+}
+
+.teos-art-glass {
+    position: absolute;
+    inset: 2.25rem 0 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0 0.75rem;
+    background: rgba(var(--teos-secondary-soft-rgb), 0.6);
+    border: 1px solid rgba(var(--teos-surface-rgb), 0.9);
+    border-radius: var(--teos-radius-md);
+    box-shadow: 0 8px 24px -8px rgba(var(--teos-primary-rgb), 0.35);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+}
+
+.teos-art-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.teos-art-line {
+    flex: 0 1 60%;
+    height: 0.5rem;
+    background: rgba(var(--teos-primary-strong-rgb), 0.18);
+    border-radius: var(--teos-radius-pill);
+
+    &.is-short {
+        flex-basis: 42%;
+    }
+}
+
+.teos-art-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    border-radius: var(--teos-radius-sm);
+
+    &.is-present {
+        color: var(--teos-on-success);
+        background: var(--teos-success-fill);
+    }
+
+    &.is-absent {
+        color: var(--teos-on-danger);
+        background: var(--teos-danger-fill);
+    }
+}
+
+.teos-art.is-large {
+    width: 26rem;
+    height: 20rem;
+
+    .teos-art-sun {
+        width: 16rem;
+        height: 16rem;
+    }
+
+    .teos-art-glass {
+        inset: 8rem 0 0;
+        gap: 1rem;
+        padding: 0 2rem;
+        border-radius: var(--teos-radius-xl);
+    }
+}
+
 @media (min-width: 992px) {
+    .teos-auth-page {
+        background: var(--teos-background);
+    }
+
     .teos-auth {
-        grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        min-height: calc(100dvh - 4rem);
+        margin: 2rem;
+        overflow: hidden;
+        background: var(--teos-surface);
+        border-radius: var(--teos-radius-xl);
+        box-shadow: var(--teos-shadow-2);
+    }
+
+    .teos-auth-form-side {
+        padding: var(--teos-space-5) var(--teos-space-6);
+    }
+
+    .teos-auth-main {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        max-width: 22.5rem;
+    }
+
+    .teos-auth-main-wide {
+        max-width: 30rem;
+    }
+
+    .teos-auth-art-small {
+        display: none;
+    }
+
+    .teos-auth-title {
+        font-size: 2.5rem;
+        text-align: left;
+    }
+
+    .teos-auth-lead {
+        text-align: left;
+    }
+
+    .teos-auth-foot {
+        justify-content: flex-start;
     }
 
     .teos-auth-aside {
-        position: sticky;
-        top: 0;
         display: flex;
         flex-direction: column;
         justify-content: space-between;
-        height: 100vh;
-        height: 100dvh;
-        padding: var(--teos-space-6);
-        overflow: hidden;
-        color: var(--teos-on-primary);
-        background: var(--teos-primary-strong);
+        gap: var(--teos-space-6);
+        padding: var(--teos-space-7) var(--teos-space-6);
+        background: var(--teos-secondary-soft);
         background-image:
-            radial-gradient(90% 70% at 100% 0%, rgba(var(--teos-secondary-rgb), 0.45) 0%, transparent 60%),
-            radial-gradient(70% 60% at 0% 100%, rgba(var(--teos-primary-rgb), 0.9) 0%, transparent 70%);
-
-        .teos-brand {
-            color: var(--teos-on-primary);
-        }
+            radial-gradient(70% 60% at 85% 10%, rgba(var(--teos-secondary-rgb), 0.35) 0%, transparent 70%),
+            radial-gradient(60% 50% at 10% 90%, rgba(var(--teos-primary-rgb), 0.12) 0%, transparent 70%);
     }
 
-    .teos-auth-quote {
-        max-width: 26rem;
+    .teos-auth-promise {
+        max-width: 24rem;
+        margin: 0 0 var(--teos-space-5);
         font-family: var(--teos-font-heading);
         font-size: var(--teos-text-3xl);
-        font-weight: 700;
-        line-height: var(--teos-leading-tight);
-        letter-spacing: -0.02em;
-        color: var(--teos-on-primary);
+        font-weight: 600;
+        line-height: 1.15;
+        letter-spacing: -0.025em;
+        color: var(--teos-primary-strong);
     }
 
     .teos-auth-points {
-        margin: var(--teos-space-5) 0 0;
+        margin: 0;
         padding: 0;
         list-style: none;
 
@@ -124,26 +322,24 @@
             gap: var(--teos-space-3);
             margin-bottom: var(--teos-space-3);
             font-weight: 500;
+            color: var(--teos-ink);
         }
 
         .teos-icon {
             flex: 0 0 auto;
-            padding: 0.3rem;
-            width: 1.75rem;
-            height: 1.75rem;
-            color: var(--teos-on-primary);
-            background: rgba(var(--teos-on-primary-rgb), 0.14);
-            border-radius: var(--teos-radius-sm);
+            box-sizing: content-box;
+            padding: 0.375rem;
+            color: var(--teos-primary);
+            background: var(--teos-surface);
+            border-radius: var(--teos-radius-md);
+            box-shadow: var(--teos-shadow-1);
         }
     }
 
-    .teos-auth-main {
+    .teos-auth-art {
+        display: flex;
         justify-content: center;
-        padding: var(--teos-space-6);
-    }
-
-    .teos-auth-top .teos-brand {
-        visibility: hidden;
+        margin-bottom: var(--teos-space-6);
     }
 }
 
@@ -161,10 +357,9 @@
     justify-content: center;
     margin-bottom: var(--teos-space-4);
     padding: var(--teos-space-1) var(--teos-space-3);
-    font-family: var(--teos-font-heading);
     font-size: var(--teos-text-sm);
-    font-weight: 700;
-    color: var(--teos-primary-strong);
+    font-weight: 600;
+    color: var(--teos-primary);
     background: var(--teos-secondary-soft);
     border-radius: var(--teos-radius-pill);
     font-variant-numeric: tabular-nums;
