@@ -23,7 +23,7 @@ return new class extends Migration
             $table->foreignId('uploaded_by')->nullable()->constrained('users')->nullOnDelete();
             $table->timestamps();
             // Named by hand: the default name is longer than MySQL's 64-character limit.
-            $table->index(['school_class_id', 'learning_area_id', 'sba_deadline_id'], 'knec_uploads_class_area_deadline_index');
+            $table->index(['school_class_id', 'learning_area_id', 'sba_deadline_id'], 'knec_uploads_class_area_deadline_idx');
             $table->index(['school_id', 'owner_id']);
         });
     }
