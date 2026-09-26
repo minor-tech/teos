@@ -31,6 +31,7 @@
         <x-safe-form :action="route('learners.import.confirm')">
             <x-field-error for="rows" class="d-block mb-2" />
 
+            <x-review-summary :rows="$rows" />
             <x-review-grid :columns="$columns" :rows="$rows" />
 
             <div class="teos-sticky-actions d-grid">

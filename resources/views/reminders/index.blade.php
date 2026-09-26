@@ -6,10 +6,14 @@
 
 @section('content')
     <div class="teos-narrow">
-        <x-page-header :title="__('reminders.title')" />
+        <x-page-header :title="__('reminders.title')" :compact-actions="true">
+            <x-slot:actions>
+                <x-button variant="outline-secondary" :href="route('reminders.settings')"><x-icon name="settings" :size="18" />{{ __('reminders.settings.title') }}</x-button>
+            </x-slot:actions>
+        </x-page-header>
         @if ($reminders->contains(fn ($reminder) => $reminder->read_at === null))
             <x-safe-form :action="route('reminders.read-all')" class="mb-3">
-                <x-button variant="outline-secondary" size="sm">{{ __('reminders.mark_all_read') }}</x-button>
+                <x-button variant="ghost" size="sm"><x-icon name="check" :size="16" />{{ __('reminders.mark_all_read') }}</x-button>
             </x-safe-form>
         @endif
 
@@ -22,11 +26,9 @@
                 <span class="small text-muted">{{ $reminder->created_at->diffForHumans() }}</span>
             </a>
         @empty
-            <x-empty-state :title="__('reminders.none')" />
+            <x-empty-state icon="reminders" :title="__('reminders.none')" />
         @endforelse
 
         <div class="mt-3">{{ $reminders->onEachSide(1)->links() }}</div>
-
-        <p class="small mt-3"><a href="{{ route('reminders.settings') }}">{{ __('reminders.settings.title') }}</a></p>
     </div>
 @endsection

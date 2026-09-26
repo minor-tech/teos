@@ -49,7 +49,7 @@
             @continue
         @endif
 
-        <div @class(['teos-review-row', 'has-problems' => $problems !== []]) data-teos-review-row>
+        <div @class(['teos-review-row', 'has-problems' => $problems !== [], 'has-doubts' => $problems === [] && $doubtful !== []]) data-teos-review-row>
             <div class="teos-review-row-head">
                 @if ($selectable)
                     <div class="form-check mb-0">

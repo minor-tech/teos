@@ -257,3 +257,39 @@ fieldset legend {
     font-weight: 600;
     color: var(--teos-ink);
 }
+
+// Forms with fields on a narrow page sit on a white card (as in the references); button-only forms don't.
+.teos-narrow > form:has(.form-control, .form-select, .form-check-input:not(.btn-check)):not(:has(.card, .teos-card, .teos-list-row)),
+.teos-planner > form:has(.form-control, .form-select) {
+    padding: var(--teos-space-4);
+    margin-bottom: var(--teos-space-4);
+    background: var(--teos-surface);
+    border: 1px solid var(--teos-border);
+    border-radius: var(--teos-radius-lg);
+    box-shadow: var(--teos-shadow-1);
+
+    .teos-sticky-actions {
+        margin-left: calc(var(--teos-space-4) * -1);
+        margin-right: calc(var(--teos-space-4) * -1);
+        margin-bottom: calc(var(--teos-space-4) * -1);
+        padding-left: var(--teos-space-4);
+        padding-right: var(--teos-space-4);
+        background: var(--teos-surface);
+        border-radius: 0 0 var(--teos-radius-lg) var(--teos-radius-lg);
+    }
+}
+
+@media (min-width: 992px) {
+    .teos-narrow > form:has(.form-control, .form-select, .form-check-input:not(.btn-check)):not(:has(.card, .teos-card, .teos-list-row)),
+    .teos-planner > form:has(.form-control, .form-select) {
+        padding: var(--teos-space-5);
+
+        .teos-sticky-actions {
+            margin-left: calc(var(--teos-space-5) * -1);
+            margin-right: calc(var(--teos-space-5) * -1);
+            margin-bottom: calc(var(--teos-space-5) * -1);
+            padding-left: var(--teos-space-5);
+            padding-right: var(--teos-space-5);
+        }
+    }
+}

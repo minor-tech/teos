@@ -278,12 +278,12 @@ Brief: `docs/DESIGN_BRIEF.md` (where it disagrees with earlier visual decisions,
 
 **Done when:** a teacher on a phone can read what TEOS does, try the demo and sign up; nothing in the demo can be saved.
 
-### 🟡 Sprint D3 — Teacher app
+### ✅ Sprint D3 — Teacher app (done 2026-09-26)
 Every teacher screen redesigned, starting with Today, then Attendance, Timetable, Planner, Learners, Classes and curriculum, Assessments (rubric grid, marks grid, scan review), SBA, KNEC, progress, reminders and settings.
 
 **Done when:** every teacher screen works at 360px in both themes with no console errors.
 
-### ⬜ Sprint D4 — School admin and super admin screens
+### 🟡 Sprint D4 — School admin and super admin screens
 Staff, school settings, school day, level ranges; schools, claims, merges, support banner, platform numbers, AI costs, scan accuracy, KNEC calendar, contact messages, login history and audit log.
 
 ### ⬜ Sprint D5 — Charts and the Today 3D element

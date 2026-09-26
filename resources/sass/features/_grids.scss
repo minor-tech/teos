@@ -284,3 +284,16 @@
         padding-right: var(--teos-space-3);
     }
 }
+
+// The whole-class rubric grid: the sub-strand being entered is tinted
+.teos-level-grid .is-current {
+    background: var(--teos-secondary-50);
+}
+
+.teos-level-grid thead .is-current {
+    color: var(--teos-primary);
+}
+
+.teos-day-tabs .btn .teos-icon {
+    margin-left: 0.125rem;
+}

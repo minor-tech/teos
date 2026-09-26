@@ -555,7 +555,7 @@ h6 {
             border: 0;
         }
 
-        td[data-label]:not(.teos-table-name)::before {
+        td[data-label]:not(.teos-table-name):not(:has(a))::before {
             content: attr(data-label) ': ';
             color: var(--teos-muted);
         }
@@ -620,4 +620,22 @@ h6 {
     white-space: pre-line;
     overflow-wrap: anywhere;
     color: var(--teos-ink);
+}
+
+// Unread reminders: a blue dot and a tinted card
+.teos-reminder-unread {
+    padding-left: 2rem;
+    background: var(--teos-secondary-50);
+    border-color: rgba(var(--teos-primary-rgb), 0.25);
+
+    &::before {
+        content: '';
+        position: absolute;
+        left: 0.875rem;
+        top: 1.25rem;
+        width: 0.5rem;
+        height: 0.5rem;
+        background: var(--teos-primary);
+        border-radius: 50%;
+    }
 }

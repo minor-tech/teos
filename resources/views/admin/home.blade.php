@@ -47,6 +47,46 @@
         </div>
     </section>
 
+
+    @php
+        $t = $trends;
+        $sum = fn (array $values) => array_sum(array_filter($values, fn ($value) => $value !== null));
+        $rates = array_values(array_filter($t['correction_rate'], fn ($value) => $value !== null));
+    @endphp
+    <div class="teos-columns mb-4">
+        @include('admin.partials.trend-card', [
+            'id' => 'trend-joining', 'title' => __('admin.trends.joining'),
+            'insight' => __('admin.trends.joining_insight', ['teachers' => $sum($t['new_teachers']), 'schools' => $sum($t['new_schools']), 'weeks' => \App\Actions\Admin\PlatformTrends::WEEKS]),
+            'labels' => $t['labels'],
+            'series' => [__('admin.trends.teachers') => $t['new_teachers'], __('admin.trends.schools') => $t['new_schools']],
+            'chart' => ['type' => 'bars', 'labels' => $t['labels'], 'series' => [
+                ['label' => __('admin.trends.teachers'), 'data' => $t['new_teachers'], 'tone' => 'primary'],
+                ['label' => __('admin.trends.schools'), 'data' => $t['new_schools'], 'tone' => 'muted'],
+            ]],
+        ])
+        @include('admin.partials.trend-card', [
+            'id' => 'trend-active', 'title' => __('admin.trends.active'),
+            'insight' => __('admin.trends.active_insight', ['count' => last($t['active_teachers'])]),
+            'labels' => $t['labels'],
+            'series' => [__('admin.trends.active_short') => $t['active_teachers']],
+            'chart' => ['type' => 'line', 'labels' => $t['labels'], 'series' => [['label' => __('admin.trends.active_short'), 'data' => $t['active_teachers'], 'tone' => 'primary']]],
+        ])
+        @include('admin.partials.trend-card', [
+            'id' => 'trend-ai', 'title' => __('admin.trends.ai_cost'),
+            'insight' => __('admin.trends.ai_cost_insight', ['total' => number_format($sum($t['ai_cost_usd']), 2), 'week' => number_format(last($t['ai_cost_usd']), 2)]),
+            'labels' => $t['labels'],
+            'series' => [__('admin.trends.usd') => $t['ai_cost_usd']],
+            'chart' => ['type' => 'bars', 'labels' => $t['labels'], 'series' => [['label' => __('admin.trends.usd'), 'data' => $t['ai_cost_usd'], 'tone' => 'primary']]],
+        ])
+        @include('admin.partials.trend-card', [
+            'id' => 'trend-corrections', 'title' => __('admin.trends.corrections'),
+            'insight' => $rates === [] ? __('admin.trends.corrections_none') : __('admin.trends.corrections_insight', ['rate' => last($rates)]),
+            'labels' => $t['labels'],
+            'series' => [__('admin.trends.corrected') => $t['correction_rate']],
+            'chart' => ['type' => 'line', 'unit' => '%', 'labels' => $t['labels'], 'series' => [['label' => __('admin.trends.corrected'), 'data' => $t['correction_rate'], 'tone' => 'warning']]],
+        ])
+    </div>
+
     <div class="teos-columns">
         <section class="teos-card" aria-labelledby="attention-title">
             <div class="teos-card-head">

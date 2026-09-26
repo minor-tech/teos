@@ -7,7 +7,7 @@
 
 @section('content')
     <div class="teos-planner">
-        <x-page-header :title="__('timetable.title')" :subtitle="now()->translatedFormat('l j F')">
+        <x-page-header :title="__('timetable.title')" :subtitle="now()->translatedFormat('l j F')" :compact-actions="true">
             <x-slot:actions>
                 <x-button variant="outline-secondary" :href="route('school-day.edit')"><x-icon name="clock" :size="18" />{{ __('timetable.school_day.link') }}</x-button>
             </x-slot:actions>

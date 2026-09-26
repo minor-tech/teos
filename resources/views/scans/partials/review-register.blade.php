@@ -21,6 +21,7 @@
     <x-safe-form :action="route('scans.confirm', $scan)">
         <x-field-error for="rows" class="d-block mb-2" />
         <x-field-error for="date" class="d-block mb-2" />
+        <x-review-summary :rows="$rows" />
         <x-review-grid :columns="$columns" :rows="$rows" :selectable="false" />
 
         <div class="teos-sticky-actions d-grid"><x-button>{{ __('attendance.save') }}</x-button></div>

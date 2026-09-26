@@ -447,3 +447,42 @@
 .progress-bar {
     transition: width var(--teos-duration-page) var(--teos-ease-out);
 }
+
+// A stacked bar of counts (level spread, SBA completion): each part sized by its count, labelled with text.
+.teos-stack {
+    display: flex;
+    gap: 2px;
+    height: 2rem;
+    overflow: hidden;
+    border-radius: var(--teos-radius-md);
+
+    .teos-stack-part {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 2rem;
+        border-radius: 0;
+        font-size: var(--teos-text-xs);
+        font-weight: 700;
+        transform-origin: left;
+        animation: teos-grow var(--teos-duration-page) var(--teos-ease-out) both;
+    }
+}
+
+@keyframes teos-grow {
+    from {
+        transform: scaleX(0.6);
+        opacity: 0;
+    }
+}
+
+.teos-table-link {
+    font-weight: 600;
+    color: var(--teos-ink);
+    text-decoration: none;
+
+    &:hover {
+        color: var(--teos-primary);
+        text-decoration: underline;
+    }
+}

@@ -133,11 +133,52 @@
     font-weight: 600;
 }
 
+.teos-review-top {
+    margin-bottom: var(--teos-space-4);
+}
+
 .teos-review-summary {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--teos-space-2);
-    margin-bottom: var(--teos-space-4);
+    margin-bottom: var(--teos-space-3);
+}
+
+.teos-review-stat {
+    display: flex;
+    flex-direction: column;
+    padding: var(--teos-space-3);
+    background: var(--teos-surface);
+    border: 1px solid var(--teos-border);
+    border-radius: var(--teos-radius-lg);
+    box-shadow: var(--teos-shadow-1);
+
+    &.is-warning {
+        background: var(--teos-warning-soft);
+        border-color: rgba(var(--teos-warning-rgb), 0.35);
+
+        .teos-review-stat-value {
+            color: var(--teos-warning);
+        }
+    }
+
+    &.is-primary .teos-review-stat-value {
+        color: var(--teos-primary);
+    }
+}
+
+.teos-review-stat-value {
+    font-size: var(--teos-text-2xl);
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--teos-ink);
+    font-variant-numeric: tabular-nums;
+}
+
+.teos-review-stat-label {
+    font-size: var(--teos-text-xs);
+    font-weight: 500;
+    color: var(--teos-muted);
 }
 
 // Whole row ticks a box: big targets for lists of learners
@@ -470,7 +511,17 @@
     }
 }
 
+// On a phone screen the A4 sheet scrolls sideways in its own box; on paper it prints whole.
+.teos-print-scroll {
+    max-width: 100%;
+    overflow-x: auto;
+}
+
 @media print {
+    .teos-print-scroll {
+        overflow: visible;
+    }
+
     .teos-no-print,
     .teos-sidebar,
     .teos-bottomnav,
@@ -676,4 +727,38 @@
 
 .teos-day .teos-period-break {
     margin: var(--teos-space-2) 0 var(--teos-space-3) 4.5rem;
+}
+
+// SBA tracker cards
+.teos-sba-card {
+    gap: var(--teos-space-3);
+    color: var(--teos-text);
+    text-decoration: none;
+    transition:
+        border-color var(--teos-duration-fast) ease,
+        box-shadow var(--teos-duration-fast) ease,
+        transform var(--teos-duration-press) var(--teos-ease-out);
+
+    &:hover {
+        color: var(--teos-text);
+        border-color: rgba(var(--teos-primary-rgb), 0.35);
+        box-shadow: var(--teos-shadow-2);
+    }
+
+    &:active {
+        transform: scale(0.985);
+    }
+
+    .teos-class-card-head {
+        align-items: flex-start;
+    }
+}
+
+.teos-sba-progress {
+    display: grid;
+    gap: var(--teos-space-1);
+}
+
+.progress-bar.bg-success {
+    background-color: var(--teos-success-fill) !important;
 }

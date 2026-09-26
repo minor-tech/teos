@@ -206,4 +206,22 @@ return [
         'call' => 'Call',
         'whatsapp' => 'WhatsApp',
     ],
+
+    'trends' => [
+        'week' => 'Week of',
+        'joining' => 'Teachers and schools joining',
+        'joining_insight' => ':teachers teachers and :schools schools joined in the last :weeks weeks',
+        'teachers' => 'Teachers',
+        'schools' => 'Schools',
+        'active' => 'Teachers active each week',
+        'active_insight' => ':count teachers signed in this week',
+        'active_short' => 'Active teachers',
+        'ai_cost' => 'AI cost per week',
+        'ai_cost_insight' => 'US$ :total in 8 weeks; US$ :week so far this week',
+        'usd' => 'US$',
+        'corrections' => 'Scan corrections',
+        'corrections_insight' => 'Teachers corrected :rate% of what scans read, most recent week',
+        'corrections_none' => 'No checked scans yet in these weeks.',
+        'corrected' => 'Corrected',
+    ],
 ];

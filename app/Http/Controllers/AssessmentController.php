@@ -126,6 +126,11 @@ class AssessmentController extends Controller
             'done' => $assessment->scoring === Scoring::Rubric
                 ? AssessmentLevel::query()->where('assessment_id', $assessment->id)->selectRaw('sub_strand_id, count(*) as total')->groupBy('sub_strand_id')->pluck('total', 'sub_strand_id')->all()
                 : [],
+            // Every level entered so far, for the whole-class grid on larger screens: learner id => sub-strand id => level.
+            'grid' => $assessment->scoring === Scoring::Rubric
+                ? AssessmentLevel::query()->where('assessment_id', $assessment->id)->get(['learner_id', 'sub_strand_id', 'level'])
+                    ->groupBy('learner_id')->map(fn ($levels) => $levels->pluck('level', 'sub_strand_id')->all())->all()
+                : [],
         ]);
     }
 

@@ -81,11 +81,30 @@ function datasets(config) {
         }
 
         if (config.type === 'line') {
-            return { label: series.label, data: series.data, borderColor: colour, backgroundColor: colour, borderWidth: 2.5, tension: 0.35, pointRadius: 0, pointHoverRadius: 4, spanGaps: true };
+            return { label: series.label, data: series.data, borderColor: colour, backgroundColor: colour, borderWidth: 2.5, tension: 0.35, pointRadius: config.labels.length <= 8 ? 3.5 : 0, pointHoverRadius: 5, spanGaps: true };
         }
 
         return { label: series.label, data: series.data, backgroundColor: colour, borderRadius: 4, borderSkipped: false, barThickness: config.horizontal ? 12 : 8, maxBarThickness: 14, categoryPercentage: 0.5 };
     });
+}
+
+// Level bands behind a line chart (EE / ME / AE / BE percentage ranges), faint, drawn before the data.
+function bandsPlugin(bands) {
+    return {
+        id: 'teosBands',
+        beforeDatasetsDraw(chart) {
+            const { ctx, chartArea, scales } = chart;
+
+            ctx.save();
+            bands.forEach((band) => {
+                const top = scales.y.getPixelForValue(band.to);
+                const bottom = scales.y.getPixelForValue(band.from);
+                ctx.fillStyle = rgba(band.tone, 0.1);
+                ctx.fillRect(chartArea.left, top, chartArea.right - chartArea.left, bottom - top);
+            });
+            ctx.restore();
+        },
+    };
 }
 
 export function initCharts() {
@@ -105,6 +124,7 @@ export function initCharts() {
                 type: config.type === 'donut' ? 'doughnut' : config.type === 'line' ? 'line' : 'bar',
                 data: { labels: config.labels, datasets: datasets(config) },
                 options: chartOptions,
+                plugins: config.bands ? [bandsPlugin(config.bands)] : [],
             });
         });
 

@@ -539,3 +539,20 @@ Decisions made along the way, newest at the bottom: Kelvoh's own, and (from Phas
 - **Public pages load `public.scss` (3 KB gzipped) on top of the app CSS**; the app never loads it.
 - **Website nav:** What it does, Demo, About, Contact (a menu on phones), Sign in and Start free; signed-in visitors see "Open TEOS" instead. Footer: Product (What it does, How it works, Demo, Sign in) and Company (About, Contact, Privacy, Terms).
 - **"Profile" link and login history / audit log screens are not in this phase:** the brief lists login history and audit log among super admin screens to redesign, but they don't exist yet (Sprint 3.0 builds the audit log review screen). Not added here, to keep the phase to design.
+
+### Sprint D3 — Teacher app (2026-09-26)
+- **Every page uses the shared page header** (back link, title, one line of context, main action on the right or first on phones). 56 views were converted by a one-off script (`scripts/convert-headers.py`) and checked by screenshot; the rest by hand.
+- **Section tabs** (Today / Week / Set, Tasks / Week, Enter / Results / Change, grade tabs) use the quiet segmented tabs instead of button groups. Wide tables scroll in their own keyboard-reachable box with a sticky header and name column.
+- **Attendance:** a card per class (Mark / Open register, Totals, Print). **Totals** gets the brief's two charts early (from D5): attendance by day over the period (line, with the lowest day named) and who is absent most (horizontal bars), both with the numbers as text too.
+- **Register on phones runs edge to edge** so names get room; the count bar is solid and sticky; "All present" on phones, "Everyone present" on larger screens; Save stays in thumb reach.
+- **Rubric grid on desktops:** entry for one sub-strand on the left, the whole class across every sub-strand on the right (the current sub-strand tinted). The controller now also sends every level entered for that grid (one extra query, display only).
+- **Results:** number cards, a level-spread bar (the brief's "stacked bar", drawn in CSS with the counts written beside it, no chart library needed), level chips in the table.
+- **Scan review (where teachers decide whether to trust the AI):** a summary on top of every review (rows read, to check, will be saved, updating as rows are ticked) and a colour key in words (amber: TEOS was not sure; red: needs a fix; grey: skipped). Rows with a doubtful box get an amber edge.
+- **SBA tracker:** a card per class and learning area with a completion bar ("33 of 45 learners have every score").
+- **Learner progress:** attendance as a bar, strand levels as chips, and per learning area a marks-over-time line with the level bands shaded behind it (bands from the school's marks-to-level mapping). The printed record keeps plain tables.
+- **Planner:** "Add task" opens a bottom sheet (`?add=1` opens it without JavaScript); tasks grouped under small labels; the tick is an icon. **Timetable today** reads like a day planner (times left, lessons right, the lesson on now in blue, breaks as dashed separators).
+- **Forms with fields on narrow pages sit on a white card** automatically (CSS `:has()`), except forms that already hold cards or rows.
+- **More page** lists everything as grouped rows with icons (the same list as the More sheet). **Reminders:** unread ones are tinted with a blue dot; settings is a header button.
+- **"What I teach"** is a card per class with a Remove button per learning area; **Classes** is a table (cards on phones).
+- **Print pages** scroll sideways on a phone screen; paper still prints the whole A4 sheet.
+- **Blade `@php(...)` one-liners in files that also use `@php ... @endphp` blocks were changed to blocks**: Blade can mis-compile the mix (it broke the planner once).

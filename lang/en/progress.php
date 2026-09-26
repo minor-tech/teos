@@ -4,6 +4,8 @@
 
 return [
     'title' => 'Who needs help',
+    'chart_help' => 'Marks as a percentage; the shaded bands are the levels (BE at the bottom, EE at the top).',
+    'chart_label' => ':area marks over time, against the level bands',
     'link' => 'Who needs help',
     'back' => '← Who needs help',
     'show' => 'Show learners',

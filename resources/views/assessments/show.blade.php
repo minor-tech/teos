@@ -6,7 +6,7 @@
 @section('title', $assessment->name)
 
 @section('content')
-    <div class="teos-narrow">
+    <div>
         <x-page-header :title="$assessment->name" :back="route('assessments.index')" :back-label="__('assessments.back')" />
         <p class="small text-muted">
             {{ $assessment->subject() }} · {{ $assessment->type->label() }} · {{ $assessment->assessed_on->translatedFormat('j M Y') }}
@@ -22,8 +22,9 @@
             @if (Route::has('assessments.fill'))
                 <p class="small"><a href="{{ route('assessments.fill', $assessment) }}">{{ __('assessments.fill_link') }}</a></p>
             @endif
-            <x-safe-form :action="route('assessments.marks.update', $assessment)" method="PUT" data-teos-marks-grid data-out-of="{{ $assessment->out_of }}">
+            <x-safe-form :action="route('assessments.marks.update', $assessment)" method="PUT" data-teos-marks-grid data-out-of="{{ $assessment->out_of }}" class="teos-register-layout">
                 <x-field-error for="marks" class="d-block mb-2" />
+                <div class="teos-register-list">
                 @foreach ($learners as $learner)
                     @php
                         $entry = $values[$learner->id] ?? null;
@@ -50,7 +51,8 @@
                         <x-field-error :for="'marks.'.$learner->id" class="d-block w-100" id="mark-{{ $learner->id }}-error" />
                     </div>
                 @endforeach
-                <div class="teos-sticky-actions d-grid"><x-button>{{ __('assessments.save_marks') }}</x-button></div>
+                </div>
+                <div class="teos-sticky-actions d-grid"><x-button size="lg">{{ __('assessments.save_marks') }}</x-button></div>
             </x-safe-form>
         @else
             @if ($assessment->subStrands->isEmpty())
@@ -63,12 +65,15 @@
                             @class(['btn btn-sm', 'btn-primary' => $option->id === $subStrand->id, 'btn-outline-primary' => $option->id !== $subStrand->id])
                             @if ($option->id === $subStrand->id) aria-current="page" @endif
                             title="{{ $option->name }}"
-                        >{{ $option->number }}@if (($done[$option->id] ?? 0) >= $learners->count()) ✓@endif</a>
+                        >{{ $option->number }}@if (($done[$option->id] ?? 0) >= $learners->count())<x-icon name="check" :size="14" /><span class="visually-hidden">{{ __('assessments.sub_strand_done') }}</span>@endif</a>
                     @endforeach
                 </nav>
-                <h2 class="h6">{{ $subStrand->number }} {{ $subStrand->name }}</h2>
+                <div class="teos-columns">
+                <section aria-labelledby="sub-strand-title">
+                <h2 id="sub-strand-title" class="teos-card-title mb-3">{{ $subStrand->number }} {{ $subStrand->name }}</h2>
 
                 <x-safe-form :action="route('assessments.levels.update', $assessment)" method="PUT">
+                    <div class="teos-register-list">
                     <input type="hidden" name="sub_strand_id" value="{{ $subStrand->id }}">
                     <x-field-error for="sub_strand_id" class="d-block mb-2" />
                     @foreach ($learners as $learner)
@@ -91,8 +96,48 @@
                             <x-field-error :for="'levels.'.$learner->id" class="d-block w-100" />
                         </div>
                     @endforeach
-                    <div class="teos-sticky-actions d-grid"><x-button>{{ __('assessments.save_levels') }}</x-button></div>
+                    </div>
+                    <div class="teos-sticky-actions d-grid"><x-button size="lg">{{ __('assessments.save_levels') }}</x-button></div>
                 </x-safe-form>
+                </section>
+
+                {{-- Larger screens: the whole class at a glance, every sub-strand across. --}}
+                <section class="d-none d-lg-block" aria-labelledby="grid-title">
+                    <h2 id="grid-title" class="teos-card-title mb-3">{{ __('assessments.whole_class') }}</h2>
+                    <div class="teos-grid-scroll" tabindex="0" role="region" aria-labelledby="grid-title">
+                        <table class="table teos-level-grid mb-0">
+                            <thead>
+                                <tr>
+                                    <th scope="col">{{ __('attendance.print.name') }}</th>
+                                    @foreach ($assessment->subStrands as $option)
+                                        <th scope="col" title="{{ $option->name }}" @class(['is-current' => $option->id === $subStrand->id])>{{ $option->number }}</th>
+                                    @endforeach
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach ($learners as $learner)
+                                    <tr>
+                                        <th scope="row">{{ $learner->full_name }}</th>
+                                        @foreach ($assessment->subStrands as $option)
+                                            @php
+                                                $level = $grid[$learner->id][$option->id] ?? null;
+                                                $code = $level instanceof \App\Enums\Level ? $level->value : $level;
+                                            @endphp
+                                            <td @class(['is-current' => $option->id === $subStrand->id])>
+                                                @if ($code)
+                                                    <span class="teos-level teos-level-{{ strtolower($code) }}">{{ $code }}</span>
+                                                @else
+                                                    <span class="teos-level teos-level-none">–<span class="visually-hidden">{{ __('assessments.not_set') }}</span></span>
+                                                @endif
+                                            </td>
+                                        @endforeach
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+                </div>
             @endif
         @endif
     </div>

@@ -4,6 +4,7 @@
 
 return [
     'title' => 'SBA tracker',
+    'complete_line' => ':done of :total learners have every score',
     'back' => '← SBA tracker',
     'link' => 'SBA tracker: what\'s missing',
     'intro' => 'What each class still needs for SBA before the KNEC deadline.',
