@@ -103,11 +103,13 @@
     --teos-shadow-3: 0 18px 44px -10px rgba(var(--teos-shadow-rgb), 0.75);
 }
 
+// Reduced motion means gentler, not none: fades stay (short), movement goes. Components drop their
+// transforms under the same query (see the end of components/_feedback.scss).
 @media (prefers-reduced-motion: reduce) {
     :root {
         --teos-duration-press: 0ms;
-        --teos-duration-fast: 0ms;
-        --teos-duration-base: 0ms;
-        --teos-duration-page: 0ms;
+        --teos-duration-fast: 120ms;
+        --teos-duration-base: 160ms;
+        --teos-duration-page: 160ms;
     }
 }

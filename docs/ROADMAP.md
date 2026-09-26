@@ -289,10 +289,10 @@ Staff, school settings, school day, level ranges; schools, claims, merges, suppo
 ### ✅ Sprint D5 — Charts and the Today 3D element (done 2026-09-26)
 Chart.js with one shared TEOS theme helper and a "view as table" alternative for every chart; the optional Today week-progress 3D visual with a flat fallback.
 
-### 🟡 Sprint D6 — Motion polish
+### ✅ Sprint D6 — Motion polish (done 2026-09-26)
 Review and improve animations with the animation skills; fix what they flag.
 
-### ⬜ Sprint D7 — Quality pass
+### 🟡 Sprint D7 — Quality pass
 Full Playwright and axe sweep, performance numbers on slow 4G, no leftover colours outside the tokens, Figma export if available, final docs.
 
 ---

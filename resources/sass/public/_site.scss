@@ -190,8 +190,10 @@
         transition: transform var(--teos-duration-fast) var(--teos-ease-out);
     }
 
-    &:hover .teos-icon {
-        transform: translateX(3px);
+    @media (hover: hover) and (pointer: fine) {
+        &:hover .teos-icon {
+            transform: translateX(3px);
+        }
     }
 }
 

@@ -21,3 +21,4 @@ Ideas outside the current sprint. One line each; Kelvoh decides if and when they
 - A Saturday register for schools that teach on Saturdays (Sprint 1.6 follows "no register on weekends").
 - The attendance reminder and "not marked" item for subject teachers too, if class teachers are often away (Sprint 1.6 reminds only the class teacher).
 - A teacher profile page (photo, TSC number, subjects) behind the account menu, if teachers ask for one (Phase D: "Profile" is Settings for now).
+- Toasts: when one leaves, slide the others up instead of jumping (FLIP measure in toast.js). (Sprint D6)

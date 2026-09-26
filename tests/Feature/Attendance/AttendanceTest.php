@@ -268,7 +268,7 @@ class AttendanceTest extends TestCase
         $this->mark($class, [$brian->id => 'absent'])->assertOk();
         $this->get('/')->assertOk()
             ->assertSee(__('today.progress.registers', ['done' => 1, 'due' => 1]))
-            ->assertSee('--teos-ring: 67', false)
+            ->assertSee('--teos-ring-value: 67', false)
             ->assertSee(__('today.progress.later'));
 
         $stats = TodayStats::for($teacher->fresh());

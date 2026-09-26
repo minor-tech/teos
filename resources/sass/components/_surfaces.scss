@@ -801,3 +801,38 @@ h6 {
         }
     }
 }
+
+// Sections that open on demand (strand learners, a chart's table, done tasks) grow open instead of
+// snapping. Browsers without ::details-content simply open them at once.
+.teos-strand,
+.teos-chart-table,
+.teos-done-tasks {
+    interpolate-size: allow-keywords;
+
+    &::details-content {
+        block-size: 0;
+        overflow: hidden;
+        opacity: 0;
+        transition:
+            block-size var(--teos-duration-base) var(--teos-ease-out),
+            opacity var(--teos-duration-base) var(--teos-ease-out),
+            content-visibility var(--teos-duration-base) allow-discrete;
+    }
+
+    &[open]::details-content {
+        block-size: auto;
+        opacity: 1;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .teos-strand,
+    .teos-chart-table,
+    .teos-done-tasks {
+        &::details-content {
+            transition:
+                opacity var(--teos-duration-base) ease,
+                content-visibility var(--teos-duration-base) allow-discrete;
+        }
+    }
+}

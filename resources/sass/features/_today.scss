@@ -467,8 +467,14 @@ a.teos-stat-card {
 }
 
 // Today's attendance as a small ring (conic gradient), in place of the card icon
+@property --teos-ring {
+    syntax: '<number>';
+    inherits: false;
+    initial-value: 0;
+}
+
 .teos-stat-ring {
-    --teos-ring: 0;
+    --teos-ring: var(--teos-ring-value, 0);
 
     display: inline-grid;
     place-items: center;
@@ -478,6 +484,12 @@ a.teos-stat-card {
     color: var(--teos-primary);
     background: conic-gradient(var(--teos-primary) calc(var(--teos-ring) * 1%), var(--teos-secondary-100) 0);
     border-radius: 50%;
+    // Fills once as the page appears (browsers without @property just show it filled)
+    transition: --teos-ring calc(var(--teos-duration-page) * 1.5) var(--teos-ease-out);
+
+    @starting-style {
+        --teos-ring: 0;
+    }
 
     > .teos-icon {
         box-sizing: content-box;
@@ -499,7 +511,7 @@ a.teos-stat-card {
         width: 100% !important;
         height: calc(100% - 1.5rem) !important;
         opacity: 0;
-        transition: opacity 400ms var(--teos-ease-out);
+        transition: opacity var(--teos-duration-page) var(--teos-ease-out);
     }
 
     &.is-3d {

@@ -238,7 +238,14 @@
     border-radius: var(--teos-radius-lg);
     box-shadow: var(--teos-shadow-3);
     transform-origin: top right;
-    animation: teos-pop var(--teos-duration-fast) var(--teos-ease-out);
+    transition:
+        opacity var(--teos-duration-fast) var(--teos-ease-out),
+        transform var(--teos-duration-fast) var(--teos-ease-out);
+
+    @starting-style {
+        opacity: 0;
+        transform: scale(0.96) translateY(-4px);
+    }
 
     a,
     button {
@@ -283,13 +290,6 @@
     span {
         font-size: var(--teos-text-xs);
         color: var(--teos-muted);
-    }
-}
-
-@keyframes teos-pop {
-    from {
-        opacity: 0;
-        transform: scale(0.96) translateY(-4px);
     }
 }
 

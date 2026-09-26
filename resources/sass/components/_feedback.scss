@@ -486,3 +486,42 @@
         text-decoration: underline;
     }
 }
+
+// Reduced motion: things still fade in and out, but nothing slides, grows or pops.
+@keyframes teos-fade {
+    from {
+        opacity: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .teos-form-status .alert,
+    .teos-stack .teos-stack-part {
+        animation-name: teos-fade;
+    }
+
+    .teos-toast,
+    .teos-toast.is-leaving,
+    .teos-menu {
+        transform: none;
+
+        @starting-style {
+            transform: none;
+        }
+    }
+
+    .teos-sheet,
+    .teos-sheet:not([open]),
+    .teos-sheet[open] {
+        transform: none;
+
+        @starting-style {
+            opacity: 0;
+            transform: none;
+        }
+    }
+
+    .teos-sheet:not([open]) {
+        opacity: 0;
+    }
+}

@@ -68,10 +68,10 @@ async function draw(stage) {
     new ResizeObserver(resize).observe(stage);
     stage.classList.add('is-3d');
 
-    // Rise into place once (about 700 ms, ease-out), then stay still: no endless motion on a work screen.
+    // Rise into place once (about 450 ms, ease-out), then stay still: no endless motion on a work screen.
     const clock = new THREE.Clock();
     const rise = () => {
-        const t = Math.min(1, clock.getElapsedTime() / 0.7);
+        const t = Math.min(1, clock.getElapsedTime() / 0.45);
         progress = 1 - Math.pow(1 - t, 3);
         layout();
 
