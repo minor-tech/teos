@@ -6,6 +6,7 @@ namespace App\Support;
 
 use App\Enums\ClaimStatus;
 use App\Enums\Permission;
+use App\Models\ContactMessage;
 use App\Models\Learner;
 use App\Models\LearningArea;
 use App\Models\Scan;
@@ -13,6 +14,7 @@ use App\Models\SchoolClaim;
 use App\Models\SchoolClass;
 use App\Models\User;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * The one menu of the app, showing only what this user can open. The same list draws the desktop
@@ -141,6 +143,14 @@ final class Navigation
     }
 
     /**
+     * Unread contact messages (0 until the contact_messages migration has been run).
+     */
+    private static function unreadMessages(): int
+    {
+        return Schema::hasTable((new ContactMessage)->getTable()) ? ContactMessage::query()->whereNull('read_at')->count() : 0;
+    }
+
+    /**
      * @return array<string, list<Item>>
      */
     private static function console(): array
@@ -150,6 +160,7 @@ final class Navigation
                 self::item(__('admin.nav.home'), 'admin.home', 'today', ['admin.home'], primary: true),
                 self::item(__('admin.nav.schools'), 'admin.schools.index', 'school', ['admin.schools.*'], primary: true),
                 self::item(__('admin.nav.claims'), 'admin.claims.index', 'claims', ['admin.claims.*'], primary: true, count: SchoolClaim::acrossSchools()->where('status', ClaimStatus::Pending->value)->count()),
+                self::item(__('nav.messages'), 'admin.messages.index', 'messages', ['admin.messages.*'], count: self::unreadMessages()),
             ],
             __('nav.groups.platform') => [
                 self::item(__('calendar.nav'), 'admin.calendar.index', 'calendar', ['admin.calendar.*'], primary: true),

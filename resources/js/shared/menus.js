@@ -19,12 +19,26 @@ export function initMenus() {
 
             if (sheet && typeof sheet.showModal === 'function') {
                 event.preventDefault();
+
+                // Opened by the server (no-JavaScript fallback): reopen it as a proper sheet.
+                if (sheet.open) {
+                    sheet.close();
+                }
+
                 sheet.showModal();
             }
         }
 
-        if (event.target.closest('[data-teos-sheet-close]')) {
-            event.target.closest('dialog')?.close();
+        const closer = event.target.closest('[data-teos-sheet-close]');
+
+        if (closer) {
+            const dialog = closer.closest('dialog');
+
+            // A close link is the no-JavaScript fallback; with JavaScript just close the sheet.
+            if (dialog && dialog.open) {
+                event.preventDefault();
+                dialog.close();
+            }
         }
 
         // A tap on the backdrop lands on the <dialog> itself.

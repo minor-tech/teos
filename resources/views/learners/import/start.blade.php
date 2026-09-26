@@ -6,9 +6,7 @@
 
 @section('content')
     <div class="teos-narrow">
-        <p class="mb-1"><a href="{{ route('learners.index') }}">{{ __('learners.back_to_list') }}</a></p>
-        <h1 class="teos-page-title">{{ __('learners.import.title') }}</h1>
-
+        <x-page-header :title="__('learners.import.title')" :back="route('learners.index')" :back-label="__('learners.back_to_list')" />
         @if ($classes === [])
             <x-empty-state :title="__('learners.empty')" :text="__('learners.needs_class')">
                 <div class="d-grid"><x-button :href="route('classes.create')">{{ __('learners.add_class') }}</x-button></div>
@@ -16,11 +14,11 @@
         @else
             <p class="text-muted">{{ __('learners.import.intro') }}</p>
 
-            <nav class="btn-group w-100 mb-3" aria-label="{{ __('learners.import.title') }}">
+            <nav class="teos-tabs" aria-label="{{ __('learners.import.title') }}">
                 @foreach (['paste' => __('learners.import.tab_paste'), 'excel' => __('learners.import.tab_excel')] as $key => $label)
                     <a
                         href="{{ route('learners.import', array_filter(['via' => $key, 'class' => $classId, 'new' => 1])) }}"
-                        @class(['btn', 'btn-primary' => $tab === $key, 'btn-outline-primary' => $tab !== $key])
+                        
                         @if ($tab === $key) aria-current="page" @endif
                     >{{ $label }}</a>
                 @endforeach

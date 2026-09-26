@@ -4,8 +4,7 @@
 @section('title', __('assignments.title'))
 
 @section('content')
-    <h1 class="teos-page-title">{{ __('assignments.title') }}</h1>
-
+    <x-page-header :title="__('assignments.title')" />
     <div class="d-grid mb-3">
         <x-button variant="outline-primary" :href="route('curriculum.index')">{{ __('assignments.curriculum_link') }}</x-button>
     </div>

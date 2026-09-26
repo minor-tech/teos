@@ -6,9 +6,7 @@
 
 @section('content')
     <div class="teos-narrow">
-        <p class="mb-1"><a href="{{ route('curriculum.index') }}">{{ __('curriculum.back') }}</a></p>
-        <h1 class="teos-page-title">{{ __('curriculum.upload.title') }}</h1>
-
+        <x-page-header :title="__('curriculum.upload.title')" :back="route('curriculum.index')" :back-label="__('curriculum.back')" />
         @if (! $pending)
             <ol class="ps-3">
                 <li class="mb-2">
@@ -35,7 +33,7 @@
 
             @if ($pending['invalid_count'] > 0)
                 <x-alert type="warning">{{ trans_choice('curriculum.upload.bad_rows', $pending['invalid_count'], ['count' => $pending['invalid_count']]) }}</x-alert>
-                <div class="table-responsive mb-3">
+                <div class="teos-grid-scroll mb-3" tabindex="0" role="region" aria-label="{{ __('ui.table') }}">
                     <table class="table table-sm small">
                         <thead>
                             <tr><th>{{ __('curriculum.upload.line') }}</th><th>{{ __('curriculum.upload.row') }}</th></tr>

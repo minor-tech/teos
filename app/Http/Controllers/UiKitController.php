@@ -19,7 +19,7 @@ class UiKitController extends Controller
     public const DEMO_OUTCOMES = ['success', 'slow', 'server_error', 'session_expired'];
 
     /** @var list<int> */
-    public const ERROR_PAGES = [403, 404, 419, 429, 500];
+    public const ERROR_PAGES = [403, 404, 419, 429, 500, 503];
 
     public function index(): View
     {

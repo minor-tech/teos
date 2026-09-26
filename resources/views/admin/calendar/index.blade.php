@@ -4,9 +4,7 @@
 @section('title', __('calendar.title'))
 
 @section('content')
-    <h1 class="teos-page-title">{{ __('calendar.title') }}</h1>
-    <p class="text-muted">{{ __('calendar.intro') }}</p>
-
+    <x-page-header :title="__('calendar.title')" :description="__('calendar.intro')" />
     <div class="d-grid mb-3">
         <x-button :href="route('admin.calendar.create')">{{ __('calendar.add_year') }}</x-button>
     </div>

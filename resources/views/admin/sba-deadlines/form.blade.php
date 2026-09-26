@@ -5,9 +5,7 @@
 
 @section('content')
     <div class="teos-narrow">
-        <p class="mb-1"><a href="{{ route('admin.sba-deadlines.index') }}">{{ __('sba.admin.back') }}</a></p>
-        <h1 class="teos-page-title">{{ $deadline ? __('sba.admin.edit') : __('sba.admin.add') }}</h1>
-
+        <x-page-header :title="$deadline ? __('sba.admin.edit') : __('sba.admin.add')" :back="route('admin.sba-deadlines.index')" :back-label="__('sba.admin.back')" />
         <x-safe-form :action="$deadline ? route('admin.sba-deadlines.update', $deadline) : route('admin.sba-deadlines.store')" :method="$deadline ? 'PUT' : 'POST'">
             <x-input name="title" :label="__('sba.admin.field_title')" :value="$deadline?->title" maxlength="120" required />
             <x-select name="grade" :label="__('sba.admin.grade')" :placeholder="__('sba.admin.all_grades')" :options="$grades" :selected="$deadline?->grade" />

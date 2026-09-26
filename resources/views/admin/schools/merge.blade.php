@@ -5,7 +5,7 @@
 
 @section('content')
     <div class="teos-narrow">
-        <h1 class="teos-page-title">{{ __('admin.merge.title', ['from' => $from->name, 'into' => $into->name]) }}</h1>
+        <x-page-header :title="__('admin.merge.title', ['from' => $from->name, 'into' => $into->name])" />
         <p>{{ __('admin.merge.intro', ['from' => $from->name, 'into' => $into->name]) }}</p>
 
         <section class="teos-section">

@@ -297,7 +297,9 @@
                         <tr>
                             <th scope="row">{{ $name }}</th>
                             @foreach (range(0, 6) as $column)
-                                @php($level = \App\Enums\Level::cases()[($index + $column) % 4])
+                                @php
+                                    $level = \App\Enums\Level::cases()[($index + $column) % 4];
+                                @endphp
                                 <td><span class="teos-level teos-level-{{ strtolower($level->value) }}">{{ $level->value }}</span></td>
                             @endforeach
                         </tr>

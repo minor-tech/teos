@@ -12,7 +12,9 @@
 
     @if ($user)
         <div class="teos-topbar-actions">
-            @php($unreadReminders = once(fn () => $user->unreadNotifications()->count()))
+            @php
+                $unreadReminders = once(fn () => $user->unreadNotifications()->count());
+            @endphp
             <a
                 href="{{ route('reminders.index') }}"
                 class="teos-icon-btn"

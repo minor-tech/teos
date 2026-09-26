@@ -334,4 +334,24 @@ return [
             ],
         ],
     ],
+    /*
+    |--------------------------------------------------------------------------
+    | Public website contact
+    |--------------------------------------------------------------------------
+    |
+    | Contact page messages are saved for the super admin and emailed to
+    | admin_email (none sent while it is empty). The phone and WhatsApp numbers
+    | shown on the page are PLACEHOLDER until Kelvoh sets them.
+    |
+    */
+
+    'contact' => [
+        'admin_email' => env('TEOS_CONTACT_EMAIL'),
+        'phone' => env('TEOS_CONTACT_PHONE', '0700 000 000 (PLACEHOLDER)'),
+        'whatsapp' => env('TEOS_CONTACT_WHATSAPP', '0700 000 000 (PLACEHOLDER)'),
+        'whatsapp_link' => env('TEOS_CONTACT_WHATSAPP_LINK'),
+        // Messages per sender per hour (anti-spam, with the honeypot field)
+        'per_hour' => 5,
+    ],
+
 ];

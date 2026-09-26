@@ -6,7 +6,7 @@
 @section('content')
     <div>
         <h1 class="teos-auth-title">{{ __('signup.school_title') }}</h1>
-        <p class="text-muted">{{ __('signup.school_intro') }}</p>
+        <p class="teos-auth-lead">{{ __('signup.school_intro') }}</p>
 
         {{-- Works without JavaScript (submits and reloads); with it, results appear while typing. --}}
         <form

@@ -5,10 +5,10 @@
 @section('title', __('timetable.tabs.week'))
 
 @section('content')
-    <h1 class="teos-page-title">{{ __('timetable.title') }}</h1>
+    <x-page-header :title="__('timetable.title')" />
     @include('timetable.partials.links', ['active' => 'week'])
 
-    <div class="table-responsive">
+    <div class="teos-grid-scroll" tabindex="0" role="region" aria-label="{{ __('ui.table') }}">
         <table class="table table-sm table-bordered teos-week">
             <thead>
                 <tr>

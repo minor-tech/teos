@@ -54,6 +54,8 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('curriculum-upload', fn (Request $request) => Limit::perMinute(10)->by('user:'.$request->user()?->getAuthIdentifier()));
         // Each scan upload is several photos and an AI call.
         RateLimiter::for('scan-upload', fn (Request $request) => Limit::perMinute(6)->by('user:'.$request->user()?->getAuthIdentifier()));
+        // The public contact form: a few messages an hour per network.
+        RateLimiter::for('contact', fn (Request $request) => Limit::perHour((int) config('teos.contact.per_hour'))->by('contact:'.$request->ip()));
         RateLimiter::for('learner-upload', fn (Request $request) => Limit::perMinute(10)->by('user:'.$request->user()?->getAuthIdentifier()));
 
         // At least 8 characters. No "leaked password" check: it calls an external service.

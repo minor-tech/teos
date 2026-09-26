@@ -189,4 +189,21 @@ return [
         'scans' => 'Scans used',
         'scans_later' => 'From Sprint 1.2',
     ],
+
+    'messages' => [
+        'title' => 'Messages',
+        'unread_count' => '{0} Everything read|{1} 1 unread message from the contact page|[2,*] :count unread messages from the contact page',
+        'filter' => 'Show',
+        'all' => 'All',
+        'unread' => 'Unread',
+        'new' => 'New',
+        'empty' => 'No messages yet',
+        'empty_help' => 'Messages sent from the contact page on the website show here.',
+        'message' => 'Message',
+        'from' => 'From',
+        'email' => 'Email',
+        'school' => 'School',
+        'call' => 'Call',
+        'whatsapp' => 'WhatsApp',
+    ],
 ];

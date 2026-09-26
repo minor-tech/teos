@@ -11,13 +11,14 @@
 
 @section('content')
     <div class="teos-narrow">
-        <h1 class="teos-page-title">{{ $year ? __('calendar.edit_title', ['year' => $year->year]) : __('calendar.add_year') }}</h1>
-
+        <x-page-header :title="$year ? __('calendar.edit_title', ['year' => $year->year]) : __('calendar.add_year')" />
         <x-safe-form :action="$year ? route('admin.calendar.update', $year) : route('admin.calendar.store')" :method="$year ? 'PUT' : 'POST'">
             <x-input name="year" type="number" inputmode="numeric" :label="__('calendar.year')" :value="$year?->year ?? now()->year + 1" min="2020" max="2100" required />
 
             @foreach ([1, 2, 3] as $n)
-                @php($term = $terms?->get($n))
+                @php
+                    $term = $terms?->get($n);
+                @endphp
                 <fieldset class="teos-section">
                     <legend class="teos-section-title">{{ __('calendar.term', ['number' => $n]) }}</legend>
                     <div class="row g-2">

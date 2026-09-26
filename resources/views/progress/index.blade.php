@@ -6,9 +6,7 @@
 
 @section('content')
     <div class="teos-narrow">
-        <p class="mb-1"><a href="{{ route('assessments.index') }}">{{ __('assessments.back') }}</a></p>
-        <h1 class="teos-page-title">{{ __('progress.title') }}</h1>
-
+        <x-page-header :title="__('progress.title')" :back="route('assessments.index')" :back-label="__('assessments.back')" />
         @if ($subjects === [])
             <x-empty-state :title="__('timetable.no_assignments')" :text="__('assessments.no_subjects_help')" />
         @else

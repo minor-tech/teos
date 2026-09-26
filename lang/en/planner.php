@@ -12,6 +12,7 @@ return [
     ],
 
     'new_task' => 'New task',
+    'task_title' => 'What needs doing?',
     'task_title' => 'Task',
     'due_on' => 'Due',
     'due_time' => 'Time (optional)',

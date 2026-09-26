@@ -6,8 +6,7 @@
 
 @section('content')
     <div class="teos-narrow">
-        <p class="mb-1"><a href="{{ route('progress.index') }}">{{ __('progress.back') }}</a></p>
-        <h1 class="teos-page-title mb-0">{{ $learner->full_name }}</h1>
+        <x-page-header :title="$learner->full_name" :back="route('progress.index')" :back-label="__('progress.back')" />
         <p class="text-muted">{{ $learner->admission_number }}@if ($learner->currentClass?->schoolClass) · {{ $learner->currentClass->schoolClass->name }}@endif</p>
 
         @include('progress.partials.record')

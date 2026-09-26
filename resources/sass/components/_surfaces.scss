@@ -595,3 +595,29 @@ h6 {
         grid-template-columns: repeat(4, minmax(0, 1fr));
     }
 }
+
+.teos-rows-flush {
+    margin: 0;
+
+    > li.is-unread .teos-rows-title {
+        color: var(--teos-primary-strong);
+    }
+
+    > li.is-unread {
+        background: var(--teos-secondary-50);
+    }
+}
+
+@media (min-width: 992px) {
+    .teos-rows-flush {
+        margin: 0;
+    }
+}
+
+.teos-message-body {
+    font-size: var(--teos-text-md);
+    line-height: 1.65;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+    color: var(--teos-ink);
+}

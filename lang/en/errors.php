@@ -26,4 +26,8 @@ return [
         'title' => 'Something went wrong',
         'message' => "It's not your fault. Please try again in a moment.",
     ],
+    '503' => [
+        'title' => 'Back in a few minutes',
+        'message' => 'TEOS is being updated. Nothing you saved is lost. Please try again shortly.',
+    ],
 ];

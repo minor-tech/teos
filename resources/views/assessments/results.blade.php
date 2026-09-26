@@ -5,9 +5,7 @@
 @section('title', __('assessments.results_title', ['name' => $assessment->name]))
 
 @section('content')
-    <p class="mb-1"><a href="{{ route('assessments.index') }}">{{ __('assessments.back') }}</a></p>
-    <h1 class="teos-page-title mb-1">{{ $assessment->name }}</h1>
-    <p class="small text-muted">{{ $assessment->subject() }} · {{ $assessment->assessed_on->translatedFormat('j M Y') }}</p>
+    <x-page-header :title="$assessment->name" :back="route('assessments.index')" :back-label="__('assessments.back')" :description="$assessment->subject().' · '.$assessment->assessed_on->translatedFormat('j M Y')" />
     @include('assessments.partials.links', ['active' => 'results'])
 
     @php
@@ -35,7 +33,7 @@
         @endif
     </p>
 
-    <div class="table-responsive">
+    <div class="teos-grid-scroll" tabindex="0" role="region" aria-label="{{ __('ui.table') }}">
         <table class="table table-sm align-middle">
             <thead>
                 <tr>

@@ -45,7 +45,7 @@ function options(config, Chart) {
         return { ...base, cutout: '72%' };
     }
 
-    return {
+    const cartesian = {
         ...base,
         interaction: { mode: 'index', intersect: false },
         scales: {
@@ -60,6 +60,16 @@ function options(config, Chart) {
             },
         },
     };
+
+    // Horizontal bars (a ranking, e.g. who is absent most): names down the side, values along the bottom.
+    if (config.horizontal) {
+        const { x, y } = cartesian.scales;
+        cartesian.indexAxis = 'y';
+        cartesian.scales = { x: { ...y, ticks: { ...y.ticks, precision: 0 } }, y: { ...x, ticks: { ...x.ticks, color: token('text') } } };
+        cartesian.plugins.tooltip.callbacks.label = (context) => `${context.dataset.label}: ${context.parsed.x}${unit}`;
+    }
+
+    return cartesian;
 }
 
 function datasets(config) {
@@ -74,7 +84,7 @@ function datasets(config) {
             return { label: series.label, data: series.data, borderColor: colour, backgroundColor: colour, borderWidth: 2.5, tension: 0.35, pointRadius: 0, pointHoverRadius: 4, spanGaps: true };
         }
 
-        return { label: series.label, data: series.data, backgroundColor: colour, borderRadius: 4, borderSkipped: false, barThickness: 8, maxBarThickness: 10, categoryPercentage: 0.5 };
+        return { label: series.label, data: series.data, backgroundColor: colour, borderRadius: 4, borderSkipped: false, barThickness: config.horizontal ? 12 : 8, maxBarThickness: 14, categoryPercentage: 0.5 };
     });
 }
 

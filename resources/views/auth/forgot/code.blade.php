@@ -7,7 +7,7 @@
 @section('content')
     <div>
         <h1 class="teos-auth-title">{{ __('signup.verify_title') }}</h1>
-        <p class="text-muted">
+        <p class="teos-auth-lead">
             {{ __('auth.reset.code_intro', ['phone' => $reset->phone_display, 'minutes' => config('teos.signup.code_minutes')]) }}
         </p>
 

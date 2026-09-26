@@ -8,7 +8,7 @@
     @include('scans.partials.test-mode')
     @if ($scan->status->inProgress())
         <div class="teos-narrow" data-teos-scan-poll="{{ route('scans.status', $scan) }}">
-            <h1 class="teos-page-title">{{ __('scans.reading_title') }}</h1>
+            <x-page-header :title="__('scans.reading_title')" />
             <x-loading :label="__('scans.reading')" />
             <p class="text-muted">{{ __('scans.reading_help') }}</p>
             @if ($scan->error)

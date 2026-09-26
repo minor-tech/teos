@@ -23,7 +23,9 @@
     @if ($pending !== [])
         <ul class="teos-todo">
             @foreach ($pending as $item)
-                @php($kind = $kinds[\Illuminate\Support\Str::before($item['key'], '-')] ?? $kinds['tasks'])
+                @php
+                    $kind = $kinds[\Illuminate\Support\Str::before($item['key'], '-')] ?? $kinds['tasks'];
+                @endphp
                 <li data-teos-today-item="{{ $item['key'] }}">
                     <span class="teos-todo-icon {{ $kind['tone'] }}"><x-icon :name="$kind['icon']" :size="20" /></span>
                     <span class="teos-todo-text">{{ $item['text'] }}</span>

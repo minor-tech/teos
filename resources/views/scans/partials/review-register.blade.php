@@ -1,7 +1,7 @@
 {{-- resources/views/scans/partials/review-register.blade.php --}}
 {{-- The marks read from a paper register, on the shared review grid: every learner of the class, with
      the ones the photo didn't show clearly (or at all) highlighted. Saved like the on-screen register. --}}
-<h1 class="teos-page-title">{{ __('scans.register_review_title') }}</h1>
+<x-page-header :title="__('scans.register_review_title')" />
 @if ($class)
     <p class="mb-1">{{ __('scans.register_review_intro', ['class' => $class->name, 'date' => $date->translatedFormat('l j F')]) }}</p>
 @endif

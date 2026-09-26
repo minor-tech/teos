@@ -6,10 +6,7 @@
 
 @section('content')
     <div class="teos-narrow">
-        <p class="mb-1"><a href="{{ route('learners.index') }}">{{ __('learners.back_to_list') }}</a></p>
-        <h1 class="teos-page-title">{{ __('learners.move.title') }}</h1>
-        <p class="text-muted">{{ __('learners.move.intro') }}</p>
-
+        <x-page-header :title="__('learners.move.title')" :back="route('learners.index')" :back-label="__('learners.back_to_list')" :description="__('learners.move.intro')" />
         <form method="GET" action="{{ route('learners.move') }}" class="mb-3">
             <x-select name="class" :label="__('learners.move.from')" :placeholder="__('learners.choose')" :options="$classes" :selected="$class?->id" />
             <div class="d-grid"><x-button variant="outline-primary">{{ __('learners.move.load') }}</x-button></div>

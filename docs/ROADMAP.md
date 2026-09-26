@@ -262,7 +262,7 @@ Status: ⬜ not started · 🟡 in progress · ✅ done (with date)
 
 Brief: `docs/DESIGN_BRIEF.md` (where it disagrees with earlier visual decisions, the brief wins). Functionality from Phases 0–2 stays; every page is redesigned, and the public website, guest demo and admin Messages screen are added. Branch `phase-d-design`. The design system is written down in `docs/DESIGN.md`; every later phase follows it.
 
-### 🟡 Sprint D1 — Design audit and system
+### ✅ Sprint D1 — Design audit and system (done 2026-09-26; redone from the Figma references after review)
 **Batches**
 1. Audit every page (`docs/DESIGN_AUDIT.md`).
 2. Tokens (colour, type, spacing, radius, shadow, motion) in one place, self-hosted fonts, one icon set, dark mode with a manual choice in Settings, Bootstrap fully re-themed through Sass.
@@ -270,7 +270,7 @@ Brief: `docs/DESIGN_BRIEF.md` (where it disagrees with earlier visual decisions,
 
 **Done when:** no colour value exists outside the token file, the UI kit shows every component, axe finds no serious or critical issues on it.
 
-### ⬜ Sprint D2 — Public website
+### ✅ Sprint D2 — Public website (done 2026-09-26; contact numbers and admin email are PLACEHOLDER until set)
 **Batches**
 1. Landing page with a light 3D hero, about, contact (with the admin Messages screen), privacy and terms as documents.
 2. Guest demo: Today, Attendance, Rubric grid and Learner progress with fixed sample data, read-only.
@@ -278,7 +278,7 @@ Brief: `docs/DESIGN_BRIEF.md` (where it disagrees with earlier visual decisions,
 
 **Done when:** a teacher on a phone can read what TEOS does, try the demo and sign up; nothing in the demo can be saved.
 
-### ⬜ Sprint D3 — Teacher app
+### 🟡 Sprint D3 — Teacher app
 Every teacher screen redesigned, starting with Today, then Attendance, Timetable, Planner, Learners, Classes and curriculum, Assessments (rubric grid, marks grid, scan review), SBA, KNEC, progress, reminders and settings.
 
 **Done when:** every teacher screen works at 360px in both themes with no console errors.

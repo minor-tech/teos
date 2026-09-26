@@ -26,6 +26,7 @@ use App\Models\AssessmentMark;
 use App\Models\AttendanceChange;
 use App\Models\AttendanceRegister;
 use App\Models\AuditLog;
+use App\Models\ContactMessage;
 use App\Models\KnecUpload;
 use App\Models\Learner;
 use App\Models\LearnerClass;
@@ -657,6 +658,36 @@ final class DemoBuilder
     }
 
     // --- Assessment, SBA and progress (Phase 2) -----------------------------------------------------
+
+    /**
+     * Four DEMO contact page messages for the super admin's Messages screen (once): two unread, two read.
+     * Recorded in the "site" scope so they are added on any run and removed with --remove.
+     */
+    public function contactMessages(): int
+    {
+        if (DB::table('demo_records')->where('table_name', (new ContactMessage)->getTable())->exists()) {
+            return 0;
+        }
+
+        $this->tracker->scope('site');
+
+        foreach ([
+            ['DEMO Wanjiku Mwangi', '+254711000101', 'wanjiku.demo@example.com', 'Mwangaza Junior School', 'Our Grade 7 and 8 teachers want to try TEOS together. How does the school plan work?', 2, false],
+            ['DEMO Otieno Ouma', '+254711000102', null, 'Tumaini Junior School', 'Can I photograph a mark list written in pencil? Some of our lists are faint.', 20, false],
+            ['DEMO Chebet Rotich', '+254711000103', null, null, 'I signed up but my school is not in the list. What should I do?', 50, true],
+            ['DEMO Hassan Ali', '+254711000104', 'hassan.demo@example.com', 'Pwani Junior School', 'Thank you, the register works well on my phone.', 120, true],
+        ] as [$name, $phone, $email, $school, $text, $hoursAgo, $read]) {
+            $message = new ContactMessage;
+            $message->forceFill([
+                'name' => $name, 'phone' => $phone, 'email' => $email, 'school' => $school, 'message' => $text,
+                'read_at' => $read ? now()->subHours($hoursAgo - 1) : null,
+                'created_at' => now()->subHours($hoursAgo), 'updated_at' => now()->subHours($hoursAgo),
+            ])->save();
+            $this->tracker->add($message);
+        }
+
+        return 4;
+    }
 
     /**
      * Two DEMO SBA deadlines for every school (once): one soon for all grades and learning areas, one

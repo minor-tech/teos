@@ -35,7 +35,7 @@
             <h2 id="week-title" class="teos-card-title">{{ __('today.week.title') }}</h2>
             <p class="teos-card-subtitle">{{ $insight ?? __('today.week.empty') }}</p>
         </div>
-        <a href="{{ route('attendance.index') }}" class="btn btn-sm btn-outline-secondary">{{ __('attendance.nav') }}</a>
+        <a href="{{ $weekLink ?? route('attendance.index') }}" class="btn btn-sm btn-outline-secondary">{{ __('attendance.nav') }}</a>
     </div>
 
     @if ($thisAverage !== null || $lastAverage !== null)

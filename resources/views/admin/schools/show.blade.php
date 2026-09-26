@@ -5,7 +5,7 @@
 
 @section('content')
     <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
-        <h1 class="teos-page-title mb-0">{{ $school->name }}</h1>
+        <x-page-header :title="$school->name" />
         @include('admin.schools.partials.status-badge', ['status' => $school->status, 'personal' => $school->is_personal])
     </div>
 

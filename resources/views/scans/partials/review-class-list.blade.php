@@ -1,6 +1,6 @@
 {{-- resources/views/scans/partials/review-class-list.blade.php --}}
 {{-- The learners read from a photo, on the shared review grid. Highlighted boxes: the AI wasn't sure. --}}
-<h1 class="teos-page-title">{{ __('learners.import.review_title') }}</h1>
+<x-page-header :title="__('learners.import.review_title')" />
 @if ($class)
     <p class="mb-1">{{ __('learners.import.review_intro', ['class' => \App\Support\Learners\ManagedClasses::label($class)]) }}</p>
 @endif

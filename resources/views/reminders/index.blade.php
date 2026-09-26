@@ -6,8 +6,7 @@
 
 @section('content')
     <div class="teos-narrow">
-        <h1 class="teos-page-title">{{ __('reminders.title') }}</h1>
-
+        <x-page-header :title="__('reminders.title')" />
         @if ($reminders->contains(fn ($reminder) => $reminder->read_at === null))
             <x-safe-form :action="route('reminders.read-all')" class="mb-3">
                 <x-button variant="outline-secondary" size="sm">{{ __('reminders.mark_all_read') }}</x-button>

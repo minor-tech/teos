@@ -4,8 +4,7 @@
 @section('title', __('admin.schools.title'))
 
 @section('content')
-    <h1 class="teos-page-title">{{ __('admin.schools.title') }}</h1>
-
+    <x-page-header :title="__('admin.schools.title')" />
     <form method="GET" action="{{ route('admin.schools.index') }}" class="mb-3">
         <x-input name="q" type="search" :label="__('admin.schools.search')" :value="$filters['q'] ?? ''" />
         <div class="row g-2">

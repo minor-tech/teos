@@ -4,8 +4,7 @@
 @section('title', __('classes.title'))
 
 @section('content')
-    <h1 class="teos-page-title">{{ __('classes.title') }}</h1>
-
+    <x-page-header :title="__('classes.title')" />
     @if ($canCreate)
         <div class="d-grid mb-3">
             <x-button :href="route('classes.create')">{{ __('classes.add') }}</x-button>

@@ -5,14 +5,11 @@
 @section('title', __('admin.accuracy.title'))
 
 @section('content')
-    <p class="mb-1"><a href="{{ route('admin.home') }}">{{ __('admin.accuracy.back') }}</a></p>
-    <h1 class="teos-page-title">{{ __('admin.accuracy.title') }}</h1>
-    <p class="text-muted">{{ __('admin.accuracy.intro') }}</p>
-
+    <x-page-header :title="__('admin.accuracy.title')" :back="route('admin.home')" :back-label="__('admin.accuracy.back')" :description="__('admin.accuracy.intro')" />
     @if ($rows->isEmpty())
         <x-empty-state :title="__('admin.accuracy.none')" />
     @else
-        <div class="table-responsive">
+        <div class="teos-grid-scroll" tabindex="0" role="region" aria-label="{{ __('ui.table') }}">
             <table class="table table-sm align-middle">
                 <thead>
                     <tr>

@@ -6,10 +6,7 @@
 
 @section('content')
     <div class="teos-narrow">
-        <p class="mb-1"><a href="{{ route('assessments.index') }}">{{ __('assessments.back') }}</a></p>
-        <h1 class="teos-page-title">{{ __('sba.title') }}</h1>
-        <p class="text-muted">{{ __('sba.intro') }}</p>
-
+        <x-page-header :title="__('sba.title')" :back="route('assessments.index')" :back-label="__('assessments.back')" :description="__('sba.intro')" />
         @forelse ($subjects as $subject)
             <a href="{{ route('sba.show', [$subject['class'], $subject['area']]) }}" @class(['teos-list-row', 'teos-sba-late' => $subject['deadline']?->due_on->isPast() && ! $subject['done']])>
                 <span class="d-flex justify-content-between align-items-start gap-2">

@@ -5,9 +5,7 @@
 
 @section('content')
     <div class="teos-narrow">
-        <p class="mb-1"><a href="{{ route('planner.index') }}">{{ __('planner.back') }}</a></p>
-        <h1 class="teos-page-title">{{ __('planner.edit_title') }}</h1>
-
+        <x-page-header :title="__('planner.edit_title')" :back="route('planner.index')" :back-label="__('planner.back')" />
         <x-safe-form :action="route('planner.tasks.update', $task)" method="PUT">
             <x-input name="title" :label="__('planner.task_title')" :value="$task->title" maxlength="150" autocomplete="off" required />
             <div class="row g-2">

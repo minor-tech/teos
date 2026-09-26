@@ -5,8 +5,7 @@
 
 @section('content')
     <div class="teos-narrow">
-        <h1 class="teos-page-title">{{ $learner ? __('learners.edit_title', ['name' => $learner->full_name]) : __('learners.add') }}</h1>
-
+        <x-page-header :title="$learner ? __('learners.edit_title', ['name' => $learner->full_name]) : __('learners.add')" />
         <x-safe-form :action="$learner ? route('learners.update', $learner) : route('learners.store')" :method="$learner ? 'PUT' : 'POST'">
             <x-select name="class_id" :label="__('learners.class')" :placeholder="__('learners.choose')" :options="$classes" :selected="$selectedClass" required />
             <x-input name="admission_number" :label="__('learners.admission_number')" :value="$learner?->admission_number" maxlength="30" autocomplete="off" required />

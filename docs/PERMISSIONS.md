@@ -84,7 +84,10 @@ Added to the `web` middleware group, so every route gets them automatically:
 | Method | URI | Route name | Who can access | Middleware | Policy / notes |
 |---|---|---|---|---|---|
 | GET | `/` | `home` | Public | `web` | Guests: the TEOS website (landing page). Signed in: the Today screen for teachers (numbers, lesson now and next, what is waiting, this week's attendance), plus notices; the super admin is sent to `/admin` |
+| GET | `/about` | `about` | Public | `web` | Why TEOS exists, the mission and principles |
 | GET | `/admin` | `admin.home` | Permission: `admin.console` | `web`, `auth`, `permission:admin.console` | Console home; the super admin's `/` redirects here |
+| GET | `/admin/messages` | `admin.messages.index` | Permission: `admin.console` | `web`, `auth`, `permission:admin.console` | Contact page messages, newest first, 25 per page (`?unread=1`: unread only) |
+| GET | `/admin/messages/{message}` | `admin.messages.show` | Permission: `admin.console` | `web`, `auth`, `permission:admin.console` | One message; opening it marks it read |
 | GET | `/admin/scan-accuracy` | `admin.scan-accuracy` | Permission: `admin.console` | `web`, `auth`, `permission:admin.console` | Accuracy log: values read and corrected per kind of scan and reader (90 days) |
 | GET | `/admin/sba-deadlines` | `admin.sba-deadlines.index` | Permission: `sba.deadlines.manage` | `web`, `auth`, `permission:sba.deadlines.manage` | KNEC SBA deadlines, latest first, 25 per page |
 | POST | `/admin/sba-deadlines` | `admin.sba-deadlines.store` | Permission: `sba.deadlines.manage` | `web`, `auth`, `permission:sba.deadlines.manage` | Add a deadline (`ManageSbaDeadlines`) |
@@ -130,6 +133,13 @@ Added to the `web` middleware group, so every route gets them automatically:
 | PUT | `/assessments/{assessment}/marks` | `assessments.marks.update` | Permission: `assessments.manage` | `web`, `auth`, `permission:assessments.manage` | Save marks (`SaveResults::marks`): none above the maximum; absent learners |
 | POST | `/assessments/{assessment}/upload` | `assessments.upload` | Permission: `assessments.manage` | `web`, `auth`, `permission:assessments.manage`, `throttle:learner-upload` | A mark list (.xlsx/.csv read by TEOS; .pdf read by AI, Anthropic only; 5 MB) into the review (`UploadMarkList`) |
 | GET | `/assessments/{assessment}/results` | `assessments.results` | Permission: `assessments.manage` | `web`, `auth`, `permission:assessments.manage` | Worked-out results: %, levels, class average and range, level counts, positions if the school shows them |
+| GET | `/contact` | `contact` | Public | `web` | Contact form (name, phone, email and school optional, message) and the phone / WhatsApp block (PLACEHOLDER numbers until set) |
+| POST | `/contact` | `contact.store` | Public | `web`, `throttle:contact` | `SaveContactMessage`: validated, 5 per hour per network, a filled honeypot field is dropped quietly; saved for the super admin and emailed to `TEOS_CONTACT_EMAIL` when set |
+| GET | `/contact/thanks` | `contact.thanks` | Public | `web` | Thank-you page after sending |
+| GET | `/demo` | `demo` | Public | `web` | Guest demo: Today with fixed sample data (`GuestDemo`), never the database; read-only (no forms post); cached an hour |
+| GET | `/demo/attendance` | `demo.attendance` | Public | `web` | Guest demo register (sample data, read-only; Save asks the visitor to sign up) |
+| GET | `/demo/progress` | `demo.progress` | Public | `web` | Guest demo learner progress (sample data, read-only) |
+| GET | `/demo/rubric` | `demo.rubric` | Public | `web` | Guest demo rubric grid (sample data, read-only) |
 | GET | `/sba` | `sba.index` | Permission: `assessments.manage` | `web`, `auth`, `permission:assessments.manage` | SBA tracker: per class and learning area taught this year, the KNEC deadline that applies, SBA assessments given and learners missing a score; soonest deadline first |
 | GET | `/progress` | `progress.index` | Permission: `assessments.manage` | `web`, `auth`, `permission:assessments.manage` | Who needs help in a class + learning area the user records results for: learners below a chosen level in each strand, and falling results |
 | GET | `/progress/learners/{learner}` | `progress.learner` | Permission: `assessments.manage` | `web`, `auth`, `permission:assessments.manage` | A learner's year: attendance, strand levels and marks per learning area (`AssessmentPolicy::viewProgress`: the learner's owner, a claimed school's admin, or who owns, is class teacher of, or teaches their class; another school's answers 404) |
@@ -245,6 +255,7 @@ Added to the `web` middleware group, so every route gets them automatically:
 | GET | `/signup/school/{school}/join` | `signup.school.confirm` | Guest | `web`, `guest` | Confirm screen before joining (school, place, colleague count); needs a verified signup; 404 for suspended schools; claimed schools can't be joined yet |
 | GET | `/signup/school/new` | `signup.school.create` | Guest | `web`, `guest` | Add-your-school form; needs a verified signup |
 | GET | `/signup/school/search` | `signup.school.search` | Guest | `web`, `guest`, `throttle:signup-search` | Live search (county + name, max 20, no suspended schools); needs a verified signup; 60 per minute per IP |
+| GET | `/sitemap.xml` | `sitemap` | Public | `web` | Sitemap of the public pages for search engines |
 | POST | `/support/exit` | `support.exit` | Signed in | `web`, `auth` | Leave support mode (404 when not in support mode) |
 | GET | `/terms` | `legal.terms` | Public | `web` | Terms of use |
 | GET | `/timetable` | `timetable.today` | Permission: `timetable.own` | `web`, `auth`, `permission:timetable.own` | Today's lessons with times; the lesson on now and the next marked |

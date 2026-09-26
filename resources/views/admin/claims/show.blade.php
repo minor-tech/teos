@@ -4,8 +4,7 @@
 @section('title', __('admin.claims.detail_title', ['name' => $claim->user->name, 'school' => $claim->school->name]))
 
 @section('content')
-    <h1 class="teos-page-title">{{ __('admin.claims.detail_title', ['name' => $claim->user->name, 'school' => $claim->school->name]) }}</h1>
-
+    <x-page-header :title="__('admin.claims.detail_title', ['name' => $claim->user->name, 'school' => $claim->school->name])" />
     <section class="teos-section">
         <h2 class="teos-section-title">{{ __('admin.claims.claimant') }}</h2>
         <dl class="teos-facts">

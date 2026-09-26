@@ -1,0 +1,29 @@
+// resources/sass/public/_demo.scss
+// "Try the demo": the app shell with a slim banner on top.
+
+.teos-demo-banner {
+    padding: var(--teos-space-2) var(--teos-space-4);
+    font-size: var(--teos-text-sm);
+    font-weight: 500;
+    text-align: center;
+    color: var(--teos-on-primary);
+    background: var(--teos-primary-strong);
+
+    a {
+        font-weight: 700;
+        color: var(--teos-on-primary);
+    }
+}
+
+.teos-demo-side-cta {
+    margin-top: auto;
+    padding: var(--teos-space-4);
+    background: var(--teos-secondary-soft);
+    border-radius: var(--teos-radius-lg);
+}
+
+// The rubric grid: sub-strands across, learners down (the same look as the real grid)
+.teos-level-choice {
+    display: inline-flex;
+    gap: 0.25rem;
+}

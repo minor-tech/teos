@@ -7,8 +7,7 @@
 
 @section('content')
     <div class="teos-narrow">
-        <p class="mb-1"><a href="{{ route('assessments.index') }}">{{ __('assessments.back') }}</a></p>
-        <h1 class="teos-page-title mb-1">{{ $assessment->name }}</h1>
+        <x-page-header :title="$assessment->name" :back="route('assessments.index')" :back-label="__('assessments.back')" />
         <p class="small text-muted">
             {{ $assessment->subject() }} · {{ $assessment->type->label() }} · {{ $assessment->assessed_on->translatedFormat('j M Y') }}
             @if ($assessment->scoring === \App\Enums\Scoring::Marks) · {{ __('assessments.out_of_short', ['out_of' => $assessment->out_of]) }} @endif

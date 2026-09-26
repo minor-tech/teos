@@ -5,8 +5,7 @@
 @section('title', __('schools.join.requests_title'))
 
 @section('content')
-    <h1 class="teos-page-title">{{ __('schools.join.requests_title') }}</h1>
-
+    <x-page-header :title="__('schools.join.requests_title')" />
     @forelse ($joinRequests as $joinRequest)
         <div class="card mb-3">
             <div class="card-body">

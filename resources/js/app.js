@@ -7,6 +7,7 @@ import { initAppearance } from './shared/theme';
 import { initToasts } from './shared/toast';
 import { initMenus } from './shared/menus';
 import { initCharts } from './shared/charts';
+import { initHeroScene } from './features/site/hero-scene';
 import { initPasswordReveal } from './shared/password-reveal';
 import { initSafeForms } from './shared/safe-form';
 import { initSchoolSearch } from './features/signup/school-search';
@@ -29,4 +30,5 @@ $(() => {
     initRegister();
     initMarksGrid();
     initCharts();
+    initHeroScene();
 });

@@ -6,8 +6,7 @@
 
 @section('content')
     <div class="teos-narrow">
-        <h1 class="teos-page-title">{{ __('assignments.form_title') }}</h1>
-
+        <x-page-header :title="__('assignments.form_title')" />
         <form method="GET" action="{{ route('assignments.create') }}" class="mb-3">
             <x-select name="class" :label="__('assignments.class')" :placeholder="__('learners.choose')" :options="$classOptions" :selected="$class?->id" />
             @if ($schoolMode)

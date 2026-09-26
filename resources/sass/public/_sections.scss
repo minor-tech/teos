@@ -1,0 +1,660 @@
+// resources/sass/public/_sections.scss
+// The landing page's sections below the hero, the simple content pages (about, contact, legal) and the footer.
+// Each section uses a different layout (bento, steps, split list, two-column questions, banner).
+
+.teos-site-section {
+    padding: var(--teos-space-7) 0;
+
+    &.is-tinted {
+        background: var(--teos-secondary-50);
+    }
+}
+
+@media (min-width: 992px) {
+    .teos-site-section {
+        padding: var(--teos-space-8) 0;
+    }
+}
+
+.teos-site-heading {
+    max-width: 38rem;
+    margin: 0 auto var(--teos-space-6);
+    text-align: center;
+
+    h2 {
+        margin-bottom: var(--teos-space-2);
+        font-size: clamp(1.625rem, 5vw, 2.25rem);
+        font-weight: 700;
+        letter-spacing: -0.025em;
+        color: var(--teos-primary-strong);
+    }
+
+    p {
+        color: var(--teos-muted);
+    }
+
+    &.is-left {
+        margin-left: 0;
+        text-align: left;
+    }
+}
+
+.teos-strip-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: 2.75rem;
+    height: 2.75rem;
+    color: var(--teos-on-primary);
+    background: linear-gradient(145deg, var(--teos-secondary) 0%, var(--teos-primary) 100%);
+    border-radius: var(--teos-radius-md);
+    box-shadow: 0 6px 14px -6px rgba(var(--teos-primary-rgb), 0.6);
+
+    &.is-light {
+        color: var(--teos-primary);
+        background: var(--teos-surface);
+        box-shadow: none;
+    }
+}
+
+// What TEOS does: a bento of four with different sizes and backgrounds
+.teos-bento {
+    display: grid;
+    gap: var(--teos-space-3);
+}
+
+.teos-bento-cell {
+    display: flex;
+    flex-direction: column;
+    gap: var(--teos-space-2);
+    padding: var(--teos-space-5) var(--teos-space-4) var(--teos-space-4);
+    overflow: hidden;
+    background: var(--teos-surface);
+    border: 1px solid var(--teos-border);
+    border-radius: var(--teos-radius-xl);
+    box-shadow: var(--teos-shadow-1);
+
+    h3 {
+        margin: var(--teos-space-2) 0 0;
+        font-size: var(--teos-text-xl);
+        color: var(--teos-primary-strong);
+    }
+
+    p {
+        margin: 0;
+        color: var(--teos-muted);
+    }
+
+    &.is-tinted {
+        background: var(--teos-secondary-soft);
+        border-color: transparent;
+    }
+
+    &.is-blue {
+        color: var(--teos-on-primary);
+        background: var(--teos-primary);
+        background-image: radial-gradient(80% 100% at 100% 0%, rgba(var(--teos-secondary-rgb), 0.55) 0%, transparent 60%);
+        border-color: transparent;
+
+        h3,
+        > p {
+            color: var(--teos-on-primary);
+        }
+    }
+}
+
+.teos-bento-visual {
+    margin-top: var(--teos-space-4);
+    padding: var(--teos-space-3);
+    color: var(--teos-text);
+    background: var(--teos-surface);
+    border: 1px solid var(--teos-border);
+    border-radius: var(--teos-radius-lg);
+    box-shadow: var(--teos-shadow-2);
+
+    .teos-preview-row:first-of-type {
+        border-top: 0;
+    }
+
+    .teos-preview-row.is-doubtful {
+        margin: 0 calc(var(--teos-space-3) * -1);
+        padding-left: var(--teos-space-3);
+        padding-right: var(--teos-space-3);
+        background: var(--teos-warning-soft);
+    }
+}
+
+.teos-register-toolbar.is-static {
+    position: static;
+    margin: 0 0 var(--teos-space-1);
+    padding: 0 0 var(--teos-space-2);
+    background: none;
+}
+
+.teos-bento-caption {
+    display: flex;
+    align-items: center;
+    gap: var(--teos-space-2);
+    margin: 0 0 var(--teos-space-1) !important;
+    font-size: var(--teos-text-xs);
+    font-weight: 600;
+    color: var(--teos-primary) !important;
+}
+
+.teos-bento-flag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: var(--teos-text-xs);
+    font-weight: 700;
+    color: var(--teos-warning);
+}
+
+.teos-bento-progress {
+    display: grid;
+    gap: var(--teos-space-2);
+    color: var(--teos-ink);
+}
+
+.teos-bento-lesson {
+    display: grid;
+    gap: var(--teos-space-1);
+    color: var(--teos-ink);
+
+    .teos-lesson-card-label {
+        justify-self: start;
+        color: var(--teos-primary);
+        background: var(--teos-secondary-soft);
+    }
+}
+
+@media (min-width: 768px) {
+    .teos-bento {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        gap: var(--teos-space-4);
+    }
+
+    .teos-bento-cell {
+        grid-column: span 5;
+        padding: var(--teos-space-6);
+
+        &.is-wide {
+            grid-column: span 7;
+        }
+    }
+}
+
+// How it works: three steps joined by a dashed line
+.teos-steps-row {
+    display: grid;
+    gap: var(--teos-space-5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+        position: relative;
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 0 var(--teos-space-4);
+    }
+
+    h3 {
+        margin: 0.25rem 0 var(--teos-space-1);
+        font-size: var(--teos-text-lg);
+        color: var(--teos-primary-strong);
+    }
+
+    p {
+        grid-column: 2;
+        margin: 0;
+        color: var(--teos-muted);
+    }
+
+    .teos-step-icon {
+        display: none;
+    }
+}
+
+.teos-step-number {
+    grid-row: 1 / span 2;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    font-weight: 700;
+    color: var(--teos-on-primary);
+    background: var(--teos-primary);
+    border: 4px solid var(--teos-secondary-100);
+    border-radius: 50%;
+    box-sizing: content-box;
+}
+
+@media (min-width: 768px) {
+    .teos-steps-row {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+
+        li {
+            grid-template-columns: 1fr;
+            justify-items: center;
+            text-align: center;
+        }
+
+        p {
+            grid-column: 1;
+        }
+
+        li:not(:last-child)::after {
+            content: '';
+            position: absolute;
+            top: 1.625rem;
+            left: calc(50% + 2.5rem);
+            right: calc(-50% + 2.5rem);
+            border-top: 2px dashed var(--teos-secondary-300);
+        }
+    }
+
+    .teos-step-number {
+        grid-row: auto;
+        margin-bottom: var(--teos-space-3);
+    }
+}
+
+// Time saved (examples until the pilot)
+.teos-time {
+    display: grid;
+    gap: var(--teos-space-5);
+}
+
+.teos-example-label {
+    display: inline-block;
+    margin-bottom: var(--teos-space-3);
+    padding: 0.125rem 0.625rem;
+    font-size: var(--teos-text-xs);
+    font-weight: 700;
+    color: var(--teos-warning);
+    background: var(--teos-warning-soft);
+    border-radius: var(--teos-radius-pill);
+}
+
+.teos-time-list {
+    display: grid;
+    gap: var(--teos-space-3);
+    margin: 0;
+
+    > div {
+        padding: var(--teos-space-4) var(--teos-space-5);
+        background: var(--teos-surface);
+        border: 1px solid var(--teos-border);
+        border-radius: var(--teos-radius-lg);
+        box-shadow: var(--teos-shadow-1);
+    }
+
+    dt {
+        font-size: var(--teos-text-sm);
+        font-weight: 600;
+        color: var(--teos-muted);
+    }
+
+    dd {
+        display: grid;
+        margin: 0;
+    }
+}
+
+.teos-time-value {
+    font-size: var(--teos-text-3xl);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--teos-primary);
+}
+
+.teos-time-note {
+    font-size: var(--teos-text-sm);
+    color: var(--teos-muted);
+}
+
+@media (min-width: 992px) {
+    .teos-time {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+        align-items: center;
+        gap: var(--teos-space-7);
+    }
+}
+
+// Questions, all open
+.teos-faq {
+    display: grid;
+    gap: var(--teos-space-3);
+
+    > div {
+        padding: var(--teos-space-4) var(--teos-space-5);
+        background: var(--teos-surface);
+        border-radius: var(--teos-radius-lg);
+        box-shadow: var(--teos-shadow-1);
+    }
+
+    h3 {
+        margin-bottom: var(--teos-space-2);
+        font-size: var(--teos-text-md);
+        color: var(--teos-ink);
+    }
+
+    p {
+        margin: 0;
+        font-size: var(--teos-text-sm);
+        color: var(--teos-muted);
+    }
+}
+
+@media (min-width: 768px) {
+    .teos-faq {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--teos-space-4);
+    }
+}
+
+// Closing call to action: a blue band with rings
+.teos-cta {
+    position: relative;
+    display: grid;
+    gap: var(--teos-space-4);
+    padding: var(--teos-space-6) var(--teos-space-5);
+    overflow: hidden;
+    color: var(--teos-on-primary);
+    background: linear-gradient(120deg, var(--teos-primary-strong) 0%, var(--teos-primary) 100%);
+    border-radius: var(--teos-radius-xl);
+
+    &::after {
+        content: '';
+        position: absolute;
+        right: -6rem;
+        bottom: -10rem;
+        width: 24rem;
+        height: 24rem;
+        border-radius: 50%;
+        box-shadow:
+            0 0 0 2.5rem rgba(var(--teos-on-primary-rgb), 0.06),
+            0 0 0 5rem rgba(var(--teos-on-primary-rgb), 0.05),
+            0 0 0 7.5rem rgba(var(--teos-on-primary-rgb), 0.04);
+        pointer-events: none;
+    }
+
+    h2 {
+        margin-bottom: var(--teos-space-2);
+        font-size: clamp(1.625rem, 5vw, 2.25rem);
+        font-weight: 700;
+        letter-spacing: -0.025em;
+        color: var(--teos-on-primary);
+    }
+
+    p {
+        margin: 0;
+        color: rgba(var(--teos-on-primary-rgb), 0.92);
+    }
+}
+
+.teos-cta-actions {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--teos-space-3) var(--teos-space-5);
+
+    .btn {
+        flex: 1 1 100%;
+    }
+}
+
+@media (min-width: 576px) {
+    .teos-cta-actions .btn {
+        flex: 0 0 auto;
+    }
+}
+
+@media (min-width: 992px) {
+    .teos-cta {
+        grid-template-columns: 1fr auto;
+        align-items: center;
+        padding: var(--teos-space-7);
+    }
+}
+
+// Phone menu in the header
+.teos-site-menu {
+    position: relative;
+
+    > summary {
+        list-style: none;
+        cursor: pointer;
+
+        &::-webkit-details-marker {
+            display: none;
+        }
+    }
+
+    .teos-menu {
+        width: 13rem;
+    }
+}
+
+@media (min-width: 768px) {
+    .teos-site-menu {
+        display: none;
+    }
+}
+
+.teos-site-nav a[aria-current='page'] {
+    font-weight: 600;
+    color: var(--teos-primary);
+}
+
+// Footer
+.teos-site-footer {
+    padding: var(--teos-space-6) 0 calc(var(--teos-space-5) + env(safe-area-inset-bottom));
+    background: var(--teos-background);
+    border-top: 1px solid var(--teos-border);
+}
+
+.teos-site-footer-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--teos-space-5);
+
+    > div:first-child {
+        grid-column: 1 / -1;
+    }
+
+    nav {
+        display: grid;
+        align-content: start;
+
+        a {
+            display: inline-flex;
+            align-items: center;
+            min-height: 2.5rem;
+            font-size: var(--teos-text-sm);
+            color: var(--teos-text);
+            text-decoration: none;
+
+            &:hover {
+                color: var(--teos-primary);
+            }
+        }
+    }
+}
+
+.teos-site-footer-heading {
+    margin: 0 0 var(--teos-space-1);
+    font-size: var(--teos-text-xs);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--teos-muted);
+}
+
+.teos-site-copyright {
+    margin: var(--teos-space-5) 0 0;
+    padding-top: var(--teos-space-4);
+    font-size: var(--teos-text-xs);
+    color: var(--teos-muted);
+    border-top: 1px solid var(--teos-border);
+}
+
+@media (min-width: 768px) {
+    .teos-site-footer-grid {
+        grid-template-columns: 2fr 1fr 1fr;
+
+        > div:first-child {
+            grid-column: auto;
+        }
+    }
+}
+
+// The 3D scene behind the hero (drawn only when it won't slow the phone down)
+.teos-hero-scene {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 600ms ease;
+
+    &.is-ready {
+        opacity: 1;
+    }
+
+    canvas {
+        display: block;
+        width: 100% !important;
+        height: 100% !important;
+    }
+}
+
+// Simple content pages (about, contact, legal)
+.teos-page-hero {
+    padding: var(--teos-space-7) 0 var(--teos-space-6);
+    background: var(--teos-secondary-50);
+    background-image: radial-gradient(60% 90% at 90% 0%, rgba(var(--teos-secondary-rgb), 0.25) 0%, transparent 60%);
+    border-bottom: 1px solid var(--teos-border);
+
+    h1 {
+        max-width: 40rem;
+        margin-bottom: var(--teos-space-3);
+        font-size: clamp(2rem, 7vw, 3rem);
+        font-weight: 700;
+        line-height: 1.1;
+        letter-spacing: -0.03em;
+        color: var(--teos-primary-strong);
+    }
+
+    p {
+        max-width: 36rem;
+        margin: 0;
+        font-size: var(--teos-text-lg);
+        color: var(--teos-text);
+    }
+}
+
+.teos-prose {
+    max-width: 40rem;
+
+    h2 {
+        margin: var(--teos-space-6) 0 var(--teos-space-3);
+        font-size: var(--teos-text-2xl);
+        color: var(--teos-primary-strong);
+    }
+
+    p {
+        font-size: var(--teos-text-lg);
+        line-height: 1.65;
+    }
+}
+
+.teos-principles {
+    display: grid;
+    gap: var(--teos-space-3);
+    margin-top: var(--teos-space-4);
+
+    article {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: var(--teos-space-1) var(--teos-space-4);
+        padding: var(--teos-space-4);
+        background: var(--teos-surface);
+        border: 1px solid var(--teos-border);
+        border-radius: var(--teos-radius-lg);
+        box-shadow: var(--teos-shadow-1);
+    }
+
+    .teos-strip-icon {
+        grid-row: 1 / span 2;
+    }
+
+    h3 {
+        margin: 0;
+        font-size: var(--teos-text-md);
+        color: var(--teos-ink);
+    }
+
+    p {
+        grid-column: 2;
+        margin: 0;
+        font-size: var(--teos-text-sm);
+        line-height: 1.5;
+        color: var(--teos-muted);
+    }
+}
+
+.teos-about-grid {
+    display: grid;
+    gap: var(--teos-space-6);
+    align-items: start;
+}
+
+@media (min-width: 992px) {
+    .teos-about-grid {
+        grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+        gap: var(--teos-space-7);
+    }
+}
+
+.teos-contact-grid {
+    display: grid;
+    gap: var(--teos-space-5);
+    align-items: start;
+}
+
+@media (min-width: 992px) {
+    .teos-contact-grid {
+        grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    }
+}
+
+.teos-contact-channel {
+    display: flex;
+    align-items: center;
+    gap: var(--teos-space-3);
+    padding: var(--teos-space-3) 0;
+    border-bottom: 1px solid var(--teos-border);
+
+    &:last-of-type {
+        border-bottom: 0;
+    }
+
+    .teos-strip-icon {
+        width: 2.5rem;
+        height: 2.5rem;
+    }
+}
+
+// The hidden field bots fill in
+.teos-honeypot {
+    position: absolute !important;
+    left: -10000px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+}

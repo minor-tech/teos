@@ -11,6 +11,7 @@ return [
     'hide' => 'Hide',
     'home' => 'home',
     'back' => 'Back',
+    'table' => 'Table, scrolls sideways',
 
     'nav' => [
         'main' => 'Main navigation',

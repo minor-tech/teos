@@ -6,7 +6,7 @@
 @section('content')
     <div>
         <h1 class="teos-auth-title">{{ __('auth.reset.title') }}</h1>
-        <p class="text-muted">{{ __('auth.reset.intro') }}</p>
+        <p class="teos-auth-lead">{{ __('auth.reset.intro') }}</p>
 
         <x-safe-form :action="route('password.forgot.store')">
             <x-input

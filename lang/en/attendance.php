@@ -28,6 +28,14 @@ return [
 
     'register_title' => ':class register',
     'mark' => 'Mark',
+    'open_register' => 'Open register',
+    'chart' => [
+        'lowest' => 'Lowest on :date (:rate%)',
+        'no_rate' => 'No registers marked in this period yet.',
+        'most_absent' => 'Absent most often',
+        'most_absent_help' => ':name was absent :count times',
+        'no_absences' => 'Nobody was absent in this period.',
+    ],
     'day' => 'Day',
     'previous_day' => 'Previous school day',
     'next_day' => 'Next school day',

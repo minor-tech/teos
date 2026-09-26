@@ -6,9 +6,7 @@
 
 @section('content')
     <div class="teos-narrow">
-        <p class="mb-1"><a href="{{ route('assessments.index') }}">{{ __('assessments.back') }}</a></p>
-        <h1 class="teos-page-title">{{ __('assessments.new') }}</h1>
-
+        <x-page-header :title="__('assessments.new')" :back="route('assessments.index')" :back-label="__('assessments.back')" />
         <form method="GET" action="{{ route('assessments.create') }}" class="mb-3">
             <x-select name="subject" :label="__('assessments.subject')" :placeholder="__('learners.choose')" :options="$subjects" :selected="$subject" data-teos-submit-on-change />
             <noscript><div class="d-grid"><x-button variant="outline-primary">{{ __('learners.move.load') }}</x-button></div></noscript>
