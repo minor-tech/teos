@@ -65,7 +65,8 @@ use Illuminate\Support\Str;
 /**
  * Builds the demo data: the national calendar when there is none, the standalone demo schools and
  * their teachers, and for any teacher (demo or the developer's own) a full set of their own records
- * — classes, learners, teaching, timetable, registers, tasks, reminders, scans, AI log. Every row
+ * — classes, learners, teaching, timetable, registers, tasks, reminders, scans, AI log, and the Phase F records
+ * (PhaseFDemo). Every row
  * made is registered with DemoTracker. Nothing that already exists is changed; same-named classes
  * and learning areas are reused. Local only (the command checks).
  */
@@ -106,7 +107,7 @@ final class DemoBuilder
 
     private int $phoneNumber = 0;
 
-    public function __construct(private DemoTracker $tracker, private RegisterDays $days) {}
+    public function __construct(private DemoTracker $tracker, private RegisterDays $days, private PhaseFDemo $phaseF) {}
 
     // --- The standalone demo schools -------------------------------------------------------------
 
@@ -172,6 +173,9 @@ final class DemoBuilder
         foreach ([[1, 3], [2, 4], [3, 5]] as [$index, $grade]) {
             $this->primaryClass($teachers[$index], $grade);
         }
+        // Phase F: the principal's Grade 6 class (the KPSEA leaving certificate), and the school's head of institution.
+        $this->phaseF->kpseaClass($teachers[0], $this->primaryClass($teachers[0], 6));
+        $mwangaza->forceFill(['head_name' => 'Grace Wanjiru (DEMO)', 'tlar_entries_enabled' => true])->save();
 
         foreach ([...$tumainiTeachers, ...$duplicateTeachers, ...$barakaTeachers, ...$pwaniTeachers] as $teacher) {
             $this->fillTeacher($teacher, [[7, 'Blue'], [8, 'Blue']], full: true);
@@ -220,6 +224,7 @@ final class DemoBuilder
         $this->scans($teacher, $made[0]);
         $this->assessments($teacher, $made[0]);
         $this->dailyStats($teacher);
+        $this->phaseF->forTeacher($teacher, $made, $full);
 
         if ($full) {
             $teacher->forceFill(['reminder_settings' => [
@@ -332,7 +337,7 @@ final class DemoBuilder
         }
         $this->tracker->scope($scope);
 
-        $grades = array_values(array_intersect([3, 4, 5, 7, 8, 9], array_map(fn (Grade $grade) => $grade->value, SchoolGrades::for($school->fresh()))));
+        $grades = array_values(array_intersect([3, 4, 5, 6, 7, 8, 9], array_map(fn (Grade $grade) => $grade->value, SchoolGrades::for($school->fresh()))));
 
         foreach ($grades as $grade) {
             foreach (self::areaNames($grade) as $order => $name) {
@@ -913,7 +918,7 @@ final class DemoBuilder
      * of the grade taught by them; Grade 4 also gets an SBA assessment for the DEMO Grades 4 and 5 projects entry
      * with scores still coming in. Grade 3's class teacher gets the DEMO integrated assessment card.
      */
-    private function primaryClass(User $teacher, int $grade): void
+    private function primaryClass(User $teacher, int $grade): SchoolClass
     {
         $this->tracker->scope('teacher:'.$teacher->id);
         $class = $this->schoolClass($teacher, $grade, 'East', classTeacher: true);
@@ -933,6 +938,8 @@ final class DemoBuilder
                 }
             }
         }
+
+        return $class;
     }
 
     /**

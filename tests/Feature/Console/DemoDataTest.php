@@ -12,19 +12,29 @@ use App\Enums\ScanStatus;
 use App\Enums\SchoolStatus;
 use App\Models\AiCall;
 use App\Models\Assessment;
+use App\Models\AssessmentCriterionLevel;
 use App\Models\AssessmentLevel;
 use App\Models\AssessmentMark;
 use App\Models\AttendanceChange;
 use App\Models\AttendanceMark;
 use App\Models\AttendanceRegister;
 use App\Models\AuditLog;
+use App\Models\BehaviourEntry;
+use App\Models\CocurricularAchievement;
 use App\Models\ContactMessage;
 use App\Models\DailyStat;
+use App\Models\ExamAnalysis;
+use App\Models\FormDocument;
+use App\Models\Homework;
+use App\Models\HomeworkMiss;
 use App\Models\KnecDocument;
 use App\Models\KnecUpload;
 use App\Models\Learner;
 use App\Models\LearnerClass;
 use App\Models\LearningArea;
+use App\Models\LessonNote;
+use App\Models\ParentContact;
+use App\Models\Rubric;
 use App\Models\SbaEvidence;
 use App\Models\SbaScheduleEntry;
 use App\Models\Scan;
@@ -37,6 +47,7 @@ use App\Models\Task;
 use App\Models\TeachingAssignment;
 use App\Models\Term;
 use App\Models\TimetableSlot;
+use App\Models\TlarEntry;
 use App\Models\User;
 use App\Support\Assessment\LevelMapping;
 use App\Support\Demo\DemoBuilder;
@@ -59,6 +70,9 @@ class DemoDataTest extends TestCase
         'tasks', 'notifications', 'scans', 'ai_calls', 'school_claims', 'streams', 'terms', 'academic_years',
         'assessments', 'assessment_sub_strands', 'assessment_marks', 'assessment_levels', 'knec_uploads', 'contact_messages', 'daily_stats',
         'knec_documents', 'knec_document_grades', 'sba_schedule_entries', 'sba_evidence',
+        'form_documents', 'tlar_entries', 'homework', 'homework_misses', 'behaviour_entries', 'parent_contacts',
+        'cocurricular_activities', 'cocurricular_members', 'cocurricular_achievements', 'rubrics', 'rubric_criteria',
+        'assessment_criterion_levels', 'lesson_notes', 'exam_analyses', 'exam_questions', 'exam_question_marks',
     ];
 
     protected function setUp(): void
@@ -158,21 +172,36 @@ class DemoDataTest extends TestCase
         $this->assertTrue(AuditLog::query()->where('action', 'user.login')->exists() && AuditLog::query()->where('action', 'user.login_failed')->exists());
         $this->assertNotNull($principal->fresh()->reminder_settings);
         $this->assertFalse(LevelMapping::for($mwangaza->fresh())->isSample);
-        $this->assertEqualsCanonicalizing(['cat', 'sba'], Assessment::acrossSchools()->distinct()->pluck('type')->map->value->all());
-        $this->assertEqualsCanonicalizing(['marks', 'rubric'], Assessment::acrossSchools()->distinct()->pluck('scoring')->map->value->all());
+        $this->assertEqualsCanonicalizing(['cat', 'sba', 'project', 'exam'], Assessment::acrossSchools()->distinct()->pluck('type')->map->value->all());
+        $this->assertEqualsCanonicalizing(['marks', 'rubric', 'criteria'], Assessment::acrossSchools()->distinct()->pluck('scoring')->map->value->all());
         $this->assertTrue(AssessmentMark::query()->where('absent', true)->exists() && AssessmentLevel::query()->exists());
         $this->assertSame(2, KnecDocument::query()->count());
         $this->assertSame(9, SbaScheduleEntry::query()->whereNotNull('knec_document_id')->count());
         $this->assertSame(7, SbaScheduleEntry::query()->where('level_label', 'like', 'DEMO —%')->count());
         $this->assertGreaterThan(0, SbaEvidence::acrossSchools()->count());
         $this->assertSame(range(-1, 9), $mwangaza->fresh()->grades);
-        $this->assertEqualsCanonicalizing([3, 4, 5, 7, 8, 9], SchoolClass::acrossSchools()->where('school_id', $mwangaza->id)->where('year', 2026)->pluck('grade')->map->value->unique()->values()->all());
+        $this->assertEqualsCanonicalizing([3, 4, 5, 6, 7, 8, 9], SchoolClass::acrossSchools()->where('school_id', $mwangaza->id)->where('year', 2026)->pluck('grade')->map->value->unique()->values()->all());
         $this->assertGreaterThan(0, KnecUpload::acrossSchools()->count());
         $this->assertTrue(Scan::acrossSchools()->where('kind', 'mark_sheet')->whereNotNull('fields_read')->exists());
 
+        // Phase F: learner records (DEMO numbers), classroom records, rubrics, reports and certificates, TLAR, notes, an exam.
+        $this->assertTrue(Learner::acrossSchools()->where('upi', 'like', 'DEMO-UPI-%')->exists());
+        $this->assertTrue(HomeworkMiss::query()->exists() && Homework::acrossSchools()->where('checked', false)->exists());
+        $this->assertTrue(BehaviourEntry::acrossSchools()->where('kind', 'positive')->count() > BehaviourEntry::acrossSchools()->where('kind', 'concern')->count());
+        $this->assertTrue(ParentContact::acrossSchools()->whereNotNull('task_id')->exists());
+        $this->assertTrue(CocurricularAchievement::query()->exists());
+        $this->assertSame(3, Rubric::acrossSchools()->where('school_id', $mwangaza->id)->where('source', 'starter')->count());
+        $this->assertTrue(AssessmentCriterionLevel::query()->exists());
+        $this->assertEqualsCanonicalizing(['draft', 'issued'], FormDocument::acrossSchools()->where('form_key', 'termly_report')->distinct()->pluck('status')->all());
+        $this->assertTrue(FormDocument::acrossSchools()->where('form_key', 'kjsea_certificate')->where('status', 'issued')->exists());
+        $this->assertTrue(FormDocument::acrossSchools()->where('form_key', 'kpsea_certificate')->where('status', 'issued')->exists());
+        $this->assertTrue(TlarEntry::acrossSchools()->exists());
+        $this->assertTrue(LessonNote::acrossSchools()->where('shared', true)->exists() && LessonNote::acrossSchools()->where('ai_drafted', true)->exists());
+        $this->assertTrue(ExamAnalysis::acrossSchools()->where('status', 'ready')->whereNotNull('insights')->exists());
+
         // Every screen opens with the data, for a teacher, the school admin and the super admin.
         $this->signInFresh($principal);
-        $class = SchoolClass::acrossSchools()->where('class_teacher_id', $principal->id)->sole();
+        $class = SchoolClass::acrossSchools()->where('class_teacher_id', $principal->id)->where('grade', 9)->sole();
         $ready = Scan::acrossSchools()->where('user_id', $principal->id)->where('status', ScanStatus::Ready->value)->where('kind', 'class_list')->sole();
         $markScan = Scan::acrossSchools()->where('user_id', $principal->id)->where('status', ScanStatus::Ready->value)->where('kind', 'mark_sheet')->sole();
         $circular = KnecDocument::query()->where('type', 'circular')->sole();
@@ -192,6 +221,24 @@ class DemoDataTest extends TestCase
         ] as $url) {
             $this->get($url)->assertOk();
         }
+        // Phase F screens.
+        $report = FormDocument::acrossSchools()->where('form_key', 'termly_report')->where('school_class_id', $class->id)->where('status', 'issued')->firstOrFail();
+        $certificate = FormDocument::acrossSchools()->where('form_key', 'kjsea_certificate')->where('status', 'issued')->firstOrFail();
+        $exam = ExamAnalysis::acrossSchools()->where('school_class_id', $class->id)->sole();
+        $note = LessonNote::acrossSchools()->where('owner_id', $principal->id)->firstOrFail();
+        $oral = Assessment::acrossSchools()->where('school_class_id', $class->id)->where('scoring', 'criteria')->sole();
+        foreach ([
+            route('forms.index'), route('forms.show', ['form' => 'termly_report', 'class' => $class->id]), route('forms.document', $report), route('forms.document.print', $report),
+            route('forms.document', $certificate), route('forms.document.print', $certificate), route('forms.tlar', ['class' => $class->id]),
+            route('homework.index'), route('behaviour.index'), route('parent-log.index'), route('cocurricular.index'),
+            route('rubrics.index'), route('assessments.show', $oral), route('assessments.results', $oral), route('rubrics.print', [$oral->rubric_id, 'assessment' => $oral->id]),
+            route('cats.index'), route('reports.index'), route('lesson-notes.index'), route('lesson-notes.show', $note), route('lesson-notes.print', $note),
+            route('exams.index'), route('exams.show', $exam), route('exams.marks', $exam), route('exams.print', $exam),
+        ] as $url) {
+            $this->get($url)->assertOk();
+        }
+        $this->get(route('exams.show', $exam))->assertSee('DEMO: More support in fractions');
+
         $this->get('/')->assertSee(__('today.to_do'))->assertSee(__('timetable.next'))->assertSee(route('sba.index'));
         // Six days of history: the small number cards show sparklines and trends straight away.
         $this->assertSame(7, DailyStat::acrossSchools()->where('user_id', $principal->id)->count(), 'Six demo days plus today, written when Today opened.');

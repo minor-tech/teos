@@ -104,6 +104,8 @@ final class DemoTracker
             DB::table('attendance_marks')->whereIn('learner_id', $chunk)->delete();
             DB::table('assessment_marks')->whereIn('learner_id', $chunk)->delete();
             DB::table('assessment_levels')->whereIn('learner_id', $chunk)->delete();
+            DB::table('assessment_criterion_levels')->whereIn('learner_id', $chunk)->delete();
+            DB::table('exam_question_marks')->whereIn('learner_id', $chunk)->delete();
         }
         foreach (array_chunk($userIds, 500) as $chunk) {
             DB::table('audit_logs')->whereIn('actor_id', $chunk)->delete(); // the model forbids deletes; demo rows only

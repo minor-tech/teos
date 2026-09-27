@@ -14,6 +14,7 @@ use App\Support\Forms\FormAccess;
 use App\Support\Forms\FormCatalog;
 use App\Support\Forms\FormRender;
 use App\Support\Forms\TlarWeek;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -39,10 +40,12 @@ class TlarController extends Controller
         ]);
     }
 
-    public function print(Request $request): View
+    public function print(Request $request): View|RedirectResponse
     {
         [, $class, $day] = $this->context($request);
-        abort_if($class === null, 404);
+        if ($class === null) {
+            return redirect()->route('forms.tlar');
+        }
 
         return view('forms.tlar-print', [
             'week' => TlarWeek::for($class, $day),
