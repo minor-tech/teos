@@ -7,6 +7,7 @@ namespace Tests\Feature\Console;
 use App\Enums\AttendanceStatus;
 use App\Enums\LearnerStatus;
 use App\Enums\Role;
+use App\Enums\SbaStatus;
 use App\Enums\ScanStatus;
 use App\Enums\SchoolStatus;
 use App\Models\AiCall;
@@ -18,11 +19,14 @@ use App\Models\AttendanceMark;
 use App\Models\AttendanceRegister;
 use App\Models\AuditLog;
 use App\Models\ContactMessage;
+use App\Models\DailyStat;
+use App\Models\KnecDocument;
 use App\Models\KnecUpload;
 use App\Models\Learner;
 use App\Models\LearnerClass;
 use App\Models\LearningArea;
-use App\Models\SbaDeadline;
+use App\Models\SbaEvidence;
+use App\Models\SbaScheduleEntry;
 use App\Models\Scan;
 use App\Models\School;
 use App\Models\SchoolClaim;
@@ -40,6 +44,7 @@ use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\PendingCommand;
 use Tests\TestCase;
 
@@ -52,7 +57,8 @@ class DemoDataTest extends TestCase
         'schools', 'users', 'school_classes', 'learners', 'learner_classes', 'learning_areas', 'strands', 'sub_strands',
         'teaching_assignments', 'timetable_slots', 'attendance_registers', 'attendance_marks', 'attendance_changes',
         'tasks', 'notifications', 'scans', 'ai_calls', 'school_claims', 'streams', 'terms', 'academic_years',
-        'assessments', 'assessment_sub_strands', 'assessment_marks', 'assessment_levels', 'sba_deadlines', 'knec_uploads', 'contact_messages',
+        'assessments', 'assessment_sub_strands', 'assessment_marks', 'assessment_levels', 'knec_uploads', 'contact_messages', 'daily_stats',
+        'knec_documents', 'knec_document_grades', 'sba_schedule_entries', 'sba_evidence',
     ];
 
     protected function setUp(): void
@@ -62,6 +68,7 @@ class DemoDataTest extends TestCase
         // A Monday in term 3, so there is attendance history up to yesterday.
         $this->travelTo(Carbon::parse('2026-09-28 10:00'));
         $this->syncPermissions();
+        Storage::fake('local');
     }
 
     private function demo(array $options = [], bool $asksPassword = true): PendingCommand
@@ -154,7 +161,12 @@ class DemoDataTest extends TestCase
         $this->assertEqualsCanonicalizing(['cat', 'sba'], Assessment::acrossSchools()->distinct()->pluck('type')->map->value->all());
         $this->assertEqualsCanonicalizing(['marks', 'rubric'], Assessment::acrossSchools()->distinct()->pluck('scoring')->map->value->all());
         $this->assertTrue(AssessmentMark::query()->where('absent', true)->exists() && AssessmentLevel::query()->exists());
-        $this->assertSame(2, SbaDeadline::query()->where('title', 'like', 'DEMO —%')->count());
+        $this->assertSame(2, KnecDocument::query()->count());
+        $this->assertSame(9, SbaScheduleEntry::query()->whereNotNull('knec_document_id')->count());
+        $this->assertSame(7, SbaScheduleEntry::query()->where('level_label', 'like', 'DEMO —%')->count());
+        $this->assertGreaterThan(0, SbaEvidence::acrossSchools()->count());
+        $this->assertSame(range(-1, 9), $mwangaza->fresh()->grades);
+        $this->assertEqualsCanonicalizing([3, 4, 5, 7, 8, 9], SchoolClass::acrossSchools()->where('school_id', $mwangaza->id)->where('year', 2026)->pluck('grade')->map->value->unique()->values()->all());
         $this->assertGreaterThan(0, KnecUpload::acrossSchools()->count());
         $this->assertTrue(Scan::acrossSchools()->where('kind', 'mark_sheet')->whereNotNull('fields_read')->exists());
 
@@ -163,6 +175,9 @@ class DemoDataTest extends TestCase
         $class = SchoolClass::acrossSchools()->where('class_teacher_id', $principal->id)->sole();
         $ready = Scan::acrossSchools()->where('user_id', $principal->id)->where('status', ScanStatus::Ready->value)->where('kind', 'class_list')->sole();
         $markScan = Scan::acrossSchools()->where('user_id', $principal->id)->where('status', ScanStatus::Ready->value)->where('kind', 'mark_sheet')->sole();
+        $circular = KnecDocument::query()->where('type', 'circular')->sole();
+        $sbaWithEvidence = Assessment::acrossSchools()->whereIn('id', SbaEvidence::acrossSchools()->pluck('assessment_id'))->where('school_class_id', $class->id)->firstOrFail();
+        $card = ['entry' => $sbaWithEvidence->sba_schedule_entry_id, 'class' => $class->id, 'area' => $sbaWithEvidence->learning_area_id];
         $assessment = Assessment::acrossSchools()->where('school_class_id', $class->id)->where('name', 'DEMO CAT 3')->sole();
         $learner = AssessmentMark::query()->where('assessment_id', $assessment->id)->firstOrFail()->learner_id;
         foreach ([
@@ -172,17 +187,35 @@ class DemoDataTest extends TestCase
             route('curriculum.index'), route('scans.index'), route('scans.show', $ready), route('reminders.index'),
             route('reminders.settings'), route('school-day.edit'), route('more'),
             route('assessments.index'), route('assessments.show', $assessment), route('assessments.results', $assessment), route('assessments.settings'),
-            route('assessments.fill', $assessment), route('scans.show', $markScan), route('sba.index'), route('sba.show', [$class, $assessment->learning_area_id]),
-            route('sba.keying-sheet', [$class, $assessment->learning_area_id]), route('progress.index'), route('progress.learner', $learner), route('progress.print', $learner),
+            route('assessments.fill', $assessment), route('scans.show', $markScan), route('sba.index'), route('sba.show', $card), route('sba.links'),
+            route('sba.keying-sheet', $card), route('assessments.evidence', $sbaWithEvidence), route('knec-documents.index'), route('grades.edit'), route('progress.index'), route('progress.learner', $learner), route('progress.print', $learner),
         ] as $url) {
             $this->get($url)->assertOk();
         }
         $this->get('/')->assertSee(__('today.to_do'))->assertSee(__('timetable.next'))->assertSee(route('sba.index'));
-        $this->get(route('sba.index'))->assertSee(__('sba.upload.badge'))->assertSee('DEMO — Term 3 SBA upload');
+        // Six days of history: the small number cards show sparklines and trends straight away.
+        $this->assertSame(7, DailyStat::acrossSchools()->where('user_id', $principal->id)->count(), 'Six demo days plus today, written when Today opened.');
+        $this->get('/')->assertSee('teos-sparkline', false)->assertSee(__('today.trend.since_yesterday'));
+        $tracker = $this->get(route('sba.index'))->assertSee(__('sba.unmatched_action'));
+        foreach (SbaStatus::cases() as $status) {
+            $tracker->assertSee($status->label());
+        }
         $this->get(route('progress.index', ['subject' => $class->id.'-'.$assessment->learning_area_id]))->assertSee(__('progress.falling_title'))->assertDontSee(__('progress.falling_none'));
 
+        // The Grade 4 teacher (a comprehensive school): the 2024 circular for her grade, its closed schedule, the DEMO projects card.
+        $gradeFour = SchoolClass::acrossSchools()->where('school_id', $mwangaza->id)->where('grade', 4)->sole();
+        $this->signInFresh(User::query()->findOrFail($gradeFour->owner_id));
+        $this->get(route('knec-documents.index'))->assertOk()->assertSee('Administration of the year 2024 Competency Based Assessments');
+        $this->get(route('knec-documents.show', $circular))->assertOk()->assertSee(__('knec.closed'));
+        $this->get(route('sba.index'))->assertOk()->assertSee('Grade 4 East · DEMO Science and Technology')->assertSee(__('sba.history_title'));
+
+        // The Grade 3 class teacher: the integrated assessment for the whole class.
+        $gradeThree = SchoolClass::acrossSchools()->where('school_id', $mwangaza->id)->where('grade', 3)->sole();
+        $this->signInFresh(User::query()->findOrFail($gradeThree->class_teacher_id));
+        $this->get(route('sba.index'))->assertOk()->assertSee('Grade 3 East · '.__('sba.whole_class'));
+
         $this->signInFresh(User::role(Role::SuperAdmin->value)->first() ?? $this->userWithRole(Role::SuperAdmin));
-        foreach ([route('admin.home'), route('admin.schools.index'), route('admin.claims.index'), route('admin.schools.show', $mwangaza), route('admin.scan-accuracy'), route('admin.sba-deadlines.index'), route('admin.messages.index')] as $url) {
+        foreach ([route('admin.home'), route('admin.schools.index'), route('admin.claims.index'), route('admin.schools.show', $mwangaza), route('admin.scan-accuracy'), route('admin.sba-schedule.index'), route('admin.knec-documents.index'), route('admin.knec-documents.show', $circular), route('admin.messages.index')] as $url) {
             $this->get($url)->assertOk();
         }
         $this->get(route('admin.messages.index'))->assertSee('DEMO Wanjiku Mwangi');

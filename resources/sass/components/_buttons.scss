@@ -4,6 +4,7 @@
 //   secondary: light-blue tint, the helpful second action
 //   outline-secondary: neutral, for cancel / back / less important actions
 //   outline-primary: a clear but quieter call to action
+//   soft-danger / soft-warning / soft-success: tinted, for a row's action that matches its tinted icon
 //   ghost / link: tertiary
 
 .btn {
@@ -46,7 +47,7 @@
 }
 
 .btn-lg {
-    --bs-btn-border-radius: var(--teos-radius-lg);
+    --bs-btn-border-radius: var(--teos-radius-md);
     min-height: 3.25rem;
 }
 
@@ -104,6 +105,21 @@
     --bs-btn-disabled-color: var(--teos-primary-strong);
     --bs-btn-disabled-bg: var(--teos-secondary-soft);
     --bs-btn-disabled-border-color: transparent;
+}
+
+// Soft tinted buttons: a row's action matching its tinted icon (e.g. "See SBA gaps" on Today)
+@each $name, $token, $text in (soft-danger 'danger' 'danger', soft-warning 'warning' 'warning', soft-success 'green' 'green-strong') {
+    .btn-#{$name} {
+        --bs-btn-color: var(--teos-#{$text});
+        --bs-btn-bg: var(--teos-#{$token}-soft);
+        --bs-btn-border-color: transparent;
+        --bs-btn-hover-color: var(--teos-#{$text});
+        --bs-btn-hover-bg: rgba(var(--teos-#{$token}-rgb), 0.18);
+        --bs-btn-hover-border-color: transparent;
+        --bs-btn-active-color: var(--teos-#{$text});
+        --bs-btn-active-bg: rgba(var(--teos-#{$token}-rgb), 0.24);
+        --bs-btn-active-border-color: transparent;
+    }
 }
 
 .btn-outline-primary {

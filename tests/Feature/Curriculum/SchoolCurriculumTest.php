@@ -149,7 +149,7 @@ class SchoolCurriculumTest extends TestCase
 
         $this->post('/curriculum/upload', ['file' => $this->xlsx([
             ...$this->sampleRows(),
-            ['6', 'Bad Grade Area', '1.0', 'Strand', '', ''],
+            ['12', 'Bad Grade Area', '1.0', 'Strand', '', ''],
             ['7', 'Test Area', 'x', 'Strand', '1.1', ''],
         ])])->assertRedirect(route('curriculum.upload'));
 

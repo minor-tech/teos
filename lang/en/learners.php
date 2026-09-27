@@ -163,7 +163,7 @@ return [
         'new_class' => 'New class: :name',
         'choose_target' => "Choose next year's class.",
         'submit' => 'Promote ticked learners',
-        'grade9_intro' => 'Grade 9 is the last grade in Junior School. The ticked learners will be marked as left.',
+        'grade9_intro' => ':grade is the last grade your school has in TEOS. The ticked learners will be marked as left.',
         'grade9_submit' => 'Mark ticked learners as left',
         'done' => '{1} 1 learner promoted to :class.|[2,*] :count learners promoted to :class.',
         'finished' => '{1} 1 learner marked as left.|[2,*] :count learners marked as left.',

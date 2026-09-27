@@ -14,7 +14,7 @@
     @vite(['resources/sass/app.scss', 'resources/js/app.js'])
     @stack('head')
 </head>
-<body @auth class="teos-has-sidebar" @endauth>
+<body @auth @class(['teos-has-sidebar', 'teos-rail' => \App\Support\NavState::isRail(auth()->user())]) @endauth>
     <a class="teos-skip-link" href="#main">{{ __('ui.skip_to_content') }}</a>
 
     @include('layouts.partials.sidebar')

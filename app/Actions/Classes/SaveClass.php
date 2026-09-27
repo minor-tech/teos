@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Policies\SchoolClassPolicy;
 use App\Support\Audit;
 use App\Support\CurrentSchool;
+use App\Support\SchoolGrades;
 use App\Support\SchoolTeachers;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -44,6 +45,11 @@ class SaveClass
             'year' => ['required', 'integer', 'between:2020,2100'],
             'class_teacher_id' => ['nullable', 'integer'],
         ])->validate();
+
+        $grade = Grade::from((int) $data['grade']);
+        if (! SchoolGrades::uses($actor->school, $grade) && $existing?->grade !== $grade) {
+            throw ValidationException::withMessages(['grade' => __('classes.grade_not_used', ['grade' => $grade->label()])]);
+        }
 
         $classTeacherId = $schoolMode ? $this->classTeacher($actor, $data['class_teacher_id'] ?? null) : $actor->id;
 

@@ -127,6 +127,16 @@ a.teos-stat-card {
         color: var(--teos-danger);
         background: var(--teos-danger-soft);
     }
+
+    &.is-green {
+        color: var(--teos-green-strong);
+        background: var(--teos-green-soft);
+    }
+
+    &.is-secondary {
+        color: var(--teos-secondary-strong);
+        background: var(--teos-secondary-soft);
+    }
 }
 
 .teos-stat-value {
@@ -324,9 +334,15 @@ a.teos-stat-card {
         background: var(--teos-danger-soft);
     }
 
-    &.is-success {
-        color: var(--teos-success);
-        background: var(--teos-success-soft);
+    &.is-success,
+    &.is-green {
+        color: var(--teos-green-strong);
+        background: var(--teos-green-soft);
+    }
+
+    &.is-solid {
+        color: var(--teos-on-primary);
+        background: var(--teos-primary);
     }
 }
 
@@ -385,6 +401,10 @@ a.teos-stat-card {
 
     &.is-muted {
         background: var(--teos-border-strong);
+    }
+
+    &.is-green {
+        background: var(--teos-green);
     }
 
     &.is-secondary {
@@ -466,114 +486,284 @@ a.teos-stat-card {
     }
 }
 
-// Today's attendance as a small ring (conic gradient), in place of the card icon
-@property --teos-ring {
-    syntax: '<number>';
-    inherits: false;
-    initial-value: 0;
-}
+// The page header on Today: only the date and term line and the main action (the title is in the top bar)
+.teos-today-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--teos-space-2) var(--teos-space-3);
 
-.teos-stat-ring {
-    --teos-ring: var(--teos-ring-value, 0);
-
-    display: inline-grid;
-    place-items: center;
-    flex: none;
-    width: 2.25rem;
-    height: 2.25rem;
-    color: var(--teos-primary);
-    background: conic-gradient(var(--teos-primary) calc(var(--teos-ring) * 1%), var(--teos-secondary-soft) 0);
-    border-radius: 50%;
-    // Fills once as the page appears (browsers without @property just show it filled)
-    transition: --teos-ring calc(var(--teos-duration-page) * 1.5) var(--teos-ease-out);
-
-    @starting-style {
-        --teos-ring: 0;
+    .teos-page-subtitle {
+        margin: 0;
     }
 
-    > .teos-icon {
-        box-sizing: content-box;
-        padding: 0.4375rem;
-        background: var(--teos-surface);
-        border-radius: 50%;
+    .btn {
+        flex: 0 0 auto;
     }
 }
 
-// This week so far: five day bars; the 3D canvas, when drawn, sits over them
-.teos-week-stage {
-    position: relative;
-    margin-bottom: var(--teos-space-3);
+// The numbers as a bento: the big "Present today" card and three small ones.
+//   Phones: the big card, then the three small ones in a row. Tablets and up: the small ones stacked on the
+//   left, the big card on the right, both sides the same height.
+.teos-stat-bento {
+    display: grid;
+    gap: var(--teos-space-3);
+    grid-template-areas:
+        'hero'
+        'small';
+}
 
-    canvas {
-        position: absolute;
-        inset: 0 0 1.5rem;
-        display: block;
-        width: 100% !important;
-        height: calc(100% - 1.5rem) !important;
-        opacity: 0;
-        transition: opacity var(--teos-duration-page) var(--teos-ease-out);
+.teos-stat-hero {
+    grid-area: hero;
+    gap: var(--teos-space-1);
+}
+
+.teos-stat-bento-small {
+    grid-area: small;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--teos-space-2);
+}
+
+@media (min-width: 768px) {
+    .teos-stat-bento {
+        grid-template-areas: 'small hero';
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+        gap: var(--teos-space-4);
     }
 
-    &.is-3d {
-        canvas {
-            opacity: 1;
-        }
-
-        .teos-week-bar {
-            visibility: hidden;
-        }
+    .teos-stat-bento-small {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: repeat(3, minmax(0, 1fr));
+        gap: var(--teos-space-3);
     }
 }
 
-.teos-week-bars {
+.teos-stat-hero-main {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--teos-space-2) var(--teos-space-3);
+
+    .teos-stat-value {
+        font-size: 2.5rem;
+    }
+}
+
+.teos-stat-empty {
+    margin-top: auto;
+    padding-top: var(--teos-space-3);
+    font-size: var(--teos-text-sm);
+    color: var(--teos-muted);
+}
+
+// Last five school days: small bars, today's in blue, the others light blue
+.teos-mini-bars {
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: var(--teos-space-2);
-    height: 7.5rem;
-    padding: 0;
-    margin: 0;
-    list-style: none;
-
-    > li {
-        display: grid;
-        grid-template-rows: 1fr auto;
-        gap: var(--teos-space-1);
-        min-width: 0;
-        text-align: center;
-    }
-
-    .is-future .teos-week-bar {
-        background: repeating-linear-gradient(-45deg, var(--teos-surface-sunken) 0 6px, transparent 6px 12px);
-    }
+    flex: 1 1 auto;
+    min-height: 7.5rem;
+    max-height: 13rem;
+    margin-top: auto;
+    padding-top: var(--teos-space-3);
 }
 
-.teos-week-bar {
+.teos-mini-bar {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    gap: 0.25rem;
+    min-width: 0;
+    text-align: center;
+}
+
+.teos-mini-bar-value {
+    min-height: 1rem;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    color: var(--teos-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.teos-mini-bar-track {
     display: flex;
     align-items: flex-end;
     overflow: hidden;
     background: var(--teos-surface-sunken);
-    border-radius: var(--teos-radius-md);
+    border-radius: var(--teos-radius-sm);
 
     > span {
         display: block;
         width: 100%;
         height: var(--teos-fill);
-        background: linear-gradient(var(--teos-secondary), var(--teos-primary));
-        border-radius: var(--teos-radius-md);
+        background: var(--teos-secondary);
+        border-radius: var(--teos-radius-sm);
     }
 }
 
-.teos-week-day {
+.teos-mini-bar-day {
     font-size: var(--teos-text-xs);
     color: var(--teos-muted);
 }
 
-.teos-week-tasks {
-    display: grid;
-    gap: var(--teos-space-1);
-    font-size: var(--teos-text-sm);
-
-    .progress {
-        height: 0.375rem;
+.teos-mini-bar.is-today {
+    .teos-mini-bar-track > span {
+        background: var(--teos-primary);
     }
+
+    .teos-mini-bar-value,
+    .teos-mini-bar-day {
+        font-weight: 700;
+        color: var(--teos-primary-strong);
+    }
+}
+
+// A small card: icon and label, the number, then the sparkline and trend
+.teos-stat-small {
+    gap: var(--teos-space-1);
+    padding: var(--teos-space-3);
+}
+
+.teos-stat-small-head {
+    display: flex;
+    align-items: center;
+    gap: var(--teos-space-2);
+    min-width: 0;
+
+    .teos-stat-icon {
+        width: 1.75rem;
+        height: 1.75rem;
+    }
+
+    .teos-stat-label {
+        font-size: var(--teos-text-xs);
+    }
+}
+
+.teos-stat-small-body {
+    display: flex;
+    flex-direction: column;
+
+    .teos-stat-value {
+        font-size: var(--teos-text-2xl);
+    }
+
+    .teos-stat-note {
+        display: none;
+    }
+}
+
+.teos-stat-small-trend {
+    display: flex;
+    flex-direction: column;
+    gap: var(--teos-space-1);
+    margin-top: auto;
+}
+
+// Phones: three narrow cards, so the icon sits above the label and the trend keeps only its arrow and number
+@media (max-width: 767.98px) {
+    .teos-stat-small-head {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--teos-space-1);
+    }
+
+    .teos-stat-small .teos-trend-since {
+        display: none;
+    }
+
+    // Labels wrap to one or two lines: the numbers line up along the bottom
+    .teos-stat-small-body {
+        margin-top: auto;
+    }
+
+    .teos-stat-small-trend {
+        margin-top: 0;
+    }
+}
+
+@media (min-width: 768px) {
+    .teos-stat-small {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas:
+            'head head'
+            'body trend';
+        align-items: end;
+        column-gap: var(--teos-space-3);
+        padding: var(--teos-space-3) var(--teos-space-4);
+    }
+
+    .teos-stat-small-head {
+        grid-area: head;
+    }
+
+    .teos-stat-small-body {
+        grid-area: body;
+
+        .teos-stat-note {
+            display: block;
+        }
+    }
+
+    .teos-stat-small-trend {
+        grid-area: trend;
+        align-items: flex-end;
+        margin-top: 0;
+
+        .teos-sparkline {
+            width: 6rem;
+        }
+    }
+}
+
+.teos-sparkline {
+    display: block;
+    width: 100%;
+    height: 1.5rem;
+    overflow: visible;
+
+    polyline {
+        fill: none;
+        stroke: var(--teos-secondary);
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        vector-effect: non-scaling-stroke;
+    }
+
+    circle {
+        fill: var(--teos-primary);
+    }
+}
+
+// A change against an earlier day: green chip when better, red when worse, grey when the same
+.teos-trend {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    min-height: 1.5rem;
+    padding: 0 0.5rem;
+    font-size: var(--teos-text-xs);
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--teos-muted);
+    background: var(--teos-surface-sunken);
+    border-radius: var(--teos-radius-pill);
+    font-variant-numeric: tabular-nums;
+
+    &.is-good {
+        color: var(--teos-green-strong);
+        background: var(--teos-green-soft);
+    }
+
+    &.is-bad {
+        color: var(--teos-danger);
+        background: var(--teos-danger-soft);
+    }
+}
+
+.teos-trend-since {
+    font-weight: 500;
 }

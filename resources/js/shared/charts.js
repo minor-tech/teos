@@ -6,12 +6,12 @@
 // "view as table" alternative in the page itself.
 //
 // Chart data: { type: 'bars' | 'donut' | 'line', labels: [...], series: [{ label, data, tone }], unit: '%' }
-// tone: 'primary' | 'secondary' | 'muted' | 'success' | 'warning' | 'danger' | 'level-ee' ...
+// tone: 'primary' | 'secondary' | 'green' | 'muted' | 'success' | 'warning' | 'danger' | 'level-ee' ...
 
 const token = (name) => getComputedStyle(document.documentElement).getPropertyValue('--teos-' + name).trim();
 const rgba = (name, alpha) => `rgba(${token(name + '-rgb')}, ${alpha})`;
 
-const TONES = { primary: 'primary', secondary: 'secondary', muted: 'border-strong', success: 'success-fill', warning: 'warning-fill', danger: 'danger-fill' };
+const TONES = { primary: 'primary', secondary: 'secondary', green: 'green', muted: 'border-strong', success: 'success-fill', warning: 'warning-fill', danger: 'danger-fill' };
 const toneColour = (tone) => token(TONES[tone] || tone || 'primary');
 
 function options(config, Chart) {

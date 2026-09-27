@@ -37,6 +37,8 @@ use Spatie\Permission\Traits\HasRoles;
  * @property bool $must_change_password
  * @property Carbon|null $password_changed_at
  * @property array<string, mixed>|null $reminder_settings See App\Support\Reminders\ReminderSettings; null = defaults
+ * @property list<int>|null $grades Grades the teacher chose (App\Support\TeacherGrades); null = none chosen
+ * @property Carbon|null $knec_documents_seen_at Last visit to the KNEC documents (the "New" badge)
  * @property-read School|null $school
  */
 #[Fillable(['name', 'phone', 'email', 'password'])]
@@ -53,6 +55,8 @@ class User extends Authenticatable
      */
     protected $attributes = [
         'awaiting_approval' => false,
+        'grades' => null,
+        'knec_documents_seen_at' => null,
     ];
 
     /**
@@ -70,6 +74,8 @@ class User extends Authenticatable
             'must_change_password' => 'boolean',
             'password_changed_at' => 'datetime',
             'reminder_settings' => 'array',
+            'grades' => 'array',
+            'knec_documents_seen_at' => 'datetime',
         ];
     }
 

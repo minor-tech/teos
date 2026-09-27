@@ -86,7 +86,7 @@ class ClassesTest extends TestCase
     {
         $this->signInAsTeacher();
 
-        $this->add(['grade' => 6, 'year' => 1999, 'stream' => str_repeat('x', 51)])->assertJsonValidationErrors(['grade', 'year', 'stream']);
+        $this->add(['grade' => 12, 'year' => 1999, 'stream' => str_repeat('x', 51)])->assertJsonValidationErrors(['grade', 'year', 'stream']);
     }
 
     public function test_the_year_defaults_to_this_year_without_a_calendar(): void

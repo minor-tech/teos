@@ -10,15 +10,19 @@ use App\Models\Assessment;
 use App\Models\AssessmentLevel;
 use App\Models\AssessmentMark;
 use App\Models\LearningArea;
+use App\Models\SbaEvidence;
+use App\Models\SbaScheduleEntry;
 use App\Models\SchoolClass;
 use App\Models\SubStrand;
 use App\Models\User;
+use App\Support\Assessment\SbaTracker;
 use App\Support\Audit;
 use App\Support\CurrentSchool;
 use App\Support\SchoolCalendar;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -48,6 +52,7 @@ class ManageAssessments
             'out_of' => ['nullable', 'integer', 'between:1,1000'],
             'sub_strand_ids' => ['nullable', 'array', 'max:40'],
             'sub_strand_ids.*' => ['integer', 'distinct'],
+            'sba_schedule_entry_id' => ['nullable', 'integer'],
         ], ['subject.required' => __('assessments.choose_subject')])->validate();
 
         if ($existing !== null) {
@@ -92,8 +97,9 @@ class ManageAssessments
 
         $date = Carbon::createFromFormat('Y-m-d', $data['assessed_on'])->startOfDay();
         $term = $this->calendar->currentTerm($date);
+        $entryId = $this->scheduleEntry($data, $class, $area, $existing);
 
-        return DB::transaction(fn () => app(CurrentSchool::class)->runFor($actor->school_id, function () use ($actor, $existing, $class, $area, $data, $scoring, $outOf, $subStrandIds, $date, $term): Assessment {
+        return DB::transaction(fn () => app(CurrentSchool::class)->runFor($actor->school_id, function () use ($actor, $existing, $class, $area, $data, $scoring, $outOf, $subStrandIds, $date, $term, $entryId): Assessment {
             $assessment = $existing ?? new Assessment;
             $assessment->forceFill([
                 'school_id' => $class->school_id,
@@ -107,6 +113,7 @@ class ManageAssessments
                 'scoring' => $scoring->value,
                 'out_of' => $outOf,
                 'assessed_on' => $date->toDateString(),
+                'sba_schedule_entry_id' => $entryId,
             ])->save();
 
             if ($scoring === Scoring::Rubric) {
@@ -122,6 +129,35 @@ class ManageAssessments
     }
 
     /**
+     * The KNEC schedule entry an SBA assessment is the scores for: given when it's made from a tracker card,
+     * kept when it's changed, dropped when it's no longer SBA. The entry must apply to the class and learning area.
+     *
+     * @param  array<string, mixed>  $data
+     *
+     * @throws ValidationException
+     */
+    private function scheduleEntry(array $data, SchoolClass $class, LearningArea $area, ?Assessment $existing): ?int
+    {
+        if ($data['type'] !== AssessmentType::Sba->value) {
+            return null;
+        }
+
+        $id = $data['sba_schedule_entry_id'] ?? null;
+        if ($id === null || $id === '') {
+            return $existing?->sba_schedule_entry_id;
+        }
+
+        $entry = SbaScheduleEntry::query()->find((int) $id);
+        $fits = $entry !== null && (SbaTracker::fits($entry, $class, $area) || ($entry->isWholeClass() && SbaTracker::fits($entry, $class, null)));
+
+        if (! $fits) {
+            throw ValidationException::withMessages(['sba_schedule_entry_id' => __('sba.linking.not_this')]);
+        }
+
+        return $entry->id;
+    }
+
+    /**
      * @throws ValidationException
      */
     public function delete(User $actor, Assessment $assessment): void
@@ -130,6 +166,9 @@ class ManageAssessments
 
         Audit::record('assessment.deleted', $actor, $assessment, ['name' => $assessment->name]);
 
+        // Evidence photos go with it (their rows by the database, their files here).
+        $evidence = SbaEvidence::acrossSchools()->where('assessment_id', $assessment->id)->pluck('path')->all();
         $assessment->delete();
+        Storage::disk('local')->delete($evidence);
     }
 }

@@ -8,6 +8,7 @@
 //   Signed-in pages use the logins in .env: TEOS_QA_TEACHER_PHONE / TEOS_QA_TEACHER_PASSWORD (a demo teacher)
 //   and TEOS_QA_ADMIN_PHONE / TEOS_QA_ADMIN_PASSWORD (super admin).
 //   --base=http://127.0.0.1:8000  --widths=360,1280  --themes=light  --no-axe  --throttle (slow 4G timing)
+//   --as=teacher|admin  sign in for pages given as paths (default: guest)
 
 import { chromium } from 'playwright';
 import AxeBuilder from '@axe-core/playwright';
@@ -27,7 +28,7 @@ const widths = String(args.widths || '360,768,1280').split(',').map(Number);
 const themes = String(args.themes || 'light').split(',');
 const catalogue = existsSync('scripts/qa-pages.json') ? JSON.parse(readFileSync('scripts/qa-pages.json', 'utf8')) : {};
 const names = args.all ? Object.keys(catalogue) : String(args.pages || 'ui-kit').split(',');
-const pages = names.map((name) => (name.startsWith('/') ? { name: name.replace(/\W+/g, '-').replace(/^-|-$/g, '') || 'root', path: name, as: 'guest' } : { name, ...catalogue[name] }));
+const pages = names.map((name) => (name.startsWith('/') ? { name: name.replace(/\W+/g, '-').replace(/^-|-$/g, '') || 'root', path: name, as: args.as || 'guest' } : { name, ...catalogue[name] }));
 
 mkdirSync(out, { recursive: true });
 

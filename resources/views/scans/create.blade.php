@@ -59,7 +59,7 @@
                     <input type="hidden" name="assessment_id" value="{{ $assessment->id }}">
                     <p class="fw-semibold mb-3">{{ __('scans.into_assessment', ['name' => $assessment->name, 'subject' => $assessment->subject(), 'out_of' => $assessment->out_of]) }}</p>
                 @else
-                    <x-select name="class_id" :label="__('learners.class')" :placeholder="__('learners.choose')" :options="$classes" :selected="$classId" required />
+                    <x-select name="class_id" :label="$kind === \App\Enums\ScanKind::Register ? __('attendance.which_register') : __('learners.class')" :placeholder="__('learners.choose')" :options="$classes" :selected="$classId" required />
                 @endif
                 @if ($kind === \App\Enums\ScanKind::Register)
                     <x-input name="date" type="date" :label="__('scans.register_day')" :value="$date" max="{{ now()->toDateString() }}" required />

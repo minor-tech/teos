@@ -90,6 +90,12 @@ final class CurriculumSheet
                 $row['strand_number'] .= '.0';
             }
 
+            // "PP1", "Grade 7" and "7" all mean a grade; the rest of the import uses its number.
+            $parsedGrade = Grade::parse($row['grade']);
+            if ($parsedGrade !== null) {
+                $row['grade'] = (string) $parsedGrade->value;
+            }
+
             $problems = self::problems($row);
 
             // The same number must always have the same name within the file.
@@ -128,7 +134,7 @@ final class CurriculumSheet
     {
         $problems = [];
 
-        if (! ctype_digit($row['grade']) || Grade::tryFrom((int) $row['grade']) === null) {
+        if (preg_match('/^-?\d$/', $row['grade']) !== 1 || Grade::tryFrom((int) $row['grade']) === null) {
             $problems[] = __('curriculum.import.bad_grade');
         }
 

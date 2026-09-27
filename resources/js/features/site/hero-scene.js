@@ -1,5 +1,5 @@
 // resources/js/features/site/hero-scene.js
-import { cssColour, whenIdle, worthDrawing } from '../../shared/three-gate';
+import { cssColour, whenIdle, worthDrawing } from './three-gate';
 
 // The landing page's light 3D scene: a few paper sheets drifting behind the hero, turning slowly, in the
 // brand blues (colours read from the theme tokens). three.js loads as its own file, only after the page
@@ -7,7 +7,7 @@ import { cssColour, whenIdle, worthDrawing } from '../../shared/three-gate';
 // connection, little memory, or when 3D touches are turned off in Settings. It pauses off screen.
 
 async function draw(host) {
-    const THREE = await import('../../shared/three-parts');
+    const THREE = await import('./three-parts');
 
     const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'low-power' });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));

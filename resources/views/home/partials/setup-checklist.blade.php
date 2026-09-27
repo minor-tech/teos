@@ -12,7 +12,7 @@
         <span class="teos-setup-count">{{ __('today.setup.progress', ['done' => $done, 'total' => $total]) }}</span>
     </div>
     <div class="progress" role="progressbar" aria-label="{{ __('home.setup.title') }}" aria-valuenow="{{ $done }}" aria-valuemin="0" aria-valuemax="{{ $total }}">
-        <div class="progress-bar" style="width: {{ $total ? round($done / $total * 100) : 0 }}%"></div>
+        <div @class(['progress-bar', 'bg-success' => $total > 0 && $done === $total]) style="width: {{ $total ? round($done / $total * 100) : 0 }}%"></div>
     </div>
 
     <ol class="teos-setup-steps">

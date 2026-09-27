@@ -22,7 +22,7 @@ class DemoController extends Controller
 
     public function attendance(): Response
     {
-        return $this->page('site.demo.attendance', ['register' => GuestDemo::register()]);
+        return $this->page('site.demo.attendance', ['demo' => GuestDemo::register()]);
     }
 
     public function rubric(): Response

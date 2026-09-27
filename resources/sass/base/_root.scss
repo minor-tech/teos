@@ -58,11 +58,12 @@
     --teos-space-7: 3rem;
     --teos-space-8: 4rem;
 
-    // Shape (from the references): chips/cells 6, buttons and inputs 8, cards 12, sheets and auth card 16
-    --teos-radius-sm: 0.375rem;
-    --teos-radius-md: 0.5rem;
-    --teos-radius-lg: 0.75rem;
-    --teos-radius-xl: 1rem;
+    // Shape: small cells and tooltips 4, buttons and inputs 6, cards 8, sheets, modals and the auth card 12;
+    // pills (fully round) only for small chips, counts and toggles
+    --teos-radius-sm: 0.25rem;
+    --teos-radius-md: 0.375rem;
+    --teos-radius-lg: 0.5rem;
+    --teos-radius-xl: 0.75rem;
     --teos-radius-pill: 999px;
 
     // Elevation: three soft levels, tinted with the navy shadow token
@@ -84,6 +85,7 @@
     --teos-topbar-height: 3.5rem;
     --teos-bottomnav-height: 4rem;
     --teos-sidebar-width: 15rem;
+    --teos-rail-width: 4.5rem;
     --teos-content-width: 75rem;
     --teos-narrow-width: 36rem;
 

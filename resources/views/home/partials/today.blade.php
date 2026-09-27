@@ -1,11 +1,12 @@
 {{-- resources/views/home/partials/today.blade.php --}}
-{{-- Waiting for you: only what needs doing, each row with its action. --}}
+{{-- Waiting for you: only what needs doing, each row with its action. The button's colour matches the icon on
+     the left: scans solid blue, tasks light blue, SBA gaps soft red, an unmarked register soft amber. --}}
 @php
     $kinds = [
-        'register' => ['icon' => 'attendance', 'tone' => 'is-warning', 'action' => __('today.actions.register')],
-        'scans' => ['icon' => 'scan', 'tone' => '', 'action' => __('today.actions.scans')],
-        'tasks' => ['icon' => 'planner', 'tone' => 'is-warning', 'action' => __('today.actions.tasks')],
-        'sba' => ['icon' => 'sba', 'tone' => 'is-danger', 'action' => __('today.actions.sba')],
+        'register' => ['icon' => 'attendance', 'tone' => 'is-warning', 'button' => 'soft-warning', 'action' => __('today.actions.register')],
+        'scans' => ['icon' => 'scan', 'tone' => 'is-solid', 'button' => 'primary', 'action' => __('today.actions.scans')],
+        'tasks' => ['icon' => 'planner', 'tone' => '', 'button' => 'secondary', 'action' => __('today.actions.tasks')],
+        'sba' => ['icon' => 'sba', 'tone' => 'is-danger', 'button' => 'soft-danger', 'action' => __('today.actions.sba')],
     ];
 @endphp
 
@@ -29,7 +30,7 @@
                 <li data-teos-today-item="{{ $item['key'] }}">
                     <span class="teos-todo-icon {{ $kind['tone'] }}"><x-icon :name="$kind['icon']" :size="20" /></span>
                     <span class="teos-todo-text">{{ $item['text'] }}</span>
-                    <a href="{{ $item['url'] }}" class="btn btn-sm btn-outline-secondary">{{ $kind['action'] }}</a>
+                    <a href="{{ $item['url'] }}" class="btn btn-sm btn-{{ $kind['button'] }}">{{ $kind['action'] }}</a>
                 </li>
             @endforeach
         </ul>

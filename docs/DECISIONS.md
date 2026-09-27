@@ -592,3 +592,245 @@ Audited with the improve-animations and find-animation-opportunities skills (Emi
 - **No colour literals remain** in Sass, JS or views; the favicon is generated from the tokens.
 - **Figma "TEOS — Design v1"** was created in Kelvoh's Figma drafts but is still empty. Capturing pages into it needs Figma's capture script, and the project's no-CDN rule keeps that script out of the layout. Injecting it at runtime from a script needs Kelvoh's go-ahead.
 - **Before/after:** the "after" screenshots are in `storage/app/qa/final` (landing, Today, register, rubric grid at 360 and 1280). No "before" render was made in D7. The D1 checkpoint compare images are the side-by-side record.
+
+### Phase D polish — sidebar, Today, corners and green (2026-09-27, branch `phase-d-polish`)
+**Sidebar**
+- **Main list (no label):** Today, Attendance, Assessments, Timetable, Planner, Learners, in that order.
+  - Assessments' sub-items (All assessments, SBA tracker, Progress) show only inside the section.
+  - The sub-item is called "Progress", as asked. Its page keeps its title, "Who needs help".
+- **No "KNEC export" sub-item.** There is no page of its own for it: the KNEC export and keying sheet live on each SBA subject page, which the SBA tracker opens. A KNEC export page is in `docs/IDEAS.md`.
+- **School setup:** Classes, Teaching, Curriculum, **and School day.** Teachers manage their own school day too, and it is setup, not daily work.
+- **Admin group:**
+  - School admins get "Teachers asking to join".
+  - The super admin gets SBA deadlines, Curriculum and Scan accuracy. The super admin's main list is Home, Schools, Claims, Messages and Calendar.
+- **Items moved out of the sidebar:**
+  - My scans: now a top-bar button next to the bell, with a count of scans waiting for review.
+  - Reminders: already the bell.
+  - Levels and positions: reached from the link on the Assessments page (it counts as inside Assessments).
+  - Claim your school and Join your school: moved to the profile menu and the More sheet's Account group.
+  - Settings: pinned at the bottom.
+  - Change password: stays in the profile menu.
+- **Remembering open groups and Collapse:**
+  - Kept in a plain cookie, `teos_nav`, holding "<user id>:<flags>", read by the server so the sidebar is right from the first paint (no flash).
+  - The user id means teachers sharing one computer don't get each other's choices.
+  - No database column is needed.
+- **Tablets (768–991px):** the sidebar becomes the icon rail and replaces the bottom bar. It is the same menu in the same order, with labels as tooltips; the groups show as icons between thin lines.
+- **Link height:** sidebar links are 40px tall on tablets and desktops (mouse and trackpad), so the whole menu fits 1280×720. Phones keep 44px in the More sheet.
+- **Group open and close:** 160ms (height and fade), instant under reduced motion.
+
+**Today**
+- **Header:** the page title is a hidden heading ("Today") for screen readers; on screen there is only the date and term line, plus a normal-size Take attendance button (no longer full width on phones).
+- **Present today:**
+  - It shows the rate, the learners and registers, and bars for the last five school days (Monday to Friday, today's in blue).
+  - Its trend is the average of those days against the five school days before, in points.
+  - Days with no register (holidays, weekends) are left out, and there is no trend unless both sides have data.
+- **Small cards' history:**
+  - It comes from a new `daily_stats` table (one row per teacher per day, written when Today opens, updated later the same day).
+  - The trend compares with the last saved day ("since yesterday", or "since Thu").
+  - The history can't be rebuilt for SBA gaps, and a trend is never guessed, so without an earlier row there is no sparkline and no trend.
+  - Before the migration is run, Today works with no trends.
+- **Sparklines** are inline SVG, not Chart.js. With the week chart gone, Today no longer loads Chart.js at all.
+- **Waiting for you, button colours:** Review = solid blue with a solid blue icon tile; Open (tasks) = light blue with a light blue tile (the tasks tile was amber); See gaps = soft red; Mark (an unmarked register, not in the request) = soft amber, matching its amber tile.
+- **Icon tiles:** Present today is green; a small card's tile turns green when its number is 0.
+- **Removed:** the "This week so far" card with its 3D bars and task count, and the "Attendance this week" chart.
+  - **The Today 3D element is removed.**
+  - The 3D setting in Settings now only affects the website's landing page, and its help text says so.
+  - `week-scene.js` is deleted, and the three.js helpers moved back into `features/site/`.
+- **Guest demo Today and UI kit:** both use the same bento with fixed sample numbers and trends.
+
+**Corners and green (whole app)**
+- **Radius tokens:**
+
+  | Token | Before | Now | Used for |
+  |---|---|---|---|
+  | `sm` | 6px | 4px | Cells, bars, tooltips |
+  | `md` | 8px | 6px | Buttons, inputs, menu items |
+  | `lg` | 12px | 8px | Cards, toasts, menus |
+  | `xl` | 16px | 12px | Sheets, modals, the sign-in card |
+
+  - Bootstrap's own radius variables match.
+  - Large buttons use 6px.
+  - The website's bento cells and closing banner use the card radius (8px).
+  - Fully round stays only for small pills.
+- **Green tokens:** `green` #4ADE80, `green-soft` #EAF8EF and `green-strong` #15803D (dark theme: #4ADE80, #10301F and #4ADE80). `success-soft` now equals `green-soft`, and success text stays #166534.
+- **Where green is used:**
+  - positive trend chips;
+  - complete progress bars (the SBA tracker and setup checklist when finished);
+  - icon tiles for Present today, a zero count and every third quick action;
+  - "Schools" in the console's joining chart, with the matching legend dot;
+  - `btn-soft-success`.
+  - Never as text on white.
+- **New QA scripts:** `scripts/qa-viewport.mjs` (one exact viewport) and `scripts/qa-nav.mjs` (checks the sidebar's scrollbar, fit, active item and scan badge at 1280×720 and 1440×900).
+
+### Attendance redesign — registers like the paper book (2026-09-27, branch `phase-d-attendance-register`)
+**How registers work**
+- **A register** is a class plus one learning area (`attendance_books`), or no learning area for the class teacher's **Class register**.
+  - The row is made on the register's first save, so every class and learning area a teacher teaches has a register from the start.
+  - Each marked day is still an `attendance_registers` row, now linked to its register. Marks and the change history are unchanged.
+- **Who keeps which register:**
+  - A learning area's register: the teacher of that learning area in that class (the teaching assignment).
+  - The Class register: the class teacher, or the class's owner when there is none.
+  - School admins can open every register. In teacher mode the owner can open every register of their own classes.
+  - Other teachers of the class can no longer open the Class register, and nobody else can open a colleague's learning-area register.
+- **Moving the old records** is a separate, re-runnable command (`php artisan teos:attendance-books`, with `--check` to count first), not part of the migration. Per CLAUDE.md, backfills are manual steps.
+  - Every old daily register becomes a day of its class's Class register.
+  - Making `attendance_book_id` required waits for a later migration, after you confirm.
+- **Only Class registers count** for Today's attendance card, the "register not marked" reminder and item, and the attendance on a learner's progress record. Otherwise a learner would be counted once per lesson.
+  - Learning-area registers have their own totals and print.
+  - Reminding subject teachers per lesson (from the timetable) is in `docs/IDEAS.md`.
+
+**The register page and grid**
+- **Rows are in admission-number order**, with numbers of different lengths in number order (99 before 100). The rest of the app still lists learners by name.
+- **Week numbering:**
+  - Week 1 is the week the term starts in.
+  - With no calendar loaded, it is the week of 1 January.
+  - On holiday, the grid shows the last term that started this year.
+- **Blocks and totals:**
+  - The grid shows four weeks at a time (1–4, 5–8…), opening on the block with today in it.
+  - "Back to this week" appears only when you are on another block.
+  - TOTAL counts days present *or late* (both were in school); excused doesn't count.
+  - A week with nothing marked has no total.
+  - The bottom row counts learners present or late each day.
+- **Marking a past day that was never marked:** you open that day for marking (the same absent-list panel, "Marking Wednesday 23 September").
+- **Correcting a cell** is only for days already marked; each change is recorded with who and when, as before.
+- **"Everyone is present"** is a second small form on the page, so it saves with nothing on the list. The safe form now touches only its own buttons (`form.elements`), so the two buttons don't both show "Saving…".
+- **Print / Download PDF** uses the browser's "Save as PDF" on an A4 landscape page. Making PDFs on the server would need a new package.
+- **REG NO** is the teacher's TSC number from their profile, blank when not set. For a learning-area register the teacher is the one who teaches it; for the Class register it is the class teacher.
+
+**Everywhere else**
+- **Paper-register scans** now ask "Which register?" (the teacher's registers). The scan remembers the class and learning area.
+- **The public demo register and the landing page's preview** now show the absent-list way of marking. The landing copy no longer says "one-tap".
+- **Demo data:**
+  - Each demo teacher gets a Class register for their first class and one register per class and learning area they teach.
+  - Every school day this term is marked, except a few past days left unmarked, with absences, lates and excused.
+  - One learner is absent three days running, two corrections are recorded, and today is left unmarked.
+
+**Checking it**
+- **QA clock:** a new local-only `TEOS_QA_NOW` setting runs the app as if it were that moment, so a school-day screen can be checked on a weekend. It is ignored unless `APP_ENV=local`.
+- **Throwaway database for screenshots:** the Playwright checks and screenshots ran on a throwaway SQLite database in my scratch folder, migrated and filled with demo data, on a second local server. Your MySQL was not touched.
+- **`scripts/qa.mjs --as=teacher`** signs in for pages given as plain paths.
+- **Reference image:** `docs/design-references/attendance-register.png` isn't in the repo, so the layout follows the written description of the paper register.
+
+
+## Phase K — KNEC documents and the SBA tracker rebuilt (Claude, 2026-09-27, branch `phase-k-knec-sba`)
+
+Built on the two official documents in `docs/knec/`: the KNEC CBA Framework for Early Years Education (2021) and circular KNEC/GEN/TD/CIR/CBA/2024/001 (6 March 2024). The branch starts from `phase-d-attendance-register`, which isn't on master yet.
+
+### Sprint K1 — Every grade, and levels per grade band
+- **Scope change (Kelvoh's instruction, 2026-09-27):** TEOS supports PP1, PP2 and Grades 1–9, because most Junior Schools are in comprehensive schools. CLAUDE.md, AGENTS.md and the roadmap's "Scope now" are updated. The public website's copy still says "Junior School teachers"; changing marketing copy was left for Kelvoh.
+- **How grades are stored:** PP1 = −1, PP2 = 0, Grade 1–9 = 1–9. The `grade` columns on `school_classes` and `learning_areas` become signed. The grades sort in order and "next grade" is still +1, so PP2 promotes to Grade 1. Existing 7–9 values don't change.
+- **A school's grades** are `schools.grades`. Null means Grades 7–9, so existing schools behave as before and nothing needs backfilling.
+  - They are changed on a new **Grades** screen (School setup), by the same people who may change the school day.
+  - Class and curriculum lists offer only these grades.
+  - A grade with classes this year can't be removed.
+  - Promotion stops at the school's last grade: its learners are marked as left, as Grade 9's were.
+- **A teacher's grades** are the grades of this year's classes they own, are class teacher of or teach in, plus any they tick under "Grades I teach" (`users.grades`). With none of those, they get the school's grades. They decide which KNEC documents and SBA dates the teacher sees.
+- **The curriculum template** accepts "PP1", "PP2", "Grade 7" or "7" in the grade column.
+- **Levels:** PP1–Grade 6 use the 4-level scale from the framework's section 5.2.3 (printed page 26). The level names now follow its wording (Exceeding / Meeting / Approaching / Below Expectation, Levels 4–1), and "Levels and positions" shows the scale with its source. The PLACEHOLDER label is removed for the scale only: the marks-to-level ranges stay SAMPLE.
+- **Grades 7–9 have no 8-level option yet.** You asked for "the school's existing choice (4 or 8 levels)", but TEOS never had an 8-level choice: only EE/ME/AE/BE was built.
+  - An 8-level scale (EE1…BE2) is KNEC data I must not invent, so Grades 7–9 keep the 4 levels.
+  - The band setting (`config('teos.assessment.bands')`, "school" for Junior School) is ready for an 8-level scale once you give its official descriptors.
+
+### Sprint K2 — KNEC documents library
+- **Documents are platform records, not school records.**
+  - `knec_documents` holds the PDF on the private disk (`knec-documents/`), served only through TEOS routes.
+  - `knec_document_grades` makes "documents for my grades" one indexed query; no grades means every grade.
+  - The super admin manages them (new permission `knec-documents.manage`); teachers and school admins read them (`knec-documents.view`).
+- **Who sees what:** a teacher sees the documents for the grades they teach (K1's teacher grades), newest by issue date first. Another grade's document, and its PDF, answers 404.
+- **"New" badge:** documents added after the teacher's last visit (`users.knec_documents_seen_at`). A first visit counts the last 30 days (`config('teos.knec.new_days')`). The count shows on the "KNEC documents" menu item under Assessments.
+- **In-app viewer:** the browser's own PDF viewer in an `<object>`, opened at `#page=N`, from 768px. Phones use "Open full screen" / "Download PDF", since Chrome on Android can't show a PDF inside a page. A bundled viewer (pdf.js) would need a new package (see IDEAS).
+- **The first two documents** load with `php artisan teos:knec-documents --load` (`--check` to look first), from the PDFs in `docs/knec/` (now committed). Details are as printed:
+  - **The framework:** "Competency Based Assessment Framework for Early Years Education (CBAF-EYE)", KNEC, framework, PP1–Grade 3 (Early Years Education).
+    - Its issue date is not printed (only ©2021). I used the PDF's own creation date, **17 June 2021; please confirm**.
+  - **The circular:** "Administration of the year 2024 Competency Based Assessments", KNEC/GEN/TD/CIR/CBA/2024/001, 6 March 2024, circular, Grades 3–5.
+  - **Source links are left empty:** I don't know the official URLs and didn't guess them.
+- **`sba_schedule_entries` replaces `sba_deadlines`.** One row per tool and set of dates, with:
+  - the document, section and page it came from;
+  - the grade or level as written, and the TEOS grades;
+  - the tool type, the learning areas as KNEC names them, and the learner variants;
+  - the opening day and the last upload date.
+
+  `sba_deadlines` and `knec_uploads.sba_deadline_id` stay until you confirm; dropping them is a later migration. The old deadline screens, action and model are removed.
+- **The 2024 entries follow section 12.0 exactly (9 entries):**
+  - 12.2 and 12.3 are split by their two date groups.
+  - The SNE levels (12.4, 12.6) have no TEOS grade, so no class gets a card.
+  - 12.1 is an integrated assessment with no learning areas.
+  - 12.5's "Mathematics and English Activities" is saved as two learning areas, with a note quoting the circular.
+  - The circular's "Visually Impairment" is saved as "Visual Impairment".
+
+### Sprint K3 — SBA schedule read from circulars
+- **No-learner-data exception (logged, as asked):** KNEC documents may be read by AI even while `TEOS_AI_REAL_DATA_ALLOWED=false`, production included.
+  - `AiRequest` has a `learnerData` flag; only the schedule reader sets it to false.
+  - The monthly budget still applies, and every call is logged in `ai_calls`: feature `knec.sba_schedule`, no school, the super admin as user.
+  - Only the super admin can start it.
+- **Two ways to read, one review:**
+  - The whole PDF, with a provider that reads PDFs (Claude). The option is disabled otherwise, with the reason shown.
+  - Photos or screenshots of the schedule pages, with any provider. You give the first photo's page number. Photos are deleted once read.
+  - Readings run as a queued job (`ExtractSbaSchedule`) with the scan retries; the page polls.
+- **Page numbers:** a row's page must fall inside the photos sent in that call. When the reader gives the printed page number instead, TEOS uses the photo's page; with one photo per call this is exact.
+- **Review on the shared review grid.**
+  - Highlighted: what the reader was unsure of, plus what TEOS thinks looks wrong: learner groups read as learning areas, an integrated tool with learning areas (or another tool with none), a page past the end of the document.
+  - Red, so the row can't be saved: impossible values.
+  - Ticked rows are checked again on save; one bad row saves nothing. Rows already saved from the document are skipped.
+  - Manual fallback: "Add an entry" on the SBA schedule screen, also offered when a reading fails or finds nothing.
+- **Real check against the circular (QA database, NVIDIA, 2026-09-27; only an NVIDIA key is set).**
+  - The configured `llama-3.2-90b-vision` timed out at 180 s.
+  - `llama-3.2-11b-vision` read pages 3–4 in 86 s:
+    - **Right:** every date.
+    - **Wrong:**
+      - It merged 12.2's and 12.3's date groups.
+      - It gave the wrong tool type for 12.1 and 12.2.
+      - It put learner groups in 12.1's learning areas.
+      - It split names that contain commas.
+      - It listed 2 of 12.7's 9 learning areas.
+      - It gave "Section 12" instead of 12.x.
+  - After I tightened the instructions, a second run (11 s) read 12.7 fully with the right page, but gave page 3 as a single row.
+  - **Conclusion:** the free small model isn't reliable for this table. The review caught every error in these runs, but use Claude (reads the PDF directly) or Gemini for extraction.
+  - The automated tests check the review flow with the exact section 12.0 rows.
+- **Learning area matching:**
+  - Names are compared ignoring case, "&"/"and", punctuation and a trailing "Activities", plus a config alias list (`config('teos.knec.learning_area_aliases')`: CRE/IRE/HRE, Science & Technology, KSL, Maths…).
+  - A name that still doesn't match shows once as a banner on the tracker, linking to "Match KNEC's learning areas". There the teacher picks the school's learning area in that grade, or "We don't teach this".
+  - The answer is kept per school and grade (`learning_area_links`), shared by colleagues, and moved with a school merge (the kept school's answer wins).
+
+### Sprint K4 — The SBA tracker, following the circular
+- **Cards:** one per entry of this year × this year's class × learning area the teacher records results for, when the entry covers the class's grade and one of its KNEC names matches.
+  - An integrated entry is one card per class, for the class teacher (or the owner when there is none).
+  - Earlier years' entries are a collapsed "Earlier KNEC schedules" list, all "Closed".
+- **Statuses, checked in order:**
+  1. **Uploaded to KNEC:** marked uploaded.
+  2. **Not open yet:** before the opening day (with a countdown).
+  3. **Overdue:** after the last upload date.
+  4. **Scores in TEOS:** an SBA assessment is linked (x of y scored).
+  5. **Open: administer and score:** otherwise.
+
+  The last upload date itself still counts as open. "Scored" means a mark (not absent) or a rubric level in every linked assessment.
+- **Linking scores:** "Create the SBA assessment" opens the usual form with the entry attached (`assessments.sba_schedule_entry_id`). An existing SBA assessment of that class and learning area can be linked or unlinked. Changing the type away from SBA drops the link.
+- **"Uploaded to KNEC"** is per entry, class and learning area. `knec_uploads.learning_area_id` is now nullable for integrated entries.
+- **Circular text on the card:** the CBA portal (https://cba.knec.ac.ke, `config('teos.knec.cba_portal')`), and that the headteacher downloads the tools with the school login in PDF or digital format (sections 2.0 and 4.0). The source is cited "KNEC circular KNEC/GEN/TD/CIR/CBA/2024/001, p.3" and opens the document at that page.
+- **Reminders** (the existing "SBA deadlines" setting) go out at 07:00 on the day the tools open, then 14, 7, 3 and 1 days before the last upload date (`config('teos.knec.reminder_days_before')`). Only the card's teacher gets them, and only until it's marked uploaded: "all scored but not uploaded" still counts as work left.
+- **Today and filters:**
+  - Today's "SBA gaps" counts cards that are open, being scored or overdue.
+  - The to-do line appears for such work due within 14 days or overdue, linking to the overdue filter when something is late.
+  - The tracker filters by status (with counts) and by grade.
+- **Evidence (storage decision):** photos on an SBA assessment, in a new "Evidence" tab, optionally for one learner, with a short note.
+  - Same rules as scans: JPEG/PNG/WebP, 5 MB, shrunk to 1600px, turned upright.
+  - Stored on the private local disk, `sba-evidence/<school>/`, one `sba_evidence` row each (a teacher record, like assessments).
+  - Shown only through TEOS to whoever records results for the assessment; another school gets 404.
+  - Never auto-deleted (`teos:prune-scans` leaves them). They go only when the teacher deletes them or the assessment. Up to 60 per assessment.
+- **Keying sheet:** the 4-level grades show "4 EE / 3 ME / 2 AE / 1 BE", with a legend citing section 5.2.3. The layout is still PLACEHOLDER.
+- **Phones:** a long status chip wraps under the card title instead of squeezing it.
+
+### Sprint K5 — Demo data and checks
+- **KNEC data:** `teos:demo-data` loads the two documents and the 2024 entries through the same loader. If you loaded them yourself with `teos:knec-documents --load`, they are reused and kept on `--remove`.
+- **Seven DEMO entries**, labelled "DEMO — …", with no document and "Not a KNEC date", dated from today so every status shows for Grades 4, 5 and 7–9:
+  - not open yet;
+  - open (it also names "DEMO Creative Arts & Sports", which shows the matching banner);
+  - being scored ("DEMO SBA 1", with gaps and two DEMO evidence photos);
+  - uploaded (the English SBAs);
+  - overdue;
+  - a Grades 4–5 project (matched through "&" = "and");
+  - a Grade 3 integrated assessment.
+- **Mwangaza is now comprehensive:** all grades, DEMO primary learning areas, and Grade 3, 4 and 5 East classes. The Grade 3 teacher is class teacher; Grade 4 has an SBA project being scored.
+- **`--remove`** also deletes the demo's files (KNEC PDFs, evidence photos).
+- **QA and screenshots** ran on a throwaway SQLite database in my scratch folder, on a second local server; your MySQL was not touched. The files written to `storage/app/private` during QA were deleted. Screenshots are in `docs/design-screenshots/phase-k/`.
+- **Commits:** the five sprints were built together (routes, permissions and language files are shared), so they are committed as one Phase K commit, not one per sprint.

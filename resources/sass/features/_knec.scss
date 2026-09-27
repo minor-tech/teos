@@ -1,0 +1,432 @@
+// resources/sass/features/_knec.scss
+// KNEC documents (library, viewer, schedule lists), the Grades screen's chips and the SBA tracker cards (Phase K).
+// Colours only through --teos-* tokens (resources/design/tokens.json).
+
+// Chips of checkboxes (grades): wrap, 44px touch targets from the buttons.
+.teos-chip-checks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--teos-space-2);
+}
+
+.teos-label {
+    font-size: var(--teos-text-xs);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: var(--teos-muted);
+}
+
+// --- KNEC documents list --------------------------------------------------------------------------
+
+.teos-knec-list {
+    display: grid;
+    gap: var(--teos-space-2);
+    padding: 0;
+    margin: 0;
+    list-style: none;
+}
+
+.teos-knec-row {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--teos-space-3);
+    padding: var(--teos-space-3) var(--teos-space-4);
+    color: var(--teos-text);
+    text-decoration: none;
+    background: var(--teos-surface);
+    border: 1px solid var(--teos-border);
+    border-radius: var(--teos-radius-lg);
+    box-shadow: var(--teos-shadow-1);
+    transition:
+        border-color var(--teos-duration-fast) ease,
+        box-shadow var(--teos-duration-fast) ease,
+        transform var(--teos-duration-press) var(--teos-ease-out);
+
+    &:hover {
+        color: var(--teos-text);
+        border-color: rgba(var(--teos-primary-rgb), 0.35);
+        box-shadow: var(--teos-shadow-2);
+    }
+
+    &:active {
+        transform: scale(0.99);
+    }
+}
+
+.teos-knec-tile {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    color: var(--teos-danger);
+    background: var(--teos-danger-soft);
+    border-radius: var(--teos-radius-md);
+}
+
+.teos-knec-main {
+    display: grid;
+    flex: 1 1 auto;
+    gap: var(--teos-space-1);
+    min-width: 0;
+}
+
+.teos-knec-title {
+    font-weight: 600;
+    line-height: var(--teos-leading-snug);
+    overflow-wrap: anywhere;
+}
+
+.teos-knec-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--teos-space-1) var(--teos-space-2);
+    font-size: var(--teos-text-sm);
+    color: var(--teos-muted);
+}
+
+.teos-knec-chevron {
+    flex: 0 0 auto;
+    align-self: center;
+    color: var(--teos-muted);
+}
+
+// --- One document ---------------------------------------------------------------------------------
+
+.teos-knec-facts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--teos-space-1) var(--teos-space-3);
+    margin-bottom: var(--teos-space-3);
+    font-size: var(--teos-text-sm);
+    color: var(--teos-muted);
+}
+
+.teos-knec-actions {
+    display: grid;
+    gap: var(--teos-space-2);
+    margin-bottom: var(--teos-space-4);
+
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: var(--teos-space-2);
+    }
+}
+
+@media (min-width: 576px) {
+    .teos-knec-actions {
+        display: flex;
+        flex-wrap: wrap;
+    }
+}
+
+// The PDF in the page: tall on desktops; phones without an in-page viewer get the fallback card.
+.teos-pdf {
+    overflow: hidden;
+    background: var(--teos-surface-sunken);
+    border: 1px solid var(--teos-border);
+    border-radius: var(--teos-radius-lg);
+}
+
+.teos-pdf-frame {
+    display: block;
+    width: 100%;
+    height: 70vh;
+    min-height: 22rem;
+    border: 0;
+}
+
+.teos-pdf-fallback {
+    display: grid;
+    justify-items: center;
+    gap: var(--teos-space-2);
+    max-width: 24rem;
+    padding: var(--teos-space-6) var(--teos-space-4);
+    margin: 0 auto;
+    text-align: center;
+    color: var(--teos-text);
+    background: var(--teos-surface);
+
+    .d-grid {
+        width: 100%;
+    }
+}
+
+// --- SBA schedule entries (document page, console list) -------------------------------------------
+
+.teos-schedule-list {
+    display: grid;
+    gap: var(--teos-space-2);
+    padding: 0;
+    margin: 0 0 var(--teos-space-3);
+    list-style: none;
+}
+
+.teos-schedule-item {
+    padding: var(--teos-space-3) var(--teos-space-4);
+    background: var(--teos-surface);
+    border: 1px solid var(--teos-border);
+    border-radius: var(--teos-radius-lg);
+}
+
+.teos-schedule-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--teos-space-2);
+    margin-bottom: var(--teos-space-1);
+
+    .teos-num {
+        margin-right: var(--teos-space-1);
+    }
+}
+
+// --- SBA tracker ----------------------------------------------------------------------------------
+
+// Status chips: always the words, the colour only backs them up.
+.teos-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-height: 1.75rem;
+    padding: 0 0.625rem;
+    font-size: var(--teos-text-xs);
+    font-weight: 650;
+    white-space: nowrap;
+    border-radius: var(--teos-radius-pill);
+
+    &::before {
+        content: '';
+        width: 0.5rem;
+        height: 0.5rem;
+        background: currentColor;
+        border-radius: 50%;
+    }
+}
+
+.teos-status-not_open {
+    color: var(--teos-text);
+    background: var(--teos-surface-sunken);
+}
+
+.teos-status-open {
+    color: var(--teos-primary-strong);
+    background: var(--teos-secondary-soft);
+}
+
+.teos-status-scoring {
+    color: var(--teos-warning);
+    background: var(--teos-warning-soft);
+}
+
+.teos-status-uploaded {
+    color: var(--teos-green-strong);
+    background: var(--teos-green-soft);
+}
+
+.teos-status-overdue {
+    color: var(--teos-danger);
+    background: var(--teos-danger-soft);
+}
+
+.teos-status-closed {
+    color: var(--teos-muted);
+    background: var(--teos-surface-sunken);
+}
+
+.teos-sba-grid {
+    display: grid;
+    gap: var(--teos-space-3);
+}
+
+@media (min-width: 992px) {
+    .teos-sba-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.teos-sba-entry {
+    display: grid;
+    gap: var(--teos-space-3);
+    padding: var(--teos-space-4);
+    background: var(--teos-surface);
+    border: 1px solid var(--teos-border);
+    border-radius: var(--teos-radius-lg);
+    box-shadow: var(--teos-shadow-1);
+
+    &.is-overdue {
+        border-color: rgba(var(--teos-danger-rgb), 0.45);
+        box-shadow: inset 4px 0 0 var(--teos-danger), var(--teos-shadow-1);
+    }
+}
+
+// The title keeps at least 13rem; on a phone a long status chip wraps under it instead of squeezing it.
+.teos-sba-entry-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--teos-space-2);
+
+    > .min-w-0 {
+        flex: 1 1 13rem;
+    }
+}
+
+.teos-sba-entry-title {
+    margin: 0;
+    font-size: var(--teos-text-md);
+    font-weight: 600;
+    line-height: var(--teos-leading-snug);
+    overflow-wrap: anywhere;
+}
+
+.teos-sba-entry-meta {
+    margin: var(--teos-space-1) 0 0;
+    font-size: var(--teos-text-sm);
+    color: var(--teos-muted);
+}
+
+// What to do now, and the countdown.
+.teos-sba-next {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--teos-space-2);
+    padding: var(--teos-space-3);
+    margin: 0;
+    font-size: var(--teos-text-sm);
+    background: var(--teos-surface-sunken);
+    border-radius: var(--teos-radius-md);
+
+    .teos-icon {
+        flex: 0 0 auto;
+        margin-top: 0.125rem;
+        color: var(--teos-primary);
+    }
+}
+
+.teos-sba-countdown {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--teos-space-1) var(--teos-space-3);
+    font-size: var(--teos-text-sm);
+
+    strong {
+        font-variant-numeric: tabular-nums;
+    }
+}
+
+// The five steps from the circular, as a small row of labelled dots.
+.teos-sba-steps {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--teos-space-1);
+    padding: 0;
+    margin: 0;
+    list-style: none;
+    font-size: var(--teos-text-xs);
+    color: var(--teos-muted);
+
+    li {
+        display: grid;
+        gap: var(--teos-space-1);
+        text-align: center;
+    }
+
+    li::before {
+        content: '';
+        height: 0.3rem;
+        background: var(--teos-border);
+        border-radius: var(--teos-radius-pill);
+    }
+
+    .is-done::before {
+        background: var(--teos-primary);
+    }
+
+    .is-current {
+        font-weight: 650;
+        color: var(--teos-text);
+    }
+
+    .is-current::before {
+        background: var(--teos-secondary);
+    }
+
+    .is-late::before {
+        background: var(--teos-danger);
+    }
+}
+
+.teos-sba-filters {
+    display: flex;
+    gap: var(--teos-space-2);
+    padding-bottom: var(--teos-space-1);
+    margin-bottom: var(--teos-space-3);
+    overflow-x: auto;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+        display: none;
+    }
+
+    a {
+        display: inline-flex;
+        flex: 0 0 auto;
+        align-items: center;
+        gap: var(--teos-space-1);
+        min-height: 2.25rem;
+        padding: 0 var(--teos-space-3);
+        font-size: var(--teos-text-sm);
+        font-weight: 600;
+        color: var(--teos-text);
+        text-decoration: none;
+        background: var(--teos-surface);
+        border: 1px solid var(--teos-border);
+        border-radius: var(--teos-radius-pill);
+
+        &[aria-current='page'] {
+            color: var(--teos-on-primary);
+            background: var(--teos-primary);
+            border-color: var(--teos-primary);
+        }
+    }
+}
+
+// Evidence photos: a small grid of thumbnails.
+.teos-evidence-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+    gap: var(--teos-space-2);
+    padding: 0;
+    margin: 0 0 var(--teos-space-3);
+    list-style: none;
+
+    figure {
+        margin: 0;
+    }
+
+    img {
+        display: block;
+        width: 100%;
+        aspect-ratio: 3 / 4;
+        object-fit: cover;
+        background: var(--teos-surface-sunken);
+        border: 1px solid var(--teos-border);
+        border-radius: var(--teos-radius-md);
+    }
+
+    figcaption {
+        margin-top: var(--teos-space-1);
+        font-size: var(--teos-text-xs);
+        color: var(--teos-muted);
+        overflow-wrap: anywhere;
+    }
+}

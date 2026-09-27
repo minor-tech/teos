@@ -16,9 +16,10 @@
             <h2 id="quick-title" class="teos-card-title">{{ __('today.quick.title') }}</h2>
         </div>
         <div class="teos-quick">
-            @foreach ($actions as $action)
+            @foreach ($actions as $index => $action)
                 <a href="{{ $action['url'] }}" class="teos-quick-link">
-                    <span class="teos-todo-icon"><x-icon :name="$action['icon']" :size="20" /></span>
+                    {{-- Light blue and light green in turn: green is the supporting accent. --}}
+                    <span @class(['teos-todo-icon', 'is-green' => $index % 3 === 1])><x-icon :name="$action['icon']" :size="20" /></span>
                     <span>{{ $action['label'] }}</span>
                 </a>
             @endforeach

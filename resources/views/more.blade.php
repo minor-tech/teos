@@ -9,11 +9,13 @@
     <div class="teos-narrow">
         <x-page-header :title="__('more.title')" />
 
-        @foreach ($groups as $title => $links)
-            <section class="mb-4" aria-label="{{ $title }}">
-                <h2 class="teos-menu-label px-0">{{ $title }}</h2>
+        @foreach ($sections as $section)
+            <section class="mb-4" aria-label="{{ $section['title'] ?? __('nav.groups.menu') }}">
+                @if ($section['title'])
+                    <h2 class="teos-menu-label px-0">{{ $section['title'] }}</h2>
+                @endif
                 <ul class="teos-list">
-                    @foreach ($links as $link)
+                    @foreach ($section['items'] as $link)
                         <li>
                             <a href="{{ $link['url'] }}" class="teos-list-row">
                                 <span class="teos-list-row-lead">

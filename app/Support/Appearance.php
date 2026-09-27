@@ -35,7 +35,7 @@ class Appearance
     }
 
     /**
-     * The small 3D touches (landing hero, Today week visual). On unless the teacher turned them off;
+     * The small 3D touch on the landing hero. On unless the teacher turned it off;
      * the browser still falls back to a flat picture on slow connections or with reduced motion.
      */
     public static function effectsEnabled(?Request $request = null): bool

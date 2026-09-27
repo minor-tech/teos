@@ -8,6 +8,7 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
 use Throwable;
 
 /**
@@ -16,6 +17,9 @@ use Throwable;
  */
 final class DemoTracker
 {
+    /** Tables whose rows name a file on the private disk, and the column that holds its path. */
+    private const FILE_COLUMNS = ['knec_documents' => 'file_path', 'sba_evidence' => 'path'];
+
     private string $scope = 'standalone';
 
     public function scope(string $scope): void
@@ -119,7 +123,15 @@ final class DemoTracker
             }
 
             try {
+                // Rows that point at a file on the private disk (KNEC PDFs, evidence photos): the file goes too.
+                $fileColumn = self::FILE_COLUMNS[$record->table_name] ?? null;
+                $file = $fileColumn !== null ? DB::table($record->table_name)->where('id', $record->record_id)->value($fileColumn) : null;
+
                 $deleted += DB::table($record->table_name)->where('id', $record->record_id)->delete();
+
+                if (is_string($file) && $file !== '') {
+                    Storage::disk('local')->delete($file);
+                }
                 DB::table('demo_records')->where('id', $record->id)->delete();
             } catch (Throwable) {
                 $kept++;

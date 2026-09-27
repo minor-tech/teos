@@ -30,7 +30,8 @@ class AiClient
     {
         $provider = AiProvider::current();
 
-        if (AiSpend::blockedHere()) {
+        // Test mode keeps learner data away from the AI; official documents with no learner data may still be read.
+        if ($request->learnerData && AiSpend::blockedHere()) {
             throw new AiException(AiException::TEST_MODE, 'Real learner data is not allowed yet (TEOS_AI_REAL_DATA_ALLOWED=false) and this is production.');
         }
 
@@ -55,6 +56,7 @@ class AiClient
                 prompt: $request->prompt,
                 schema: $request->schema,
                 images: $images,
+                learnerData: $request->learnerData,
             ));
         }
 
@@ -110,6 +112,7 @@ class AiClient
                 system: 'You turn a reading of a document into JSON. Copy the values exactly; never add, drop or change anything.',
                 prompt: "Here is what was read from the photo:\n\n".mb_substr($reply->text, 0, 20000),
                 schema: $request->schema,
+                learnerData: $request->learnerData,
             ));
         }
 

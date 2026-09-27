@@ -4,7 +4,16 @@
 
 namespace App\Support\Site;
 
+use App\Enums\AttendanceStatus;
 use App\Enums\Level;
+use App\Models\School;
+use App\Models\SchoolClass;
+use App\Models\Stream;
+use App\Models\Term;
+use App\Models\User;
+use App\Support\Attendance\Register;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 
 /**
  * Fixed sample data for "Try the demo" on the public website: a made-up teacher at a made-up school.
@@ -34,11 +43,18 @@ final class GuestDemo
         return [
             'teacher' => self::TEACHER,
             'school' => self::SCHOOL,
+            // The same shape as App\Support\Today\TodayStats and RecordDailyStats, with fixed sample numbers.
             'stats' => [
-                ['icon' => 'attendance', 'tone' => 'primary', 'label' => __('today.stats.attendance'), 'value' => '94%', 'note' => __('today.stats.attendance_note', ['present' => 42, 'total' => 45])],
-                ['icon' => 'scan', 'tone' => 'warning', 'label' => __('today.stats.scans'), 'value' => '2', 'note' => trans_choice('today.stats.scans_note', 2)],
-                ['icon' => 'sba', 'tone' => 'danger', 'label' => __('today.stats.sba'), 'value' => '3', 'note' => trans_choice('today.stats.sba_note', 3)],
-                ['icon' => 'planner', 'tone' => 'warning', 'label' => __('today.stats.tasks'), 'value' => '4', 'note' => trans_choice('today.stats.tasks_note', 4)],
+                'attendance' => [
+                    'present' => 42, 'total' => 45, 'rate' => 93, 'marked' => 1, 'classes' => 1, 'trend' => 2,
+                    'days' => array_map(fn (string $label, int $rate, bool $today) => ['label' => $label, 'rate' => $rate, 'today' => $today], ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'], [91, 95, 90, 94, 93], [false, false, false, false, true]),
+                ],
+                'scans' => 2, 'sba' => 3, 'tasks' => 4,
+            ],
+            'history' => [
+                'scans' => ['points' => [3, 1, 4, 2, 3, 3, 2], 'change' => -1, 'since' => now()->subDay()],
+                'sba' => ['points' => [6, 6, 5, 5, 4, 4, 3], 'change' => -1, 'since' => now()->subDay()],
+                'tasks' => ['points' => [2, 3, 3, 2, 4, 2, 4], 'change' => 2, 'since' => now()->subDay()],
             ],
             'lesson' => [
                 'label' => 'Grade 8 East · Integrated Science',
@@ -49,37 +65,97 @@ final class GuestDemo
                 'next_starts' => '10:10',
             ],
             'pending' => [
-                ['icon' => 'attendance', 'tone' => 'is-warning', 'text' => __('today.register_not_marked', ['class' => self::CLASS_NAME]), 'action' => __('today.actions.register'), 'url' => route('demo.attendance')],
-                ['icon' => 'scan', 'tone' => '', 'text' => trans_choice('today.scans_waiting', 2, ['count' => 2]), 'action' => __('today.actions.scans'), 'url' => null],
-                ['icon' => 'sba', 'tone' => 'is-danger', 'text' => trans_choice('today.sba_missing', 3, ['count' => 3, 'date' => now()->addDays(9)->translatedFormat('j M')]), 'action' => __('today.actions.sba'), 'url' => route('demo.rubric')],
-                ['icon' => 'planner', 'tone' => 'is-warning', 'text' => trans_choice('today.tasks_due', 4, ['count' => 4]), 'action' => __('today.actions.tasks'), 'url' => null],
-            ],
-            'week' => [
-                'days' => ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'],
-                'this' => [93, 96, 91, 95, 94],
-                'last' => [90, 92, 89, 93, 88],
+                ['icon' => 'attendance', 'tone' => 'is-warning', 'button' => 'soft-warning', 'text' => __('today.register_not_marked', ['class' => self::CLASS_NAME]), 'action' => __('today.actions.register'), 'url' => route('demo.attendance')],
+                ['icon' => 'scan', 'tone' => 'is-solid', 'button' => 'primary', 'text' => trans_choice('today.scans_waiting', 2, ['count' => 2]), 'action' => __('today.actions.scans'), 'url' => null],
+                ['icon' => 'sba', 'tone' => 'is-danger', 'button' => 'soft-danger', 'text' => trans_choice('today.sba_missing', 3, ['count' => 3, 'date' => now()->addDays(9)->translatedFormat('j M')]), 'action' => __('today.actions.sba'), 'url' => route('demo.rubric')],
+                ['icon' => 'planner', 'tone' => '', 'button' => 'secondary', 'text' => trans_choice('today.tasks_due', 4, ['count' => 4]), 'action' => __('today.actions.tasks'), 'url' => null],
             ],
         ];
     }
 
     /**
-     * A register with everyone present except a few.
+     * A register like the paper book for the demo's Class register: four weeks (weeks 5-8, today in week 6),
+     * past days marked with a few absences, one day never marked, today left for the visitor to mark. Built
+     * from unsaved models so the real register partials draw it; nothing is read from or written to the database.
      *
-     * @return array{class: string, date: string, learners: list<array{id: int, name: string, admission: string, status: string}>}
+     * @return array{register: Register, keeper: User, school: School, date: Carbon, learners: Collection<int, object{id: int, full_name: string, first_name: string, middle_name: null, last_name: string, admission_number: string}>, grid: array<string, mixed>}
      */
     public static function register(): array
     {
-        $exceptions = [3 => 'absent', 8 => 'late', 14 => 'absent', 17 => 'excused'];
+        $today = now()->startOfDay();
+        while ($today->isWeekend()) {
+            $today->subDay();
+        }
+
+        $class = (new SchoolClass)->forceFill(['grade' => 8, 'year' => $today->year]);
+        $class->setRelation('stream', (new Stream)->forceFill(['name' => 'East']));
+
+        $learners = collect(array_keys(self::LEARNERS))->map(fn (int $index) => (object) [
+            'id' => $index + 1,
+            'first_name' => self::LEARNERS[$index][0],
+            'middle_name' => null,
+            'last_name' => self::LEARNERS[$index][1],
+            'full_name' => self::LEARNERS[$index][0].' '.self::LEARNERS[$index][1],
+            'admission_number' => (string) (2031 + $index),
+        ]);
+
+        // Weeks 5-8: the week before today's, today's (week 6), and two to come.
+        $monday = $today->copy()->startOfWeek(Carbon::MONDAY)->subWeek();
+        $weeks = [];
+        $marks = [];
+        $weekTotals = [];
+        $dayTotals = [];
+        $skipped = $monday->copy()->addDays(2)->toDateString(); // one past day never marked
+
+        foreach (range(0, 3) as $index) {
+            $number = 5 + $index;
+            $week = ['number' => $number, 'days' => []];
+
+            foreach (range(0, 4) as $offset) {
+                $date = $monday->copy()->addWeeks($index)->addDays($offset);
+                $key = $date->toDateString();
+                $marked = $date->lt($today) && $key !== $skipped;
+
+                if ($marked) {
+                    foreach ($learners as $position => $learner) {
+                        $roll = ($position * 17 + $offset * 31 + $index * 7) % 100;
+                        $marks[$key][$learner->id] = match (true) {
+                            $roll < 6 => AttendanceStatus::Absent,
+                            $roll < 10 => AttendanceStatus::Late,
+                            $roll < 12 => AttendanceStatus::Excused,
+                            default => AttendanceStatus::Present,
+                        };
+                    }
+                    $dayTotals[$key] = count(array_filter($marks[$key], fn (AttendanceStatus $status) => $status->attended()));
+                }
+
+                $week['days'][] = ['date' => $date, 'state' => $date->gt($today) ? 'future' : 'open', 'today' => $date->isSameDay($today), 'marked' => $marked, 'editable' => false];
+            }
+
+            foreach ($learners as $learner) {
+                $days = array_filter($week['days'], fn (array $day) => $day['marked']);
+                $weekTotals[$learner->id][$number] = $days === [] ? null : count(array_filter($days, fn (array $day) => $marks[$day['date']->toDateString()][$learner->id]->attended()));
+            }
+
+            $weeks[] = $week;
+        }
 
         return [
-            'class' => self::CLASS_NAME,
-            'date' => now()->translatedFormat('l j F'),
-            'learners' => array_map(fn (int $index) => [
-                'id' => $index + 1,
-                'name' => self::LEARNERS[$index][0].' '.self::LEARNERS[$index][1],
-                'admission' => (string) (2031 + $index),
-                'status' => $exceptions[$index] ?? 'present',
-            ], array_keys(self::LEARNERS)),
+            'register' => new Register($class),
+            'keeper' => (new User)->forceFill(['name' => self::TEACHER, 'tsc_number' => '123456']),
+            'school' => (new School)->forceFill(['name' => self::SCHOOL]),
+            'date' => $today,
+            'learners' => $learners,
+            'grid' => [
+                'term' => (new Term)->forceFill(['number' => 3]),
+                'block' => 2, 'blocks' => 4, 'current_block' => 2,
+                'weeks' => $weeks,
+                'learners' => $learners,
+                'marks' => $marks,
+                'week_totals' => $weekTotals,
+                'day_totals' => $dayTotals,
+                'today_marked' => false,
+            ],
         ];
     }
 

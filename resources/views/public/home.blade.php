@@ -40,16 +40,15 @@
                     </div>
                     <div class="teos-preview-register">
                         <p class="teos-preview-register-title">{{ __('site.preview.register') }}</p>
-                        @foreach ([['Achieng Otieno', 'present'], ['Kiprotich Kibet', 'absent'], ['Wanjiru Njoroge', 'present']] as [$name, $mark])
-                            <div class="teos-preview-row">
-                                <span>{{ $name }}</span>
-                                <span class="teos-preview-marks">
-                                    @foreach (['present' => 'P', 'absent' => 'A', 'late' => 'L'] as $status => $letter)
-                                        <span @class(['teos-preview-mark', 'is-'.$status => $status === $mark])>{{ $letter }}</span>
-                                    @endforeach
-                                </span>
-                            </div>
-                        @endforeach
+                        {{-- The real "absent today" chips and summary: only the absent and late are listed. --}}
+                        <ul class="teos-marking-chips teos-preview-chips" aria-label="{{ __('attendance.today.absent_list') }}">
+                            @foreach ([['Kiprotich Kibet', \App\Enums\AttendanceStatus::Absent], ['Wanjiru Njoroge', \App\Enums\AttendanceStatus::Late]] as [$name, $status])
+                                <li class="teos-marking-chip is-{{ $status->value }}">
+                                    <span class="teos-marking-chip-toggle"><span class="teos-marking-chip-letter" aria-hidden="true">{{ $status->letter() }}</span><span>{{ $name }}</span><span class="visually-hidden">: {{ $status->label() }}</span></span>
+                                </li>
+                            @endforeach
+                        </ul>
+                        <p class="teos-marking-summary teos-preview-summary">{{ __('attendance.today.summary', ['present' => 42, 'absent' => 1, 'late' => 1, 'excused' => 0]) }}</p>
                     </div>
                 </div>
                 <div class="teos-preview-toast"><x-icon name="success" :size="18" />{{ __('site.preview.saved') }}</div>

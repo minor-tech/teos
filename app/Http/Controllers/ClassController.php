@@ -6,13 +6,13 @@ namespace App\Http\Controllers;
 
 use App\Actions\Classes\DeleteClass;
 use App\Actions\Classes\SaveClass;
-use App\Enums\Grade;
 use App\Http\Responses\FormSaved;
 use App\Models\SchoolClass;
 use App\Models\Stream;
 use App\Models\User;
 use App\Policies\SchoolClassPolicy;
 use App\Support\SchoolCalendar;
+use App\Support\SchoolGrades;
 use App\Support\SchoolTeachers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -84,7 +84,7 @@ class ClassController extends Controller
 
         return [
             'class' => $class,
-            'grades' => Grade::options(),
+            'grades' => SchoolGrades::options($user->school),
             'streams' => Stream::query()->orderBy('name')->pluck('name')->all(),
             'defaultYear' => $calendar->currentYear()?->year ?? now()->year,
             'schoolMode' => $schoolMode,

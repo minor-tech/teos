@@ -5,7 +5,8 @@
 namespace App\Services\Reminders\Sources;
 
 use App\Enums\ReminderType;
-use App\Models\SbaDeadline;
+use App\Models\SbaScheduleEntry;
+use App\Models\SchoolClass;
 use App\Models\TeachingAssignment;
 use App\Models\User;
 use App\Services\Reminders\Reminder;
@@ -15,17 +16,16 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 
 /**
- * "Grade 7 East Mathematics: 12 learners missing an SBA score (due 14 Oct)", at 07:00, seven days
- * and two days before a KNEC deadline. Only to the teacher of that class and learning area (or the
- * class owner when nobody is set), and only when learners are still missing a score and it isn't marked uploaded to KNEC.
+ * KNEC SBA reminders at 07:00, following the schedule: on the day the tools open ("Grade 4 East Science &
+ * Technology: KNEC SBA tools open today"), then 14, 7, 3 and 1 days before the last upload date ("… 3 days
+ * left to upload SBA scores to KNEC · 12 learners still missing a score"). Only to the teacher of that class
+ * and learning area (the class teacher, or the owner, for an integrated assessment), and only while there is
+ * work left: nothing once it is marked uploaded to KNEC.
  */
 class SbaDeadlineSource implements ReminderSource
 {
     /** When the reminder goes out on the day. */
     public const AT = '07:00';
-
-    /** @var list<int> days before the deadline */
-    public const DAYS_BEFORE = [7, 2];
 
     public function due(Carbon $now): iterable
     {
@@ -34,56 +34,60 @@ class SbaDeadlineSource implements ReminderSource
             return;
         }
 
-        $deadlines = SbaDeadline::query()
-            ->where(function (Builder $query) use ($now): void {
-                foreach (self::DAYS_BEFORE as $days) {
-                    $query->orWhereDate('due_on', $now->copy()->addDays($days)->toDateString());
+        $today = $now->toDateString();
+        $daysBefore = array_map('intval', (array) config('teos.knec.reminder_days_before'));
+
+        $entries = SbaScheduleEntry::query()
+            ->with('document:id,title,reference,issuer,type')
+            ->where(function (Builder $query) use ($now, $today, $daysBefore): void {
+                $query->whereDate('opens_on', $today);
+                foreach ($daysBefore as $days) {
+                    $query->orWhereDate('upload_by', $now->copy()->addDays($days)->toDateString());
                 }
             })
             ->get();
 
-        if ($deadlines->isEmpty()) {
+        if ($entries->isEmpty()) {
             return;
         }
 
-        // All of them, soonest first, so each subject is checked against the deadline that applies next.
-        $upcoming = SbaTracker::deadlines($now);
-
-        $assignments = TeachingAssignment::acrossSchools()
+        $pairs = TeachingAssignment::acrossSchools()
             ->whereHas('schoolClass', fn (Builder $query) => $query->withoutGlobalScopes()->where('year', $now->year))
             ->with(['schoolClass' => fn ($query) => $query->withoutGlobalScopes()->with('stream'), 'learningArea' => fn ($query) => $query->withoutGlobalScopes()])
             ->get();
 
+        // Whole-class (integrated) entries go to the class teacher, or the class's owner when it has none.
+        $cards = SbaTracker::cards($pairs, $entries, $now, fn (SchoolClass $class) => $class->class_teacher_id ?? $class->owner_id);
+
         $users = User::query()
             ->where('is_active', true)
-            ->whereIn('id', $assignments->map(fn (TeachingAssignment $pair) => $pair->teacher_id ?? $pair->owner_id)->filter()->unique())
+            ->whereIn('id', array_values(array_unique(array_filter(array_map(fn (array $card) => $card['recipient_id'], $cards)))))
             ->get()
             ->keyBy('id');
 
-        foreach ($assignments as $pair) {
-            $user = $users->get($pair->teacher_id ?? $pair->owner_id);
-            if ($user === null || $pair->schoolClass === null || $pair->learningArea === null) {
+        foreach ($cards as $card) {
+            $user = $users->get($card['recipient_id']);
+            if ($user === null || ! $card['status']->workLeft()) {
                 continue;
             }
 
-            $subject = SbaTracker::subject($pair->schoolClass, $pair->learningArea, $upcoming);
-            $deadline = $subject['deadline'];
-
-            if ($deadline === null || ! $deadlines->contains('id', $deadline->id) || ! $subject['needs_attention']) {
-                continue;
-            }
+            $entry = $card['entry'];
+            $opensToday = $entry->opens_on->toDateString() === $today;
+            $subject = $card['class']->name.' '.($card['area']?->name ?? $entry->tool_type->label());
+            $missing = $card['missing']->count();
 
             yield new Reminder(
                 user: $user,
                 type: ReminderType::SbaDeadline,
-                key: 'sba:'.$deadline->id.':'.$pair->school_class_id.':'.$pair->learning_area_id.':'.$now->toDateString(),
-                title: trans_choice('sba.reminder', $subject['missing_count'], [
-                    'count' => $subject['missing_count'],
-                    'subject' => $pair->schoolClass->name.' '.$pair->learningArea->name,
-                    'date' => $deadline->due_on->translatedFormat('j M'),
-                ]),
-                lines: [$deadline->title],
-                url: route('sba.show', [$pair->school_class_id, $pair->learning_area_id]),
+                key: 'sba:'.$card['key'].':'.$today,
+                title: $opensToday
+                    ? __('sba.reminder.opens', ['subject' => $subject, 'tool' => $entry->tool_type->label()])
+                    : trans_choice('sba.reminder.due', $card['upload_in'], ['subject' => $subject, 'count' => $card['upload_in']]),
+                lines: array_values(array_filter([
+                    $opensToday ? __('sba.upload_by', ['date' => $entry->upload_by->translatedFormat('j M Y')]) : trans_choice('sba.reminder.missing', $missing, ['count' => $missing]),
+                    $entry->document?->citation(),
+                ])),
+                url: route('sba.show', array_filter(['entry' => $entry->id, 'class' => $card['class']->id, 'area' => $card['area']?->id])),
             );
         }
     }

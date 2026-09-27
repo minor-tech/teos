@@ -88,7 +88,7 @@ class CurriculumTest extends TestCase
     {
         $this->artisan('teos:import-curriculum', ['file' => $this->csv([
             '7,Test Area,1.0,Test Strand,1.1,Test Sub',
-            '6,Test Area,1.0,Test Strand,,',
+            '12,Test Area,1.0,Test Strand,,',
             '7,,x,Test Strand,1.2,',
             '7,Test Area,1.0,Different Name,1.3,Test Sub',
         ])])

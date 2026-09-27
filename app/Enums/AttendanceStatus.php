@@ -28,6 +28,14 @@ enum AttendanceStatus: string
     }
 
     /**
+     * The mark on the register, like the paper book: a tick for present, A, L or E otherwise.
+     */
+    public function symbol(): string
+    {
+        return $this === self::Present ? '✓' : $this->letter();
+    }
+
+    /**
      * Counted as in school (late learners were there).
      */
     public function attended(): bool

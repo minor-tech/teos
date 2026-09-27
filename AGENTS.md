@@ -9,7 +9,7 @@ If the Laravel Boost guidelines below conflict with these rules, these rules win
 
 TEOS (Teacher's Operating System) is a startup product for Kenyan teachers under CBE. Its promise: **TEOS does 90% of a teacher's paperwork.** Teachers photograph or upload what they already have, and TEOS does the typing, counting, calculating and reminding.
 
-Current scope: **Junior School (Grades 7–9), teachers only.** No parent features. Primary and senior school come later.
+Current scope: **PP1 to Grade 9 (pre-primary, primary and Junior School), teachers only.** Most Junior Schools are in comprehensive schools, so each school and teacher chooses the grades they use (Grades 7–9 until a school chooses). No parent features. Senior school comes later.
 
 Business model: a teacher signs up alone and pays per term (teacher plan). A school plan comes later, unlocked by the school timetable generator.
 

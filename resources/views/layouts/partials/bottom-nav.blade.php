@@ -41,7 +41,7 @@
             <button type="button" class="teos-icon-btn" data-teos-sheet-close aria-label="{{ __('nav.close') }}"><x-icon name="close" /></button>
         </div>
         <div class="teos-sheet-body">
-            @include('layouts.partials.menu', ['groups' => \App\Support\MoreMenu::for(auth()->user())])
+            @include('layouts.partials.menu', ['sections' => \App\Support\MoreMenu::for(auth()->user())])
         </div>
     </dialog>
 @endauth

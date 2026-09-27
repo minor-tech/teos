@@ -37,8 +37,11 @@ All colour values live in `resources/design/tokens.json` and nowhere else. Sass 
 | `ink` / `text` / `muted` / `subtle` | `#0F1B33` / `#24314A` / `#52607A` / `#7A879E` | Headings / body / labels and notes / placeholders and group labels |
 | `border` / `border-strong` / `control` | `#E6EBF2` / `#D3DAE6` / `#8792A8` | Hairlines / chart bars and dividers / input borders (3:1) |
 | `surface` / `surface-sunken` / `background` | `#FFFFFF` / `#F2F5FA` / `#F6F9FD` | Cards, sidebar, top bar / hover and tracks / the page |
-| `success` / `warning` / `danger` / `info` | text `#166534` `#B45309` `#C81E1E` `#1767A1`; fills `#15803D` `#F59E0B` `#DC2626` `#4FB3F6` | Present, done / late, due / absent, overdue, errors / notices |
+| `green` / `green-soft` / `green-strong` | `#4ADE80` / `#EAF8EF` / `#15803D` | The supporting accent (see below) |
+| `success` / `warning` / `danger` / `info` | text `#166534` `#B45309` `#C81E1E` `#1767A1`; fills `#15803D` `#F59E0B` `#DC2626` `#4FB3F6`; `success-soft` = `green-soft` | Present, done / late, due / absent, overdue, errors / notices |
 | `level-ee` / `level-me` / `level-ae` / `level-be` | `#1547A8` / `#4FB3F6` / `#F59E0B` / `#C81E1E` | Performance levels everywhere, always with the level text |
+
+**Light green is the supporting accent; blue stays the brand.** Used for: positive trends (the green trend chip), done / complete / saved states and success chips, complete progress bars, some icon tiles alongside light blue (Present today, the second quick action, a number card at zero), and a second series in charts where two things are compared (schools joining next to teachers joining). Text is never light green on white: text uses `green-strong` (5:1 on white, 4.6:1 on `green-soft`). Dark theme: `green` and `green-strong` are `#4ADE80` on the dark surfaces, `green-soft` `#10301F`.
 
 Scales `primary-50…900` and `secondary-50…900` exist for charts and art. Every text / background pair meets WCAG AA in both themes (checked with a script and with axe).
 
@@ -59,23 +62,31 @@ Headings are weight 600 with slight negative tracking; body 400; labels 500-600.
 
 ### Spacing, shape, elevation, motion
 - Spacing on a 4px grid: 4, 8, 12, 16, 24, 32, 48, 64 (`--teos-space-1…8`).
-- Radius: chips and grid cells 6px, buttons and inputs 8px, cards 12px, sheets and the sign-in card 16px, badges fully round.
+- Radius (tokens `--teos-radius-sm|md|lg|xl`): small cells, bars and tooltips 4px, buttons, inputs and menu items 6px, cards (and the website's cards) 8px, sheets, modals and the sign-in card 12px. Fully round (`--teos-radius-pill`) only for small pills: counts, badges, chips, trend chips.
 - Shadows: three soft levels tinted with navy (`--teos-shadow-1…3`). Cards use level 1, hovered cards level 2, menus, sheets and toasts level 3.
-- Motion: press 120ms, fast 160ms, base 220ms, page 320ms; ease-out `cubic-bezier(0.23, 1, 0.32, 1)`; everything becomes instant under reduced motion. Buttons scale to 0.97 when pressed. Register and rubric taps change colour instantly.
+- Motion: press 120ms, fast 160ms, base 220ms, page 320ms; ease-out `cubic-bezier(0.23, 1, 0.32, 1)`. Under reduced motion fades stay (120-160ms) and movement goes; sidebar groups open instantly. Buttons scale to 0.97 when pressed. Register and rubric taps change colour instantly.
 - Touch targets at least 44px tall (register and rubric buttons 40 x 44px).
 
 ## 4. The shell
-- **Phones and tablets (< 992px):** a 56px white top bar (TEOS mark, the section title, reminders, the account avatar); content; a white bottom bar with four main places and **More**, which opens a sheet with the rest of the menu (the `/more` page without JavaScript). The active place gets a light-blue pill and a filled icon.
-- **Desktops (>= 992px):** a 240px white sidebar with the whole menu in groups (Menu, Classes and learners, Marks and SBA, School, Account); a 64px top bar with the section title, the bell and the account menu (avatar, name, chevron: Settings, Change password, Sign out).
-- One menu source: `App\Support\Navigation` (sidebar, bottom bar, More sheet). Nothing is listed twice.
+- **Phones (< 768px):** a 56px white top bar (TEOS mark, the section title, scans waiting, reminders, the account avatar); content; a white bottom bar with Today, Attendance, Assessments, Planner and **More**, which opens a sheet with the rest of the menu in the sidebar's groups (the `/more` page without JavaScript). The active place gets a light-blue pill and a filled icon.
+- **Tablets (768-991px):** the sidebar as a 72px icon rail (same order, labels as tooltips, groups shown as icons between thin lines); no bottom bar.
+- **Desktops (>= 992px):** a 240px white sidebar fixed to the screen height:
+  - the main list with no label: Today, Attendance, Assessments (sub-items All assessments, SBA tracker, Progress, shown only inside the section, indented and smaller), Timetable, Planner, Learners;
+  - **School setup** (Classes, Teaching, Curriculum, School day) and, for school admins and the super admin, **Admin**: small uppercase labels with a chevron, closed by default, open when the page is inside them, remembered per user (`teos_nav` cookie, `App\Support\NavState`), opening in 160ms (instant under reduced motion);
+  - pinned at the bottom above a thin line: Settings and **Collapse**, which shrinks it to the icon rail (remembered per user).
+  The middle scrolls with no visible scrollbar and a soft white fade at the bottom when there is more; the whole menu fits a 1280x720 screen.
+- **Top bar (>= 768px):** 64px on desktops: the section title, the scan button with a count of scans waiting for review, the bell with unread reminders, and the account menu (avatar, name, chevron: Settings, Change password, Claim your school / Join your school when they apply, Sign out).
+- One menu source: `App\Support\Navigation` (sidebar, rail, bottom bar, More sheet). Nothing is listed twice.
 - Page header (`<x-page-header>`): optional back link, title, one line of description, the main action on the right (full width and first on phones). `:compact-actions="true"` when the header's buttons are secondary (they sit side by side on phones).
 
 ## 5. Components
 Shown on the UI kit page (`/ui-kit`, local only).
 
-- **Buttons:** `btn-primary` (solid blue, white text: the one main action), `btn-outline-secondary` (white with a grey border: the reference's "View report"), `btn-secondary` (light-blue tint), `btn-outline-primary`, `btn-ghost`, `btn-link`, `btn-success` / `btn-danger` / `btn-warning`. Sizes `sm` (still 44px on touch screens) and `lg`.
+- **Buttons:** `btn-primary` (solid blue, white text: the one main action), `btn-outline-secondary` (white with a grey border: the reference's "View report"), `btn-secondary` (light-blue tint), `btn-soft-danger` / `btn-soft-warning` / `btn-soft-success` (a tinted row action matching its tinted icon, e.g. Today's "See gaps"), `btn-outline-primary`, `btn-ghost`, `btn-link`, `btn-success` / `btn-danger` / `btn-warning`. Sizes `sm` (still 44px on touch screens) and `lg`.
 - **Cards:** `.teos-card` with `.teos-card-head` (`.teos-card-title`, `.teos-card-subtitle`, a quiet button or `.teos-card-count` on the right). `.teos-columns` puts two cards side by side on desktops.
 - **Number cards:** `.teos-stat-grid` of `.teos-stat-card` (label, icon tile, value, note); 2 across on phones, 4 on larger screens.
+- **Today's bento** (`home/partials/stats`): one big card (Present today: the rate, "x of y registers marked", bars for the last five school days with today's in blue, and the change against the five before) and three small ones (Scans to check, SBA gaps, Tasks due: the number, an inline SVG sparkline of the last saved days and a trend chip). Phones: the big card, then the three in a row. Larger: the three stacked on the left, the big card on the right, equal height. A trend only shows when there is a real earlier day (`daily_stats`, written when Today opens); for the three small numbers a drop is the improvement, so a drop is green.
+- **Trend chip** (`.teos-trend`): arrow icon, the change and "since yesterday" / "vs last week"; green chip when better, red when worse, grey when the same; the direction is also in words for screen readers.
 - **Lists:** `.teos-rows` (avatar or icon, title, grey meta, chevron), `.teos-todo` (icon tile, text, action button), `.teos-list-row` (a tappable card row).
 - **Tables:** `.teos-table` inside `.teos-card.teos-table-card`: a table from 768px, cards on phones. Wide grids scroll in their own box (`.teos-grid-scroll`, sticky header row and name column, `tabindex="0"`).
 - **Forms:** label above, 16px text, 44px (46px on sign-in) fields with 8px corners and a 3:1 border, help text below, errors below in red with the field outlined. `.teos-filters` lays filter fields side by side from 768px.
@@ -84,6 +95,28 @@ Shown on the UI kit page (`/ui-kit`, local only).
 - **Empty states:** an icon tile, a title, one line and the next action. **Loading:** skeletons shaped like the content.
 - **Status and levels:** `.teos-chip-present|absent|late|excused`, `.teos-level-ee|me|ae|be` (always with text).
 - **Sheet:** `<dialog class="teos-sheet">` (bottom sheet on phones, centred on desktops), opened by `[data-teos-sheet-open]`.
+- **SBA tracker** (`sba/partials/card`, `features/_knec.scss`):
+  - **A card:** the class and learning area; the tool and its source, linking to the document page; a status chip; four step bars (Tools open, Score, In TEOS, Uploaded); the countdown; "x of y learners scored"; the next action.
+  - **Status chips** (`.teos-status-not_open|open|scoring|uploaded|overdue|closed`) always carry the words, with a dot. An overdue card gets the red left edge.
+  - **Filters** are pill links (`.teos-sba-filters`) that scroll sideways on phones.
+- **KNEC documents** (`knec/`):
+  - **The list:** rows with a PDF tile, the type chip, reference, date and grades.
+  - **One document:** its details, then "Open full screen" / "Download PDF".
+  - **The PDF in the page** only from 768px: the browser's viewer, opened at `#page=N`.
+- **Evidence photos:** a grid of thumbnails (`.teos-evidence-grid`).
+
+- **Attendance register** (`views/attendance`, `features/_register.scss`), laid out like the paper class attendance register:
+  - **Marking a day** comes first: "Today — Monday 28 September", then a search box ("Search a learner to mark absent"; first, middle or last name, or admission number) with a dropdown of matches.
+    - A tap puts the learner on the absent list as a chip marked A. Tapping the chip switches A → L → E; ✕ removes it.
+    - The summary on light green reads "42 present · 3 absent · 1 late · 0 excused".
+    - "Save register" marks everyone else present; "Everyone is present" (soft green) saves in one tap.
+    - Without JavaScript the list shows every learner with a checkbox.
+  - **The register**: the header filled in from TEOS (SCHOOL, CLASS ATTENDANCE REGISTER, TEACHER and REG NO, LEARNING AREA, TERM, YEAR, GRADE, TOTAL NO. OF PUPILS, each with a dotted line), then four weeks of M T W T F and TOTAL.
+    - Marks: ✓ green, A red, L amber, E blue.
+    - Today's column is blue; weekends are left out; days outside the term or in half-term are hatched grey.
+    - A tap on a marked cell opens the "change the mark" sheet; an unmarked past day links to marking that day.
+    - The header row and the S/N and NAME columns are sticky; the grid scrolls both ways inside its own box and opens with today's column in view.
+  - **On paper** (`attendance/print`): A4 landscape, the same header and block, the header row repeated on every page, and no row split across pages. PDF comes from the browser's "Save as PDF".
 
 ## 6. Charts
 - Chart.js through `resources/js/shared/charts.js` only, loaded on pages that have a chart. A chart is `<canvas data-teos-chart='{"type": "bars|donut|line", "labels": [...], "series": [...], "unit": "%"}'>`.
@@ -92,11 +125,9 @@ Shown on the UI kit page (`/ui-kit`, local only).
 - A chart only appears where it helps a teacher decide something (the list is in the brief, section 9).
 
 ## 7. 3D
-three.js only on the landing hero, optionally the About page, and one small optional element on Today, lazy-loaded after the page is interactive, with a flat picture on slow connections, low-end phones, reduced motion or when turned off in Settings. Nowhere else (Sprint D2 / D5).
+three.js only on the landing hero (and optionally the About page), lazy-loaded after the page is interactive, with a flat picture on slow connections, low-end phones, reduced motion or when turned off in Settings. Nowhere in the teacher app: the Today 3D element was removed after review (the attendance trend now lives in the "Present today" card).
 
-- Landing: paper sheets drifting at the edges of the hero (`features/site/hero-scene.js`).
-- Today: "This week so far" day bars as blocks that rise once and stay still (`features/today/week-scene.js`); the flat CSS bars stay underneath as the fallback.
-- Both use `shared/three-gate.js` (when to draw, idle start, colours from tokens) and `shared/three-parts.js` (only the three.js parts used).
+- Landing: paper sheets drifting at the edges of the hero (`features/site/hero-scene.js`, with `three-gate.js` for when to draw and `three-parts.js` for only the three.js parts used).
 
 ## 8. Public website
 `layouts/public.blade.php` and `resources/sass/public.scss` (loaded only on public pages): the slim white header, the blue hero with a real preview built from app components (never a fake screenshot), light sections with gradient icon tiles, a simple footer. Always light.

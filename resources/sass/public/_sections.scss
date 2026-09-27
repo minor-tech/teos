@@ -72,7 +72,7 @@
     overflow: hidden;
     background: var(--teos-surface);
     border: 1px solid var(--teos-border);
-    border-radius: var(--teos-radius-xl);
+    border-radius: var(--teos-radius-lg);
     box-shadow: var(--teos-shadow-1);
 
     h3 {
@@ -365,7 +365,7 @@
     overflow: hidden;
     color: var(--teos-on-primary);
     background: linear-gradient(120deg, var(--teos-primary-strong) 0%, var(--teos-primary) 100%);
-    border-radius: var(--teos-radius-xl);
+    border-radius: var(--teos-radius-lg);
 
     &::after {
         content: '';

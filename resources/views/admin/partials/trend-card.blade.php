@@ -14,7 +14,7 @@
     @if (count($series) > 1)
         <ul class="teos-legend">
             @foreach (array_keys($series) as $index => $label)
-                <li><span @class(['teos-legend-dot', 'is-muted' => $index > 0])></span>{{ $label }}</li>
+                <li><span @class(['teos-legend-dot', 'is-green' => $index > 0])></span>{{ $label }}</li>
             @endforeach
         </ul>
     @endif

@@ -4,29 +4,40 @@
 
 namespace App\Support;
 
+use App\Models\SchoolClaim;
 use App\Models\User;
+use Illuminate\Support\Facades\Gate;
 
 /**
- * The "More" sheet and page on phones: everything not in the bottom bar (App\Support\Navigation),
- * plus the account links that only live here.
+ * The "More" sheet and page on phones: the sidebar's sections minus the bottom bar (App\Support\Navigation),
+ * then an Account section with Settings and the links that live in the profile menu on larger screens.
+ *
+ * @phpstan-type Link array{label: string, url: string, icon: string, active?: list<string>, count?: int}
  */
 final class MoreMenu
 {
     /**
-     * @return array<string, list<array{label: string, url: string, icon: string}>> group title => links
+     * @return list<array{key: string, title: string|null, items: list<Link>}>
      */
     public static function for(User $user): array
     {
-        $groups = Navigation::secondary($user);
-        $account = __('nav.groups.account');
+        $sections = Navigation::secondary($user);
+        $school = $user->school;
 
-        $groups[$account] = array_merge($groups[$account] ?? [], [
-            ['label' => __('reminders.settings.title'), 'url' => route('reminders.settings'), 'icon' => 'reminders'],
-            ['label' => __('nav.password'), 'url' => route('password.change'), 'icon' => 'lock'],
-            ['label' => __('nav.terms'), 'url' => route('legal.terms'), 'icon' => 'document'],
-            ['label' => __('nav.privacy'), 'url' => route('legal.privacy'), 'icon' => 'shield'],
-        ]);
+        $sections[] = [
+            'key' => 'account',
+            'title' => __('nav.groups.account'),
+            'items' => array_values(array_filter([
+                Navigation::settings(),
+                $user->isSuperAdmin() ? null : ['label' => __('reminders.settings.title'), 'url' => route('reminders.settings'), 'icon' => 'reminders'],
+                $school !== null && Gate::forUser($user)->allows('create', [SchoolClaim::class, $school]) ? ['label' => __('nav.claim'), 'url' => route('school.claim'), 'icon' => 'claims'] : null,
+                $school?->is_personal ? ['label' => __('nav.join_school'), 'url' => route('school.join'), 'icon' => 'school'] : null,
+                ['label' => __('nav.password'), 'url' => route('password.change'), 'icon' => 'lock'],
+                ['label' => __('nav.terms'), 'url' => route('legal.terms'), 'icon' => 'document'],
+                ['label' => __('nav.privacy'), 'url' => route('legal.privacy'), 'icon' => 'shield'],
+            ])),
+        ];
 
-        return $groups;
+        return $sections;
     }
 }

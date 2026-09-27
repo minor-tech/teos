@@ -7,6 +7,7 @@ namespace App\Support\Today;
 use App\Enums\AttendanceStatus;
 use App\Enums\Permission;
 use App\Enums\ScanStatus;
+use App\Models\AttendanceBook;
 use App\Models\AttendanceMark;
 use App\Models\AttendanceRegister;
 use App\Models\Scan;
@@ -19,18 +20,20 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
- * The numbers at the top of the Today screen: today's attendance in the teacher's registers,
- * scans to check, SBA gaps, planner tasks due, and attendance this week against last week (the chart).
- * Registers counted are the classes the teacher keeps the register for (class teacher, or owner in teacher mode).
+ * The numbers at the top of the Today screen: today's attendance in the teacher's Class registers (with the last
+ * five school days and the change against the five before), scans to check, SBA gaps and planner tasks due.
+ * Registers counted are the classes the teacher keeps the register for (class teacher, or owner in teacher
+ * mode). The small cards' trends come from App\Actions\Today\RecordDailyStats.
  */
 final class TodayStats
 {
+    /** School days shown in the "Present today" card, and compared with the same number before them. */
+    public const DAYS = 5;
+
     /**
      * @return array{
-     *     attendance: array{present: int, total: int, rate: int|null, marked: int, classes: int},
-     *     scans: int, tasks: int, sba: int,
-     *     week: array{days: list<string>, this: list<int|null>, last: list<int|null>},
-     *     progress: array{days: list<array{label: string, marked: int, share: int|null}>, registers: array{done: int, due: int}, tasks: array{done: int, total: int}}
+     *     attendance: array{present: int, total: int, rate: int|null, marked: int, classes: int, days: list<array{label: string, rate: int|null, today: bool}>, trend: int|null},
+     *     scans: int, tasks: int, sba: int
      * }
      */
     public static function for(User $user, ?Carbon $now = null): array
@@ -47,29 +50,36 @@ final class TodayStats
                 'present' => $present,
                 'total' => $total,
                 'rate' => $total > 0 ? (int) round($present / $total * 100) : null,
-                'marked' => $classIds === [] ? 0 : AttendanceRegister::acrossSchools()->whereIn('school_class_id', $classIds)->whereDate('date', $now->toDateString())->count(),
+                'marked' => $classIds === [] ? 0 : AttendanceRegister::acrossSchools()->ofClassRegisters()->whereIn('school_class_id', $classIds)->whereDate('date', $now->toDateString())->count(),
                 'classes' => count($classIds),
+                ...self::recent($classIds, $now),
             ],
             'scans' => Scan::acrossSchools()->where('user_id', $user->id)->where('status', ScanStatus::Ready->value)->count(),
             'tasks' => Task::acrossSchools()->where('user_id', $user->id)->whereNull('done_at')->whereDate('due_on', '<=', $now->toDateString())->count(),
             'sba' => $user->checkPermissionTo(Permission::AssessmentsManage->value)
-                ? count(array_filter(SbaTracker::forUser($user, $now), fn (array $subject) => $subject['needs_attention']))
+                ? count(array_filter(SbaTracker::forUser($user, $now), fn (array $card) => $card['status']->needsAttention()))
                 : 0,
-            'week' => self::week($classIds, $now),
-            'progress' => self::progress($user, $classIds, $now),
         ];
     }
 
     /**
-     * Attendance rate (%) for each school day, Monday to Friday, this week and last week.
+     * Attendance rate (%) on each of the last five school days (Monday to Friday, ending today), and the change
+     * in points of their average against the five school days before. No registers on a day = no rate; no
+     * rates on either side = no trend.
      *
      * @param  list<int>  $classIds
-     * @return array{days: list<string>, this: list<int|null>, last: list<int|null>}
+     * @return array{days: list<array{label: string, rate: int|null, today: bool}>, trend: int|null}
      */
-    private static function week(array $classIds, Carbon $now): array
+    private static function recent(array $classIds, Carbon $now): array
     {
-        $monday = $now->copy()->startOfWeek(Carbon::MONDAY);
-        $rows = self::attendanceBetween($classIds, $monday->copy()->subWeek(), $monday->copy()->addDays(4)->endOfDay(), byDay: true)
+        $schoolDays = [];
+        for ($day = $now->copy()->startOfDay(); count($schoolDays) < self::DAYS * 2; $day->subDay()) {
+            if (! $day->isWeekend()) {
+                array_unshift($schoolDays, $day->copy());
+            }
+        }
+
+        $rows = self::attendanceBetween($classIds, $schoolDays[0], $schoolDays[count($schoolDays) - 1]->copy()->endOfDay(), byDay: true)
             ->keyBy(fn (object $row) => Carbon::parse($row->date)->toDateString());
 
         $rate = function (Carbon $day) use ($rows): ?int {
@@ -78,54 +88,14 @@ final class TodayStats
             return $row && $row->total > 0 ? (int) round($row->attended / $row->total * 100) : null;
         };
 
-        $days = $thisWeek = $lastWeek = [];
-        for ($i = 0; $i < 5; $i++) {
-            $day = $monday->copy()->addDays($i);
-            $days[] = $day->translatedFormat('D');
-            $thisWeek[] = $day->isAfter($now) ? null : $rate($day);
-            $lastWeek[] = $rate($day->copy()->subWeek());
-        }
-
-        return ['days' => $days, 'this' => $thisWeek, 'last' => $lastWeek];
-    }
-
-    /**
-     * This week so far: registers marked each school day (against the teacher's classes) and planner tasks
-     * due this week that are done. Future days have no share.
-     *
-     * @param  list<int>  $classIds
-     * @return array{days: list<array{label: string, marked: int, share: int|null}>, registers: array{done: int, due: int}, tasks: array{done: int, total: int}}
-     */
-    private static function progress(User $user, array $classIds, Carbon $now): array
-    {
-        $monday = $now->copy()->startOfWeek(Carbon::MONDAY);
-        $friday = $monday->copy()->addDays(4);
-        $marked = $classIds === [] ? collect() : AttendanceRegister::acrossSchools()
-            ->whereIn('school_class_id', $classIds)
-            ->whereBetween('date', [$monday->toDateString(), $friday->copy()->endOfDay()->toDateTimeString()])
-            ->get(['date'])
-            ->countBy(fn (AttendanceRegister $register) => Carbon::parse($register->date)->toDateString());
-
-        $classes = count($classIds);
-        $days = [];
-        $done = $due = 0;
-        for ($i = 0; $i < 5; $i++) {
-            $day = $monday->copy()->addDays($i);
-            $count = min($classes, (int) $marked->get($day->toDateString(), 0));
-            $past = ! $day->isAfter($now->copy()->endOfDay());
-            $days[] = ['label' => $day->translatedFormat('D'), 'marked' => $count, 'share' => $past && $classes > 0 ? (int) round($count / $classes * 100) : null];
-            if ($past) {
-                $done += $count;
-                $due += $classes;
-            }
-        }
-
-        $tasks = Task::acrossSchools()->where('user_id', $user->id)->whereBetween('due_on', [$monday->toDateString(), $friday->copy()->addDays(2)->endOfDay()->toDateTimeString()]);
+        $earlier = array_filter(array_map($rate, array_slice($schoolDays, 0, self::DAYS)), fn (?int $value) => $value !== null);
+        $shown = array_slice($schoolDays, self::DAYS);
+        $days = array_map(fn (Carbon $day) => ['label' => $day->translatedFormat('D'), 'rate' => $rate($day), 'today' => $day->isSameDay($now)], $shown);
+        $latest = array_filter(array_column($days, 'rate'), fn (?int $value) => $value !== null);
 
         return [
             'days' => $days,
-            'registers' => ['done' => $done, 'due' => $due],
-            'tasks' => ['done' => (clone $tasks)->whereNotNull('done_at')->count(), 'total' => $tasks->count()],
+            'trend' => $earlier !== [] && $latest !== [] ? (int) round(array_sum($latest) / count($latest) - array_sum($earlier) / count($earlier)) : null,
         ];
     }
 
@@ -142,9 +112,14 @@ final class TodayStats
         $attended = array_map(fn (AttendanceStatus $status) => $status->value, array_filter(AttendanceStatus::cases(), fn (AttendanceStatus $status) => $status->attended()));
         $marks = (new AttendanceMark)->getTable();
         $registers = (new AttendanceRegister)->getTable();
+        $books = (new AttendanceBook)->getTable();
 
+        // Dates are compared up to the end of the last day: SQLite keeps a time on them.
         return DB::table($marks)
             ->join($registers, "{$registers}.id", '=', "{$marks}.attendance_register_id")
+            // Class registers only (the daily roll): a learner is counted once a day, not once per lesson.
+            ->join($books, "{$books}.id", '=', "{$registers}.attendance_book_id")
+            ->whereNull("{$books}.learning_area_id")
             ->whereIn("{$registers}.school_class_id", $classIds)
             ->whereBetween("{$registers}.date", [$from->toDateString(), $to->copy()->endOfDay()->toDateTimeString()])
             ->when($byDay, fn ($query) => $query->groupBy("{$registers}.date")->addSelect("{$registers}.date"))

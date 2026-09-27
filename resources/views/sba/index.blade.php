@@ -1,6 +1,6 @@
 {{-- resources/views/sba/index.blade.php --}}
-{{-- One screen: for each class and learning area, how complete SBA is (a bar), who is missing scores, and the
-     KNEC deadline that applies. Late ones stand out. --}}
+{{-- The SBA tracker: KNEC's SBA dates for the teacher's classes this year, one card per entry, class and learning
+     area, filtered by status and grade; the once-only "match KNEC's learning areas" prompt; earlier years' schedules. --}}
 @extends('layouts.app')
 
 @section('title', __('sba.title'))
@@ -8,52 +8,63 @@
 @section('content')
     <x-page-header :title="__('sba.title')" :back="route('assessments.index')" :back-label="__('assessments.back')" :description="__('sba.intro')" />
 
-    @if ($subjects === [])
-        <x-empty-state icon="sba" :title="__('timetable.no_assignments')" :text="__('assessments.no_subjects_help')" />
+    @if ($unmatched > 0)
+        <x-alert type="info">
+            {{ trans_choice('sba.unmatched', $unmatched, ['count' => $unmatched]) }}
+            <a href="{{ route('sba.links') }}" class="fw-semibold">{{ __('sba.unmatched_action') }}</a>
+        </x-alert>
+    @endif
+
+    @if ($total === 0)
+        <x-empty-state icon="sba" :title="__('sba.empty')" :text="__('sba.empty_help')" />
     @else
-        <div class="teos-class-grid">
-            @foreach ($subjects as $subject)
-                @php
-                    $total = $subject['learners']->count();
-                    $complete = max(0, $total - $subject['missing_count']);
-                    $percent = $total > 0 ? (int) round($complete / $total * 100) : 0;
-                    $late = $subject['deadline']?->due_on->isPast() && ! $subject['done'];
-                @endphp
-                <a href="{{ route('sba.show', [$subject['class'], $subject['area']]) }}" @class(['teos-class-card teos-sba-card', 'teos-sba-late' => $late])>
-                    <span class="teos-class-card-head">
-                        <span class="teos-card-title">{{ $subject['class']->name }} · {{ $subject['area']->name }}</span>
-                        @if ($subject['uploaded'])
-                            <span class="badge text-bg-success">{{ __('sba.upload.badge') }}</span>
-                        @elseif ($subject['done'])
-                            <span class="badge text-bg-success">{{ __('sba.all_in') }}</span>
-                        @elseif ($subject['missing_count'] > 0)
-                            <span class="badge text-bg-warning">{{ trans_choice('sba.missing_badge', $subject['missing_count'], ['count' => $subject['missing_count']]) }}</span>
-                        @endif
-                    </span>
-
-                    <span class="teos-sba-progress">
-                        <span class="d-flex justify-content-between small">
-                            <span class="text-muted">{{ __('sba.complete_line', ['done' => $complete, 'total' => $total]) }}</span>
-                            <span class="fw-semibold teos-num">{{ $percent }}%</span>
-                        </span>
-                        <span class="progress" role="progressbar" aria-label="{{ __('sba.complete_line', ['done' => $complete, 'total' => $total]) }}" aria-valuenow="{{ $percent }}" aria-valuemin="0" aria-valuemax="100">
-                            <span @class(['progress-bar', 'bg-success' => $subject['done']]) style="width: {{ $percent }}%"></span>
-                        </span>
-                    </span>
-
-                    <span class="small text-muted">
-                        {{ trans_choice('sba.assessments_count', $subject['assessments']->count(), ['count' => $subject['assessments']->count()]) }}
-                        @if ($subject['deadline'])
-                            · {{ __('sba.due', ['date' => $subject['deadline']->due_on->translatedFormat('j M'), 'title' => $subject['deadline']->title]) }}
-                        @else
-                            · {{ __('sba.no_deadline') }}
-                        @endif
-                    </span>
-                    @if ($subject['more_needed'] > 0)
-                        <span class="small text-danger fw-semibold">{{ trans_choice('sba.more_needed', $subject['more_needed'], ['count' => $subject['more_needed']]) }}</span>
-                    @endif
-                </a>
+        <nav class="teos-sba-filters" aria-label="{{ __('sba.filter_label') }}">
+            <a href="{{ route('sba.index', array_filter(['grade' => $grade?->value])) }}" @if (! $status) aria-current="page" @endif>{{ __('sba.filter_all', ['count' => $total]) }}</a>
+            @foreach (\App\Enums\SbaStatus::cases() as $option)
+                @continue(($counts[$option->value] ?? 0) === 0)
+                <a href="{{ route('sba.index', array_filter(['status' => $option->value, 'grade' => $grade?->value], fn ($value) => $value !== null)) }}" @if ($status === $option) aria-current="page" @endif>{{ __('sba.filter_status', ['status' => $option->label(), 'count' => $counts[$option->value]]) }}</a>
             @endforeach
-        </div>
+        </nav>
+
+        @if (count($grades) > 1)
+            <nav class="teos-sba-filters" aria-label="{{ __('sba.filter_grade') }}">
+                <a href="{{ route('sba.index', array_filter(['status' => $status?->value])) }}" @if (! $grade) aria-current="page" @endif>{{ __('sba.all_grades') }}</a>
+                @foreach ($grades as $option)
+                    <a href="{{ route('sba.index', array_filter(['status' => $status?->value, 'grade' => $option->value], fn ($value) => $value !== null)) }}" @if ($grade === $option) aria-current="page" @endif>{{ $option->label() }}</a>
+                @endforeach
+            </nav>
+        @endif
+
+        @if ($cards === [])
+            <p class="text-muted">{{ __('sba.none_in_filter') }}</p>
+        @else
+            <div class="teos-sba-grid">
+                @foreach ($cards as $card)
+                    @include('sba.partials.card', ['card' => $card])
+                @endforeach
+            </div>
+        @endif
+    @endif
+
+    @if ($history->isNotEmpty())
+        <details class="teos-section mt-4">
+            <summary class="teos-section-title">{{ __('sba.history_title') }} ({{ $history->count() }})</summary>
+            <p class="small text-muted">{{ __('sba.history_intro') }}</p>
+            <ul class="teos-schedule-list">
+                @foreach ($history as $entry)
+                    <li class="teos-schedule-item">
+                        <div class="teos-schedule-head">
+                            <span class="fw-semibold">@if ($entry->section)<span class="teos-num text-muted">{{ $entry->section }}</span>@endif {{ $entry->level_label }}</span>
+                            <span class="teos-status teos-status-closed">{{ __('knec.closed') }}</span>
+                        </div>
+                        <p class="mb-1 small"><strong>{{ $entry->tool_type->label() }}</strong> · {{ $entry->areasText() }}</p>
+                        <p class="mb-0 small teos-num">
+                            {{ __('knec.schedule.dates', ['opens' => $entry->opens_on->translatedFormat('j M Y'), 'upload' => $entry->upload_by->translatedFormat('j M Y')]) }}
+                            @include('sba.partials.source', ['entry' => $entry])
+                        </p>
+                    </li>
+                @endforeach
+            </ul>
+        </details>
     @endif
 @endsection

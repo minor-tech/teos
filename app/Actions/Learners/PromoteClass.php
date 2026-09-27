@@ -13,6 +13,7 @@ use App\Models\SchoolClass;
 use App\Models\User;
 use App\Support\Audit;
 use App\Support\Learners\ManagedClasses;
+use App\Support\SchoolGrades;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -38,7 +39,10 @@ class PromoteClass
      */
     public function targets(User $actor, SchoolClass $from): array
     {
-        $grade = Grade::tryFrom($from->grade->value + 1);
+        $grade = $from->grade->next();
+        if ($grade !== null && ! SchoolGrades::uses($actor->school, $grade)) {
+            $grade = null;
+        }
         $year = $from->year + 1;
 
         if ($grade === null) {

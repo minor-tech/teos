@@ -61,7 +61,7 @@
             'series' => [__('admin.trends.teachers') => $t['new_teachers'], __('admin.trends.schools') => $t['new_schools']],
             'chart' => ['type' => 'bars', 'labels' => $t['labels'], 'series' => [
                 ['label' => __('admin.trends.teachers'), 'data' => $t['new_teachers'], 'tone' => 'primary'],
-                ['label' => __('admin.trends.schools'), 'data' => $t['new_schools'], 'tone' => 'muted'],
+                ['label' => __('admin.trends.schools'), 'data' => $t['new_schools'], 'tone' => 'green'],
             ]],
         ])
         @include('admin.partials.trend-card', [
@@ -101,11 +101,18 @@
                     <span class="teos-todo-text">{{ trans_choice('admin.home.pending_claims', $pendingClaims, ['count' => $pendingClaims]) }}</span>
                     <a href="{{ route('admin.claims.index') }}" class="btn btn-sm btn-outline-secondary">{{ __('admin.nav.claims') }}</a>
                 </li>
+                @can('knec-documents.manage')
+                    <li>
+                        <span class="teos-todo-icon"><x-icon name="documents" :size="20" /></span>
+                        <span class="teos-todo-text">{{ __('knec.admin.intro') }}</span>
+                        <a href="{{ route('admin.knec-documents.index') }}" class="btn btn-sm btn-outline-secondary">{{ __('knec.admin.nav') }}</a>
+                    </li>
+                @endcan
                 @can('sba.deadlines.manage')
                     <li>
                         <span class="teos-todo-icon"><x-icon name="sba" :size="20" /></span>
-                        <span class="teos-todo-text">{{ __('sba.admin.link') }}</span>
-                        <a href="{{ route('admin.sba-deadlines.index') }}" class="btn btn-sm btn-outline-secondary">{{ __('today.actions.tasks') }}</a>
+                        <span class="teos-todo-text">{{ __('knec.schedule.source_note') }}</span>
+                        <a href="{{ route('admin.sba-schedule.index') }}" class="btn btn-sm btn-outline-secondary">{{ __('nav.sba_schedule') }}</a>
                     </li>
                 @endcan
             </ul>

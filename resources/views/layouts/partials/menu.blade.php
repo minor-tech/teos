@@ -1,11 +1,15 @@
 {{-- resources/views/layouts/partials/menu.blade.php --}}
-{{-- Grouped menu links (sidebar and the More sheet). $groups: title => items from App\Support\Navigation. --}}
-@foreach ($groups as $title => $items)
+{{-- The phone "More" sheet: the sidebar's sections, open, in the same order (App\Support\MoreMenu). --}}
+@foreach ($sections as $section)
     <div class="teos-menu-group">
-        <p class="teos-menu-label">{{ $title }}</p>
+        @if ($section['title'])
+            <p class="teos-menu-label">{{ $section['title'] }}</p>
+        @endif
         <ul class="teos-menu-list">
-            @foreach ($items as $item)
-                @php($active = isset($item['active']) && request()->routeIs($item['active']))
+            @foreach ($section['items'] as $item)
+                @php
+                    $active = isset($item['active']) && request()->routeIs($item['active']);
+                @endphp
                 <li>
                     <a href="{{ $item['url'] }}" @class(['teos-menu-link', 'is-active' => $active]) @if ($active) aria-current="page" @endif>
                         <x-icon :name="$item['icon'] ?? 'next'" class="teos-icon-line" />

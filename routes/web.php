@@ -7,8 +7,10 @@ use App\Http\Controllers\Admin\CalendarController;
 use App\Http\Controllers\Admin\ClaimController;
 use App\Http\Controllers\Admin\ConsoleController;
 use App\Http\Controllers\Admin\CurriculumController as AdminCurriculumController;
+use App\Http\Controllers\Admin\ExtractionController;
+use App\Http\Controllers\Admin\KnecDocumentController as AdminKnecDocumentController;
 use App\Http\Controllers\Admin\MessageController;
-use App\Http\Controllers\Admin\SbaDeadlineController;
+use App\Http\Controllers\Admin\SbaScheduleController;
 use App\Http\Controllers\Admin\ScanAccuracyController;
 use App\Http\Controllers\Admin\SchoolController;
 use App\Http\Controllers\Admin\SchoolMergeController;
@@ -22,7 +24,10 @@ use App\Http\Controllers\Auth\PasswordChangeController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\ClassController;
 use App\Http\Controllers\CurriculumController;
+use App\Http\Controllers\EvidenceController;
+use App\Http\Controllers\GradesController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\KnecDocumentController;
 use App\Http\Controllers\LearnerController;
 use App\Http\Controllers\LearnerImportController;
 use App\Http\Controllers\LearnerMoveController;
@@ -180,6 +185,13 @@ Route::middleware('auth')->group(function () {
         Route::post('/learners/promote/{class}', [LearnerMoveController::class, 'storePromote'])->whereNumber('class')->name('learners.promote.store');
     });
 
+    // Official KNEC documents for the grades the teacher teaches (another grade's answers 404).
+    Route::middleware('permission:knec-documents.view')->group(function () {
+        Route::get('/knec-documents', [KnecDocumentController::class, 'index'])->name('knec-documents.index');
+        Route::get('/knec-documents/{document}', [KnecDocumentController::class, 'show'])->whereNumber('document')->name('knec-documents.show');
+        Route::get('/knec-documents/{document}/file', [KnecDocumentController::class, 'file'])->whereNumber('document')->name('knec-documents.file');
+    });
+
     // The teacher's own timetable.
     Route::middleware('permission:timetable.own')->group(function () {
         Route::get('/timetable', [TimetableController::class, 'today'])->name('timetable.today');
@@ -204,16 +216,24 @@ Route::middleware('auth')->group(function () {
         Route::put('/assessments/{assessment}/levels', [AssessmentController::class, 'saveLevels'])->whereNumber('assessment')->name('assessments.levels.update');
         Route::get('/assessments/{assessment}/results', [AssessmentController::class, 'results'])->whereNumber('assessment')->name('assessments.results');
         Route::get('/assessments/{assessment}/fill', [AssessmentController::class, 'fill'])->whereNumber('assessment')->name('assessments.fill');
-        // The SBA tracker: what is missing, per class and learning area, against KNEC deadlines.
+        // The SBA tracker: a card per KNEC schedule entry, class and learning area, following the circular.
         Route::get('/sba', [SbaController::class, 'index'])->name('sba.index');
+        Route::get('/sba/links', [SbaController::class, 'links'])->name('sba.links');
+        Route::put('/sba/links', [SbaController::class, 'saveLinks'])->name('sba.links.update');
+        Route::get('/sba/{entry}/{class}', [SbaController::class, 'show'])->whereNumber(['entry', 'class'])->name('sba.show');
+        Route::get('/sba/{entry}/{class}/keying-sheet', [SbaController::class, 'keyingSheet'])->whereNumber(['entry', 'class'])->name('sba.keying-sheet');
+        Route::get('/sba/{entry}/{class}/export', [SbaController::class, 'export'])->whereNumber(['entry', 'class'])->name('sba.export');
+        Route::put('/sba/{entry}/{class}/uploaded', [SbaController::class, 'markUploaded'])->whereNumber(['entry', 'class'])->name('sba.uploaded');
+        Route::delete('/sba/{entry}/{class}/uploaded', [SbaController::class, 'unmarkUploaded'])->whereNumber(['entry', 'class'])->name('sba.uploaded.destroy');
+        Route::put('/sba/{entry}/{class}/link', [SbaController::class, 'link'])->whereNumber(['entry', 'class'])->name('sba.link');
+        // Evidence photos on an SBA assessment (school-only, private disk, kept until deleted).
+        Route::get('/assessments/{assessment}/evidence', [EvidenceController::class, 'index'])->whereNumber('assessment')->name('assessments.evidence');
+        Route::post('/assessments/{assessment}/evidence', [EvidenceController::class, 'store'])->whereNumber('assessment')->middleware('throttle:scan-upload')->name('assessments.evidence.store');
+        Route::get('/evidence/{evidence}', [EvidenceController::class, 'show'])->whereNumber('evidence')->name('evidence.show');
+        Route::delete('/evidence/{evidence}', [EvidenceController::class, 'destroy'])->whereNumber('evidence')->name('evidence.destroy');
         Route::get('/progress', [ProgressController::class, 'index'])->name('progress.index');
         Route::get('/progress/learners/{learner}', [ProgressController::class, 'learner'])->whereNumber('learner')->name('progress.learner');
         Route::get('/progress/learners/{learner}/print', [ProgressController::class, 'print'])->whereNumber('learner')->name('progress.print');
-        Route::get('/sba/{class}/{learningArea}', [SbaController::class, 'show'])->whereNumber(['class', 'learningArea'])->name('sba.show');
-        Route::get('/sba/{class}/{learningArea}/keying-sheet', [SbaController::class, 'keyingSheet'])->whereNumber(['class', 'learningArea'])->name('sba.keying-sheet');
-        Route::get('/sba/{class}/{learningArea}/export', [SbaController::class, 'export'])->whereNumber(['class', 'learningArea'])->name('sba.export');
-        Route::put('/sba/{class}/{learningArea}/uploaded', [SbaController::class, 'markUploaded'])->whereNumber(['class', 'learningArea'])->name('sba.uploaded');
-        Route::delete('/sba/{class}/{learningArea}/uploaded', [SbaController::class, 'unmarkUploaded'])->whereNumber(['class', 'learningArea'])->name('sba.uploaded.destroy');
         Route::post('/assessments/{assessment}/upload', [AssessmentController::class, 'upload'])->whereNumber('assessment')->middleware('throttle:learner-upload')->name('assessments.upload');
     });
 
@@ -242,6 +262,11 @@ Route::middleware('auth')->group(function () {
     Route::middleware('permission:school-day.manage')->group(function () {
         Route::get('/school-day', [TimetableController::class, 'schoolDay'])->name('school-day.edit');
         Route::put('/school-day', [TimetableController::class, 'updateSchoolDay'])->name('school-day.update');
+
+        // The grades the school uses (SaveGrades::school, same rule as the school day) and the teacher's own.
+        Route::get('/grades', [GradesController::class, 'edit'])->name('grades.edit');
+        Route::put('/grades', [GradesController::class, 'update'])->name('grades.update');
+        Route::put('/grades/mine', [GradesController::class, 'updateMine'])->name('grades.mine.update');
     });
 
     // Photograph -> AI reads -> teacher reviews -> save. Each scan is private to its teacher (ScanPolicy).
@@ -283,13 +308,32 @@ Route::middleware('auth')->group(function () {
             Route::put('/calendar/{year}', [CalendarController::class, 'update'])->whereNumber('year')->name('calendar.update');
         });
 
+        // KNEC's SBA schedule (entries typed from a circular or saved from an extraction's review).
         Route::middleware('permission:sba.deadlines.manage')->group(function () {
-            Route::get('/sba-deadlines', [SbaDeadlineController::class, 'index'])->name('sba-deadlines.index');
-            Route::get('/sba-deadlines/create', [SbaDeadlineController::class, 'create'])->name('sba-deadlines.create');
-            Route::post('/sba-deadlines', [SbaDeadlineController::class, 'store'])->name('sba-deadlines.store');
-            Route::get('/sba-deadlines/{deadline}/edit', [SbaDeadlineController::class, 'edit'])->whereNumber('deadline')->name('sba-deadlines.edit');
-            Route::put('/sba-deadlines/{deadline}', [SbaDeadlineController::class, 'update'])->whereNumber('deadline')->name('sba-deadlines.update');
-            Route::delete('/sba-deadlines/{deadline}', [SbaDeadlineController::class, 'destroy'])->whereNumber('deadline')->name('sba-deadlines.destroy');
+            Route::get('/sba-schedule', [SbaScheduleController::class, 'index'])->name('sba-schedule.index');
+            Route::get('/sba-schedule/create', [SbaScheduleController::class, 'create'])->name('sba-schedule.create');
+            Route::post('/sba-schedule', [SbaScheduleController::class, 'store'])->name('sba-schedule.store');
+            Route::get('/sba-schedule/{entry}/edit', [SbaScheduleController::class, 'edit'])->whereNumber('entry')->name('sba-schedule.edit');
+            Route::put('/sba-schedule/{entry}', [SbaScheduleController::class, 'update'])->whereNumber('entry')->name('sba-schedule.update');
+            Route::delete('/sba-schedule/{entry}', [SbaScheduleController::class, 'destroy'])->whereNumber('entry')->name('sba-schedule.destroy');
+        });
+
+        // Official KNEC documents, and "Extract SBA schedule" on a circular (super admin only).
+        Route::middleware('permission:knec-documents.manage')->group(function () {
+            Route::get('/knec-documents', [AdminKnecDocumentController::class, 'index'])->name('knec-documents.index');
+            Route::get('/knec-documents/create', [AdminKnecDocumentController::class, 'create'])->name('knec-documents.create');
+            Route::post('/knec-documents', [AdminKnecDocumentController::class, 'store'])->name('knec-documents.store');
+            Route::get('/knec-documents/{document}', [AdminKnecDocumentController::class, 'show'])->whereNumber('document')->name('knec-documents.show');
+            Route::get('/knec-documents/{document}/edit', [AdminKnecDocumentController::class, 'edit'])->whereNumber('document')->name('knec-documents.edit');
+            Route::put('/knec-documents/{document}', [AdminKnecDocumentController::class, 'update'])->whereNumber('document')->name('knec-documents.update');
+            Route::delete('/knec-documents/{document}', [AdminKnecDocumentController::class, 'destroy'])->whereNumber('document')->name('knec-documents.destroy');
+            Route::get('/knec-documents/{document}/file', [AdminKnecDocumentController::class, 'file'])->whereNumber('document')->name('knec-documents.file');
+            Route::post('/knec-documents/{document}/extract', [ExtractionController::class, 'store'])->whereNumber('document')->middleware('throttle:scan-upload')->name('knec-documents.extract');
+            Route::get('/extractions/{extraction}', [ExtractionController::class, 'show'])->whereNumber('extraction')->name('extractions.show');
+            Route::get('/extractions/{extraction}/status', [ExtractionController::class, 'status'])->whereNumber('extraction')->name('extractions.status');
+            Route::post('/extractions/{extraction}/confirm', [ExtractionController::class, 'confirm'])->whereNumber('extraction')->name('extractions.confirm');
+            Route::post('/extractions/{extraction}/retry', [ExtractionController::class, 'retry'])->whereNumber('extraction')->middleware('throttle:scan-upload')->name('extractions.retry');
+            Route::delete('/extractions/{extraction}', [ExtractionController::class, 'destroy'])->whereNumber('extraction')->name('extractions.destroy');
         });
 
         Route::middleware('permission:curriculum.manage')->group(function () {

@@ -14,6 +14,7 @@ use App\Models\SubStrand;
 use App\Models\User;
 use App\Support\Curriculum\CurriculumSheet;
 use App\Support\Curriculum\SimpleXlsx;
+use App\Support\SchoolGrades;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -34,11 +35,12 @@ class CurriculumController extends Controller
     {
         Gate::authorize('viewAny', LearningArea::class);
 
-        $grade = Grade::tryFrom($request->integer('grade')) ?? Grade::Seven;
+        $grades = SchoolGrades::for($request->user()?->school);
+        $grade = Grade::tryFrom($request->integer('grade', $grades[0]->value)) ?? $grades[0];
 
         return view('curriculum.index', [
             'grade' => $grade,
-            'grades' => Grade::cases(),
+            'grades' => in_array($grade, $grades, true) ? $grades : [...$grades, $grade],
             'areas' => LearningArea::query()
                 ->where('grade', $grade->value)
                 ->withCount('strands')

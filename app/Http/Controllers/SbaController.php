@@ -4,24 +4,30 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\Assessment\LinkSbaAssessment;
 use App\Actions\Assessment\MarkKnecUpload;
+use App\Actions\Knec\LinkLearningAreas;
+use App\Enums\Grade;
+use App\Enums\SbaStatus;
 use App\Http\Responses\FormSaved;
 use App\Models\Assessment;
 use App\Models\LearningArea;
+use App\Models\SbaScheduleEntry;
 use App\Models\SchoolClass;
 use App\Models\User;
-use App\Policies\AssessmentPolicy;
 use App\Support\Assessment\KeyingSheet;
 use App\Support\Assessment\SbaTracker;
+use App\Support\Knec\UnmatchedNames;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
- * The SBA tracker: in one screen, what is missing for SBA in each class and learning area the teacher
- * teaches, against the KNEC deadline that applies; the detail of who is missing what; and the keying
- * sheet, CSV and "uploaded to KNEC" mark for getting the scores into the KNEC portal.
+ * The SBA tracker, following KNEC's circular: a card per schedule entry that applies to a class and learning
+ * area the teacher teaches, with its status, countdowns and learners missing a score; the detail of one card
+ * (link the SBA assessment, keying sheet, CSV, "uploaded to KNEC"); and the once-only question "which of your
+ * learning areas is KNEC's …?" for names TEOS couldn't match.
  */
 class SbaController extends Controller
 {
@@ -29,34 +35,61 @@ class SbaController extends Controller
     {
         Gate::authorize('viewAny', Assessment::class);
 
-        $subjects = SbaTracker::forUser($this->user($request));
-        // Most urgent first: the soonest deadline, then those with learners missing.
-        usort($subjects, fn (array $a, array $b) => [$a['deadline']?->due_on?->timestamp ?? PHP_INT_MAX, -$a['missing_count']] <=> [$b['deadline']?->due_on?->timestamp ?? PHP_INT_MAX, -$b['missing_count']]);
+        $user = $this->user($request);
+        $all = SbaTracker::forUser($user);
+        $status = SbaStatus::tryFrom((string) $request->query('status'));
+        $grade = $request->filled('grade') ? Grade::tryFrom($request->integer('grade')) : null;
 
-        return view('sba.index', ['subjects' => $subjects]);
+        $cards = array_values(array_filter($all, fn (array $card) => ($status === null || $card['status'] === $status) && ($grade === null || $card['class']->grade === $grade)));
+
+        return view('sba.index', [
+            'cards' => $cards,
+            'counts' => array_count_values(array_map(fn (array $card) => $card['status']->value, $all)),
+            'total' => count($all),
+            'status' => $status,
+            'grade' => $grade,
+            'grades' => collect($all)->map(fn (array $card) => $card['class']->grade)->unique()->sortBy(fn (Grade $item) => $item->value)->values()->all(),
+            'unmatched' => count(UnmatchedNames::for($user)),
+            'history' => SbaTracker::history($user),
+        ]);
     }
 
-    public function show(Request $request, SchoolClass $class, LearningArea $learningArea): View
+    public function show(Request $request, SbaScheduleEntry $entry, SchoolClass $class): View
     {
-        return view('sba.show', ['subject' => $this->subject($request, $class, $learningArea)]);
+        [$card, $area] = $this->card($request, $entry, $class);
+
+        return view('sba.show', [
+            'card' => $card,
+            'areaId' => $area?->id,
+            // SBA assessments of this class (and learning area) not yet linked to the entry, to link one.
+            'linkable' => Assessment::query()
+                ->where('school_class_id', $class->id)
+                ->when($area !== null, fn ($query) => $query->where('learning_area_id', $area->id))
+                ->where('type', 'sba')
+                ->where(fn ($query) => $query->whereNull('sba_schedule_entry_id')->orWhere('sba_schedule_entry_id', '!=', $entry->id))
+                ->orderByDesc('assessed_on')
+                ->limit(20)
+                ->pluck('name', 'id')
+                ->all(),
+        ]);
     }
 
-    public function keyingSheet(Request $request, SchoolClass $class, LearningArea $learningArea): View
+    public function keyingSheet(Request $request, SbaScheduleEntry $entry, SchoolClass $class): View
     {
-        $subject = $this->subject($request, $class, $learningArea);
+        [$card] = $this->card($request, $entry, $class);
 
         return view('sba.keying-sheet', [
-            'subject' => $subject,
-            'sheet' => KeyingSheet::for($subject),
+            'card' => $card,
+            'sheet' => KeyingSheet::for($card),
             'school' => $this->user($request)->school,
         ]);
     }
 
-    public function export(Request $request, SchoolClass $class, LearningArea $learningArea): StreamedResponse
+    public function export(Request $request, SbaScheduleEntry $entry, SchoolClass $class): StreamedResponse
     {
-        $subject = $this->subject($request, $class, $learningArea);
-        $sheet = KeyingSheet::for($subject);
-        $name = 'sba-'.str($class->name.' '.$learningArea->name)->slug().'.csv';
+        [$card, $area] = $this->card($request, $entry, $class);
+        $sheet = KeyingSheet::for($card);
+        $name = 'sba-'.str($class->name.' '.($area?->name ?? $entry->tool_type->label()))->slug().'.csv';
 
         return response()->streamDownload(function () use ($sheet): void {
             $out = fopen('php://output', 'w');
@@ -67,7 +100,7 @@ class SbaController extends Controller
                 fputcsv($out, [
                     $learner->admission_number,
                     $learner->full_name,
-                    ...$sheet['assessments']->map(fn (Assessment $assessment) => KeyingSheet::text($sheet['cells'][$learner->id][$assessment->id]))->all(),
+                    ...$sheet['assessments']->map(fn (Assessment $assessment) => KeyingSheet::text($sheet['cells'][$learner->id][$assessment->id], $sheet['numbered']))->all(),
                 ], escape: '');
             }
 
@@ -75,36 +108,73 @@ class SbaController extends Controller
         }, $name, ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 
-    public function markUploaded(Request $request, SchoolClass $class, LearningArea $learningArea, MarkKnecUpload $mark): FormSaved
+    public function markUploaded(Request $request, SbaScheduleEntry $entry, SchoolClass $class, MarkKnecUpload $mark): FormSaved
     {
-        $subject = $this->subject($request, $class, $learningArea);
-        $mark->mark($this->user($request), $class, $learningArea, $subject['deadline'], $request->only('uploaded_on'));
+        [, $area] = $this->card($request, $entry, $class);
+        $mark->mark($this->user($request), $entry, $class, $area, $request->only('uploaded_on'));
 
-        return new FormSaved(__('sba.upload.saved'), route('sba.show', [$class, $learningArea]));
+        return new FormSaved(__('sba.upload.saved'), $this->showUrl($entry, $class, $area));
     }
 
-    public function unmarkUploaded(Request $request, SchoolClass $class, LearningArea $learningArea, MarkKnecUpload $mark): FormSaved
+    public function unmarkUploaded(Request $request, SbaScheduleEntry $entry, SchoolClass $class, MarkKnecUpload $mark): FormSaved
     {
-        $subject = $this->subject($request, $class, $learningArea);
-        $mark->unmark($this->user($request), $class, $learningArea, $subject['deadline']);
+        [, $area] = $this->card($request, $entry, $class);
+        $mark->unmark($this->user($request), $entry, $class, $area);
 
-        return new FormSaved(__('sba.upload.removed'), route('sba.show', [$class, $learningArea]));
+        return new FormSaved(__('sba.upload.removed'), $this->showUrl($entry, $class, $area));
+    }
+
+    public function link(Request $request, SbaScheduleEntry $entry, SchoolClass $class, LinkSbaAssessment $link): FormSaved
+    {
+        [, $area] = $this->card($request, $entry, $class);
+        $assessment = Assessment::query()->find($request->integer('assessment_id'));
+        abort_if($assessment === null, 404);
+
+        $link->link($this->user($request), $entry, $class, $area, $assessment, ! $request->boolean('unlink'));
+
+        return new FormSaved(__($request->boolean('unlink') ? 'sba.linking.removed' : 'sba.linking.saved'), $this->showUrl($entry, $class, $area));
+    }
+
+    public function links(Request $request): View
+    {
+        Gate::authorize('viewAny', Assessment::class);
+
+        return view('sba.links', ['unmatched' => UnmatchedNames::for($this->user($request))]);
+    }
+
+    public function saveLinks(Request $request, LinkLearningAreas $link): FormSaved
+    {
+        Gate::authorize('viewAny', Assessment::class);
+        $saved = $link->handle($this->user($request), (array) $request->input('links', []));
+
+        return new FormSaved(trans_choice('sba.links.saved', $saved, ['count' => $saved]), route('sba.index'));
     }
 
     /**
-     * The class + learning area's SBA state, after checking the user records results for it.
+     * The card for this entry, class and learning area (?area=, or area in the form; none for an integrated
+     * entry), after checking the user may work on it. Another school's class or area answers 404; one they
+     * don't teach 403; an entry that doesn't apply 404.
      *
-     * @return array<string, mixed> SbaTracker::subject()
+     * @return array{0: array<string, mixed>, 1: LearningArea|null}
      */
-    private function subject(Request $request, SchoolClass $class, LearningArea $learningArea): array
+    private function card(Request $request, SbaScheduleEntry $entry, SchoolClass $class): array
     {
         Gate::authorize('viewAny', Assessment::class);
 
         $user = $this->user($request);
-        abort_if($learningArea->school_id !== $user->school_id, 404);
-        abort_unless(AssessmentPolicy::teaches($user, $class, $learningArea), 403);
+        $area = $request->filled('area') ? LearningArea::query()->find($request->integer('area')) : null;
+        abort_if($request->filled('area') && ($area === null || $area->school_id !== $user->school_id), 404);
+        abort_unless(SbaTracker::canWork($user, $class, $area), 403);
 
-        return SbaTracker::subject($class->load('stream'), $learningArea);
+        $card = SbaTracker::card($entry->loadMissing('document'), $class->load('stream'), $area);
+        abort_if($card === null, 404);
+
+        return [$card, $area];
+    }
+
+    private function showUrl(SbaScheduleEntry $entry, SchoolClass $class, ?LearningArea $area): string
+    {
+        return route('sba.show', array_filter(['entry' => $entry->id, 'class' => $class->id, 'area' => $area?->id]));
     }
 
     private function user(Request $request): User

@@ -13,7 +13,8 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 
 /**
- * The learners on a class's register (active learners placed in the class for its year, by name),
+ * The learners on a class's register (active learners placed in the class for its year, by name; the register
+ * itself lists them by admission number),
  * and the classes whose registers a user keeps.
  */
 final class ClassRoll
@@ -30,6 +31,19 @@ final class ClassRoll
             ->orderBy('last_name')
             ->orderBy('first_name')
             ->get();
+    }
+
+    /**
+     * The learners in register order, like the paper register: by admission number (numbers of different
+     * lengths in number order: 99 before 100).
+     *
+     * @return Collection<int, Learner>
+     */
+    public static function inRegisterOrder(SchoolClass $class): Collection
+    {
+        return self::learners($class)
+            ->sortBy(fn (Learner $learner) => str_pad($learner->admission_number, 30, '0', STR_PAD_LEFT), SORT_NATURAL)
+            ->values();
     }
 
     /**

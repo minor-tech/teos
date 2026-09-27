@@ -8,11 +8,13 @@ use App\Listeners\RecordAuditLog;
 use App\Services\Sms\LogSmsSender;
 use App\Services\Sms\SmsSender;
 use App\Support\CurrentSchool;
+use App\Support\Knec\LearningAreaMatcher;
 use App\Support\SchoolCalendar;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\Paginator;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
@@ -29,6 +31,7 @@ class AppServiceProvider extends ServiceProvider
         // One per request or queued job; reset between them so a school never leaks into the next.
         $this->app->scoped(CurrentSchool::class);
         $this->app->scoped(SchoolCalendar::class);
+        $this->app->scoped(LearningAreaMatcher::class);
 
         $this->app->bind(SmsSender::class, fn () => match (config('teos.sms.driver')) {
             'log' => new LogSmsSender,
@@ -42,6 +45,11 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureModels();
+
+        // Local QA only (config teos.qa_now): run the whole app as if it were that moment.
+        if ($this->app->environment('local') && filled(config('teos.qa_now'))) {
+            Carbon::setTestNow(Carbon::parse((string) config('teos.qa_now')));
+        }
 
         Event::subscribe(RecordAuditLog::class);
 

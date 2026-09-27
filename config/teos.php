@@ -1,9 +1,12 @@
 <?php
 
 use App\Models\Assessment;
+use App\Models\AttendanceBook;
 use App\Models\AttendanceRegister;
+use App\Models\DailyStat;
 use App\Models\KnecUpload;
 use App\Models\Learner;
+use App\Models\SbaEvidence;
 use App\Models\Scan;
 use App\Models\SchoolClass;
 use App\Models\Task;
@@ -29,6 +32,12 @@ return [
     | classes) use AJAX search and never return more than this many results.
     |
     */
+
+    /*
+    | Local QA only: pretend it is this moment (e.g. "2026-09-28 09:30") so screens that depend on the day
+    | (a school day's register) can be checked on any day. Ignored unless APP_ENV=local.
+    */
+    'qa_now' => env('TEOS_QA_NOW'),
 
     'pagination' => [
         'per_page' => 25,
@@ -77,9 +86,12 @@ return [
         Scan::class,
         TimetableSlot::class,
         Task::class,
+        AttendanceBook::class,
         AttendanceRegister::class,
         Assessment::class,
         KnecUpload::class,
+        SbaEvidence::class,
+        DailyStat::class,
     ],
 
     /*
@@ -182,6 +194,30 @@ return [
     'assessment' => [
         'levels' => ['EE' => 75, 'ME' => 50, 'AE' => 25, 'BE' => 0],
         'show_positions' => false,
+
+        // The performance-level scales (App\Support\Assessment\LevelScale). Sourced, not a placeholder:
+        // KNEC Competency Based Assessment Framework for Early Years Education (2021), section 5.2.3
+        // (printed page 26): Exceeding Expectation (Level 4), Meeting Expectation (Level 3),
+        // Approaching Expectation (Level 2), Below Expectation (Level 1).
+        'scales' => [
+            'four' => [
+                'source' => [
+                    'document' => 'KNEC Competency Based Assessment Framework for Early Years Education (2021)',
+                    'section' => '5.2.3',
+                    'page' => 26,
+                    'reference' => null,
+                ],
+            ],
+        ],
+
+        // Which scale each grade band uses. "school" = the school's choice (Grades 7–9); only "four"
+        // exists until an 8-level scale is loaded from its official source.
+        'bands' => [
+            'pre_primary' => 'four',
+            'lower_primary' => 'four',
+            'upper_primary' => 'four',
+            'junior_school' => 'school',
+        ],
     ],
 
     /*
@@ -334,6 +370,41 @@ return [
             ],
         ],
     ],
+    /*
+    |--------------------------------------------------------------------------
+    | KNEC documents and the SBA schedule
+    |--------------------------------------------------------------------------
+    |
+    | Official KNEC documents uploaded by the super admin (App\Models\KnecDocument), and the SBA
+    | schedule entries read from circulars. The portal address and the process come from circular
+    | KNEC/GEN/TD/CIR/CBA/2024/001 (sections 2.0–4.0).
+    |
+    */
+
+    'knec' => [
+        'max_file_kb' => 20480,
+
+        // A teacher's first visit shows documents added in the last this many days as "New".
+        'new_days' => 30,
+
+        'cba_portal' => 'https://cba.knec.ac.ke',
+
+        // Reminders go out on the day tools open and this many days before the last upload date.
+        'reminder_days_before' => [14, 7, 3, 1],
+
+        // Learning area names that mean the same, for matching KNEC's names to each school's own
+        // (after lower-casing, "&" read as "and", punctuation and extra spaces removed). Add freely.
+        'learning_area_aliases' => [
+            ['religious education', 'cre', 'ire', 'hre', 'christian religious education', 'islamic religious education', 'hindu religious education', 'religious education cre ire hre'],
+            ['kenyan sign language', 'ksl'],
+            ['science and technology', 'science technology', 'science and tech'],
+            ['agriculture and nutrition', 'agriculture nutrition'],
+            ['mathematics', 'maths', 'math'],
+            ['english', 'english language'],
+            ['kiswahili', 'swahili', 'kiswahili lugha'],
+        ],
+    ],
+
     /*
     |--------------------------------------------------------------------------
     | Public website contact

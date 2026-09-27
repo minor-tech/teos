@@ -16,8 +16,8 @@ use Illuminate\Support\Carbon;
 
 /**
  * "Grade 7 East register isn't marked yet", at the class teacher's chosen time (default 10:00),
- * on days a register can be kept. Only the class teacher (or the owner of a class without one)
- * is reminded, not every teacher of the class.
+ * on days a register can be kept: the Class register (the daily roll). Only the class teacher (or the
+ * owner of a class without one) is reminded, not the teachers of each learning area.
  */
 class AttendanceSource implements ReminderSource
 {
@@ -51,6 +51,7 @@ class AttendanceSource implements ReminderSource
             }
 
             $marked = AttendanceRegister::acrossSchools()
+                ->ofClassRegisters()
                 ->whereIn('school_class_id', $classes->modelKeys())
                 ->whereDate('date', $now->toDateString())
                 ->pluck('school_class_id')

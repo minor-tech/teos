@@ -17,8 +17,9 @@ use Illuminate\Support\Carbon;
  * @property int $school_id
  * @property int $owner_id
  * @property int $school_class_id
- * @property int $learning_area_id
- * @property int|null $sba_deadline_id
+ * @property int|null $learning_area_id null for an integrated assessment (the whole class)
+ * @property int|null $sba_deadline_id replaced by sba_schedule_entry_id
+ * @property int|null $sba_schedule_entry_id
  * @property Carbon $uploaded_on
  * @property int|null $uploaded_by
  */
