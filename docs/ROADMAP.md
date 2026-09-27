@@ -356,7 +356,7 @@ Rubric builder (criteria × the 4 KNEC levels), starter rubrics aligned to the K
 ### ✅ Sprint F5 — CATs and termly report forms (done 2026-09-28)
 CAT quick-create; the termly report per learner with AI-drafted comments, approvals and bulk class flow.
 
-### ⬜ Sprint F6 — Lesson notes (AI)
+### ✅ Sprint F6 — Lesson notes (AI) (done 2026-09-28)
 Notes generated from the curriculum and uploaded material, edited, saved, printed and shared.
 
 ### ⬜ Sprint F7 — Student performance tracker

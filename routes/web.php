@@ -39,6 +39,7 @@ use App\Http\Controllers\LearnerDetailsController;
 use App\Http\Controllers\LearnerImportController;
 use App\Http\Controllers\LearnerMoveController;
 use App\Http\Controllers\LegalController;
+use App\Http\Controllers\LessonNoteController;
 use App\Http\Controllers\MoreController;
 use App\Http\Controllers\ParentLogController;
 use App\Http\Controllers\PlannerController;
@@ -236,6 +237,19 @@ Route::middleware('auth')->group(function () {
         Route::post('/{form}/classes/{class}/prepare', 'prepareClass')->where('form', $forms)->whereNumber('class')->name('prepare-class');
         Route::post('/{form}/classes/{class}/learners/{learner}/prepare', 'prepareLearner')->where('form', $forms)->whereNumber(['class', 'learner'])->name('prepare-learner');
         Route::get('/{form}/classes/{class}/print', 'printClass')->where('form', $forms)->whereNumber('class')->name('print-class');
+    });
+
+    // Lesson notes (Phase F): generated with AI from the curriculum and the teacher's material; private unless shared.
+    Route::middleware('permission:lesson-notes.use')->prefix('lesson-notes')->name('lesson-notes.')->controller(LessonNoteController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('/create', 'create')->name('create');
+        Route::post('/', 'store')->middleware('throttle:scan-upload')->name('store');
+        Route::get('/{note}', 'show')->whereNumber('note')->name('show');
+        Route::get('/{note}/status', 'status')->whereNumber('note')->name('status');
+        Route::put('/{note}', 'update')->whereNumber('note')->name('update');
+        Route::delete('/{note}', 'destroy')->whereNumber('note')->name('destroy');
+        Route::post('/{note}/again', 'again')->whereNumber('note')->middleware('throttle:scan-upload')->name('again');
+        Route::get('/{note}/print', 'print')->whereNumber('note')->name('print');
     });
 
     // Termly reports (Phase F): each subject teacher's comments for their learning area (ReportAreas::canComment).

@@ -110,11 +110,12 @@ const icons = {
     evidence: 'paperclip',
     extract: 'magic-wand',
     portal: 'globe-simple',
+    'lesson-notes': 'book-open-text',
 };
 
 /** Icons that also get a filled version (id "<name>-fill"), used for the active navigation item. */
 // Keep in sync with App\Support\Navigation::FILLED
-const filled = ['today', 'attendance', 'assessments', 'planner', 'more', 'timetable', 'learners', 'classes', 'assignments', 'curriculum', 'scan', 'sba', 'progress', 'target', 'clock', 'teacher', 'claims', 'school', 'reminders', 'settings', 'calendar', 'chart-bar', 'messages', 'bell', 'documents'];
+const filled = ['today', 'attendance', 'assessments', 'planner', 'more', 'timetable', 'learners', 'classes', 'assignments', 'curriculum', 'scan', 'sba', 'progress', 'target', 'clock', 'teacher', 'claims', 'school', 'reminders', 'settings', 'calendar', 'chart-bar', 'messages', 'bell', 'documents', 'lesson-notes'];
 
 const symbol = (id, file) => {
     const svg = readFileSync(new URL(file, phosphor), 'utf8');

@@ -959,3 +959,28 @@ Brief: `docs/FORMS_AND_AI_BRIEF.md` (saved from Kelvoh's message, since it wasn'
   - Both use first names and levels only (LearnerFacts).
 - **Progress** on the class's report list reads "31 of 45 comments approved" (reports × learning areas) plus "reports approved by the class teacher". Each subject teacher sees their own "x of y" per class.
 - **Menu:** Assessments gained "CATs" and "Reports" (after Rubrics).
+
+### Sprint F6 — Lesson notes (AI)
+- **Choosing the lesson:**
+  - The teacher picks one of the class and learning area pairs they teach, the same list as for assessments. The page then reloads with that area's strands and sub-strands in one grouped list.
+  - The sub-strand is optional ("the whole learning area") and the topic is typed.
+  - The class is kept on the note for reference only.
+- **Preferences** (summary or detailed, simple for learners or full for the teacher, examples, activities, questions with answers, short/medium/long) are saved on the teacher (`users.lesson_note_preferences`) every time they generate.
+- **How AI builds the notes:**
+  - AI answers in a fixed structure: sections (with "from material"), examples, activities, questions and answers.
+  - TEOS builds the HTML itself, escaping every text, so no AI-written HTML is ever shown.
+  - Sections based on the teacher's material carry "(From your material)", and the note says so.
+- **Material:**
+  - Up to 4 photos (or PDFs when the AI service reads PDFs, as with mark lists), 10 MB each, on the private disk.
+  - Deleted after 7 days by `teos:prune-lesson-materials` (daily), so "Generate again" can use it for a week.
+  - When the AI service reads one page per call, only the first page is sent, so the notes don't come back split in pieces.
+- **Editing:**
+  - A small rich-text editor (bold, italic, heading, bullet and numbered lists) on a contenteditable area. Without JavaScript it is a plain text box.
+  - The server keeps only p, h2, h3, lists, bold, italic, underline, line breaks and blockquote, without attributes. The HTML is cleaned again when shown.
+  - "AI-drafted" lasts until the teacher saves a change to the text or topic. Only sharing or saving unchanged keeps the mark.
+- **Sharing:**
+  - Notes are private to the teacher.
+  - "Share with colleagues at my school" lets the school's teachers read and print a finished note, in a "Shared by colleagues" tab. Only the author changes, deletes or generates it again.
+- **"Generate again"** with other preferences creates new notes, so nothing the teacher edited is overwritten.
+- **Output:** printing is the browser's "Save as PDF" on A4, as for forms. No PDF package was added.
+- **Menu:** the main menu gained "Lesson notes" after Planner, with a new book icon in the local sprite.

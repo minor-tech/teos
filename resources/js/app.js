@@ -17,6 +17,7 @@ import { initScanUpload } from './features/scans/upload';
 import { initScanStatus } from './features/scans/status';
 import { initRegister } from './features/attendance/register';
 import { initMarksGrid } from './features/assessments/marks';
+import { initLessonNoteEditor } from './features/lesson-notes/editor';
 
 $(() => {
     initAppearance();
@@ -31,6 +32,7 @@ $(() => {
     initScanStatus();
     initRegister();
     initMarksGrid();
+    initLessonNoteEditor();
     initCharts();
     initHeroScene();
 });

@@ -32,7 +32,7 @@ class NavigationTest extends TestCase
         $this->assertSame(['main', 'records', 'setup'], array_column($sections, 'key'));
         $this->assertSame([__('forms.nav'), __('records.homework.nav'), __('records.behaviour.nav'), __('records.parents.nav'), __('records.cocurricular.nav')], array_column($sections[1]['items'], 'label'));
         $this->assertSame(
-            [__('nav.today'), __('attendance.nav'), __('assessments.title'), __('timetable.nav'), __('planner.nav'), __('learners.nav')],
+            [__('nav.today'), __('attendance.nav'), __('assessments.title'), __('timetable.nav'), __('planner.nav'), __('lesson_notes.nav'), __('learners.nav')],
             array_column($sections[0]['items'], 'label'),
         );
         $this->assertNull($sections[0]['title']);
@@ -121,7 +121,7 @@ class NavigationTest extends TestCase
         $more = MoreMenu::for($teacher);
         $this->assertSame(['main', 'records', 'setup', 'account'], array_column($more, 'key'));
         // Assessments is in the bottom bar; its other pages still have a way in from More.
-        $this->assertSame([__('rubrics.nav'), __('assessments.cats.title'), __('forms.report.nav'), __('nav.sba'), __('nav.progress'), __('knec.nav'), __('timetable.nav'), __('learners.nav')], array_column($more[0]['items'], 'label'));
+        $this->assertSame([__('rubrics.nav'), __('assessments.cats.title'), __('forms.report.nav'), __('nav.sba'), __('nav.progress'), __('knec.nav'), __('timetable.nav'), __('lesson_notes.nav'), __('learners.nav')], array_column($more[0]['items'], 'label'));
         $this->assertContains(__('nav.settings'), array_column($more[3]['items'], 'label'));
     }
 }

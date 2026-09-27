@@ -9,6 +9,7 @@ use App\Models\FormDocument;
 use App\Models\Homework;
 use App\Models\KnecUpload;
 use App\Models\Learner;
+use App\Models\LessonNote;
 use App\Models\ParentContact;
 use App\Models\SbaEvidence;
 use App\Models\Scan;
@@ -101,6 +102,7 @@ return [
         Homework::class,
         BehaviourEntry::class,
         ParentContact::class,
+        LessonNote::class,
         DailyStat::class,
     ],
 
@@ -293,6 +295,14 @@ return [
 
         // The browser shrinks each photo to this many pixels on its longest side before upload.
         'photo_max_side' => 1600,
+    ],
+
+    // Lesson notes (Phase F): material the teacher uploads to ground the notes (photos of textbook pages, PDFs, own
+    // notes). Kept private, and deleted after max_retention_days (teos:prune-lesson-materials).
+    'lesson_notes' => [
+        'max_files' => 4,
+        'max_file_kb' => 10240,
+        'max_retention_days' => 7,
     ],
 
     /*

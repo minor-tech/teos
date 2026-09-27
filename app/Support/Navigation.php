@@ -33,7 +33,7 @@ use Illuminate\Support\Facades\Schema;
 final class Navigation
 {
     /** Icons that have a filled weight in the sprite (scripts/build-icons.mjs), shown for the active item. */
-    public const FILLED = ['today', 'attendance', 'assessments', 'planner', 'more', 'timetable', 'learners', 'classes', 'assignments', 'curriculum', 'scan', 'sba', 'progress', 'target', 'clock', 'teacher', 'claims', 'school', 'reminders', 'settings', 'calendar', 'chart-bar', 'messages', 'bell', 'documents'];
+    public const FILLED = ['today', 'attendance', 'assessments', 'planner', 'more', 'timetable', 'learners', 'classes', 'assignments', 'curriculum', 'scan', 'sba', 'progress', 'target', 'clock', 'teacher', 'claims', 'school', 'reminders', 'settings', 'calendar', 'chart-bar', 'messages', 'bell', 'documents', 'lesson-notes'];
 
     /**
      * @return list<Section>
@@ -211,6 +211,7 @@ final class Navigation
                 $assessments,
                 $can(Permission::TimetableOwn) ? self::item(__('timetable.nav'), 'timetable.today', 'timetable', ['timetable.*']) : null,
                 $can(Permission::PlannerOwn) ? self::item(__('planner.nav'), 'planner.index', 'planner', ['planner.*'], primary: true) : null,
+                $can(Permission::LessonNotesUse) ? self::item(__('lesson_notes.nav'), 'lesson-notes.index', 'lesson-notes', ['lesson-notes.*']) : null,
                 $gate->allows('viewAny', Learner::class) ? self::item(__('learners.nav'), 'learners.index', 'learners', ['learners.*'], primary: ! $assesses) : null,
             ]),
             // Phase F: the classroom records and forms, one collapsed group.

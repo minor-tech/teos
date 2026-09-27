@@ -1,0 +1,65 @@
+// resources/sass/features/_lesson-notes.scss
+// Lesson notes: the editor (toolbar and writing area) and the notes text on screen and on paper.
+
+.teos-editor-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--teos-space-1);
+    margin-bottom: var(--teos-space-2);
+
+    .btn {
+        min-width: 2.75rem;
+        min-height: 2.75rem;
+    }
+}
+
+.teos-editor-area {
+    min-height: 16rem;
+    max-height: 70vh;
+    padding: var(--teos-space-3);
+    overflow-y: auto;
+    background: var(--teos-surface);
+    border: 1px solid var(--teos-control);
+    border-radius: var(--teos-radius-sm);
+
+    &:focus {
+        border-color: var(--teos-primary);
+        outline: 2px solid var(--teos-focus);
+        outline-offset: 1px;
+    }
+}
+
+.teos-note-body {
+    overflow-wrap: anywhere;
+
+    h2 {
+        margin: var(--teos-space-4) 0 var(--teos-space-2);
+        font-size: 1.125rem;
+    }
+
+    h3 {
+        margin: var(--teos-space-3) 0 var(--teos-space-2);
+        font-size: 1rem;
+    }
+
+    > :first-child {
+        margin-top: 0;
+    }
+
+    ul,
+    ol {
+        padding-left: 1.25rem;
+    }
+
+    li {
+        margin-bottom: var(--teos-space-1);
+    }
+}
+
+.teos-note-sheet .teos-note-body {
+    font-size: 0.875rem;
+
+    h2 {
+        font-size: 1rem;
+    }
+}

@@ -10,6 +10,7 @@ Schedule::command('teos:prune-pending-signups')->daily();
 Schedule::command('teos:prune-password-resets')->daily();
 // Scan photos are kept 7 days at most (usually deleted as soon as they're read).
 Schedule::command('teos:prune-scans')->hourly();
+Schedule::command('teos:prune-lesson-materials')->daily();
 // Reminders due this minute (next lesson, scans waiting, morning summary...).
 Schedule::command('teos:send-reminders')->everyMinute()->withoutOverlapping(5);
 Schedule::command('teos:prune-reminders')->daily();
