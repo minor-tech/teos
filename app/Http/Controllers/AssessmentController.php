@@ -22,7 +22,6 @@ use App\Support\Assessment\AssessmentResults;
 use App\Support\Assessment\AssessmentSubjects;
 use App\Support\Assessment\LevelMapping;
 use App\Support\Rubrics\RubricOptions;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
@@ -38,22 +37,9 @@ class AssessmentController extends Controller
         Gate::authorize('viewAny', Assessment::class);
 
         $user = $this->user($request);
-        $subjects = AssessmentSubjects::for($user);
         $subject = (string) $request->query('subject', '');
 
-        $assessments = Assessment::acrossSchools()
-            ->where('school_id', $user->school_id)
-            ->where(function (Builder $query) use ($subjects): void {
-                $query->whereRaw('1 = 0');
-                foreach ($subjects as $pair) {
-                    $query->orWhere(fn (Builder $one) => $one->where('school_class_id', $pair->school_class_id)->where('learning_area_id', $pair->learning_area_id));
-                }
-            })
-            ->when(preg_match('/^(\d+)-(\d+)$/', $subject, $match) === 1, fn (Builder $query) => $query->where('school_class_id', (int) $match[1])->where('learning_area_id', (int) $match[2]))
-            ->with(['schoolClass.stream', 'learningArea'])
-            ->withCount(['marks as entered_marks' => fn (Builder $query) => $query->where(fn (Builder $entered) => $entered->whereNotNull('mark')->orWhere('absent', true))])
-            ->latest('assessed_on')
-            ->latest('id')
+        $assessments = AssessmentSubjects::assessments($user, $subject)
             ->paginate((int) config('teos.pagination.per_page'))
             ->withQueryString();
 

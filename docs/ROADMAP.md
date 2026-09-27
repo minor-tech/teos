@@ -353,7 +353,7 @@ Homework tracker, behaviour tracking sheet, parent communication log, co-curricu
 ### ✅ Sprint F4 — CBC rubrics (done 2026-09-28)
 Rubric builder (criteria × the 4 KNEC levels), starter rubrics aligned to the KNEC CBA Framework, rubric scoring in assessments, AI-drafted rubrics.
 
-### ⬜ Sprint F5 — CATs and termly report forms
+### ✅ Sprint F5 — CATs and termly report forms (done 2026-09-28)
 CAT quick-create; the termly report per learner with AI-drafted comments, approvals and bulk class flow.
 
 ### ⬜ Sprint F6 — Lesson notes (AI)

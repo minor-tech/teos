@@ -30,6 +30,13 @@
             <span><strong class="teos-num">{{ max(0, $learners->count() - $issuedCount - $draftCount) }}</strong> {{ __('forms.status.none') }}</span>
         </div>
 
+        @if ($reportProgress)
+            <div class="teos-forms-progress">
+                <span>{{ __('forms.report.comments_progress', ['approved' => $reportProgress['approved'], 'total' => $reportProgress['total']]) }}</span>
+                <span>{{ __('forms.report.reports_progress', ['approved' => $reportProgress['reports_approved'], 'total' => $documents->count()]) }}</span>
+            </div>
+        @endif
+
         <div class="d-grid d-sm-flex gap-2 mb-3">
             @if ($learners->count() > $documents->count())
                 <x-safe-form :action="route('forms.prepare-class', array_filter(['form' => $definition->key, 'class' => $class->id, 'term' => $term?->id]))">

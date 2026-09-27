@@ -104,6 +104,29 @@
                         </div>
                     @endif
                 @endforeach
+                @if ($render['areas'] !== [])
+                    <fieldset class="mb-3">
+                        <legend class="form-label mb-1">{{ __('forms.report.areas') }}</legend>
+                        @foreach ($render['areas'] as $area)
+                            <div class="teos-ai-field mb-3">
+                                <div class="d-flex justify-content-between align-items-center gap-2">
+                                    <label class="form-label mb-1" for="area-{{ $area['id'] }}">{{ $area['name'] }}</label>
+                                    <span class="text-nowrap">
+                                        @if ($area['level'])<span class="teos-level teos-level-{{ strtolower($area['level']) }}">{{ $area['level'] }}</span>@endif
+                                        @if ($area['percent'] !== null)<span class="small teos-num">{{ $area['percent'] }}%</span>@endif
+                                        @if ($area['drafted'])<span class="teos-ai-badge">{{ __('forms.ai_draft') }}</span>@endif
+                                    </span>
+                                </div>
+                                <textarea name="areas[{{ $area['id'] }}][text]" id="area-{{ $area['id'] }}" class="form-control" rows="2" maxlength="{{ \App\Support\Forms\FormDraftExtras::AREA_COMMENT_LENGTH }}">{{ $area['comment'] }}</textarea>
+                                <input type="hidden" name="areas[{{ $area['id'] }}][approved]" value="0">
+                                <div class="form-check mt-1">
+                                    <input class="form-check-input" type="checkbox" name="areas[{{ $area['id'] }}][approved]" value="1" id="area-{{ $area['id'] }}-ok" @checked($area['approved'])>
+                                    <label class="form-check-label small" for="area-{{ $area['id'] }}-ok">{{ __('forms.approve') }}</label>
+                                </div>
+                            </div>
+                        @endforeach
+                    </fieldset>
+                @endif
                 <x-field-error for="form" class="d-block mb-2" />
                 <div class="d-grid"><x-button>{{ __('forms.save') }}</x-button></div>
             </x-safe-form>
@@ -113,6 +136,17 @@
                     <p class="small text-muted mb-2">{{ __('forms.ai_help') }}</p>
                     <div class="d-grid"><x-button variant="outline-primary"><x-icon name="extract" :size="18" />{{ __('forms.draft_with_ai') }}</x-button></div>
                 </x-safe-form>
+            @endif
+
+            @if ($definition->key === \App\Support\Forms\FormCatalog::TERMLY_REPORT)
+                @if (isset($document->data['class_approved']))
+                    <p class="small mb-3"><x-icon name="check" :size="16" /> {{ __('forms.report.approved_line') }}</p>
+                @else
+                    <x-safe-form :action="route('forms.document.approve', $document)" class="mb-3">
+                        <p class="small text-muted mb-2">{{ __('forms.report.approve_report_help') }}</p>
+                        <div class="d-grid"><x-button variant="outline-primary">{{ __('forms.report.approve_report') }}</x-button></div>
+                    </x-safe-form>
+                @endif
             @endif
 
             @if ($canIssue && $definition->issued)
@@ -131,6 +165,9 @@
                     @elseif ($field->kind === 'ai' && data_get($document->data, 'ai.'.$field->key.'.text'))
                         <p class="mb-2"><strong>{{ $field->label }}:</strong> {{ data_get($document->data, 'ai.'.$field->key.'.text') }}</p>
                     @endif
+                @endforeach
+                @foreach ($render['areas'] as $area)
+                    <p class="mb-2"><strong>{{ $area['name'] }}</strong>@if ($area['level']) ({{ $area['level'] }}@if ($area['percent'] !== null), {{ $area['percent'] }}%@endif)@endif: {{ $area['comment'] ?: '—' }}</p>
                 @endforeach
             </section>
             @if ($canIssue && $document->status === 'issued')

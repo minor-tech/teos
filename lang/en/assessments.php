@@ -107,6 +107,18 @@ return [
 
     'mark_out_of' => 'Mark /:out_of',
 
+    'cats' => [
+        'title' => 'CATs',
+        'intro' => 'Continuous assessment tests: create one in seconds, then type the marks or scan the mark sheet.',
+        'new' => 'New CAT',
+        'create' => 'Create and enter marks',
+        'name' => 'CAT :number',
+        'name_help' => 'Leave it blank for the next number (CAT 1, CAT 2...).',
+        'scan_help' => 'On the next page, type the marks or tap "Scan it or upload it instead" for a photo of the mark sheet.',
+        'empty' => 'No CATs yet',
+        'empty_help' => 'Create your first CAT above.',
+    ],
+
     'fill' => [
         'title' => 'Fill marks from paper',
         'back' => '← Back to the marks',

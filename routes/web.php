@@ -24,6 +24,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordChangeController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\BehaviourController;
+use App\Http\Controllers\CatController;
 use App\Http\Controllers\ClassController;
 use App\Http\Controllers\CocurricularController;
 use App\Http\Controllers\CurriculumController;
@@ -43,6 +44,7 @@ use App\Http\Controllers\ParentLogController;
 use App\Http\Controllers\PlannerController;
 use App\Http\Controllers\ProgressController;
 use App\Http\Controllers\ReminderController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\RubricController;
 use App\Http\Controllers\SbaController;
 use App\Http\Controllers\ScanController;
@@ -225,6 +227,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/documents/{document}/draft', 'draft')->whereNumber('document')->middleware('throttle:scan-upload')->name('document.draft');
         Route::get('/documents/{document}', 'document')->whereNumber('document')->name('document');
         Route::put('/documents/{document}', 'update')->whereNumber('document')->name('document.update');
+        Route::post('/documents/{document}/approve', 'approve')->whereNumber('document')->name('document.approve');
         Route::post('/documents/{document}/issue', 'issue')->whereNumber('document')->name('document.issue');
         Route::post('/documents/{document}/correct', 'correct')->whereNumber('document')->name('document.correct');
         Route::get('/documents/{document}/print', 'print')->whereNumber('document')->name('document.print');
@@ -233,6 +236,14 @@ Route::middleware('auth')->group(function () {
         Route::post('/{form}/classes/{class}/prepare', 'prepareClass')->where('form', $forms)->whereNumber('class')->name('prepare-class');
         Route::post('/{form}/classes/{class}/learners/{learner}/prepare', 'prepareLearner')->where('form', $forms)->whereNumber(['class', 'learner'])->name('prepare-learner');
         Route::get('/{form}/classes/{class}/print', 'printClass')->where('form', $forms)->whereNumber('class')->name('print-class');
+    });
+
+    // Termly reports (Phase F): each subject teacher's comments for their learning area (ReportAreas::canComment).
+    Route::middleware('permission:forms.use')->prefix('reports')->name('reports.')->controller(ReportController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('/classes/{class}/areas/{area}', 'comments')->whereNumber(['class', 'area'])->name('comments');
+        Route::put('/classes/{class}/areas/{area}', 'save')->whereNumber(['class', 'area'])->name('comments.update');
+        Route::post('/classes/{class}/areas/{area}/draft', 'draft')->whereNumber(['class', 'area'])->middleware('throttle:scan-upload')->name('comments.draft');
     });
 
     // Classroom records (Phase F): homework, behaviour, parent log, co-curricular. Behaviour and parent contacts are
@@ -290,6 +301,10 @@ Route::middleware('auth')->group(function () {
         Route::get('/assessments/{assessment}/results', [AssessmentController::class, 'results'])->whereNumber('assessment')->name('assessments.results');
         Route::get('/assessments/{assessment}/fill', [AssessmentController::class, 'fill'])->whereNumber('assessment')->name('assessments.fill');
         Route::put('/assessments/{assessment}/criteria', [AssessmentController::class, 'saveCriterion'])->whereNumber('assessment')->name('assessments.criteria.update');
+
+        // CATs: assessments of type CAT, with a quick-create preset (marks, then enter or scan them).
+        Route::get('/cats', [CatController::class, 'index'])->name('cats.index');
+        Route::post('/cats', [CatController::class, 'store'])->name('cats.store');
 
         Route::controller(RubricController::class)->prefix('rubrics')->name('rubrics.')->group(function () {
             Route::get('/', 'index')->name('index');

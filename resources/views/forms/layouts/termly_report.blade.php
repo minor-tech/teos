@@ -1,6 +1,6 @@
 {{-- resources/views/forms/layouts/termly_report.blade.php --}}
 {{-- The termly report on the TEOS template: learner and term, attendance, competencies and values, co-curricular,
-     the class teacher's and head's comments, closing and opening dates. Learning areas are added in Sprint F5. --}}
+     each learning area's level, marks and comment, the class teacher's and head's comments, closing and opening dates. --}}
 <header class="teos-form-title">
     <p class="teos-form-school">{{ $auto['school_name'] ?? '' }}</p>
     <h1>{{ __('forms.catalog.termly_report.name') }}</h1>
@@ -14,7 +14,7 @@
     @endforeach
 </dl>
 
-@includeWhen(View::exists('forms.layouts.partials.report-areas'), 'forms.layouts.partials.report-areas')
+@include('forms.layouts.partials.report-areas')
 
 <div class="teos-form-columns">
     @include('forms.layouts.partials.ticks', ['key' => 'competencies'])

@@ -12,8 +12,11 @@ use App\Models\User;
 use App\Support\Audit;
 use App\Support\CurrentSchool;
 use App\Support\Forms\FormAccess;
+use App\Support\Forms\FormCatalog;
 use App\Support\Forms\FormDefinition;
+use App\Support\Forms\FormDraftExtras;
 use App\Support\Forms\FormField;
+use App\Support\Forms\ReportAreas;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
@@ -36,6 +39,17 @@ class PrepareForm
             throw new AuthorizationException;
         }
 
+        return $this->findOrMake($actor, $definition, $learner, $class, $term, $suggestedTicks);
+    }
+
+    /**
+     * The learner's current form, made as a draft when there is none. The caller has checked the actor may
+     * (a class's reports are also started by its subject teachers, for their comments: ReportComments).
+     *
+     * @param  array<string, list<string>>  $suggestedTicks
+     */
+    public function findOrMake(User $actor, FormDefinition $definition, Learner $learner, SchoolClass $class, ?Term $term = null, array $suggestedTicks = []): FormDocument
+    {
         $existing = self::current($definition->key, $learner->id, $class->year, $term?->id);
         if ($existing !== null) {
             return $existing;
@@ -114,9 +128,13 @@ class PrepareForm
                 default => null,
             };
         }
+        if ($document->form_key === FormCatalog::TERMLY_REPORT) {
+            $rules += ['areas' => ['nullable', 'array'], 'areas.*.text' => ['nullable', 'string', 'max:'.FormDraftExtras::AREA_COMMENT_LENGTH], 'areas.*.approved' => ['nullable', 'boolean']];
+        }
         $valid = Validator::make($input, $rules)->validate();
 
         $data = $document->data;
+        $before = $data;
         foreach ($definition->fields as $field) {
             if ($field->kind === FormField::INPUT && array_key_exists($field->key, $valid['input'] ?? [])) {
                 $data['input'][$field->key] = trim((string) $valid['input'][$field->key]);
@@ -136,8 +154,71 @@ class PrepareForm
             }
         }
 
+        if ($document->form_key === FormCatalog::TERMLY_REPORT) {
+            $areaIds = ReportAreas::areas($class)->pluck('id')->all();
+            foreach ((array) ($valid['areas'] ?? []) as $areaId => $entry) {
+                if (in_array((int) $areaId, $areaIds, true)) {
+                    $data['areas'][(int) $areaId] = self::areaEntry($entry, (array) ($data['areas'][(int) $areaId] ?? []));
+                }
+            }
+        }
+
+        // Any change after the class teacher approved the report needs their approval again.
+        if (isset($data['class_approved']) && self::changed($before, $data)) {
+            unset($data['class_approved']);
+        }
+
         $document->forceFill(['data' => $data])->save();
 
         return $document;
+    }
+
+    /**
+     * Saves learning-area comments of a report (a subject teacher's own areas, or any for the class teacher).
+     *
+     * @param  array<int|string, mixed>  $entries  area id => [text, approved]
+     */
+    public static function saveAreaComments(FormDocument $document, array $entries): void
+    {
+        $data = $document->data;
+        $before = $data;
+        foreach ($entries as $areaId => $entry) {
+            $data['areas'][(int) $areaId] = self::areaEntry((array) $entry, (array) ($data['areas'][(int) $areaId] ?? []));
+        }
+        if (isset($data['class_approved']) && self::changed($before, $data)) {
+            unset($data['class_approved']);
+        }
+        $document->forceFill(['data' => $data])->save();
+    }
+
+    /**
+     * @param  array<string, mixed>  $entry
+     * @param  array<string, mixed>  $before
+     * @return array{text: string, approved: bool, drafted: bool}
+     */
+    private static function areaEntry(array $entry, array $before): array
+    {
+        $text = trim((string) ($entry['text'] ?? ''));
+
+        return [
+            'text' => $text,
+            'approved' => $text !== '' && (bool) ($entry['approved'] ?? false),
+            'drafted' => ($before['drafted'] ?? false) && $text === ($before['text'] ?? null),
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $before
+     * @param  array<string, mixed>  $after
+     */
+    private static function changed(array $before, array $after): bool
+    {
+        foreach (['input', 'ticks', 'ai', 'areas'] as $group) {
+            if (json_encode($before[$group] ?? []) !== json_encode($after[$group] ?? [])) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

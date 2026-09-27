@@ -12,15 +12,17 @@ use App\Models\Term;
 use App\Models\User;
 use App\Support\Audit;
 use App\Support\Forms\FormAccess;
+use App\Support\Forms\FormCatalog;
 use App\Support\Forms\FormData;
 use App\Support\Forms\FormField;
+use App\Support\Forms\ReportAreas;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 /**
- * The head of institution issues a form: every AI-drafted text must be approved (or cleared) first; the auto
- * values are snapshotted; it gets an issue number ("KJSEA-2026-0007", "-V2" for a correction) and date and is
+ * The head of institution issues a form: every AI-drafted text must be approved (or cleared) first, and a termly
+ * report approved by the class teacher; the auto values (and a report's learning-area results) are snapshotted; it gets an issue number ("KJSEA-2026-0007", "-V2" for a correction) and date and is
  * locked. Issuing a correction supersedes the version it corrects.
  */
 class IssueForm
@@ -54,6 +56,11 @@ class IssueForm
             throw ValidationException::withMessages(['form' => __('forms.approve_first', ['fields' => implode(', ', array_map(fn (FormField $field) => $field->label, $unapproved))])]);
         }
 
+        // A termly report: the class teacher approves it first (every learning-area comment approved).
+        if ($document->form_key === FormCatalog::TERMLY_REPORT && ! isset($document->data['class_approved'])) {
+            throw ValidationException::withMessages(['form' => __('forms.report.class_approval_first')]);
+        }
+
         return DB::transaction(function () use ($actor, $document, $definition, $class): FormDocument {
             $school = School::query()->findOrFail($document->school_id);
             $learner = $document->learner_id ? Learner::acrossSchools()->find($document->learner_id) : null;
@@ -61,6 +68,9 @@ class IssueForm
 
             $data = $document->data;
             $data['auto'] = FormData::auto($definition, $school, $learner, $class, $document->year, $term);
+            if ($document->form_key === FormCatalog::TERMLY_REPORT && $learner !== null) {
+                $data['area_results'] = ReportAreas::snapshot($learner, $class, $document->year, $term);
+            }
 
             $previous = $document->supersedes_id ? FormDocument::acrossSchools()->find($document->supersedes_id) : null;
             $number = $previous?->issue_number !== null

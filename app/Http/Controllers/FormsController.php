@@ -4,6 +4,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\Forms\ApproveReport;
 use App\Actions\Forms\CorrectForm;
 use App\Actions\Forms\DraftForms;
 use App\Actions\Forms\IssueForm;
@@ -24,7 +25,7 @@ use App\Support\Forms\FormAccess;
 use App\Support\Forms\FormCatalog;
 use App\Support\Forms\FormDefinition;
 use App\Support\Forms\FormRender;
-use App\Support\SchoolCalendar;
+use App\Support\Forms\ReportAreas;
 use App\Support\TeacherGrades;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -106,7 +107,8 @@ class FormsController extends Controller
             'classes' => $classes,
             'class' => $class,
             'term' => $term,
-            'terms' => $definition->key === FormCatalog::TERMLY_REPORT ? Term::query()->whereHas('academicYear', fn ($query) => $query->where('year', now()->year))->orderBy('number')->get() : collect(),
+            'terms' => $definition->key === FormCatalog::TERMLY_REPORT ? ReportAreas::terms() : collect(),
+            'reportProgress' => $class !== null && $definition->key === FormCatalog::TERMLY_REPORT ? ReportAreas::progress($documents, $class) : null,
             'learners' => $learners,
             'documents' => $documents,
             'templateLabel' => FormRender::templateLabel($definition->key),
@@ -153,7 +155,7 @@ class FormsController extends Controller
     public function update(Request $request, FormDocument $document, PrepareForm $prepare): FormSaved
     {
         $this->context($request, $document);
-        $prepare->save($this->user($request), $document, $request->only(['input', 'ticks', 'ai']));
+        $prepare->save($this->user($request), $document, $request->only(['input', 'ticks', 'ai', 'areas']));
 
         return new FormSaved(__('forms.saved'), route('forms.document', $document));
     }
@@ -173,6 +175,17 @@ class FormsController extends Controller
         $count = $draft->class($this->user($request), $definition, $class, $term);
 
         return new FormSaved(trans_choice('forms.drafting_class', $count, ['count' => $count]), route('forms.show', array_filter(['form' => $form, 'class' => $class->id, 'term' => $term?->id])), 'info');
+    }
+
+    /**
+     * The class teacher approves a termly report; the head then issues it.
+     */
+    public function approve(Request $request, FormDocument $document, ApproveReport $approve): FormSaved
+    {
+        $this->context($request, $document);
+        $approve->handle($this->user($request), $document);
+
+        return new FormSaved(__('forms.report.approved'), route('forms.document', $document));
     }
 
     public function issue(Request $request, FormDocument $document, IssueForm $issue): FormSaved
@@ -257,13 +270,7 @@ class FormsController extends Controller
 
     private function term(Request $request): ?Term
     {
-        if ($request->filled('term')) {
-            return Term::query()->find($request->integer('term'));
-        }
-
-        // On holiday: the term that ended last.
-        return app(SchoolCalendar::class)->currentTerm()
-            ?? Term::query()->whereHas('academicYear', fn ($query) => $query->where('year', now()->year))->whereDate('starts_on', '<=', now()->toDateString())->orderByDesc('starts_on')->first();
+        return ReportAreas::term($request->filled('term') ? $request->integer('term') : null);
     }
 
     private function definition(string $form): FormDefinition

@@ -47,6 +47,8 @@ class CorrectForm
         return app(CurrentSchool::class)->runFor($issued->school_id, function () use ($actor, $issued, $data): FormDocument {
             $content = $issued->data;
             $content['auto'] = [];
+            // A corrected report is worked out again and approved again by the class teacher.
+            unset($content['area_results'], $content['class_approved']);
 
             $correction = (new FormDocument)->forceFill([
                 'school_id' => $issued->school_id,

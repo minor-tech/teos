@@ -4,6 +4,8 @@
 
 namespace App\Support\Assessment;
 
+use App\Enums\AssessmentType;
+use App\Models\Assessment;
 use App\Models\TeachingAssignment;
 use App\Models\User;
 use App\Policies\SchoolClassPolicy;
@@ -48,5 +50,31 @@ final class AssessmentSubjects
                 'year' => $assignment->schoolClass?->year,
             ]),
         ])->all();
+    }
+
+    /**
+     * The user's assessments (the pairs they record results for), optionally for one "classId-areaId" and one
+     * type, with class, learning area and how many marks are in; newest first.
+     *
+     * @return Builder<Assessment>
+     */
+    public static function assessments(User $user, string $subject = '', ?AssessmentType $type = null): Builder
+    {
+        $pairs = self::for($user);
+
+        return Assessment::acrossSchools()
+            ->where('school_id', $user->school_id)
+            ->where(function (Builder $query) use ($pairs): void {
+                $query->whereRaw('1 = 0');
+                foreach ($pairs as $pair) {
+                    $query->orWhere(fn (Builder $one) => $one->where('school_class_id', $pair->school_class_id)->where('learning_area_id', $pair->learning_area_id));
+                }
+            })
+            ->when(preg_match('/^(\d+)-(\d+)$/', $subject, $match) === 1, fn (Builder $query) => $query->where('school_class_id', (int) $match[1])->where('learning_area_id', (int) $match[2]))
+            ->when($type !== null, fn (Builder $query) => $query->where('type', $type->value))
+            ->with(['schoolClass.stream', 'learningArea'])
+            ->withCount(['marks as entered_marks' => fn (Builder $query) => $query->where(fn (Builder $entered) => $entered->whereNotNull('mark')->orWhere('absent', true))])
+            ->latest('assessed_on')
+            ->latest('id');
     }
 }

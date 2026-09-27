@@ -939,3 +939,23 @@ Brief: `docs/FORMS_AND_AI_BRIEF.md` (saved from Kelvoh's message, since it wasn'
 - **Printing:**
   - The blank rubric prints on A4 landscape with a tick box per level and a learner name line.
   - The filled version is the class sheet: each learner's level per criterion and overall, then the rubric as the key. It is portrait, one sheet for the class instead of 45 separate pages.
+
+### Sprint F5 — CATs and termly report forms
+- **CATs:** a "CATs" page under Assessments with a quick-create preset: class and learning area, marks out of (default 30), date.
+  - The name is optional. When blank it becomes "CAT n", counting that class and learning area's CATs this term.
+  - A CAT is an ordinary assessment (type CAT, marks), so the marks grid, "Scan it or upload it instead" and the results are the assessment's own.
+- **The termly report's learning areas** are those assigned to a teacher in the class, plus any with results this year.
+  - Each shows the learner's level for the term (every mark and level averaged as points), the average marks % where marks were used, and a comment of at most 250 characters.
+  - An issued report keeps the results it was issued with (`area_results`). A correction works them out again.
+- **Who writes and approves what:**
+  - Each subject teacher writes and approves the comment for their own learning area, under Assessments → Reports.
+  - Opening that page starts any missing report drafts for the class, so subject teachers never wait for the class teacher.
+  - The class teacher can also edit any comment, and approves the whole report once every comment (and their own) is approved or empty.
+  - Any later change clears that approval.
+  - The head issues the report, and only after the class teacher's approval. In teacher mode, the class owner issues, as for the other forms.
+- **AI drafts the area comments.** They are positive with one next step, at most 250 characters.
+  - A subject teacher's "Draft with AI" asks only for their own area's comments that aren't approved.
+  - The class teacher's "Draft the texts with AI for the class" drafts every text not yet approved.
+  - Both use first names and levels only (LearnerFacts).
+- **Progress** on the class's report list reads "31 of 45 comments approved" (reports × learning areas) plus "reports approved by the class teacher". Each subject teacher sees their own "x of y" per class.
+- **Menu:** Assessments gained "CATs" and "Reports" (after Rubrics).

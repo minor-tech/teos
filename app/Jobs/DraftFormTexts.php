@@ -30,7 +30,10 @@ class DraftFormTexts implements ShouldQueue
 
     public int $timeout = 180;
 
-    public function __construct(public int $documentId) {}
+    /**
+     * @param  int|null  $areaId  only this learning area's report comment (a subject teacher drafting their own)
+     */
+    public function __construct(public int $documentId, public ?int $areaId = null) {}
 
     public function handle(AiClient $client, FormTextDrafter $drafter): void
     {
@@ -43,11 +46,11 @@ class DraftFormTexts implements ShouldQueue
         $class = SchoolClass::acrossSchools()->with('stream')->findOrFail($document->school_class_id);
         $term = $document->term_id ? Term::query()->find($document->term_id) : null;
 
-        $fields = array_values(array_filter(
+        $fields = $this->areaId !== null ? [] : array_values(array_filter(
             $document->definition()->fieldsOfKind(FormField::AI),
             fn (FormField $field) => ! ($document->value('ai', $field->key, [])['approved'] ?? false),
         ));
-        $extra = FormDraftExtras::for($document, $class);
+        $extra = FormDraftExtras::for($document, $class, $this->areaId);
 
         if ($fields === [] && $extra === []) {
             $this->status($document, 'done');
@@ -70,7 +73,8 @@ class DraftFormTexts implements ShouldQueue
         foreach ($texts as $key => $text) {
             if (str_starts_with($key, 'area_')) {
                 if (! ($data['areas'][substr($key, 5)]['approved'] ?? false)) {
-                    $data['areas'][substr($key, 5)] = ['text' => $text, 'approved' => false, 'drafted' => true];
+                    $data['areas'][substr($key, 5)] = ['text' => mb_substr($text, 0, FormDraftExtras::AREA_COMMENT_LENGTH), 'approved' => false, 'drafted' => true];
+                    unset($data['class_approved']);
                 }
 
                 continue;

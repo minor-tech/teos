@@ -19,7 +19,7 @@ use App\Models\Term;
 final class FormRender
 {
     /**
-     * @return array{document: FormDocument, definition: FormDefinition, auto: array<string, string>, template: FormTemplate|null, placed: list<array{page: int, x: float, y: float, width: float, height: float, kind: string, value: string}>}
+     * @return array{document: FormDocument, definition: FormDefinition, auto: array<string, string>, template: FormTemplate|null, placed: list<array{page: int, x: float, y: float, width: float, height: float, kind: string, value: string}>, areas: list<array<string, mixed>>}
      */
     public static function for(FormDocument $document, School $school, ?Learner $learner, ?SchoolClass $class, ?Term $term): array
     {
@@ -48,7 +48,9 @@ final class FormRender
             }
         }
 
-        return ['document' => $document, 'definition' => $definition, 'auto' => $auto, 'template' => $template, 'placed' => $placed];
+        $areas = $definition->key === FormCatalog::TERMLY_REPORT ? ReportAreas::forReport($document, $learner, $class, $term) : [];
+
+        return ['document' => $document, 'definition' => $definition, 'auto' => $auto, 'template' => $template, 'placed' => $placed, 'areas' => $areas];
     }
 
     /**

@@ -194,9 +194,11 @@ final class Navigation
 
         $documents = $can(Permission::KnecDocumentsView) ? self::item(__('knec.nav'), 'knec-documents.index', 'documents', ['knec-documents.*'], count: KnecLibrary::newCount($user)) : null;
 
-        $assessments = $assesses ? self::item(__('assessments.title'), 'assessments.index', 'assessments', ['assessments.*', 'rubrics.*', 'sba.*', 'progress.*', 'knec-documents.*'], primary: true, children: array_values(array_filter([
+        $assessments = $assesses ? self::item(__('assessments.title'), 'assessments.index', 'assessments', ['assessments.*', 'rubrics.*', 'cats.*', 'reports.*', 'sba.*', 'progress.*', 'knec-documents.*'], primary: true, children: array_values(array_filter([
             self::item(__('nav.all_assessments'), 'assessments.index', 'assessments', ['assessments.*']),
             self::item(__('rubrics.nav'), 'rubrics.index', 'layers', ['rubrics.*']),
+            self::item(__('assessments.cats.title'), 'cats.index', 'timer', ['cats.*']),
+            $can(Permission::FormsUse) ? self::item(__('forms.report.nav'), 'reports.index', 'document', ['reports.*']) : null,
             self::item(__('nav.sba'), 'sba.index', 'sba', ['sba.*']),
             self::item(__('nav.progress'), 'progress.index', 'progress', ['progress.*']),
             $documents,

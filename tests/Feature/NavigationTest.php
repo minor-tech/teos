@@ -121,7 +121,7 @@ class NavigationTest extends TestCase
         $more = MoreMenu::for($teacher);
         $this->assertSame(['main', 'records', 'setup', 'account'], array_column($more, 'key'));
         // Assessments is in the bottom bar; its other pages still have a way in from More.
-        $this->assertSame([__('rubrics.nav'), __('nav.sba'), __('nav.progress'), __('knec.nav'), __('timetable.nav'), __('learners.nav')], array_column($more[0]['items'], 'label'));
+        $this->assertSame([__('rubrics.nav'), __('assessments.cats.title'), __('forms.report.nav'), __('nav.sba'), __('nav.progress'), __('knec.nav'), __('timetable.nav'), __('learners.nav')], array_column($more[0]['items'], 'label'));
         $this->assertContains(__('nav.settings'), array_column($more[3]['items'], 'label'));
     }
 }

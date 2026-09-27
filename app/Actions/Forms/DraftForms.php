@@ -66,7 +66,7 @@ class DraftForms
     /**
      * @throws ValidationException
      */
-    private static function checkAi(): void
+    public static function checkAi(): void
     {
         $reason = match (true) {
             AiSpend::blockedHere() => 'scans.errors.test_mode',
