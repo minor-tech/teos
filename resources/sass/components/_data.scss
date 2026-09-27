@@ -151,6 +151,8 @@
 // A table or grid scrolls sideways inside its own box, never the page.
 .table-responsive,
 .teos-grid-scroll {
+    // The containing block for hidden labels in its cells, so they never widen the page.
+    position: relative;
     max-width: 100%;
     overflow: auto;
     background: var(--teos-surface);

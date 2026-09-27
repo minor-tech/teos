@@ -403,3 +403,22 @@
     display: grid;
     gap: var(--teos-space-1);
 }
+
+// Termly report: learning areas with long comments wrap inside the sheet, even on a phone preview.
+.teos-report-areas {
+    table-layout: fixed;
+
+    th,
+    td {
+        overflow-wrap: anywhere;
+    }
+
+    th:first-child {
+        width: 24%;
+    }
+
+    th:nth-child(2),
+    th:nth-child(3) {
+        width: 16%;
+    }
+}
