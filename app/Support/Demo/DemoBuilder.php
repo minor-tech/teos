@@ -120,7 +120,7 @@ final class DemoBuilder
     public function standalone(string $password): array
     {
         $this->tracker->scope('standalone');
-        $this->phoneNumber = (int) User::query()->where('phone', 'like', self::PHONE_PREFIX.'%')->count();
+        $this->phoneNumber = 0;
 
         $mwangaza = $this->school('Mwangaza Junior School', 'Nairobi City', 'Westlands', SchoolType::Public);
         $principal = $this->teacher($mwangaza, 'Grace Wanjiru', $password, [Role::Teacher, Role::SchoolAdmin]);
@@ -182,6 +182,7 @@ final class DemoBuilder
         }
 
         $pwani->forceFill(['status' => SchoolStatus::Suspended->value])->save();
+        $this->tracker->markDone('standalone');
 
         return [...$teachers, ...$tumainiTeachers, ...$duplicateTeachers, ...$barakaTeachers, ...$pwaniTeachers];
     }
@@ -235,13 +236,31 @@ final class DemoBuilder
             $this->logins($teacher);
         }
 
+        $this->tracker->markDone('teacher:'.$teacher->id);
+
         return $made;
+    }
+
+    /**
+     * The date itself on a weekday, otherwise the Friday before: demo work done "on a day" happens on a school day.
+     */
+    public static function schoolDay(Carbon $date): Carbon
+    {
+        return $date->isWeekend() ? $date->copy()->previous(Carbon::FRIDAY) : $date->copy();
     }
 
     // --- Schools, people, claims ------------------------------------------------------------------
 
     private function school(string $name, string $county, string $subCounty, SchoolType $type): School
     {
+        // A demo school kept by the last removal (something still used it) is reused, not made twice.
+        $kept = School::query()->where('name', self::SCHOOL_PREFIX.$name)->whereIn('id', $this->tracker->ids('schools'))->first();
+        if ($kept !== null) {
+            $kept->forceFill(['county' => $county, 'sub_county' => $subCounty, 'type' => $type->value, 'status' => SchoolStatus::TeacherMode->value])->save();
+
+            return $kept;
+        }
+
         $school = new School(['name' => self::SCHOOL_PREFIX.$name, 'county' => $county, 'sub_county' => $subCounty, 'type' => $type]);
         $school->save();
         $this->tracker->add($school);
@@ -255,11 +274,27 @@ final class DemoBuilder
      */
     private function teacher(School $school, string $name, string $password, array $roles = [Role::Teacher], ?string $email = null): User
     {
-        $this->phoneNumber++;
+        $demoUsers = $this->tracker->ids('users');
+        do {
+            $this->phoneNumber++;
+            $phone = self::PHONE_PREFIX.str_pad((string) $this->phoneNumber, 5, '0', STR_PAD_LEFT);
+            $owner = User::query()->where('phone', $phone)->first();
+        } while ($owner !== null && ! in_array((string) $owner->id, $demoUsers, true));
+
+        // A demo teacher kept by the last removal is reused: same phone, the new password, back in their school.
+        if ($owner !== null) {
+            $owner->forceFill(['school_id' => $school->id, 'name' => $name, 'email' => $email, 'password' => $password, 'is_active' => true, 'awaiting_approval' => false])->save();
+            foreach ($roles as $role) {
+                $owner->assignRole($role->value);
+            }
+
+            return $owner->load('school');
+        }
+
         $user = User::factory()->create([
             'school_id' => $school->id,
             'name' => $name,
-            'phone' => self::PHONE_PREFIX.str_pad((string) $this->phoneNumber, 5, '0', STR_PAD_LEFT),
+            'phone' => $phone,
             'email' => $email,
             'password' => $password,
             'phone_verified_at' => now(),
@@ -332,7 +367,7 @@ final class DemoBuilder
     private function curriculum(School $school): void
     {
         $scope = 'school:'.$school->id;
-        if ($this->tracker->hasScope($scope)) {
+        if ($this->tracker->isDone($scope)) {
             return;
         }
         $this->tracker->scope($scope);
@@ -341,14 +376,17 @@ final class DemoBuilder
 
         foreach ($grades as $grade) {
             foreach (self::areaNames($grade) as $order => $name) {
-                $existing = LearningArea::acrossSchools()->where('school_id', $school->id)->where('grade', $grade)->whereRaw('lower(name) = ?', [mb_strtolower($name)])->first();
-                if ($existing !== null) {
+                $area = LearningArea::acrossSchools()->where('school_id', $school->id)->where('grade', $grade)->whereRaw('lower(name) = ?', [mb_strtolower($name)])->first();
+                // The school's own learning area of that name is left as it is; a kept DEMO one gets its strands back.
+                if ($area !== null && (! $this->tracker->isDemo('learning_areas', $area->id) || Strand::query()->withoutGlobalScopes()->where('learning_area_id', $area->id)->exists())) {
                     continue;
                 }
 
-                $area = (new LearningArea)->forceFill(['school_id' => $school->id, 'grade' => $grade, 'name' => $name, 'sort_order' => $order]);
-                $area->save();
-                $this->tracker->add($area);
+                if ($area === null) {
+                    $area = (new LearningArea)->forceFill(['school_id' => $school->id, 'grade' => $grade, 'name' => $name, 'sort_order' => $order]);
+                    $area->save();
+                    $this->tracker->add($area);
+                }
 
                 foreach ([1, 2] as $s) {
                     $strand = (new Strand)->forceFill(['learning_area_id' => $area->id, 'number' => "{$s}.0", 'name' => "DEMO strand {$s}", 'sort_order' => $s]);
@@ -363,6 +401,8 @@ final class DemoBuilder
                 }
             }
         }
+
+        $this->tracker->markDone($scope);
     }
 
     /**
@@ -569,6 +609,7 @@ final class DemoBuilder
         $this->tracker->add($book);
 
         $streakLearner = $learners[2] ?? $learners[0];
+        $leaveOpen = $number === 0 && $this->days->problem($class, now()) !== null ? end($days)->toDateString() : null;
         $lastDays = array_map(fn (Carbon $day) => $day->toDateString(), array_slice($days, -3));
         $made = [];
 
@@ -576,7 +617,7 @@ final class DemoBuilder
             $date = $day->toDateString();
             // A few past days never marked (a lesson missed, a busy morning), never in the last three days.
             $skip = ($index * 7 + $number * 3 + $class->id) % 11 === 0 && ! in_array($date, $lastDays, true);
-            if ($skip) {
+            if ($skip || $date === $leaveOpen) {
                 continue;
             }
 
@@ -795,7 +836,7 @@ final class DemoBuilder
      */
     private function knec(): void
     {
-        if ($this->tracker->hasScope('knec')) {
+        if ($this->tracker->isDone('knec')) {
             return;
         }
         $this->tracker->scope('knec');
@@ -826,6 +867,8 @@ final class DemoBuilder
             $entry->save();
             $this->tracker->add($entry);
         }
+
+        $this->tracker->markDone('knec');
     }
 
     private function demoEntry(string $key): ?SbaScheduleEntry
@@ -981,7 +1024,7 @@ final class DemoBuilder
 
     private function assessment(User $teacher, SchoolClass $class, LearningArea $area, string $name, AssessmentType $type, ?int $outOf, int $daysAgo, ?SbaScheduleEntry $entry = null): Assessment
     {
-        $date = now()->subDays($daysAgo);
+        $date = self::schoolDay(now()->subDays($daysAgo));
         $assessment = (new Assessment)->forceFill([
             'school_id' => $class->school_id, 'owner_id' => $class->owner_id, 'created_by' => $teacher->id,
             'school_class_id' => $class->id, 'learning_area_id' => $area->id,

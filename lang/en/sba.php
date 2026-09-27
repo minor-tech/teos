@@ -62,6 +62,9 @@ return [
     'unmatched' => '{1} KNEC names 1 learning area we couldn\'t match to yours.|[2,*] KNEC names :count learning areas we couldn\'t match to yours.',
     'unmatched_action' => 'Link them',
 
+    'years_label' => 'Which year',
+    'this_year' => 'This year (:year)',
+    'past_years' => 'Past years (:count)',
     'history_title' => 'Earlier KNEC schedules',
     'history_intro' => 'From past circulars, for your grades. Closed.',
 

@@ -208,7 +208,8 @@ class SbaTrackerTest extends TestCase
         // A 2024 entry for Grade 7: history only, closed.
         $this->entry(['grades' => [7], 'level_label' => 'Grade 7 (SAMPLE past)', 'opens_on' => '2024-07-01', 'upload_by' => '2024-07-31']);
         $this->assertSame([], SbaTracker::forUser($teacher->fresh()));
-        $this->get(route('sba.index'))->assertOk()->assertSee(__('sba.history_title'))->assertSee('Grade 7 (SAMPLE past)')->assertSee(__('knec.closed'));
+        $this->get(route('sba.index'))->assertOk()->assertSee(__('sba.past_years', ['count' => 1]))->assertDontSee('Grade 7 (SAMPLE past)');
+        $this->get(route('sba.index', ['view' => 'past']))->assertOk()->assertSee('Grade 7 (SAMPLE past)')->assertSee(__('knec.closed'));
 
         $this->entry(['grades' => [7], 'level_label' => 'Grade 7']);
         $this->assertCount(1, SbaTracker::forUser($teacher->fresh()));

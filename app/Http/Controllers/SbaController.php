@@ -42,7 +42,10 @@ class SbaController extends Controller
 
         $cards = array_values(array_filter($all, fn (array $card) => ($status === null || $card['status'] === $status) && ($grade === null || $card['class']->grade === $grade)));
 
+        $history = SbaTracker::history($user);
+
         return view('sba.index', [
+            'past' => $request->query('view') === 'past',
             'cards' => $cards,
             'counts' => array_count_values(array_map(fn (array $card) => $card['status']->value, $all)),
             'total' => count($all),
@@ -50,7 +53,8 @@ class SbaController extends Controller
             'grade' => $grade,
             'grades' => collect($all)->map(fn (array $card) => $card['class']->grade)->unique()->sortBy(fn (Grade $item) => $item->value)->values()->all(),
             'unmatched' => count(UnmatchedNames::for($user)),
-            'history' => SbaTracker::history($user),
+            'history' => $history->groupBy(fn ($entry) => $entry->opens_on->year),
+            'historyCount' => $history->count(),
         ]);
     }
 

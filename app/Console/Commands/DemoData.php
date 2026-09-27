@@ -56,7 +56,10 @@ class DemoData extends Command
             $this->components->info("Removed {$result['deleted']} demo records.");
 
             if ($result['kept'] > 0) {
-                $this->components->warn("Kept {$result['kept']} demo records that your own data now uses.");
+                $this->components->warn("Kept {$result['kept']} demo records that your own data now uses (left as they are; the demo reuses them):");
+                $this->table(['Demo record', 'What', 'Used by your record'], array_map(fn (array $kept) => [
+                    $kept['record'], $kept['label'], implode(', ', $kept['used_by']) ?: '(nothing found)',
+                ], $result['details']));
             }
 
             if ($this->option('remove')) {
@@ -75,7 +78,7 @@ class DemoData extends Command
             return $this->fillOne($builder, $tracker, (string) $this->option('teacher'));
         }
 
-        if ($tracker->hasScope('standalone')) {
+        if ($tracker->isDone('standalone')) {
             $this->components->info('The standalone demo schools are already there.');
         } else {
             $password = password(label: 'Password for all demo teachers (at least 8 characters)', required: true);
@@ -102,7 +105,7 @@ class DemoData extends Command
             $filled = 0;
 
             foreach ($this->existingTeachers($tracker) as $teacher) {
-                if ($tracker->hasScope('teacher:'.$teacher->id)) {
+                if ($tracker->isDone('teacher:'.$teacher->id)) {
                     continue;
                 }
 
@@ -126,7 +129,7 @@ class DemoData extends Command
             return self::FAILURE;
         }
 
-        if ($tracker->hasScope('teacher:'.$teacher->id)) {
+        if ($tracker->isDone('teacher:'.$teacher->id)) {
             $this->components->info("{$teacher->name} already has demo records.");
 
             return self::SUCCESS;

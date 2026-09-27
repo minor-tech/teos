@@ -767,3 +767,16 @@ a.teos-stat-card {
 .teos-trend-since {
     font-weight: 500;
 }
+
+// No lessons today (the weekend, a holiday): one quiet line where the lesson card would be.
+.teos-lesson-card-off {
+    display: flex;
+    align-items: center;
+    gap: var(--teos-space-2);
+    padding: var(--teos-space-3) var(--teos-space-4);
+    margin: 0 0 var(--teos-space-4);
+    font-size: var(--teos-text-sm);
+    color: var(--teos-text);
+    background: var(--teos-secondary-soft);
+    border-radius: var(--teos-radius-lg);
+}

@@ -1015,3 +1015,22 @@ Brief: `docs/FORMS_AND_AI_BRIEF.md` (saved from Kelvoh's message, since it wasn'
   - Printable on A4.
   - The learner's progress record links an exam's marks row to its analysis.
 - **Menu:** Assessments gained "Performance tracker" first among the new sub-items, then Rubrics, CATs and Reports, as the brief orders them.
+
+### Demo data fix (after Phase F, 2026-09-27)
+- **What "demo activity" is.** Rows that TEOS or the demo teachers wrote while the demo was used are removed with the demo, before the demo rows themselves: terms accepted, sign-in logs, Today's daily numbers, register books and registers marked on demo classes. A row counts as demo activity when it belongs to a demo school or a demo teacher and none of its user columns names a real user. Found by reading the schema's foreign keys, so new tables are covered without a list.
+- **Real users' rows are never touched.** A demo row one of them still uses (for example a real account that joined a demo school) is kept. `--fresh`/`--remove` now print a table of each kept demo row and the real rows that use it.
+- **Completion marks replace "has any rows".** A step (the standalone schools, each teacher, each school's DEMO curriculum, the KNEC documents) counts as done only when it finished. Kept rows no longer make the command think the demo is already there. Demo data made before this change counts as done when a step has 15 or more rows.
+- **Kept rows are reused.**
+  - A kept demo school (same name) is reused.
+  - A kept demo teacher keeps their phone and gets the new password.
+  - A kept DEMO learning area gets its strands back.
+  - Demo phones are fixed again (+2547008000**01**... in the same order), skipping any number a real account uses.
+- **Weekends and holidays.**
+  - On a day without a register (the weekend, a holiday in term), Today lists the most recent school day's unmarked class register ("register for Friday 25 Sep not marked yet"). This applies to all users, not only the demo, because it is real work left.
+  - In the holidays it lists none.
+- **Weekend note.** On a day without lessons, Today shows "No lessons today: it's the weekend." (or "no school") where the lesson card would be.
+- **Demo dates.**
+  - The demo leaves the most recent school day's class register unmarked when today isn't a school day. On a school day, today's own register is the one waiting.
+  - Demo assessments, the exam and homework fall on school days (a weekend date moves to the Friday before).
+  - Tasks keep their overdue, today and upcoming dates.
+- **SBA tracker "Past years".** A "This year / Past years" toggle (`?view=past`) replaces the collapsed history. Past years lists earlier years' schedules (such as the 2024 circular) grouped by year. The toggle only shows when there are past entries.

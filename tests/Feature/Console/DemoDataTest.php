@@ -15,6 +15,7 @@ use App\Models\Assessment;
 use App\Models\AssessmentCriterionLevel;
 use App\Models\AssessmentLevel;
 use App\Models\AssessmentMark;
+use App\Models\AttendanceBook;
 use App\Models\AttendanceChange;
 use App\Models\AttendanceMark;
 use App\Models\AttendanceRegister;
@@ -50,12 +51,15 @@ use App\Models\TimetableSlot;
 use App\Models\TlarEntry;
 use App\Models\User;
 use App\Support\Assessment\LevelMapping;
+use App\Support\Assessment\SbaTracker;
 use App\Support\Demo\DemoBuilder;
+use App\Support\Today\TodayList;
 use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Testing\PendingCommand;
 use Tests\TestCase;
 
@@ -254,7 +258,8 @@ class DemoDataTest extends TestCase
         $this->signInFresh(User::query()->findOrFail($gradeFour->owner_id));
         $this->get(route('knec-documents.index'))->assertOk()->assertSee('Administration of the year 2024 Competency Based Assessments');
         $this->get(route('knec-documents.show', $circular))->assertOk()->assertSee(__('knec.closed'));
-        $this->get(route('sba.index'))->assertOk()->assertSee('Grade 4 East · DEMO Science and Technology')->assertSee(__('sba.history_title'));
+        $this->get(route('sba.index'))->assertOk()->assertSee('Grade 4 East · DEMO Science and Technology');
+        $this->get(route('sba.index', ['view' => 'past']))->assertOk()->assertSee('2024')->assertSee(__('knec.closed'));
 
         // The Grade 3 class teacher: the integrated assessment for the whole class.
         $gradeThree = SchoolClass::acrossSchools()->where('school_id', $mwangaza->id)->where('grade', 3)->sole();
@@ -368,5 +373,83 @@ class DemoDataTest extends TestCase
 
         $this->assertNotSame($firstMwangaza, School::query()->where('name', 'like', '%Mwangaza%')->sole()->id);
         $this->assertSame($before, $this->counts());
+    }
+
+    public function test_fresh_rebuilds_everything_even_when_demo_records_were_used(): void
+    {
+        $this->demo()->assertSuccessful();
+        $mwangaza = School::query()->where('name', DemoBuilder::SCHOOL_PREFIX.'Mwangaza Junior School')->sole();
+        $grace = User::query()->where('phone', '+254700800001')->sole();
+        $peter = User::query()->where('phone', '+254700800002')->sole();
+        $petersClass = SchoolClass::acrossSchools()->where('class_teacher_id', $peter->id)->firstOrFail();
+
+        // Using the demo leaves rows TEOS and the demo teachers wrote: terms accepted, sign-ins, Today's numbers,
+        // a register book and a register marked on a colleague's class.
+        DB::table('legal_acceptances')->insert(['user_id' => $grace->id, 'document' => 'terms', 'version' => 'DRAFT-1', 'accepted_at' => now()]);
+        $book = (new AttendanceBook)->forceFill(['school_id' => $mwangaza->id, 'owner_id' => $peter->id, 'school_class_id' => $petersClass->id]);
+        $book->save();
+        (new AttendanceRegister)->forceFill(['school_id' => $mwangaza->id, 'owner_id' => $peter->id, 'school_class_id' => $petersClass->id, 'attendance_book_id' => $book->id, 'date' => '2026-09-25', 'marked_by' => $grace->id, 'marked_at' => now()])->save();
+        AuditLog::query()->insert(['actor_id' => $grace->id, 'school_id' => $mwangaza->id, 'action' => 'user.login', 'created_at' => now()]);
+
+        // One of the developer's own accounts joined the demo school.
+        $mine = $this->userWithRole(Role::Teacher, ['school_id' => $mwangaza->id, 'phone' => '+254711000009', 'name' => 'My own account']);
+
+        $this->demo(['--fresh' => true])
+            ->expectsOutputToContain('Kept 1 demo records')
+            ->expectsOutputToContain('users#'.$mine->id.' (school_id)')
+            ->assertSuccessful();
+
+        // The kept school is reused and complete again: four demo teachers (the same phones) plus the developer's own.
+        $this->assertSame($mwangaza->id, School::query()->where('name', DemoBuilder::SCHOOL_PREFIX.'Mwangaza Junior School')->sole()->id);
+        $this->assertSame(5, User::query()->where('school_id', $mwangaza->id)->count());
+        $this->assertSame($mwangaza->id, $mine->fresh()->school_id);
+        foreach (['+254700800001', '+254700800002', '+254700800003', '+254700800004'] as $phone) {
+            $teacher = User::query()->where('phone', $phone)->sole();
+            $this->assertSame($mwangaza->id, $teacher->school_id);
+            $this->assertTrue(SchoolClass::acrossSchools()->where('class_teacher_id', $teacher->id)->exists(), $phone.' has a class');
+            $this->assertTrue(Task::acrossSchools()->where('user_id', $teacher->id)->exists(), $phone.' has tasks');
+            $this->assertTrue(Scan::acrossSchools()->where('user_id', $teacher->id)->where('status', ScanStatus::Ready->value)->exists(), $phone.' has scans');
+        }
+        $this->assertSame(SchoolStatus::Claimed, $mwangaza->fresh()->status);
+        $this->assertSame(7, SbaScheduleEntry::query()->where('level_label', 'like', 'DEMO —%')->count());
+        $this->assertTrue(Strand::query()->whereIn('learning_area_id', LearningArea::acrossSchools()->where('school_id', $mwangaza->id)->pluck('id'))->exists());
+
+        // A second run finds it complete.
+        $this->demo(asksPassword: false)->expectsOutputToContain('already there')->assertSuccessful();
+
+        // Removing everything keeps only what the developer's account still uses.
+        $this->demo(['--remove' => true], asksPassword: false)->assertSuccessful();
+        $this->assertSame(1, DB::table('demo_records')->count());
+        $this->assertTrue($mine->fresh()->exists);
+    }
+
+    public function test_the_demo_looks_alive_on_a_weekend(): void
+    {
+        // A Sunday in term: yesterday was Saturday, the last school day Friday 25 September.
+        $this->travelTo(Carbon::parse('2026-09-27 10:00'));
+        $this->demo()->assertSuccessful();
+
+        foreach (User::query()->where('phone', 'like', DemoBuilder::PHONE_PREFIX.'%')->with('school')->get() as $teacher) {
+            $keys = array_map(fn (array $item) => Str::before($item['key'], '-'), TodayList::pending($teacher));
+            foreach (['register', 'scans', 'tasks', 'sba'] as $kind) {
+                $this->assertContains($kind, $keys, $teacher->name.' has '.$kind.' waiting on a Sunday');
+            }
+            $this->assertTrue(Task::acrossSchools()->where('user_id', $teacher->id)->whereNull('done_at')->whereDate('due_on', '>', now()->toDateString())->exists(), $teacher->name.' has upcoming tasks');
+
+            $statuses = collect(SbaTracker::forUser($teacher))->map(fn ($card) => $card['status'])->unique();
+            foreach (SbaStatus::cases() as $status) {
+                $this->assertTrue($statuses->contains($status), $teacher->name.' has a '.$status->value.' card');
+            }
+        }
+
+        // Demo assessments fall on school days.
+        $this->assertFalse(Assessment::acrossSchools()->get()->contains(fn (Assessment $assessment) => $assessment->assessed_on->isWeekend()));
+
+        $grace = User::query()->where('phone', '+254700800001')->sole();
+        $this->signInFresh($grace);
+        $this->get('/')->assertOk()
+            ->assertSee(__('today.lesson.weekend'))
+            ->assertSee('register for Friday 25 Sep not marked yet')
+            ->assertDontSee(__('today.all_clear'));
     }
 }

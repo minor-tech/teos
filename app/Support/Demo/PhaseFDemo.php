@@ -145,7 +145,7 @@ final class PhaseFDemo
         foreach ([['DEMO: Exercise 4.2, questions 1–10', 9, 7, true], ['DEMO: Read chapter 5 and answer the questions', 5, 3, true], ['DEMO: Project sketch', 1, -2, false]] as $index => [$title, $setAgo, $dueAgo, $checked]) {
             $homework = (new Homework)->forceFill([
                 'school_id' => $class->school_id, 'owner_id' => $class->owner_id, 'school_class_id' => $class->id, 'learning_area_id' => $area->id,
-                'title' => $title, 'set_on' => now()->subDays($setAgo)->toDateString(), 'due_on' => now()->subDays($dueAgo)->toDateString(),
+                'title' => $title, 'set_on' => DemoBuilder::schoolDay(now()->subDays($setAgo))->toDateString(), 'due_on' => DemoBuilder::schoolDay(now()->subDays($dueAgo))->toDateString(),
                 'checked' => $checked, 'created_by' => $teacher->id,
             ]);
             $homework->save();
@@ -264,7 +264,7 @@ final class PhaseFDemo
             'school_id' => $class->school_id, 'owner_id' => $class->owner_id, 'created_by' => $teacher->id,
             'school_class_id' => $class->id, 'learning_area_id' => $area->id, 'term_id' => $this->term()?->id,
             'name' => 'DEMO Oral presentation', 'type' => AssessmentType::Project->value, 'scoring' => Scoring::Criteria->value,
-            'rubric_id' => $oral->id, 'assessed_on' => now()->subDays(4)->toDateString(),
+            'rubric_id' => $oral->id, 'assessed_on' => DemoBuilder::schoolDay(now()->subDays(4))->toDateString(),
         ]);
         $assessment->save();
         $this->tracker->add($assessment);
@@ -295,14 +295,14 @@ final class PhaseFDemo
             'school_id' => $class->school_id, 'owner_id' => $class->owner_id, 'created_by' => $teacher->id,
             'school_class_id' => $class->id, 'learning_area_id' => $area->id, 'term_id' => $this->term()?->id,
             'name' => 'DEMO Mid-term exam', 'type' => AssessmentType::Exam->value, 'scoring' => Scoring::Marks->value, 'out_of' => 40,
-            'assessed_on' => now()->subDays(6)->toDateString(),
+            'assessed_on' => DemoBuilder::schoolDay(now()->subDays(6))->toDateString(),
         ]);
         $assessment->save();
         $this->tracker->add($assessment);
 
         $analysis = (new ExamAnalysis)->forceFill([
             'school_id' => $class->school_id, 'owner_id' => $class->owner_id, 'school_class_id' => $class->id, 'learning_area_id' => $area->id,
-            'assessment_id' => $assessment->id, 'name' => 'DEMO Mid-term exam', 'assessed_on' => now()->subDays(6)->toDateString(),
+            'assessment_id' => $assessment->id, 'name' => 'DEMO Mid-term exam', 'assessed_on' => $assessment->assessed_on,
             'status' => ExamAnalysis::READY, 'threshold_percent' => 50, 'created_by' => $teacher->id, 'papers_deleted_at' => now()->subDays(5),
         ]);
         $analysis->save();

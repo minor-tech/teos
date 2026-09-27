@@ -1,5 +1,6 @@
 {{-- resources/views/home/partials/lesson-card.blade.php --}}
-{{-- The lesson on now (or the next one), with the one after it underneath. Only on school days with lessons. --}}
+{{-- The lesson on now (or the next one), with the one after it underneath, on school days with lessons; on a day
+     without lessons, a short line saying why (the weekend, a holiday). --}}
 @if ($today && $today['school_day'] && ($today['current'] || $today['next']))
     @php
         $main = $today['current'] ?? $today['next'];
@@ -22,4 +23,10 @@
             <a href="{{ route('timetable.today') }}" class="teos-lesson-card-link">{{ __('today.see_day') }}<x-icon name="arrow-right" :size="16" /></a>
         </div>
     </section>
+@elseif ($today && ! $today['school_day'])
+    {{-- No lessons today: say why, so a quiet screen doesn't look broken. --}}
+    <p class="teos-lesson-card-off" data-teos-no-lessons>
+        <x-icon name="calendar" :size="18" />
+        <span>{{ now()->isWeekend() ? __('today.lesson.weekend') : __('today.lesson.off_day') }}</span>
+    </p>
 @endif

@@ -9,6 +9,7 @@ use App\Enums\ScanStatus;
 use App\Models\AttendanceRegister;
 use App\Models\SbaScheduleEntry;
 use App\Models\Scan;
+use App\Models\SchoolClass;
 use App\Models\Task;
 use App\Models\User;
 use App\Support\Assessment\SbaTracker;
@@ -18,7 +19,7 @@ use Illuminate\Support\Carbon;
 
 /**
  * What a teacher still has to do, for the Today screen and the morning summary email: scans waiting
- * for review, planner tasks due today or overdue, KNEC SBA work due within two weeks or late, and today's registers not marked (class teachers). Only what
+ * for review, planner tasks due today or overdue, KNEC SBA work due within two weeks or late, and the latest school day's registers not marked (class teachers). Only what
  * needs action; nothing is listed just to fill the screen.
  */
 final class TodayList
@@ -35,23 +36,27 @@ final class TodayList
         $now ??= now();
         $items = [];
 
-        // Class registers (the daily roll) not marked today, for the classes this teacher is class teacher of.
+        // Class registers (the daily roll) not marked, for the classes this teacher is class teacher of: today's on a
+        // school day, otherwise the most recent school day's (a weekend or a public holiday in term).
         $classes = $registers ? ClassRoll::classTeacherOf($user, $now->year)->get() : collect();
-        if ($registers && $classes->isNotEmpty() && ! $now->isWeekend()) {
-            $marked = AttendanceRegister::acrossSchools()
-                ->ofClassRegisters()
-                ->whereIn('school_class_id', $classes->modelKeys())
-                ->whereDate('date', $now->toDateString())
-                ->pluck('school_class_id')
-                ->flip();
+        if ($registers && $classes->isNotEmpty()) {
             $days = app(RegisterDays::class);
 
             foreach ($classes as $class) {
-                if (! $marked->has($class->id) && $days->problem($class, $now) === null) {
+                $day = self::registerDay($days, $class, $now);
+                if ($day === null) {
+                    continue;
+                }
+
+                $marked = AttendanceRegister::acrossSchools()->ofClassRegisters()->where('school_class_id', $class->id)->whereDate('date', $day->toDateString())->exists();
+                if (! $marked) {
+                    $isToday = $day->isSameDay($now);
                     $items[] = [
                         'key' => 'register-'.$class->id,
-                        'text' => __('today.register_not_marked', ['class' => $class->name]),
-                        'url' => route('attendance.show', $class),
+                        'text' => $isToday
+                            ? __('today.register_not_marked', ['class' => $class->name])
+                            : __('today.register_not_marked_day', ['class' => $class->name, 'day' => $day->translatedFormat('l j M')]),
+                        'url' => route('attendance.show', $isToday ? $class : [$class, 'date' => $day->toDateString()]),
                     ];
                 }
             }
@@ -90,6 +95,22 @@ final class TodayList
         }
 
         return $items;
+    }
+
+    /**
+     * Today when it can have a register, otherwise the most recent school day of the last week that can (none in
+     * the holidays).
+     */
+    private static function registerDay(RegisterDays $days, SchoolClass $class, Carbon $now): ?Carbon
+    {
+        for ($back = 0; $back <= 6; $back++) {
+            $day = $now->copy()->subDays($back)->startOfDay();
+            if ($days->problem($class, $day, $now) === null) {
+                return $day;
+            }
+        }
+
+        return null;
     }
 
     /**
