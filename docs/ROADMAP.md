@@ -337,6 +337,33 @@ Demo classes in Grades 3–5, the two KNEC documents, the 2024 entries (closed) 
 
 ---
 
+## PHASE F — Forms, records and AI teaching tools
+
+Brief: `docs/FORMS_AND_AI_BRIEF.md`. Every form fills itself from data TEOS already has; the teacher adds only what TEOS can't know, and AI drafts the written parts for the teacher to approve. Branch `phase-f-forms-ai`.
+
+### 🟡 Sprint F1 — Learner record and the forms engine
+Learner fields (UPI, date of birth, birth certificate number, KNEC assessment number, KPSEA index, admitted/left dates and grades, parent/guardian), sensitive and never sent to AI; the forms engine (auto, teacher input and AI-draft fields; official templates with "Detect fields" and field mapping; A4 print output; issued forms locked with versions); the Forms area.
+
+### ⬜ Sprint F2 — Official forms
+KJSEA School Leaving Certificate (Grade 9), KPSEA Transition Leaving Certificate (Grade 6), TSC Teacher Lesson Attendance Register (TLAR).
+
+### ⬜ Sprint F3 — Classroom records
+Homework tracker, behaviour tracking sheet, parent communication log, co-curricular activity tracker.
+
+### ⬜ Sprint F4 — CBC rubrics
+Rubric builder (criteria × the 4 KNEC levels), starter rubrics aligned to the KNEC CBA Framework, rubric scoring in assessments, AI-drafted rubrics.
+
+### ⬜ Sprint F5 — CATs and termly report forms
+CAT quick-create; the termly report per learner with AI-drafted comments, approvals and bulk class flow.
+
+### ⬜ Sprint F6 — Lesson notes (AI)
+Notes generated from the curriculum and uploaded material, edited, saved, printed and shared.
+
+### ⬜ Sprint F7 — Student performance tracker
+Exam upload with AI question extraction and strand mapping, per-question marks, metrics calculated by TEOS, AI insights in plain language.
+
+---
+
 ## PHASE 3 — Pilot and teacher launch
 
 ### ⬜ Sprint 3.0 — Pre-pilot readiness

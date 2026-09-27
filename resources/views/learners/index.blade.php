@@ -78,6 +78,7 @@
             <p class="small mt-4 mb-0">
                 <a href="{{ route('learners.move', array_filter(['class' => $classId])) }}">{{ __('learners.move_link') }}</a>
                 · <a href="{{ route('learners.promote', array_filter(['class' => $classId])) }}">{{ __('learners.promote_link') }}</a>
+                · <a href="{{ route('learners.details') }}">{{ __('learners.details.link') }}</a>
             </p>
         @endif
     @endif

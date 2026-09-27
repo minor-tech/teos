@@ -4,6 +4,7 @@
 
 return [
     'groups' => [
+        'records' => 'Records',
         'setup' => 'School setup',
         'admin' => 'Admin',
         'menu' => 'Menu',

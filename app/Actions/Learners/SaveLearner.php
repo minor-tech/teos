@@ -5,6 +5,7 @@
 namespace App\Actions\Learners;
 
 use App\Enums\Gender;
+use App\Enums\Grade;
 use App\Enums\LearnerStatus;
 use App\Models\Learner;
 use App\Models\LearnerClass;
@@ -48,6 +49,7 @@ class SaveLearner
             'gender' => ['required', Rule::enum(Gender::class)],
             'status' => ['nullable', Rule::enum(LearnerStatus::class)],
             'class_id' => ['required', 'integer'],
+            ...self::recordRules(),
         ])->validate();
 
         $admission = trim($data['admission_number']);
@@ -83,6 +85,7 @@ class SaveLearner
                 'last_name' => trim($data['last_name']),
                 'gender' => $data['gender'],
                 'status' => $data['status'] ?? $existing?->status->value ?? LearnerStatus::Active->value,
+                ...self::recordValues($data),
             ])->save();
 
             $row = LearnerClass::query()->where('learner_id', $learner->id)->where('year', $class->year)->first() ?? new LearnerClass;
@@ -92,5 +95,49 @@ class SaveLearner
 
             return $learner;
         }));
+    }
+
+    /**
+     * Rules for the learner record fields (all optional). Shared with the learner details upload.
+     *
+     * @return array<string, list<mixed>>
+     */
+    public static function recordRules(): array
+    {
+        $code = ['nullable', 'string', 'max:30', 'regex:/^[A-Za-z0-9\/\-\s]+$/'];
+
+        return [
+            'upi' => $code,
+            'date_of_birth' => ['nullable', 'date_format:Y-m-d', 'before:today', 'after:1990-01-01'],
+            'birth_certificate_number' => $code,
+            'assessment_number' => $code,
+            'kpsea_index_number' => $code,
+            'admitted_on' => ['nullable', 'date_format:Y-m-d', 'before_or_equal:today'],
+            'admitted_grade' => ['nullable', Rule::enum(Grade::class)],
+            'left_on' => ['nullable', 'date_format:Y-m-d', 'before_or_equal:today'],
+            'left_grade' => ['nullable', Rule::enum(Grade::class)],
+            'guardian_name' => ['nullable', 'string', 'max:120'],
+            'guardian_phone' => ['nullable', 'string', 'max:20', 'regex:/^[0-9+\s]+$/'],
+        ];
+    }
+
+    /**
+     * The record fields that were sent (a field not sent keeps its value; an empty one is cleared).
+     *
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    public static function recordValues(array $data): array
+    {
+        $values = [];
+
+        foreach (Learner::SENSITIVE as $field) {
+            if (array_key_exists($field, $data)) {
+                $value = is_string($data[$field]) ? trim($data[$field]) : $data[$field];
+                $values[$field] = $value === '' ? null : $value;
+            }
+        }
+
+        return $values;
     }
 }

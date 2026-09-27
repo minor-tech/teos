@@ -136,14 +136,16 @@ final class LearnerProgress
     /**
      * @return array{present: int, absent: int, late: int, excused: int, marked: int, rate: int|null}
      */
-    private static function attendance(Learner $learner, int $year): array
+    public static function attendance(Learner $learner, int $year, ?string $from = null, ?string $to = null): array
     {
         $counts = array_fill_keys(array_map(fn (AttendanceStatus $status) => $status->value, AttendanceStatus::cases()), 0);
 
         AttendanceMark::query()
             ->where('learner_id', $learner->id)
-            // The Class register (the daily roll): one mark a day, not one per lesson.
-            ->whereHas('register', fn ($query) => $query->withoutGlobalScopes()->ofClassRegisters()->whereYear('date', $year))
+            // The Class register (the daily roll): one mark a day, not one per lesson. Optionally one term's dates.
+            ->whereHas('register', fn ($query) => $query->withoutGlobalScopes()->ofClassRegisters()->whereYear('date', $year)
+                ->when($from !== null, fn ($inner) => $inner->whereDate('date', '>=', $from))
+                ->when($to !== null, fn ($inner) => $inner->whereDate('date', '<=', $to)))
             ->toBase()
             ->selectRaw('status, count(*) as total')
             ->groupBy('status')

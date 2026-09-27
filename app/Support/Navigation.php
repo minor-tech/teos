@@ -210,6 +210,10 @@ final class Navigation
                 $can(Permission::PlannerOwn) ? self::item(__('planner.nav'), 'planner.index', 'planner', ['planner.*'], primary: true) : null,
                 $gate->allows('viewAny', Learner::class) ? self::item(__('learners.nav'), 'learners.index', 'learners', ['learners.*'], primary: ! $assesses) : null,
             ]),
+            // Phase F: the classroom records and forms, one collapsed group.
+            self::section('records', __('nav.groups.records'), [
+                $can(Permission::FormsUse) ? self::item(__('forms.nav'), 'forms.index', 'document', ['forms.*']) : null,
+            ]),
             self::section('setup', __('nav.groups.setup'), [
                 $teaches ? self::item(__('classes.nav'), 'classes.index', 'classes', ['classes.*']) : null,
                 $teaches ? self::item(__('assignments.nav'), 'assignments.index', 'assignments', ['assignments.*']) : null,
@@ -249,6 +253,7 @@ final class Navigation
             self::section('admin', __('nav.groups.admin'), [
                 self::item(__('knec.admin.nav'), 'admin.knec-documents.index', 'documents', ['admin.knec-documents.*', 'admin.extractions.*']),
                 self::item(__('nav.sba_schedule'), 'admin.sba-schedule.index', 'sba', ['admin.sba-schedule.*']),
+                self::item(__('forms.templates.nav'), 'admin.form-templates.index', 'document', ['admin.form-templates.*']),
                 self::item(__('curriculum.nav'), 'admin.curriculum.index', 'curriculum', ['admin.curriculum.*']),
                 self::item(__('nav.scan_accuracy'), 'admin.scan-accuracy', 'chart-bar', ['admin.scan-accuracy']),
             ]),

@@ -39,6 +39,11 @@ enum Permission: string
     case KnecDocumentsManage = 'knec-documents.manage';
     case KnecDocumentsView = 'knec-documents.view';
 
+    case FormsUse = 'forms.use';
+    case FormTemplatesManage = 'form-templates.manage';
+    case RecordsUse = 'records.use';
+    case LessonNotesUse = 'lesson-notes.use';
+
     case SchoolsViewAny = 'schools.view-any';
     case SchoolsChangeStatus = 'schools.change-status';
     case SchoolsChangePlan = 'schools.change-plan';
@@ -66,6 +71,7 @@ enum Permission: string
                 self::CurriculumManage,
                 self::SbaDeadlinesManage,
                 self::KnecDocumentsManage,
+                self::FormTemplatesManage,
                 self::SchoolsViewAny,
                 self::SchoolsChangeStatus,
                 self::SchoolsChangePlan,
@@ -85,6 +91,9 @@ enum Permission: string
                 self::AttendanceMark,
                 self::AssessmentsManage,
                 self::KnecDocumentsView,
+                self::FormsUse,
+                self::RecordsUse,
+                self::LessonNotesUse,
                 self::SchoolMembersApprove,
                 self::UsersView,
                 self::UsersActivate,
@@ -100,6 +109,9 @@ enum Permission: string
                 self::AttendanceMark,
                 self::AssessmentsManage,
                 self::KnecDocumentsView,
+                self::FormsUse,
+                self::RecordsUse,
+                self::LessonNotesUse,
                 self::SchoolsRequestClaim,
             ],
             Role::DeputyPrincipal => [],

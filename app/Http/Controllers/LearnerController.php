@@ -7,6 +7,7 @@ namespace App\Http\Controllers;
 use App\Actions\Learners\DeleteLearner;
 use App\Actions\Learners\SaveLearner;
 use App\Enums\Gender;
+use App\Enums\Grade;
 use App\Enums\LearnerStatus;
 use App\Http\Responses\FormSaved;
 use App\Models\Learner;
@@ -24,7 +25,7 @@ use Illuminate\View\View;
  */
 class LearnerController extends Controller
 {
-    private const FIELDS = ['admission_number', 'first_name', 'middle_name', 'last_name', 'gender', 'status', 'class_id'];
+    private const FIELDS = ['admission_number', 'first_name', 'middle_name', 'last_name', 'gender', 'status', 'class_id', ...Learner::SENSITIVE];
 
     public function index(Request $request): View
     {
@@ -101,6 +102,7 @@ class LearnerController extends Controller
             'selectedClass' => $learner?->currentClass?->school_class_id ?? ($request->integer('class') ?: null),
             'genders' => Gender::options(),
             'statuses' => LearnerStatus::options(),
+            'gradeOptions' => Grade::options(),
         ];
     }
 

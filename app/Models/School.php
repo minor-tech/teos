@@ -29,6 +29,7 @@ use InvalidArgumentException;
  * @property SchoolStatus $status
  * @property SchoolPlan $plan
  * @property string|null $knec_code
+ * @property string|null $head_name Head of institution, printed on certificates and reports
  * @property string $name_normalized Filled on save, for search and duplicate checks
  * @property int|null $created_by The user who added the school (set by CompleteSignup, never by a request)
  * @property int|null $merged_into_id Set when this duplicate was merged into another school
@@ -57,6 +58,7 @@ class School extends Model
         'plan' => 'none',
         'is_personal' => false,
         'grades' => null,
+        'head_name' => null,
     ];
 
     /**

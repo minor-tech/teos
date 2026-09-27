@@ -1,0 +1,350 @@
+// resources/sass/features/_forms.scss
+// Phase F: the Forms area, one form's screen, and forms on A4 portrait paper (TEOS templates and official
+// templates with values placed on their page images). Colours only through --teos-* tokens.
+
+.teos-forms-grid {
+    display: grid;
+    gap: var(--teos-space-3);
+}
+
+@media (min-width: 768px) {
+    .teos-forms-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.teos-form-card {
+    display: grid;
+    gap: var(--teos-space-2);
+    padding: var(--teos-space-4);
+    color: var(--teos-text);
+    text-decoration: none;
+    background: var(--teos-surface);
+    border: 1px solid var(--teos-border);
+    border-radius: var(--teos-radius-lg);
+    box-shadow: var(--teos-shadow-1);
+    transition:
+        border-color var(--teos-duration-fast) ease,
+        box-shadow var(--teos-duration-fast) ease,
+        transform var(--teos-duration-press) var(--teos-ease-out);
+
+    &:hover {
+        color: var(--teos-text);
+        border-color: rgba(var(--teos-primary-rgb), 0.35);
+        box-shadow: var(--teos-shadow-2);
+    }
+
+    &:active {
+        transform: scale(0.99);
+    }
+}
+
+.teos-form-card-head {
+    display: flex;
+    align-items: center;
+    gap: var(--teos-space-3);
+}
+
+.teos-form-card-title {
+    font-weight: 600;
+    line-height: var(--teos-leading-snug);
+}
+
+.teos-knec-tile.is-form {
+    color: var(--teos-primary);
+    background: var(--teos-secondary-soft);
+}
+
+// "Official template" (green) or "TEOS template" (grey): always the words.
+.teos-template-badge {
+    display: inline-flex;
+    align-items: center;
+    min-height: 1.5rem;
+    padding: 0 0.5rem;
+    font-size: var(--teos-text-xs);
+    font-weight: 600;
+    color: var(--teos-text);
+    background: var(--teos-surface-sunken);
+    border-radius: var(--teos-radius-pill);
+
+    &.is-official {
+        color: var(--teos-green-strong);
+        background: var(--teos-green-soft);
+    }
+}
+
+.teos-forms-progress {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--teos-space-2) var(--teos-space-4);
+    padding: var(--teos-space-3) var(--teos-space-4);
+    margin-bottom: var(--teos-space-3);
+    font-size: var(--teos-text-sm);
+    background: var(--teos-surface);
+    border: 1px solid var(--teos-border);
+    border-radius: var(--teos-radius-lg);
+}
+
+.teos-facts-list {
+    display: grid;
+    grid-template-columns: minmax(0, 11rem) minmax(0, 1fr);
+    gap: var(--teos-space-1) var(--teos-space-3);
+    margin: 0;
+    font-size: var(--teos-text-sm);
+
+    dt {
+        font-weight: 500;
+        color: var(--teos-muted);
+    }
+
+    dd {
+        margin: 0;
+        overflow-wrap: anywhere;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .teos-facts-list {
+        grid-template-columns: minmax(0, 1fr);
+
+        dd {
+            margin-bottom: var(--teos-space-2);
+        }
+    }
+}
+
+.teos-ai-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0 0.5rem;
+    min-height: 1.375rem;
+    font-size: var(--teos-text-xs);
+    font-weight: 600;
+    color: var(--teos-primary-strong);
+    background: var(--teos-secondary-soft);
+    border-radius: var(--teos-radius-pill);
+}
+
+.teos-suggested {
+    font-weight: 700;
+}
+
+.teos-template-pages {
+    display: flex;
+    gap: var(--teos-space-2);
+    overflow-x: auto;
+
+    img {
+        width: 10rem;
+        height: auto;
+        border: 1px solid var(--teos-border);
+        border-radius: var(--teos-radius-sm);
+    }
+}
+
+// --- On paper (A4 portrait) ----------------------------------------------------------------------
+
+@page form {
+    size: A4 portrait;
+    margin: 12mm;
+}
+
+.teos-print.is-portrait {
+    page: form;
+}
+
+.teos-form-sheet {
+    position: relative;
+    max-width: 186mm;
+    padding: 10mm;
+    margin: 0 auto var(--teos-space-5);
+    font-size: 0.8125rem;
+    line-height: 1.45;
+    color: var(--teos-print-ink);
+    background: var(--teos-print-paper);
+    border: 1px solid var(--teos-print-rule);
+    break-after: page;
+
+    &.is-official {
+        padding: 0;
+        border: 0;
+    }
+}
+
+.teos-form-page-image {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.teos-form-placed {
+    position: absolute;
+    display: flex;
+    align-items: flex-end;
+    overflow: hidden;
+    font-size: 0.75rem;
+    line-height: 1.2;
+    color: var(--teos-print-ink);
+
+    &.is-tick {
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+    }
+}
+
+.teos-form-watermark {
+    position: absolute;
+    top: 45%;
+    left: 50%;
+    padding: 0.25rem 0.75rem;
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--teos-print-rule);
+    border: 2px solid var(--teos-print-rule);
+    transform: translate(-50%, -50%) rotate(-18deg);
+    pointer-events: none;
+}
+
+.teos-form-title {
+    margin-bottom: 6mm;
+    text-align: center;
+
+    h1 {
+        margin: 1mm 0;
+        font-size: 1.125rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.02em;
+    }
+}
+
+.teos-form-school {
+    margin: 0;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.teos-form-kind {
+    margin: 0;
+    font-size: 0.6875rem;
+}
+
+.teos-form-fields {
+    display: grid;
+    grid-template-columns: 38% 1fr;
+    gap: 1.5mm 4mm;
+    margin: 0 0 5mm;
+
+    dt {
+        font-weight: 600;
+    }
+
+    dd {
+        min-height: 1.2em;
+        margin: 0;
+        border-bottom: 1px dotted var(--teos-print-ink);
+    }
+}
+
+.teos-form-columns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6mm;
+}
+
+.teos-form-block {
+    margin-bottom: 4mm;
+}
+
+.teos-form-heading {
+    margin: 0 0 1.5mm;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.teos-form-ticks {
+    padding: 0;
+    margin: 0;
+    list-style: none;
+
+    li {
+        display: flex;
+        align-items: center;
+        gap: 2mm;
+        margin-bottom: 1mm;
+    }
+}
+
+.teos-form-box {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 4mm;
+    height: 4mm;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    border: 1px solid var(--teos-print-ink);
+}
+
+.teos-form-comment {
+    min-height: 2.6em;
+    margin: 0 0 2mm;
+    border-bottom: 1px dotted var(--teos-print-ink);
+}
+
+.teos-form-signatures {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10mm;
+    margin-top: 10mm;
+
+    p {
+        margin: 0;
+        font-size: 0.75rem;
+        text-align: center;
+    }
+}
+
+.teos-form-line {
+    display: block;
+    min-height: 1.4em;
+    margin-bottom: 1mm;
+    font-weight: 600;
+    border-bottom: 1px solid var(--teos-print-ink);
+}
+
+.teos-form-note,
+.teos-form-footer {
+    margin: 4mm 0 0;
+    font-size: 0.6875rem;
+    text-align: center;
+}
+
+.teos-form-table {
+    width: 100%;
+    margin-bottom: 4mm;
+    font-size: 0.75rem;
+    border-collapse: collapse;
+
+    th,
+    td {
+        padding: 1mm 1.5mm;
+        text-align: left;
+        vertical-align: top;
+        border: 1px solid var(--teos-print-rule);
+    }
+}
+
+@media print {
+    .teos-form-sheet {
+        max-width: none;
+        padding: 0;
+        margin: 0;
+        border: 0;
+    }
+}

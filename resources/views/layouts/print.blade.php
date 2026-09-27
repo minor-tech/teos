@@ -7,7 +7,7 @@
     <title>@yield('title') · {{ __('ui.app_name') }}</title>
     @vite(['resources/sass/app.scss', 'resources/js/app.js'])
 </head>
-<body class="teos-print">
+<body class="{{ trim('teos-print '.$__env->yieldContent('body_class')) }}">
     @yield('content')
 </body>
 </html>

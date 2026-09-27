@@ -834,3 +834,42 @@ Built on the two official documents in `docs/knec/`: the KNEC CBA Framework for 
 - **`--remove`** also deletes the demo's files (KNEC PDFs, evidence photos).
 - **QA and screenshots** ran on a throwaway SQLite database in my scratch folder, on a second local server; your MySQL was not touched. The files written to `storage/app/private` during QA were deleted. Screenshots are in `docs/design-screenshots/phase-k/`.
 - **Commits:** the five sprints were built together (routes, permissions and language files are shared), so they are committed as one Phase K commit, not one per sprint.
+
+## Phase F — Forms, records and AI teaching tools (Claude, 2026-09-28, branch `phase-f-forms-ai`)
+
+Brief: `docs/FORMS_AND_AI_BRIEF.md` (saved from Kelvoh's message, since it wasn't in the repo). Before starting, `phase-k-knec-sba` (with the Phase D polish and attendance-register commits) was merged into master at Kelvoh's request, and this branch starts from master.
+
+**The official templates are missing:** `docs/templates/` doesn't exist, so the KJSEA and KPSEA certificates and the TLAR print on TEOS layouts labelled "TEOS template", built from the fields in the brief. The Kenyan coat of arms is never drawn by TEOS. When the files arrive, the super admin uploads them on "Form templates" (below) and they replace the TEOS layout.
+
+**Not included:** the Ministry of Health child clinic card. It is a health record for under-fives, filled by health workers, and TEOS doesn't store children's health data.
+
+### Sprint F1 — Learner record and the forms engine
+- **Learner record:** UPI, date of birth, birth certificate number, KNEC assessment number, KPSEA index number, date and grade admitted, date and grade left, plus **parent/guardian name and phone**.
+  - The brief says the birth certificate number and parent details already exist; they didn't, so all of these are new optional columns on `learners`.
+  - They are edited in a "Learner record" section of the learner form (only people who can edit the learner see it), and are listed in `Learner::SENSITIVE`. The AI drafting in later sprints never reads them.
+  - A form that doesn't send them leaves them unchanged.
+- **Excel/CSV upload of these fields** is a separate screen ("Upload learner details" on Learners): a template, then a preview, then save.
+  - It works for learners already in TEOS, found by admission number; the class-list import is unchanged.
+  - A blank cell changes nothing.
+  - Dates are accepted as YYYY-MM-DD, day/month/year or Excel date numbers; impossible dates are flagged.
+- **Head of institution:** a new `schools.head_name`, set on the Forms page by whoever may change the school day. It is printed on certificates and reports.
+- **The forms engine:**
+  - `FormCatalog` defines each form's fields. Auto fields come from a named data source (`FormData`); teacher input, tick boxes and AI-drafted text are the other field types.
+  - A form document (`form_documents`) is a draft until issued.
+  - **Issuing:**
+    - Every AI-drafted text must first be approved (or cleared).
+    - The auto values are snapshotted.
+    - The form gets a number (`KJSEA-2026-0007`) and a date, and is locked.
+  - **A correction** is a new version (a draft with the old content) recording who asked and why. Issuing it gives the same number with `-V2` and marks the old version "Superseded"; until then the old version stays issued.
+- **Who prepares and who issues** (`FormAccess`):
+  - Prepare: the class teacher, the class's owner when it has none, or a claimed school's admin.
+  - Issue: a claimed school's admin (head of institution).
+  - **In a teacher-mode school there is no school admin in TEOS, so the class's owner issues** (their certificates say "Prepared with TEOS"). Otherwise a teacher working alone could never finish a certificate.
+- **Official templates:** TEOS can't turn PDF pages into images without a new package, so the super admin uploads the PDF (kept as the source) and an image of each page.
+  - "Detect fields" asks AI for each blank's label and position. A blank template has no learner data, so this runs even in test mode.
+  - The mapping screen assigns each field one piece of TEOS data, an entry, an AI text or one tick box, and the template is then switched on.
+  - Printing then places each value on the page image.
+  - The label is "Official template · source, date" only when a mapped template is switched on; otherwise "TEOS template".
+- **Printing:** A4 portrait HTML pages printed with the browser's "Save as PDF", one learner or a whole class in one file. There is no server-side PDF (it would need a new package). Drafts carry "DRAFT — not issued".
+- **Menu:** a new collapsed "Records" group (Forms first; the other records follow in F3). The super admin gets "Form templates" under Admin.
+- **Suggested ticks** (marked ★, the teacher confirms): results this year at "Meeting Expectation" or better suggest *Critical thinking* and *Learning to learn*. Classroom records extend this in F3.

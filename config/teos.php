@@ -4,6 +4,7 @@ use App\Models\Assessment;
 use App\Models\AttendanceBook;
 use App\Models\AttendanceRegister;
 use App\Models\DailyStat;
+use App\Models\FormDocument;
 use App\Models\KnecUpload;
 use App\Models\Learner;
 use App\Models\SbaEvidence;
@@ -91,6 +92,7 @@ return [
         Assessment::class,
         KnecUpload::class,
         SbaEvidence::class,
+        FormDocument::class,
         DailyStat::class,
     ],
 

@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\ClaimController;
 use App\Http\Controllers\Admin\ConsoleController;
 use App\Http\Controllers\Admin\CurriculumController as AdminCurriculumController;
 use App\Http\Controllers\Admin\ExtractionController;
+use App\Http\Controllers\Admin\FormTemplateController;
 use App\Http\Controllers\Admin\KnecDocumentController as AdminKnecDocumentController;
 use App\Http\Controllers\Admin\MessageController;
 use App\Http\Controllers\Admin\SbaScheduleController;
@@ -25,10 +26,12 @@ use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\ClassController;
 use App\Http\Controllers\CurriculumController;
 use App\Http\Controllers\EvidenceController;
+use App\Http\Controllers\FormsController;
 use App\Http\Controllers\GradesController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\KnecDocumentController;
 use App\Http\Controllers\LearnerController;
+use App\Http\Controllers\LearnerDetailsController;
 use App\Http\Controllers\LearnerImportController;
 use App\Http\Controllers\LearnerMoveController;
 use App\Http\Controllers\LegalController;
@@ -47,6 +50,7 @@ use App\Http\Controllers\Site\DemoController;
 use App\Http\Controllers\Site\PageController;
 use App\Http\Controllers\TimetableController;
 use App\Http\Controllers\UiKitController;
+use App\Support\Forms\FormCatalog;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/terms', [LegalController::class, 'terms'])->name('legal.terms');
@@ -179,6 +183,13 @@ Route::middleware('auth')->group(function () {
         Route::post('/learners/import/swap-names', [LearnerImportController::class, 'swapNames'])->name('learners.import.swap-names');
         Route::post('/learners/import/confirm', [LearnerImportController::class, 'confirm'])->name('learners.import.confirm');
 
+        // The learner record fields (UPI, date of birth…) from Excel or CSV, for learners already in TEOS.
+        Route::get('/learners/details', [LearnerDetailsController::class, 'show'])->name('learners.details');
+        Route::get('/learners/details/template', [LearnerDetailsController::class, 'template'])->name('learners.details.template');
+        Route::post('/learners/details', [LearnerDetailsController::class, 'upload'])->middleware('throttle:learner-upload')->name('learners.details.upload');
+        Route::post('/learners/details/confirm', [LearnerDetailsController::class, 'confirm'])->name('learners.details.confirm');
+        Route::delete('/learners/details', [LearnerDetailsController::class, 'cancel'])->name('learners.details.cancel');
+
         Route::get('/learners/move', [LearnerMoveController::class, 'move'])->name('learners.move');
         Route::post('/learners/move', [LearnerMoveController::class, 'storeMove'])->name('learners.move.store');
         Route::get('/learners/promote', [LearnerMoveController::class, 'promote'])->name('learners.promote');
@@ -191,6 +202,26 @@ Route::middleware('auth')->group(function () {
         Route::get('/knec-documents/{document}', [KnecDocumentController::class, 'show'])->whereNumber('document')->name('knec-documents.show');
         Route::get('/knec-documents/{document}/file', [KnecDocumentController::class, 'file'])->whereNumber('document')->name('knec-documents.file');
     });
+
+    // Forms (Phase F): certificates, registers and reports filled from TEOS data. Who prepares and who issues: FormAccess.
+    Route::middleware('permission:forms.use')->prefix('forms')->name('forms.')->controller(FormsController::class)->group(function () {
+        $forms = implode('|', array_map(fn ($definition) => $definition->key, FormCatalog::all()));
+
+        Route::get('/', 'index')->name('index');
+        Route::put('/head', 'updateHead')->name('head');
+        Route::get('/documents/{document}', 'document')->whereNumber('document')->name('document');
+        Route::put('/documents/{document}', 'update')->whereNumber('document')->name('document.update');
+        Route::post('/documents/{document}/issue', 'issue')->whereNumber('document')->name('document.issue');
+        Route::post('/documents/{document}/correct', 'correct')->whereNumber('document')->name('document.correct');
+        Route::get('/documents/{document}/print', 'print')->whereNumber('document')->name('document.print');
+        Route::get('/{form}', 'show')->where('form', $forms)->name('show');
+        Route::post('/{form}/classes/{class}/prepare', 'prepareClass')->where('form', $forms)->whereNumber('class')->name('prepare-class');
+        Route::post('/{form}/classes/{class}/learners/{learner}/prepare', 'prepareLearner')->where('form', $forms)->whereNumber(['class', 'learner'])->name('prepare-learner');
+        Route::get('/{form}/classes/{class}/print', 'printClass')->where('form', $forms)->whereNumber('class')->name('print-class');
+    });
+
+    // A page image of an official form template (blank; the print background). FormsController checks forms.use or the super admin.
+    Route::get('/form-templates/{template}/pages/{page}', [FormsController::class, 'templatePage'])->whereNumber(['template', 'page'])->name('forms.template-page');
 
     // The teacher's own timetable.
     Route::middleware('permission:timetable.own')->group(function () {
@@ -316,6 +347,17 @@ Route::middleware('auth')->group(function () {
             Route::get('/sba-schedule/{entry}/edit', [SbaScheduleController::class, 'edit'])->whereNumber('entry')->name('sba-schedule.edit');
             Route::put('/sba-schedule/{entry}', [SbaScheduleController::class, 'update'])->whereNumber('entry')->name('sba-schedule.update');
             Route::delete('/sba-schedule/{entry}', [SbaScheduleController::class, 'destroy'])->whereNumber('entry')->name('sba-schedule.destroy');
+        });
+
+        // Official form templates: upload, detect fields (AI), map, switch on (super admin only).
+        Route::middleware('permission:form-templates.manage')->group(function () {
+            Route::get('/form-templates', [FormTemplateController::class, 'index'])->name('form-templates.index');
+            Route::post('/form-templates', [FormTemplateController::class, 'store'])->name('form-templates.store');
+            Route::get('/form-templates/{template}', [FormTemplateController::class, 'show'])->whereNumber('template')->name('form-templates.show');
+            Route::get('/form-templates/{template}/status', [FormTemplateController::class, 'status'])->whereNumber('template')->name('form-templates.status');
+            Route::post('/form-templates/{template}/detect', [FormTemplateController::class, 'detect'])->whereNumber('template')->middleware('throttle:scan-upload')->name('form-templates.detect');
+            Route::put('/form-templates/{template}/mapping', [FormTemplateController::class, 'map'])->whereNumber('template')->name('form-templates.map');
+            Route::delete('/form-templates/{template}', [FormTemplateController::class, 'destroy'])->whereNumber('template')->name('form-templates.destroy');
         });
 
         // Official KNEC documents, and "Extract SBA schedule" on a circular (super admin only).

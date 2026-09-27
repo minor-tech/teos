@@ -29,13 +29,14 @@ class NavigationTest extends TestCase
         $teacher = $this->signInAsTeacher();
         $sections = Navigation::sections($teacher);
 
-        $this->assertSame(['main', 'setup'], array_column($sections, 'key'));
+        $this->assertSame(['main', 'records', 'setup'], array_column($sections, 'key'));
+        $this->assertSame([__('forms.nav')], array_column($sections[1]['items'], 'label'));
         $this->assertSame(
             [__('nav.today'), __('attendance.nav'), __('assessments.title'), __('timetable.nav'), __('planner.nav'), __('learners.nav')],
             array_column($sections[0]['items'], 'label'),
         );
         $this->assertNull($sections[0]['title']);
-        $this->assertSame([__('classes.nav'), __('assignments.nav'), __('curriculum.nav'), __('nav.school_day'), __('grades.nav')], array_column($sections[1]['items'], 'label'));
+        $this->assertSame([__('classes.nav'), __('assignments.nav'), __('curriculum.nav'), __('nav.school_day'), __('grades.nav')], array_column($sections[2]['items'], 'label'));
 
         // Scans and reminders are in the top bar, Settings is pinned: none of them is in a group.
         $labels = array_column(array_merge(...array_column($sections, 'items')), 'label');
@@ -108,7 +109,7 @@ class NavigationTest extends TestCase
         $superAdmin = $this->userWithRole(Role::SuperAdmin);
         $console = Navigation::sections($superAdmin);
         $this->assertSame(['main', 'admin'], array_column($console, 'key'));
-        $this->assertSame([__('knec.admin.nav'), __('nav.sba_schedule'), __('curriculum.nav'), __('nav.scan_accuracy')], array_column($console[1]['items'], 'label'));
+        $this->assertSame([__('knec.admin.nav'), __('nav.sba_schedule'), __('forms.templates.nav'), __('curriculum.nav'), __('nav.scan_accuracy')], array_column($console[1]['items'], 'label'));
     }
 
     public function test_the_phone_bar_and_more_sheet_follow_the_same_groups(): void
@@ -118,9 +119,9 @@ class NavigationTest extends TestCase
         $this->assertSame([__('nav.today'), __('attendance.nav'), __('assessments.title'), __('planner.nav')], array_column(Navigation::primary($teacher), 'label'));
 
         $more = MoreMenu::for($teacher);
-        $this->assertSame(['main', 'setup', 'account'], array_column($more, 'key'));
+        $this->assertSame(['main', 'records', 'setup', 'account'], array_column($more, 'key'));
         // Assessments is in the bottom bar; its other pages still have a way in from More.
         $this->assertSame([__('nav.sba'), __('nav.progress'), __('knec.nav'), __('timetable.nav'), __('learners.nav')], array_column($more[0]['items'], 'label'));
-        $this->assertContains(__('nav.settings'), array_column($more[2]['items'], 'label'));
+        $this->assertContains(__('nav.settings'), array_column($more[3]['items'], 'label'));
     }
 }
