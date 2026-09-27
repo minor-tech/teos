@@ -27,6 +27,12 @@
             <span @class(['teos-template-badge', 'is-official' => $render['template'] !== null])>{{ $templateLabel }}</span>
         </div>
 
+        @php $aiStatus = (array) ($document->data['ai_status'] ?? []); @endphp
+        @if (($aiStatus['state'] ?? null) === 'drafting' && ! $locked)
+            <x-alert type="info">{{ __('forms.ai_status.drafting') }} <a href="{{ route('forms.document', $document) }}">{{ __('forms.refresh') }}</a></x-alert>
+        @elseif (($aiStatus['state'] ?? null) === 'failed' && ! $locked)
+            <x-alert type="warning">{{ __('forms.ai_status.failed', ['message' => $aiStatus['message'] ?? '']) }}</x-alert>
+        @endif
         @if ($document->correction_reason)
             <x-alert type="info">{{ __('forms.correction_note', ['reason' => $document->correction_reason]) }}</x-alert>
         @endif

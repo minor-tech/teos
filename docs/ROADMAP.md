@@ -341,13 +341,13 @@ Demo classes in Grades 3–5, the two KNEC documents, the 2024 entries (closed) 
 
 Brief: `docs/FORMS_AND_AI_BRIEF.md`. Every form fills itself from data TEOS already has; the teacher adds only what TEOS can't know, and AI drafts the written parts for the teacher to approve. Branch `phase-f-forms-ai`.
 
-### 🟡 Sprint F1 — Learner record and the forms engine
+### ✅ Sprint F1 — Learner record and the forms engine (done 2026-09-28; the official template files aren't in docs/templates yet: TEOS templates used)
 Learner fields (UPI, date of birth, birth certificate number, KNEC assessment number, KPSEA index, admitted/left dates and grades, parent/guardian), sensitive and never sent to AI; the forms engine (auto, teacher input and AI-draft fields; official templates with "Detect fields" and field mapping; A4 print output; issued forms locked with versions); the Forms area.
 
-### ⬜ Sprint F2 — Official forms
+### ✅ Sprint F2 — Official forms (done 2026-09-28; TEOS templates until the official files are uploaded)
 KJSEA School Leaving Certificate (Grade 9), KPSEA Transition Leaving Certificate (Grade 6), TSC Teacher Lesson Attendance Register (TLAR).
 
-### ⬜ Sprint F3 — Classroom records
+### 🟡 Sprint F3 — Classroom records
 Homework tracker, behaviour tracking sheet, parent communication log, co-curricular activity tracker.
 
 ### ⬜ Sprint F4 — CBC rubrics

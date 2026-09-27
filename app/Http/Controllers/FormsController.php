@@ -5,6 +5,7 @@
 namespace App\Http\Controllers;
 
 use App\Actions\Forms\CorrectForm;
+use App\Actions\Forms\DraftForms;
 use App\Actions\Forms\IssueForm;
 use App\Actions\Forms\PrepareClassForms;
 use App\Actions\Forms\PrepareForm;
@@ -25,6 +26,7 @@ use App\Support\Forms\FormDefinition;
 use App\Support\Forms\FormRender;
 use App\Support\SchoolCalendar;
 use App\Support\TeacherGrades;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
@@ -77,13 +79,15 @@ class FormsController extends Controller
     /**
      * A learner form: the classes it applies to that the teacher prepares, and the chosen class's learners.
      */
-    public function show(Request $request, string $form): View
+    public function show(Request $request, string $form): View|RedirectResponse
     {
         $user = $this->user($request);
         $definition = $this->definition($form);
         abort_unless(FormAccess::canUse($user), 403);
 
-        abort_if($definition->subject === FormDefinition::CLASS_WEEK, 404);
+        if ($definition->subject === FormDefinition::CLASS_WEEK) {
+            return redirect()->route('forms.tlar');
+        }
 
         $classes = SchoolClass::query()->with('stream')->where('year', now()->year)->get()
             ->filter(fn (SchoolClass $class) => FormAccess::canPrepare($user, $class) && ($definition->grades === null || $definition->appliesTo($class->grade)))
@@ -152,6 +156,23 @@ class FormsController extends Controller
         $prepare->save($this->user($request), $document, $request->only(['input', 'ticks', 'ai']));
 
         return new FormSaved(__('forms.saved'), route('forms.document', $document));
+    }
+
+    public function draft(Request $request, FormDocument $document, DraftForms $draft): FormSaved
+    {
+        $this->context($request, $document);
+        $draft->one($this->user($request), $document);
+
+        return new FormSaved(__('forms.drafting'), route('forms.document', $document), 'info');
+    }
+
+    public function draftClass(Request $request, string $form, SchoolClass $class, DraftForms $draft): FormSaved
+    {
+        $definition = $this->definition($form);
+        $term = $definition->key === FormCatalog::TERMLY_REPORT ? $this->term($request) : null;
+        $count = $draft->class($this->user($request), $definition, $class, $term);
+
+        return new FormSaved(trans_choice('forms.drafting_class', $count, ['count' => $count]), route('forms.show', array_filter(['form' => $form, 'class' => $class->id, 'term' => $term?->id])), 'info');
     }
 
     public function issue(Request $request, FormDocument $document, IssueForm $issue): FormSaved

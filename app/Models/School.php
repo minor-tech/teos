@@ -29,6 +29,7 @@ use InvalidArgumentException;
  * @property SchoolStatus $status
  * @property SchoolPlan $plan
  * @property string|null $knec_code
+ * @property bool $tlar_entries_enabled The school fills the TLAR's class-secretary columns in TEOS
  * @property string|null $head_name Head of institution, printed on certificates and reports
  * @property string $name_normalized Filled on save, for search and duplicate checks
  * @property int|null $created_by The user who added the school (set by CompleteSignup, never by a request)
@@ -59,6 +60,7 @@ class School extends Model
         'is_personal' => false,
         'grades' => null,
         'head_name' => null,
+        'tlar_entries_enabled' => false,
     ];
 
     /**
@@ -74,6 +76,7 @@ class School extends Model
             'school_day' => 'array',
             'assessment_settings' => 'array',
             'grades' => 'array',
+            'tlar_entries_enabled' => 'boolean',
         ];
     }
 

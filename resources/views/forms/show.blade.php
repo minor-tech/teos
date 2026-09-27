@@ -36,6 +36,11 @@
                     <div class="d-grid"><x-button>{{ __('forms.prepare_all', ['count' => $learners->count() - $documents->count()]) }}</x-button></div>
                 </x-safe-form>
             @endif
+            @if ($draftCount > 0 && $definition->fieldsOfKind('ai') !== [])
+                <x-safe-form :action="route('forms.draft-class', array_filter(['form' => $definition->key, 'class' => $class->id, 'term' => $term?->id]))">
+                    <div class="d-grid"><x-button variant="outline-primary"><x-icon name="extract" :size="18" />{{ __('forms.draft_class') }}</x-button></div>
+                </x-safe-form>
+            @endif
             @if ($documents->isNotEmpty())
                 <x-button variant="outline-secondary" :href="route('forms.print-class', array_filter(['form' => $definition->key, 'class' => $class->id, 'term' => $term?->id]))"><x-icon name="print" :size="18" />{{ __('forms.print_all') }}</x-button>
             @endif

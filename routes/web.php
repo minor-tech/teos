@@ -49,6 +49,7 @@ use App\Http\Controllers\Site\ContactController;
 use App\Http\Controllers\Site\DemoController;
 use App\Http\Controllers\Site\PageController;
 use App\Http\Controllers\TimetableController;
+use App\Http\Controllers\TlarController;
 use App\Http\Controllers\UiKitController;
 use App\Support\Forms\FormCatalog;
 use Illuminate\Support\Facades\Route;
@@ -209,12 +210,21 @@ Route::middleware('auth')->group(function () {
 
         Route::get('/', 'index')->name('index');
         Route::put('/head', 'updateHead')->name('head');
+
+        // The TSC Teacher Lesson Attendance Register, from the timetable (before /{form}: "tlar" is a form key too).
+        Route::get('/tlar', [TlarController::class, 'index'])->name('tlar');
+        Route::get('/tlar/print', [TlarController::class, 'print'])->name('tlar.print');
+        Route::put('/tlar/settings', [TlarController::class, 'settings'])->name('tlar.settings');
+        Route::put('/tlar/classes/{class}', [TlarController::class, 'save'])->whereNumber('class')->name('tlar.save');
+
+        Route::post('/documents/{document}/draft', 'draft')->whereNumber('document')->middleware('throttle:scan-upload')->name('document.draft');
         Route::get('/documents/{document}', 'document')->whereNumber('document')->name('document');
         Route::put('/documents/{document}', 'update')->whereNumber('document')->name('document.update');
         Route::post('/documents/{document}/issue', 'issue')->whereNumber('document')->name('document.issue');
         Route::post('/documents/{document}/correct', 'correct')->whereNumber('document')->name('document.correct');
         Route::get('/documents/{document}/print', 'print')->whereNumber('document')->name('document.print');
         Route::get('/{form}', 'show')->where('form', $forms)->name('show');
+        Route::post('/{form}/classes/{class}/draft', 'draftClass')->where('form', $forms)->whereNumber('class')->middleware('throttle:scan-upload')->name('draft-class');
         Route::post('/{form}/classes/{class}/prepare', 'prepareClass')->where('form', $forms)->whereNumber('class')->name('prepare-class');
         Route::post('/{form}/classes/{class}/learners/{learner}/prepare', 'prepareLearner')->where('form', $forms)->whereNumber(['class', 'learner'])->name('prepare-learner');
         Route::get('/{form}/classes/{class}/print', 'printClass')->where('form', $forms)->whereNumber('class')->name('print-class');

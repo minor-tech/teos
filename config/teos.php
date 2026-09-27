@@ -13,6 +13,7 @@ use App\Models\SchoolClass;
 use App\Models\Task;
 use App\Models\TeachingAssignment;
 use App\Models\TimetableSlot;
+use App\Models\TlarEntry;
 use App\Services\Reminders\Sources\AttendanceSource;
 use App\Services\Reminders\Sources\MorningSummarySource;
 use App\Services\Reminders\Sources\NextLessonSource;
@@ -93,6 +94,7 @@ return [
         KnecUpload::class,
         SbaEvidence::class,
         FormDocument::class,
+        TlarEntry::class,
         DailyStat::class,
     ],
 

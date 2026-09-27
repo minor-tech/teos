@@ -873,3 +873,21 @@ Brief: `docs/FORMS_AND_AI_BRIEF.md` (saved from Kelvoh's message, since it wasn'
 - **Printing:** A4 portrait HTML pages printed with the browser's "Save as PDF", one learner or a whole class in one file. There is no server-side PDF (it would need a new package). Drafts carry "DRAFT — not issued".
 - **Menu:** a new collapsed "Records" group (Forms first; the other records follow in F3). The super admin gets "Form templates" under Admin.
 - **Suggested ticks** (marked ★, the teacher confirms): results this year at "Meeting Expectation" or better suggest *Critical thinking* and *Learning to learn*. Classroom records extend this in F3.
+
+### Sprint F2 — Official forms
+- **KJSEA School Leaving Certificate (Grade 9)** and **KPSEA Transition Leaving Certificate (Grade 6)** share the forms engine:
+  - Open the class, then "Prepare for the class" (one draft per learner), "Draft the texts with AI for the class", then finish, approve and issue each learner, and print one learner or the whole class.
+  - KPSEA's "Course completed" is a short entry the teacher types; TEOS doesn't guess it.
+- **AI drafts** (`DraftFormTexts`, queued, one call per learner):
+  - The AI gets only `LearnerFacts`: first name, grade, the overall level in each learning area, the attendance rate and (from F3) the classroom records.
+  - It never gets the surname, admission number, UPI, date of birth, assessment numbers or parents; a test checks the request.
+  - The instructions: plain and warm, only the facts given, one practical next step, never labels about the learner as a person.
+  - A text the teacher already approved is never overwritten. An edited draft loses its "AI draft" mark.
+  - Drafting follows `TEOS_AI_REAL_DATA_ALLOWED`: refused in production test mode, and the teacher writes the texts by hand.
+- **TLAR:**
+  - It fills itself from every teacher's timetable for the class: school, class, year, term, week number (week 1 is the week the term starts, as for registers), dates Monday to Friday, and each lesson's time, learning area and teacher.
+  - The class secretary's columns stay blank for writing unless the school switches on "Keep them in TEOS" (the school-day rule). Then the week screen records taught, time in, time out and assignment given, for days up to today and only for timetabled lessons.
+  - "Assignment given" also shows Yes when homework was set in TEOS that day (F3).
+  - The deputy head's analysis shows lessons scheduled, taught and not taught, the last two only when entries exist.
+- **Who keeps the TLAR:** the class teacher (or class owner / school admin), the same people who prepare forms.
+- **Menu:** Forms is the entry point; "Teacher Lesson Attendance Register" opens from the Forms list.

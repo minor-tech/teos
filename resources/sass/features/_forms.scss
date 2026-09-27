@@ -348,3 +348,51 @@
         border: 0;
     }
 }
+
+// --- TLAR -----------------------------------------------------------------------------------------
+
+.teos-week-nav {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: var(--teos-space-2);
+    margin: var(--teos-space-2) 0 var(--teos-space-3);
+}
+
+.teos-tlar-lessons {
+    display: grid;
+    gap: var(--teos-space-2);
+    padding: 0;
+    margin: 0;
+    list-style: none;
+
+    > li {
+        padding-bottom: var(--teos-space-2);
+        border-bottom: 1px solid var(--teos-border);
+
+        &:last-child {
+            padding-bottom: 0;
+            border-bottom: 0;
+        }
+    }
+}
+
+.teos-tlar-lesson-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--teos-space-1) var(--teos-space-3);
+}
+
+.teos-tlar-inputs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 var(--teos-space-2);
+    margin-top: var(--teos-space-2);
+}
+
+@media (min-width: 768px) {
+    .teos-tlar-inputs {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
