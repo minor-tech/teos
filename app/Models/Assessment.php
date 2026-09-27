@@ -24,6 +24,7 @@ use Illuminate\Support\Carbon;
  * @property int $school_class_id
  * @property int $learning_area_id
  * @property int|null $term_id
+ * @property int|null $sba_schedule_entry_id the KNEC SBA schedule entry these are the scores for
  * @property string $name
  * @property AssessmentType $type
  * @property Scoring $scoring

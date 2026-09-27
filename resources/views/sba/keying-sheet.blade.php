@@ -1,28 +1,36 @@
 {{-- resources/views/sba/keying-sheet.blade.php --}}
-{{-- A class + learning area's SBA scores on paper, to key into the KNEC portal. PLACEHOLDER layout until the portal screens are checked. --}}
+{{-- A tracker card's SBA scores on paper, to key into the KNEC portal. Levels as numbers with labels (4 EE … 1 BE)
+     for grades on the 4-level scale. PLACEHOLDER layout until the portal screens are checked. --}}
 @extends('layouts.print')
 
-@section('title', __('sba.keying.title', ['class' => $subject['class']->name, 'area' => $subject['area']->name]))
+@php
+    $entry = $card['entry'];
+    $areaName = $card['area']?->name ?? __('sba.whole_class');
+    $params = array_filter(['entry' => $entry->id, 'class' => $card['class']->id, 'area' => $card['area']?->id]);
+@endphp
+
+@section('title', __('sba.keying.title', ['class' => $card['class']->name, 'area' => $areaName]))
 
 @section('content')
     <div class="teos-no-print d-flex flex-wrap gap-2 mb-3">
-        <a href="{{ route('sba.show', [$subject['class'], $subject['area']]) }}" class="btn btn-outline-secondary btn-sm">{{ __('sba.back_subject') }}</a>
+        <a href="{{ route('sba.show', $params) }}" class="btn btn-outline-secondary btn-sm">{{ __('sba.evidence.back') }}</a>
         <button type="button" class="btn btn-primary btn-sm" data-teos-print>{{ __('attendance.print.print') }}</button>
-        <a href="{{ route('sba.export', [$subject['class'], $subject['area']]) }}" class="btn btn-outline-primary btn-sm">{{ __('sba.keying.export') }}</a>
+        <a href="{{ route('sba.export', $params) }}" class="btn btn-outline-primary btn-sm">{{ __('sba.keying.export') }}</a>
     </div>
 
     <p class="teos-no-print small text-muted">{{ __('sba.keying.placeholder') }}</p>
 
     <h1 class="h5 mb-1">{{ $school?->name }}</h1>
     <p class="mb-2">
-        <strong>{{ __('sba.keying.title', ['class' => $subject['class']->name, 'area' => $subject['area']->name]) }}</strong>
-        @if ($subject['deadline'])
-            · {{ $subject['deadline']->title }} ({{ __('sba.due_full', ['date' => $subject['deadline']->due_on->translatedFormat('j F Y')]) }})
+        <strong>{{ __('sba.keying.title', ['class' => $card['class']->name, 'area' => $areaName]) }}</strong>
+        · {{ $entry->tool_type->label() }} ({{ __('sba.upload_by', ['date' => $entry->upload_by->translatedFormat('j F Y')]) }})
+        @if ($entry->document)
+            · {{ $entry->document->citation() }}@if ($entry->page), p.{{ $entry->page }}@endif
         @endif
     </p>
 
     @if ($sheet['assessments']->isEmpty())
-        <p>{{ __('sba.no_assessments') }}</p>
+        <p>{{ __('sba.detail.no_assessment') }}</p>
     @else
         <div class="teos-print-scroll" tabindex="0" role="region" aria-label="{{ __('ui.table') }}">
         <table class="teos-print-table">
@@ -44,7 +52,7 @@
                         <td>{{ $learner->admission_number }}</td>
                         <td class="text-start">{{ $learner->full_name }}</td>
                         @foreach ($sheet['assessments'] as $assessment)
-                            <td>{{ \App\Support\Assessment\KeyingSheet::text($sheet['cells'][$learner->id][$assessment->id]) }}</td>
+                            <td>{{ \App\Support\Assessment\KeyingSheet::text($sheet['cells'][$learner->id][$assessment->id], $sheet['numbered']) }}</td>
                         @endforeach
                         <td></td>
                     </tr>
@@ -52,6 +60,6 @@
             </tbody>
         </table>
         </div>
-        <p class="small mt-2">{{ __('sba.keying.legend') }}</p>
+        <p class="small mt-2">{{ $sheet['numbered'] ? __('sba.keying.legend') : __('sba.keying.legend_plain') }}</p>
     @endif
 @endsection

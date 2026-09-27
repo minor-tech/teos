@@ -5,6 +5,7 @@
 namespace App\Support;
 
 use App\Models\LearningArea;
+use App\Models\LearningAreaLink;
 use App\Models\SchoolClaim;
 use App\Models\SchoolJoinRequest;
 use App\Models\Stream;
@@ -27,6 +28,7 @@ final class SchoolOwnedModels
         SchoolJoinRequest::class,
         Stream::class,
         LearningArea::class,
+        LearningAreaLink::class,
     ];
 
     /**

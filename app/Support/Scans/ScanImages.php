@@ -23,7 +23,15 @@ final class ScanImages
      */
     public static function store(UploadedFile $photo, int $schoolId): string
     {
-        $path = 'scans/'.$schoolId.'/'.Str::uuid().'.jpg';
+        return self::storeIn($photo, 'scans/'.$schoolId);
+    }
+
+    /**
+     * The same, in another private folder (KNEC extraction photos, SBA evidence).
+     */
+    public static function storeIn(UploadedFile $photo, string $folder): string
+    {
+        $path = $folder.'/'.Str::uuid().'.jpg';
         $jpeg = self::normalise((string) $photo->getRealPath());
 
         if ($jpeg !== null) {
@@ -44,9 +52,18 @@ final class ScanImages
      */
     public static function load(Scan $scan): array
     {
+        return self::loadPaths($scan->images ?? []);
+    }
+
+    /**
+     * @param  list<string>  $paths
+     * @return list<array{media_type: string, data: string}>
+     */
+    public static function loadPaths(array $paths): array
+    {
         $images = [];
 
-        foreach ($scan->images ?? [] as $path) {
+        foreach ($paths as $path) {
             $bytes = Storage::disk(self::DISK)->get($path);
 
             if ($bytes === null) {
@@ -66,6 +83,16 @@ final class ScanImages
         }
 
         $scan->forceFill(['images' => null, 'images_deleted_at' => now()])->save();
+    }
+
+    /**
+     * @param  list<string>  $paths
+     */
+    public static function deletePaths(array $paths): void
+    {
+        if ($paths !== []) {
+            Storage::disk(self::DISK)->delete($paths);
+        }
     }
 
     private static function mediaType(string $path): string

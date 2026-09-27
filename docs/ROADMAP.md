@@ -2,7 +2,7 @@
 # TEOS — Roadmap
 
 **Promise:** TEOS does 90% of a teacher's paperwork.
-**Scope now:** Junior School (Grades 7–9), teachers only. Website first; the mobile app comes in Phase 5.
+**Scope now:** PP1 to Grade 9 (pre-primary, primary and Junior School; schools and teachers choose their grades), teachers only. Website first; the mobile app comes in Phase 5. (Changed 2026-09-27 from Junior School only, see Phase K.)
 **Rules:** see `CLAUDE.md`. Work runs one whole phase at a time.
 
 Each sprint lists: **Goal**, **Batches** (the order of work inside the sprint), **Done when**, and **Check with Kelvoh**. For "Check with Kelvoh" items: decide yourself and log it in `docs/DECISIONS.md`, unless it's a blocker type listed in `CLAUDE.md` (credentials, curriculum/KNEC data, money, legal text), in which case use a marked placeholder and list it in the phase summary.
@@ -294,6 +294,46 @@ Review and improve animations with the animation skills; fix what they flag.
 
 ### ✅ Sprint D7 — Quality pass (done 2026-09-26)
 Full Playwright and axe sweep, performance numbers on slow 4G, no leftover colours outside the tokens, Figma export if available, final docs.
+
+---
+
+## PHASE K — KNEC documents and the SBA tracker rebuilt
+
+Built on the official KNEC documents: the CBA Framework for Early Years Education (2021) and circular KNEC/GEN/TD/CIR/CBA/2024/001 (6 March 2024). Branch `phase-k-knec-sba`.
+
+### ✅ Sprint K1 — Every grade, and levels per grade band (done 2026-09-27; Grades 7–9 stay on 4 levels until an 8-level source is given)
+**Batches**
+1. PP1, PP2 and Grades 1–9; each school chooses its grades, each teacher the grades they teach.
+2. Performance levels per grade band: the 4-level scale (framework section 5.2.3) for PP1–Grade 6; the school's choice for Grades 7–9.
+
+**Done when:** a comprehensive school can set up PP1–Grade 9 classes and curriculum, and the 4-level scale shows its source.
+
+### ✅ Sprint K2 — KNEC documents library (done 2026-09-27; source links and the framework date to confirm)
+**Batches**
+1. The super admin uploads KNEC PDFs with title, issuer, reference, date, type, grades and source link.
+2. Teachers see the documents for their grades, newest first, with an in-app viewer, download and a "New" badge.
+3. The framework and the 2024 circular loaded as the first documents.
+
+**Done when:** a teacher opens the 2024 circular on their phone from TEOS.
+
+### ✅ Sprint K3 — SBA schedule read from circulars (done 2026-09-27; tested with a faked AI; the free NVIDIA model misreads the table, use Claude or Gemini)
+**Batches**
+1. "Extract SBA schedule" on a circular: AI reads the schedule table (scanned pages too) into rows with the page they came from.
+2. The super admin checks and corrects the rows on the review screen, then saves them as schedule entries linked to the circular.
+3. Learning area names matched to each school's own (aliases, and links a teacher sets once).
+
+**Done when:** the 2024 circular's section 12.0 becomes schedule entries after one review.
+
+### ✅ Sprint K4 — The SBA tracker, following the circular (done 2026-09-27; keying sheet layout still PLACEHOLDER)
+**Batches**
+1. A card per schedule entry, class and learning area: status (not open yet, open, scores in TEOS, uploaded to KNEC, overdue), countdowns, learners missing a score, source link.
+2. Reminders when tools open and 14, 7, 3 and 1 days before the last upload date, only to teachers with work left.
+3. Evidence photos on SBA assessments; Today's SBA card and the tracker filters use the statuses; the keying sheet shows levels 1–4.
+
+**Done when:** a teacher sees in one screen where each SBA stands and what to do next.
+
+### ✅ Sprint K5 — Demo data and checks (done 2026-09-27)
+Demo classes in Grades 3–5, the two KNEC documents, the 2024 entries (closed) and DEMO entries in every status; tests; Playwright at 360 and 1280px; screenshots.
 
 ---
 

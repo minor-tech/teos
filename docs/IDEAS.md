@@ -24,3 +24,7 @@ Ideas outside the current sprint. One line each; Kelvoh decides if and when they
 - Toasts: when one leaves, slide the others up instead of jumping (FLIP measure in toast.js). (Sprint D6)
 - A "KNEC export" page listing every class and subject with its export and keying sheet, then a sidebar sub-item under Assessments. (Phase D polish)
 - Remind a subject teacher when a learning-area register isn't marked on a day they had that lesson (from the timetable). (Attendance redesign)
+- A bundled PDF viewer (pdf.js, needs a package) so KNEC documents open at a page inside TEOS on Android phones too. (Phase K)
+- An 8-level scale for Grades 7–9 (EE1…BE2) once its official descriptors are given; the per-band setting is ready. (Phase K)
+- Tracker cards for classes that have no teaching assignment yet (today a class needs one before its KNEC entries show). (Phase K)
+- Update the public website's "Junior School teachers" wording now that TEOS covers PP1–Grade 9. (Phase K)

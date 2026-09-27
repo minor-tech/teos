@@ -29,7 +29,7 @@
                     </fieldset>
 
                     @if ($targets['grade'] === null)
-                        <x-alert type="info">{{ __('learners.promote.grade9_intro') }}</x-alert>
+                        <x-alert type="info">{{ __('learners.promote.grade9_intro', ['grade' => $class->grade->label()]) }}</x-alert>
                         <div class="teos-sticky-actions d-grid"><x-button>{{ __('learners.promote.grade9_submit') }}</x-button></div>
                     @else
                         @php

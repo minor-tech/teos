@@ -9,9 +9,11 @@ use App\Enums\AttendanceStatus;
 use App\Enums\ClaimPosition;
 use App\Enums\ClaimStatus;
 use App\Enums\Gender;
+use App\Enums\Grade;
 use App\Enums\LearnerStatus;
 use App\Enums\ReminderType;
 use App\Enums\Role;
+use App\Enums\SbaToolType;
 use App\Enums\ScanKind;
 use App\Enums\ScanStatus;
 use App\Enums\SchoolStatus;
@@ -33,7 +35,8 @@ use App\Models\KnecUpload;
 use App\Models\Learner;
 use App\Models\LearnerClass;
 use App\Models\LearningArea;
-use App\Models\SbaDeadline;
+use App\Models\SbaEvidence;
+use App\Models\SbaScheduleEntry;
 use App\Models\Scan;
 use App\Models\School;
 use App\Models\SchoolClaim;
@@ -47,14 +50,16 @@ use App\Models\Term;
 use App\Models\TimetableSlot;
 use App\Models\User;
 use App\Notifications\ReminderNotification;
-use App\Support\Assessment\SbaTracker;
 use App\Support\Attendance\ClassRoll;
 use App\Support\Attendance\Register;
 use App\Support\Attendance\RegisterDays;
+use App\Support\Knec\OfficialDocuments;
+use App\Support\SchoolGrades;
 use App\Support\Timetable\SchoolDay;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 /**
@@ -78,6 +83,20 @@ final class DemoBuilder
     public const STREAM = 'DEMO';
 
     private const LEARNING_AREAS = ['DEMO Mathematics', 'DEMO English', 'DEMO Integrated Science', 'DEMO Kiswahili'];
+
+    /** DEMO learning areas for Grades 3–5 (made up; "&" in the DEMO schedule shows the name matching). */
+    private const PRIMARY_LEARNING_AREAS = ['DEMO Mathematics', 'DEMO English', 'DEMO Science and Technology', 'DEMO Agriculture and Nutrition'];
+
+    /** The DEMO schedule entries, one per tracker status (their labels find them again). */
+    private const DEMO_ENTRIES = [
+        'not_open' => 'DEMO — Grades 4, 5, 7–9 (not open yet)',
+        'open' => 'DEMO — Grades 4, 5, 7–9 (open)',
+        'scoring' => 'DEMO — Grades 4, 5, 7–9 (scores in progress)',
+        'uploaded' => 'DEMO — Grades 4, 5, 7–9 (uploaded)',
+        'overdue' => 'DEMO — Grades 4, 5, 7–9 (overdue)',
+        'primary' => 'DEMO — Grades 4 and 5 projects',
+        'integrated' => 'DEMO — Grade 3 integrated assessment',
+    ];
 
     private const FIRST_NAMES = ['Amani', 'Baraka', 'Chebet', 'Daudi', 'Esther', 'Faith', 'Gideon', 'Halima', 'Imani', 'Jabari', 'Kendi', 'Lemayian', 'Makena', 'Nia', 'Omari', 'Pendo', 'Rehema', 'Sifa', 'Tumaini', 'Wanjiru', 'Zawadi', 'Kipchoge', 'Achieng', 'Mwende'];
 
@@ -120,6 +139,8 @@ final class DemoBuilder
         ]])->save();
         // Its own marks-to-level mapping (DEMO values) with positions shown, for the settings and results screens.
         $mwangaza->forceFill(['assessment_settings' => ['levels' => ['EE' => 80, 'ME' => 60, 'AE' => 40, 'BE' => 0], 'show_positions' => true]])->save();
+        // A comprehensive school: every grade from PP1 to Grade 9.
+        $mwangaza->forceFill(['grades' => array_map(fn (Grade $grade) => $grade->value, Grade::cases())])->save();
 
         $tumaini = $this->school('Tumaini Junior School', 'Kisumu', 'Kisumu Central', SchoolType::Public);
         $tumainiTeachers = [$this->teacher($tumaini, 'Joseph Otieno', $password), $this->teacher($tumaini, 'Ruth Akinyi', $password)];
@@ -147,6 +168,11 @@ final class DemoBuilder
             $this->timetable($teacher);
         }
 
+        // Primary classes (Phase K): Grade 3 (integrated assessment), Grades 4 and 5 (KNEC projects and written tests).
+        foreach ([[1, 3], [2, 4], [3, 5]] as [$index, $grade]) {
+            $this->primaryClass($teachers[$index], $grade);
+        }
+
         foreach ([...$tumainiTeachers, ...$duplicateTeachers, ...$barakaTeachers, ...$pwaniTeachers] as $teacher) {
             $this->fillTeacher($teacher, [[7, 'Blue'], [8, 'Blue']], full: true);
         }
@@ -171,7 +197,7 @@ final class DemoBuilder
     {
         $school = $teacher->school;
         $this->calendar();
-        $this->sbaDeadlines();
+        $this->knec();
         $this->curriculum($school);
         $this->tracker->scope('teacher:'.$teacher->id);
 
@@ -295,7 +321,7 @@ final class DemoBuilder
     }
 
     /**
-     * DEMO learning areas for Grades 7–9, each with two DEMO strands of two sub-strands. Made up
+     * DEMO learning areas for the school's Grades 3–5 and 7–9, each with two DEMO strands of two sub-strands. Made up
      * and labelled DEMO: the real curriculum only ever comes from the school's teachers.
      */
     private function curriculum(School $school): void
@@ -306,8 +332,10 @@ final class DemoBuilder
         }
         $this->tracker->scope($scope);
 
-        foreach ([7, 8, 9] as $grade) {
-            foreach (self::LEARNING_AREAS as $order => $name) {
+        $grades = array_values(array_intersect([3, 4, 5, 7, 8, 9], array_map(fn (Grade $grade) => $grade->value, SchoolGrades::for($school->fresh()))));
+
+        foreach ($grades as $grade) {
+            foreach (self::areaNames($grade) as $order => $name) {
                 $existing = LearningArea::acrossSchools()->where('school_id', $school->id)->where('grade', $grade)->whereRaw('lower(name) = ?', [mb_strtolower($name)])->first();
                 if ($existing !== null) {
                     continue;
@@ -342,10 +370,18 @@ final class DemoBuilder
         return LearningArea::acrossSchools()
             ->where('school_id', $school->id)
             ->where('grade', $grade)
-            ->whereIn('name', self::LEARNING_AREAS)
+            ->whereIn('name', self::areaNames($grade))
             ->orderBy('sort_order')
             ->get()
             ->all();
+    }
+
+    /**
+     * @return list<string>
+     */
+    private static function areaNames(int $grade): array
+    {
+        return $grade >= 7 ? self::LEARNING_AREAS : self::PRIMARY_LEARNING_AREAS;
     }
 
     // --- Classes and learners ----------------------------------------------------------------------
@@ -748,26 +784,48 @@ final class DemoBuilder
     }
 
     /**
-     * Two DEMO SBA deadlines for every school (once): one soon for all grades and learning areas, one
-     * later for Grade 9. Titles start "DEMO —": the real ones only ever come from KNEC via the super admin.
+     * The KNEC documents and SBA schedule (once): the two official documents with the 2024 circular's entries
+     * (real, closed: history) when they aren't loaded yet, and DEMO entries that put every tracker status on
+     * screen for Grades 3–5 and 7–9. DEMO entries are labelled DEMO and have no document: they are not KNEC dates.
      */
-    private function sbaDeadlines(): void
+    private function knec(): void
     {
-        if (SbaDeadline::query()->where('title', 'like', self::SCHOOL_PREFIX.'%')->exists()) {
+        if ($this->tracker->hasScope('knec')) {
             return;
         }
+        $this->tracker->scope('knec');
+
+        foreach (OfficialDocuments::load() as $made) {
+            $this->tracker->add($made);
+        }
+
+        $notes = 'DEMO entry for trying the tracker. Not a KNEC date.';
+        $all = [4, 5, 7, 8, 9];
 
         foreach ([
-            ['DEMO — Term 3 SBA upload', null, 10, 2, 'DEMO deadline for trying the tracker. Not a KNEC date.'],
-            ['DEMO — Grade 9 SBA upload', 9, 40, 3, null],
-        ] as [$title, $grade, $inDays, $required, $notes]) {
-            $deadline = (new SbaDeadline)->forceFill([
-                'title' => $title, 'grade' => $grade, 'learning_area' => null, 'due_on' => now()->addDays($inDays)->toDateString(),
-                'required_assessments' => $required, 'notes' => $notes,
+            // label, grades, tool, learning areas, opens (days from today), last upload date (days from today)
+            [self::DEMO_ENTRIES['not_open'], $all, SbaToolType::Project, ['DEMO Mathematics'], 12, 45],
+            [self::DEMO_ENTRIES['open'], $all, SbaToolType::WrittenTest, ['DEMO English', 'DEMO Creative Arts & Sports'], -3, 25],
+            [self::DEMO_ENTRIES['scoring'], $all, SbaToolType::WrittenTest, ['DEMO Mathematics'], -10, 6],
+            [self::DEMO_ENTRIES['uploaded'], $all, SbaToolType::Project, ['DEMO English'], -30, 2],
+            [self::DEMO_ENTRIES['overdue'], $all, SbaToolType::Project, ['DEMO Mathematics'], -40, -3],
+            [self::DEMO_ENTRIES['primary'], [4, 5], SbaToolType::Project, ['DEMO Science & Technology', 'DEMO Agriculture & Nutrition'], -2, 30],
+            [self::DEMO_ENTRIES['integrated'], [3], SbaToolType::Integrated, [], -5, 20],
+        ] as [$label, $grades, $tool, $areas, $opens, $upload]) {
+            $entry = (new SbaScheduleEntry)->forceFill([
+                'knec_document_id' => null, 'section' => null, 'page' => null, 'level_label' => $label, 'grades' => $grades,
+                'tool_type' => $tool->value, 'learning_areas' => $areas,
+                'learner_variants' => $tool === SbaToolType::Integrated ? ['Regular Learners'] : null,
+                'opens_on' => now()->addDays($opens)->toDateString(), 'upload_by' => now()->addDays($upload)->toDateString(), 'notes' => $notes,
             ]);
-            $deadline->save();
-            $this->tracker->add($deadline);
+            $entry->save();
+            $this->tracker->add($entry);
         }
+    }
+
+    private function demoEntry(string $key): ?SbaScheduleEntry
+    {
+        return SbaScheduleEntry::query()->where('level_label', self::DEMO_ENTRIES[$key])->whereIn('id', $this->tracker->ids('sba_schedule_entries'))->first();
     }
 
     /**
@@ -802,12 +860,14 @@ final class DemoBuilder
             $cats[] = $cat;
         }
 
-        $sba = $this->assessment($teacher, $class, $first, 'DEMO SBA 1', AssessmentType::Sba, 20, 12);
+        // The scores for the DEMO "scores in progress" schedule entry: some learners still missing.
+        $sba = $this->assessment($teacher, $class, $first, 'DEMO SBA 1', AssessmentType::Sba, 20, 12, $this->demoEntry('scoring'));
         foreach ($learners as $n => $learner) {
             if ($n % 5 !== 3) {
                 $this->mark($sba, $learner, 6 + (($learner->id * 3) % 15), $teacher);
             }
         }
+        $this->evidence($teacher, $sba, $learners->take(2)->all());
 
         $project = $this->assessment($teacher, $class, $first, 'DEMO SBA project', AssessmentType::Sba, null, 5);
         $subStrands = SubStrand::query()->whereHas('strand', fn ($query) => $query->withoutGlobalScopes()->where('learning_area_id', $first->id))->orderBy('id')->pluck('id');
@@ -827,25 +887,92 @@ final class DemoBuilder
             }
         }
 
-        // Learning area 2: two SBAs, everyone scored, keyed into the KNEC portal two days ago.
+        // Learning area 2: two SBAs for the DEMO "uploaded" entry, everyone scored, keyed into the KNEC portal two days ago.
+        $uploadedEntry = $this->demoEntry('uploaded');
         foreach ([['DEMO SBA 1', 20], ['DEMO SBA 2', 9]] as [$name, $daysAgo]) {
-            $done = $this->assessment($teacher, $class, $second, $name, AssessmentType::Sba, 30, $daysAgo);
+            $done = $this->assessment($teacher, $class, $second, $name, AssessmentType::Sba, 30, $daysAgo, $uploadedEntry);
             foreach ($learners as $learner) {
                 $this->mark($done, $learner, 10 + (($learner->id * 5) % 20), $teacher);
             }
         }
-        $upload = (new KnecUpload)->forceFill([
-            'school_id' => $class->school_id, 'owner_id' => $class->owner_id, 'school_class_id' => $class->id, 'learning_area_id' => $second->id,
-            'sba_deadline_id' => SbaTracker::subject($class, $second)['deadline']?->id,
-            'uploaded_on' => now()->subDays(2)->toDateString(), 'uploaded_by' => $teacher->id,
-        ]);
-        $upload->save();
-        $this->tracker->add($upload);
+        if ($uploadedEntry !== null && $uploadedEntry->appliesToGrade($class->grade)) {
+            $upload = (new KnecUpload)->forceFill([
+                'school_id' => $class->school_id, 'owner_id' => $class->owner_id, 'school_class_id' => $class->id, 'learning_area_id' => $second->id,
+                'sba_schedule_entry_id' => $uploadedEntry->id,
+                'uploaded_on' => now()->subDays(2)->toDateString(), 'uploaded_by' => $teacher->id,
+            ]);
+            $upload->save();
+            $this->tracker->add($upload);
+        }
 
         $this->markScans($teacher, $cats[2], $learners->take(4)->all());
     }
 
-    private function assessment(User $teacher, SchoolClass $class, LearningArea $area, string $name, AssessmentType $type, ?int $outOf, int $daysAgo): Assessment
+    /**
+     * A primary class for a Mwangaza teacher (the school is comprehensive): 28 learners, every DEMO learning area
+     * of the grade taught by them; Grade 4 also gets an SBA assessment for the DEMO Grades 4 and 5 projects entry
+     * with scores still coming in. Grade 3's class teacher gets the DEMO integrated assessment card.
+     */
+    private function primaryClass(User $teacher, int $grade): void
+    {
+        $this->tracker->scope('teacher:'.$teacher->id);
+        $class = $this->schoolClass($teacher, $grade, 'East', classTeacher: true);
+        $this->learners($teacher, $class);
+
+        $areas = $this->areas($teacher->school, $grade);
+        foreach ($areas as $area) {
+            $this->assign($teacher, $class, $area);
+        }
+
+        $scienceTech = collect($areas)->firstWhere('name', 'DEMO Science and Technology');
+        if ($grade === 4 && $scienceTech !== null) {
+            $project = $this->assessment($teacher, $class, $scienceTech, 'DEMO SBA Science project', AssessmentType::Sba, 20, 1, $this->demoEntry('primary'));
+            foreach (ClassRoll::learners($class)->whereIn('id', array_map('intval', $this->tracker->ids('learners')))->values() as $n => $learner) {
+                if ($n % 3 !== 0) {
+                    $this->mark($project, $learner, 8 + (($learner->id * 3) % 12), $teacher);
+                }
+            }
+        }
+    }
+
+    /**
+     * Two DEMO evidence photos (drawn here, labelled DEMO) on an SBA assessment, one per learner given.
+     *
+     * @param  list<Learner>  $learners
+     */
+    private function evidence(User $teacher, Assessment $assessment, array $learners): void
+    {
+        if (! function_exists('imagecreatetruecolor')) {
+            return;
+        }
+
+        foreach ($learners as $index => $learner) {
+            $image = imagecreatetruecolor(600, 800);
+            imagefill($image, 0, 0, (int) imagecolorallocate($image, 245, 245, 245));
+            $ink = (int) imagecolorallocate($image, 60, 60, 60);
+            imagerectangle($image, 30, 30, 569, 769, $ink);
+            imagestring($image, 5, 60, 70, 'DEMO evidence photo', $ink);
+            imagestring($image, 4, 60, 110, $assessment->name, $ink);
+            imagestring($image, 4, 60, 140, $learner->full_name, $ink);
+            ob_start();
+            imagejpeg($image, null, 80);
+            $bytes = (string) ob_get_clean();
+            imagedestroy($image);
+
+            $path = 'sba-evidence/'.$assessment->school_id.'/'.Str::uuid().'.jpg';
+            Storage::disk('local')->put($path, $bytes);
+
+            $evidence = (new SbaEvidence)->forceFill([
+                'school_id' => $assessment->school_id, 'owner_id' => $assessment->owner_id, 'assessment_id' => $assessment->id,
+                'learner_id' => $learner->id, 'path' => $path, 'size' => strlen($bytes),
+                'caption' => $index === 0 ? 'DEMO: scored project sheet' : null, 'uploaded_by' => $teacher->id,
+            ]);
+            $evidence->save();
+            $this->tracker->add($evidence);
+        }
+    }
+
+    private function assessment(User $teacher, SchoolClass $class, LearningArea $area, string $name, AssessmentType $type, ?int $outOf, int $daysAgo, ?SbaScheduleEntry $entry = null): Assessment
     {
         $date = now()->subDays($daysAgo);
         $assessment = (new Assessment)->forceFill([
@@ -854,6 +981,8 @@ final class DemoBuilder
             'term_id' => Term::query()->whereDate('starts_on', '<=', $date->toDateString())->whereDate('ends_on', '>=', $date->toDateString())->value('id'),
             'name' => $name, 'type' => $type->value, 'scoring' => ($outOf === null ? Scoring::Rubric : Scoring::Marks)->value,
             'out_of' => $outOf, 'assessed_on' => $date->toDateString(),
+            // Linked to a DEMO schedule entry only where the entry applies to the class's grade.
+            'sba_schedule_entry_id' => $entry !== null && $entry->appliesToGrade($class->grade) ? $entry->id : null,
         ]);
         $assessment->save();
         $this->tracker->add($assessment);

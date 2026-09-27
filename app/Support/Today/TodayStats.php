@@ -57,7 +57,7 @@ final class TodayStats
             'scans' => Scan::acrossSchools()->where('user_id', $user->id)->where('status', ScanStatus::Ready->value)->count(),
             'tasks' => Task::acrossSchools()->where('user_id', $user->id)->whereNull('done_at')->whereDate('due_on', '<=', $now->toDateString())->count(),
             'sba' => $user->checkPermissionTo(Permission::AssessmentsManage->value)
-                ? count(array_filter(SbaTracker::forUser($user, $now), fn (array $subject) => $subject['needs_attention']))
+                ? count(array_filter(SbaTracker::forUser($user, $now), fn (array $card) => $card['status']->needsAttention()))
                 : 0,
         ];
     }

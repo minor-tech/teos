@@ -14,6 +14,7 @@ use App\Enums\Scoring;
 use App\Http\Responses\FormSaved;
 use App\Models\Assessment;
 use App\Models\AssessmentLevel;
+use App\Models\SbaScheduleEntry;
 use App\Models\SchoolClass;
 use App\Models\Strand;
 use App\Models\User;
@@ -72,6 +73,12 @@ class AssessmentController extends Controller
         $subject = (string) $request->query('subject', '');
         $strands = collect();
 
+        // Made from an SBA tracker card: the KNEC schedule entry it is for (an integrated one: any learning area of the class).
+        $entry = $request->filled('entry') ? SbaScheduleEntry::query()->find($request->integer('entry')) : null;
+        if ($entry !== null && $entry->isWholeClass() && $request->filled('class')) {
+            $subjects = array_filter($subjects, fn (string $key) => str_starts_with($key, $request->integer('class').'-'), ARRAY_FILTER_USE_KEY);
+        }
+
         if (isset($subjects[$subject])) {
             $strands = Strand::query()
                 ->where('learning_area_id', (int) explode('-', $subject)[1])
@@ -85,12 +92,13 @@ class AssessmentController extends Controller
             'subject' => isset($subjects[$subject]) ? $subject : null,
             'strands' => $strands,
             'types' => AssessmentType::options(),
+            'entry' => $entry,
         ]);
     }
 
     public function store(Request $request, ManageAssessments $manage): FormSaved
     {
-        $assessment = $manage->save($this->user($request), $request->only(['subject', 'name', 'type', 'assessed_on', 'scoring', 'out_of', 'sub_strand_ids']));
+        $assessment = $manage->save($this->user($request), $request->only(['subject', 'name', 'type', 'assessed_on', 'scoring', 'out_of', 'sub_strand_ids', 'sba_schedule_entry_id']));
 
         return new FormSaved(__('assessments.created', ['name' => $assessment->name]), route('assessments.show', $assessment));
     }

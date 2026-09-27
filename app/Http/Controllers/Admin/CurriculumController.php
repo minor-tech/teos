@@ -24,7 +24,7 @@ class CurriculumController extends Controller
 {
     public function index(Request $request): View
     {
-        $grade = Grade::tryFrom($request->integer('grade')) ?? Grade::Seven;
+        $grade = Grade::tryFrom($request->integer('grade', Grade::Seven->value)) ?? Grade::Seven;
 
         return view('admin.curriculum.index', [
             'grade' => $grade,

@@ -9,6 +9,7 @@ use App\Enums\JoinRequestStatus;
 use App\Enums\SchoolStatus;
 use App\Events\SchoolStatusChanged;
 use App\Models\LearningArea;
+use App\Models\LearningAreaLink;
 use App\Models\School;
 use App\Models\SchoolClaim;
 use App\Models\SchoolJoinRequest;
@@ -90,6 +91,13 @@ class MergeSchools
 
             // Curriculum: same learning area (grade + name) merged into the kept school's, others moved.
             $movedRecords = ['LearningArea' => SchoolCurriculum::mergeSchools($from, $into)];
+
+            // KNEC learning area links: the kept school's answer wins where both schools gave one.
+            $keptLinks = LearningAreaLink::acrossSchools()->where('school_id', $into->id)->get()->map(fn (LearningAreaLink $link) => $link->grade->value.'|'.$link->name_key)->all();
+            $clashing = LearningAreaLink::acrossSchools()->where('school_id', $from->id)->get()
+                ->filter(fn (LearningAreaLink $link) => in_array($link->grade->value.'|'.$link->name_key, $keptLinks, true))
+                ->modelKeys();
+            LearningAreaLink::acrossSchools()->whereKey($clashing)->delete();
 
             foreach (SchoolOwnedModels::all() as $model) {
                 if ($model === Stream::class || $model === LearningArea::class) {

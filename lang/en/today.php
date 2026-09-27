@@ -11,7 +11,8 @@ return [
     'see_day' => "See today's lessons",
     'register_not_marked' => ':class register not marked yet',
     'tasks_due' => '{1} 1 planner task due|[2,*] :count planner tasks due',
-    'sba_missing' => '{1} SBA: 1 class still has learners missing a score (due :date)|[2,*] SBA: :count classes still have learners missing a score (next due :date)',
+    'sba_missing' => '{1} SBA: 1 KNEC upload due soon (by :date)|[2,*] SBA: :count KNEC uploads due soon (next by :date)',
+    'sba_late' => '{1} SBA: 1 KNEC upload is overdue|[2,*] SBA: :count KNEC uploads are overdue',
     'scans_waiting' => '{1} 1 scan is ready to check|[2,*] :count scans are ready to check',
 
     'take_attendance' => 'Take attendance',
@@ -31,7 +32,7 @@ return [
         'scans' => 'Scans to check',
         'scans_note' => '{0} Nothing to check|{1} Ready for your review|[2,*] Ready for your review',
         'sba' => 'SBA gaps',
-        'sba_note' => '{0} Every score is in|[1,*] Classes missing scores',
+        'sba_note' => '{0} Nothing due with KNEC|[1,*] Open or overdue with KNEC',
         'tasks' => 'Tasks due',
         'tasks_note' => '{0} All done|[1,*] Today or overdue',
         'days_label' => 'Attendance on the last five school days: :days',

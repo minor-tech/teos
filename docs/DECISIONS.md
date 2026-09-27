@@ -711,3 +711,126 @@ Audited with the improve-animations and find-animation-opportunities skills (Emi
 - **`scripts/qa.mjs --as=teacher`** signs in for pages given as plain paths.
 - **Reference image:** `docs/design-references/attendance-register.png` isn't in the repo, so the layout follows the written description of the paper register.
 
+
+## Phase K — KNEC documents and the SBA tracker rebuilt (Claude, 2026-09-27, branch `phase-k-knec-sba`)
+
+Built on the two official documents in `docs/knec/`: the KNEC CBA Framework for Early Years Education (2021) and circular KNEC/GEN/TD/CIR/CBA/2024/001 (6 March 2024). The branch starts from `phase-d-attendance-register`, which isn't on master yet.
+
+### Sprint K1 — Every grade, and levels per grade band
+- **Scope change (Kelvoh's instruction, 2026-09-27):** TEOS supports PP1, PP2 and Grades 1–9, because most Junior Schools are in comprehensive schools. CLAUDE.md, AGENTS.md and the roadmap's "Scope now" are updated. The public website's copy still says "Junior School teachers"; changing marketing copy was left for Kelvoh.
+- **How grades are stored:** PP1 = −1, PP2 = 0, Grade 1–9 = 1–9. The `grade` columns on `school_classes` and `learning_areas` become signed. The grades sort in order and "next grade" is still +1, so PP2 promotes to Grade 1. Existing 7–9 values don't change.
+- **A school's grades** are `schools.grades`. Null means Grades 7–9, so existing schools behave as before and nothing needs backfilling.
+  - They are changed on a new **Grades** screen (School setup), by the same people who may change the school day.
+  - Class and curriculum lists offer only these grades.
+  - A grade with classes this year can't be removed.
+  - Promotion stops at the school's last grade: its learners are marked as left, as Grade 9's were.
+- **A teacher's grades** are the grades of this year's classes they own, are class teacher of or teach in, plus any they tick under "Grades I teach" (`users.grades`). With none of those, they get the school's grades. They decide which KNEC documents and SBA dates the teacher sees.
+- **The curriculum template** accepts "PP1", "PP2", "Grade 7" or "7" in the grade column.
+- **Levels:** PP1–Grade 6 use the 4-level scale from the framework's section 5.2.3 (printed page 26). The level names now follow its wording (Exceeding / Meeting / Approaching / Below Expectation, Levels 4–1), and "Levels and positions" shows the scale with its source. The PLACEHOLDER label is removed for the scale only: the marks-to-level ranges stay SAMPLE.
+- **Grades 7–9 have no 8-level option yet.** You asked for "the school's existing choice (4 or 8 levels)", but TEOS never had an 8-level choice: only EE/ME/AE/BE was built.
+  - An 8-level scale (EE1…BE2) is KNEC data I must not invent, so Grades 7–9 keep the 4 levels.
+  - The band setting (`config('teos.assessment.bands')`, "school" for Junior School) is ready for an 8-level scale once you give its official descriptors.
+
+### Sprint K2 — KNEC documents library
+- **Documents are platform records, not school records.**
+  - `knec_documents` holds the PDF on the private disk (`knec-documents/`), served only through TEOS routes.
+  - `knec_document_grades` makes "documents for my grades" one indexed query; no grades means every grade.
+  - The super admin manages them (new permission `knec-documents.manage`); teachers and school admins read them (`knec-documents.view`).
+- **Who sees what:** a teacher sees the documents for the grades they teach (K1's teacher grades), newest by issue date first. Another grade's document, and its PDF, answers 404.
+- **"New" badge:** documents added after the teacher's last visit (`users.knec_documents_seen_at`). A first visit counts the last 30 days (`config('teos.knec.new_days')`). The count shows on the "KNEC documents" menu item under Assessments.
+- **In-app viewer:** the browser's own PDF viewer in an `<object>`, opened at `#page=N`, from 768px. Phones use "Open full screen" / "Download PDF", since Chrome on Android can't show a PDF inside a page. A bundled viewer (pdf.js) would need a new package (see IDEAS).
+- **The first two documents** load with `php artisan teos:knec-documents --load` (`--check` to look first), from the PDFs in `docs/knec/` (now committed). Details are as printed:
+  - **The framework:** "Competency Based Assessment Framework for Early Years Education (CBAF-EYE)", KNEC, framework, PP1–Grade 3 (Early Years Education).
+    - Its issue date is not printed (only ©2021). I used the PDF's own creation date, **17 June 2021; please confirm**.
+  - **The circular:** "Administration of the year 2024 Competency Based Assessments", KNEC/GEN/TD/CIR/CBA/2024/001, 6 March 2024, circular, Grades 3–5.
+  - **Source links are left empty:** I don't know the official URLs and didn't guess them.
+- **`sba_schedule_entries` replaces `sba_deadlines`.** One row per tool and set of dates, with:
+  - the document, section and page it came from;
+  - the grade or level as written, and the TEOS grades;
+  - the tool type, the learning areas as KNEC names them, and the learner variants;
+  - the opening day and the last upload date.
+
+  `sba_deadlines` and `knec_uploads.sba_deadline_id` stay until you confirm; dropping them is a later migration. The old deadline screens, action and model are removed.
+- **The 2024 entries follow section 12.0 exactly (9 entries):**
+  - 12.2 and 12.3 are split by their two date groups.
+  - The SNE levels (12.4, 12.6) have no TEOS grade, so no class gets a card.
+  - 12.1 is an integrated assessment with no learning areas.
+  - 12.5's "Mathematics and English Activities" is saved as two learning areas, with a note quoting the circular.
+  - The circular's "Visually Impairment" is saved as "Visual Impairment".
+
+### Sprint K3 — SBA schedule read from circulars
+- **No-learner-data exception (logged, as asked):** KNEC documents may be read by AI even while `TEOS_AI_REAL_DATA_ALLOWED=false`, production included.
+  - `AiRequest` has a `learnerData` flag; only the schedule reader sets it to false.
+  - The monthly budget still applies, and every call is logged in `ai_calls`: feature `knec.sba_schedule`, no school, the super admin as user.
+  - Only the super admin can start it.
+- **Two ways to read, one review:**
+  - The whole PDF, with a provider that reads PDFs (Claude). The option is disabled otherwise, with the reason shown.
+  - Photos or screenshots of the schedule pages, with any provider. You give the first photo's page number. Photos are deleted once read.
+  - Readings run as a queued job (`ExtractSbaSchedule`) with the scan retries; the page polls.
+- **Page numbers:** a row's page must fall inside the photos sent in that call. When the reader gives the printed page number instead, TEOS uses the photo's page; with one photo per call this is exact.
+- **Review on the shared review grid.**
+  - Highlighted: what the reader was unsure of, plus what TEOS thinks looks wrong: learner groups read as learning areas, an integrated tool with learning areas (or another tool with none), a page past the end of the document.
+  - Red, so the row can't be saved: impossible values.
+  - Ticked rows are checked again on save; one bad row saves nothing. Rows already saved from the document are skipped.
+  - Manual fallback: "Add an entry" on the SBA schedule screen, also offered when a reading fails or finds nothing.
+- **Real check against the circular (QA database, NVIDIA, 2026-09-27; only an NVIDIA key is set).**
+  - The configured `llama-3.2-90b-vision` timed out at 180 s.
+  - `llama-3.2-11b-vision` read pages 3–4 in 86 s:
+    - **Right:** every date.
+    - **Wrong:**
+      - It merged 12.2's and 12.3's date groups.
+      - It gave the wrong tool type for 12.1 and 12.2.
+      - It put learner groups in 12.1's learning areas.
+      - It split names that contain commas.
+      - It listed 2 of 12.7's 9 learning areas.
+      - It gave "Section 12" instead of 12.x.
+  - After I tightened the instructions, a second run (11 s) read 12.7 fully with the right page, but gave page 3 as a single row.
+  - **Conclusion:** the free small model isn't reliable for this table. The review caught every error in these runs, but use Claude (reads the PDF directly) or Gemini for extraction.
+  - The automated tests check the review flow with the exact section 12.0 rows.
+- **Learning area matching:**
+  - Names are compared ignoring case, "&"/"and", punctuation and a trailing "Activities", plus a config alias list (`config('teos.knec.learning_area_aliases')`: CRE/IRE/HRE, Science & Technology, KSL, Maths…).
+  - A name that still doesn't match shows once as a banner on the tracker, linking to "Match KNEC's learning areas". There the teacher picks the school's learning area in that grade, or "We don't teach this".
+  - The answer is kept per school and grade (`learning_area_links`), shared by colleagues, and moved with a school merge (the kept school's answer wins).
+
+### Sprint K4 — The SBA tracker, following the circular
+- **Cards:** one per entry of this year × this year's class × learning area the teacher records results for, when the entry covers the class's grade and one of its KNEC names matches.
+  - An integrated entry is one card per class, for the class teacher (or the owner when there is none).
+  - Earlier years' entries are a collapsed "Earlier KNEC schedules" list, all "Closed".
+- **Statuses, checked in order:**
+  1. **Uploaded to KNEC:** marked uploaded.
+  2. **Not open yet:** before the opening day (with a countdown).
+  3. **Overdue:** after the last upload date.
+  4. **Scores in TEOS:** an SBA assessment is linked (x of y scored).
+  5. **Open: administer and score:** otherwise.
+
+  The last upload date itself still counts as open. "Scored" means a mark (not absent) or a rubric level in every linked assessment.
+- **Linking scores:** "Create the SBA assessment" opens the usual form with the entry attached (`assessments.sba_schedule_entry_id`). An existing SBA assessment of that class and learning area can be linked or unlinked. Changing the type away from SBA drops the link.
+- **"Uploaded to KNEC"** is per entry, class and learning area. `knec_uploads.learning_area_id` is now nullable for integrated entries.
+- **Circular text on the card:** the CBA portal (https://cba.knec.ac.ke, `config('teos.knec.cba_portal')`), and that the headteacher downloads the tools with the school login in PDF or digital format (sections 2.0 and 4.0). The source is cited "KNEC circular KNEC/GEN/TD/CIR/CBA/2024/001, p.3" and opens the document at that page.
+- **Reminders** (the existing "SBA deadlines" setting) go out at 07:00 on the day the tools open, then 14, 7, 3 and 1 days before the last upload date (`config('teos.knec.reminder_days_before')`). Only the card's teacher gets them, and only until it's marked uploaded: "all scored but not uploaded" still counts as work left.
+- **Today and filters:**
+  - Today's "SBA gaps" counts cards that are open, being scored or overdue.
+  - The to-do line appears for such work due within 14 days or overdue, linking to the overdue filter when something is late.
+  - The tracker filters by status (with counts) and by grade.
+- **Evidence (storage decision):** photos on an SBA assessment, in a new "Evidence" tab, optionally for one learner, with a short note.
+  - Same rules as scans: JPEG/PNG/WebP, 5 MB, shrunk to 1600px, turned upright.
+  - Stored on the private local disk, `sba-evidence/<school>/`, one `sba_evidence` row each (a teacher record, like assessments).
+  - Shown only through TEOS to whoever records results for the assessment; another school gets 404.
+  - Never auto-deleted (`teos:prune-scans` leaves them). They go only when the teacher deletes them or the assessment. Up to 60 per assessment.
+- **Keying sheet:** the 4-level grades show "4 EE / 3 ME / 2 AE / 1 BE", with a legend citing section 5.2.3. The layout is still PLACEHOLDER.
+- **Phones:** a long status chip wraps under the card title instead of squeezing it.
+
+### Sprint K5 — Demo data and checks
+- **KNEC data:** `teos:demo-data` loads the two documents and the 2024 entries through the same loader. If you loaded them yourself with `teos:knec-documents --load`, they are reused and kept on `--remove`.
+- **Seven DEMO entries**, labelled "DEMO — …", with no document and "Not a KNEC date", dated from today so every status shows for Grades 4, 5 and 7–9:
+  - not open yet;
+  - open (it also names "DEMO Creative Arts & Sports", which shows the matching banner);
+  - being scored ("DEMO SBA 1", with gaps and two DEMO evidence photos);
+  - uploaded (the English SBAs);
+  - overdue;
+  - a Grades 4–5 project (matched through "&" = "and");
+  - a Grade 3 integrated assessment.
+- **Mwangaza is now comprehensive:** all grades, DEMO primary learning areas, and Grade 3, 4 and 5 East classes. The Grade 3 teacher is class teacher; Grade 4 has an SBA project being scored.
+- **`--remove`** also deletes the demo's files (KNEC PDFs, evidence photos).
+- **QA and screenshots** ran on a throwaway SQLite database in my scratch folder, on a second local server; your MySQL was not touched. The files written to `storage/app/private` during QA were deleted. Screenshots are in `docs/design-screenshots/phase-k/`.
+- **Commits:** the five sprints were built together (routes, permissions and language files are shared), so they are committed as one Phase K commit, not one per sprint.

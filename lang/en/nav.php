@@ -28,7 +28,7 @@ return [
     'privacy' => 'Privacy notice',
     'scan_accuracy' => 'Scan accuracy',
     'messages' => 'Messages',
-    'sba_deadlines' => 'KNEC SBA deadlines',
+    'sba_schedule' => 'SBA schedule',
     'more' => 'More',
     'more_title' => 'Everything else',
     'close' => 'Close',

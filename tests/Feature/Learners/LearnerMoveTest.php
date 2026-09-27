@@ -112,7 +112,7 @@ class LearnerMoveTest extends TestCase
         $nine = $this->addClass(['grade' => 9]);
         $amani = $this->addLearner($nine, '1');
 
-        $this->get(route('learners.promote', ['class' => $nine->id]))->assertOk()->assertSee(__('learners.promote.grade9_intro'));
+        $this->get(route('learners.promote', ['class' => $nine->id]))->assertOk()->assertSee(__('learners.promote.grade9_intro', ['grade' => 'Grade 9']));
         $this->postJson(route('learners.promote.store', $nine), ['learner_ids' => [$amani->id]])->assertOk();
 
         $this->assertSame(LearnerStatus::Left, $amani->fresh()->status);

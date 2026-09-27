@@ -14,6 +14,7 @@ use App\Models\Scan;
 use App\Models\SchoolClaim;
 use App\Models\SchoolClass;
 use App\Models\User;
+use App\Support\Knec\KnecLibrary;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Schema;
 
@@ -32,7 +33,7 @@ use Illuminate\Support\Facades\Schema;
 final class Navigation
 {
     /** Icons that have a filled weight in the sprite (scripts/build-icons.mjs), shown for the active item. */
-    public const FILLED = ['today', 'attendance', 'assessments', 'planner', 'more', 'timetable', 'learners', 'classes', 'assignments', 'curriculum', 'scan', 'sba', 'progress', 'target', 'clock', 'teacher', 'claims', 'school', 'reminders', 'settings', 'calendar', 'chart-bar', 'messages', 'bell'];
+    public const FILLED = ['today', 'attendance', 'assessments', 'planner', 'more', 'timetable', 'learners', 'classes', 'assignments', 'curriculum', 'scan', 'sba', 'progress', 'target', 'clock', 'teacher', 'claims', 'school', 'reminders', 'settings', 'calendar', 'chart-bar', 'messages', 'bell', 'documents'];
 
     /**
      * @return list<Section>
@@ -191,11 +192,14 @@ final class Navigation
         $teaches = ($can(Permission::ClassesManageOwn) || $can(Permission::ClassesManage)) && $gate->allows('viewAny', SchoolClass::class);
         $assesses = $can(Permission::AssessmentsManage);
 
-        $assessments = $assesses ? self::item(__('assessments.title'), 'assessments.index', 'assessments', ['assessments.*', 'sba.*', 'progress.*'], primary: true, children: [
+        $documents = $can(Permission::KnecDocumentsView) ? self::item(__('knec.nav'), 'knec-documents.index', 'documents', ['knec-documents.*'], count: KnecLibrary::newCount($user)) : null;
+
+        $assessments = $assesses ? self::item(__('assessments.title'), 'assessments.index', 'assessments', ['assessments.*', 'sba.*', 'progress.*', 'knec-documents.*'], primary: true, children: array_values(array_filter([
             self::item(__('nav.all_assessments'), 'assessments.index', 'assessments', ['assessments.*']),
             self::item(__('nav.sba'), 'sba.index', 'sba', ['sba.*']),
             self::item(__('nav.progress'), 'progress.index', 'progress', ['progress.*']),
-        ]) : null;
+            $documents,
+        ]))) : $documents;
 
         $sections = [
             self::section('main', null, [
@@ -211,6 +215,7 @@ final class Navigation
                 $teaches ? self::item(__('assignments.nav'), 'assignments.index', 'assignments', ['assignments.*']) : null,
                 $gate->allows('viewAny', LearningArea::class) ? self::item(__('curriculum.nav'), 'curriculum.index', 'curriculum', ['curriculum.*']) : null,
                 $can(Permission::SchoolDayManage) ? self::item(__('nav.school_day'), 'school-day.edit', 'clock', ['school-day.*']) : null,
+                $can(Permission::SchoolDayManage) ? self::item(__('grades.nav'), 'grades.edit', 'graduation', ['grades.*']) : null,
             ]),
             self::section('admin', __('nav.groups.admin'), [
                 $can(Permission::SchoolMembersApprove) ? self::item(__('nav.join_requests'), 'school.join-requests', 'teacher', ['school.join-requests']) : null,
@@ -242,7 +247,8 @@ final class Navigation
                 self::item(__('calendar.nav'), 'admin.calendar.index', 'calendar', ['admin.calendar.*'], primary: true),
             ]),
             self::section('admin', __('nav.groups.admin'), [
-                self::item(__('nav.sba_deadlines'), 'admin.sba-deadlines.index', 'sba', ['admin.sba-deadlines.*']),
+                self::item(__('knec.admin.nav'), 'admin.knec-documents.index', 'documents', ['admin.knec-documents.*', 'admin.extractions.*']),
+                self::item(__('nav.sba_schedule'), 'admin.sba-schedule.index', 'sba', ['admin.sba-schedule.*']),
                 self::item(__('curriculum.nav'), 'admin.curriculum.index', 'curriculum', ['admin.curriculum.*']),
                 self::item(__('nav.scan_accuracy'), 'admin.scan-accuracy', 'chart-bar', ['admin.scan-accuracy']),
             ]),

@@ -95,6 +95,15 @@ Shown on the UI kit page (`/ui-kit`, local only).
 - **Empty states:** an icon tile, a title, one line and the next action. **Loading:** skeletons shaped like the content.
 - **Status and levels:** `.teos-chip-present|absent|late|excused`, `.teos-level-ee|me|ae|be` (always with text).
 - **Sheet:** `<dialog class="teos-sheet">` (bottom sheet on phones, centred on desktops), opened by `[data-teos-sheet-open]`.
+- **SBA tracker** (`sba/partials/card`, `features/_knec.scss`):
+  - **A card:** the class and learning area; the tool and its source, linking to the document page; a status chip; four step bars (Tools open, Score, In TEOS, Uploaded); the countdown; "x of y learners scored"; the next action.
+  - **Status chips** (`.teos-status-not_open|open|scoring|uploaded|overdue|closed`) always carry the words, with a dot. An overdue card gets the red left edge.
+  - **Filters** are pill links (`.teos-sba-filters`) that scroll sideways on phones.
+- **KNEC documents** (`knec/`):
+  - **The list:** rows with a PDF tile, the type chip, reference, date and grades.
+  - **One document:** its details, then "Open full screen" / "Download PDF".
+  - **The PDF in the page** only from 768px: the browser's viewer, opened at `#page=N`.
+- **Evidence photos:** a grid of thumbnails (`.teos-evidence-grid`).
 
 - **Attendance register** (`views/attendance`, `features/_register.scss`), laid out like the paper class attendance register:
   - **Marking a day** comes first: "Today — Monday 28 September", then a search box ("Search a learner to mark absent"; first, middle or last name, or admission number) with a dropdown of matches.

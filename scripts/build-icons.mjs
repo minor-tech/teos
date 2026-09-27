@@ -105,11 +105,16 @@ const icons = {
     sidebar: 'sidebar-simple',
     'trend-up': 'arrow-up',
     'trend-down': 'arrow-down',
+    documents: 'files',
+    pdf: 'file-pdf',
+    evidence: 'paperclip',
+    extract: 'magic-wand',
+    portal: 'globe-simple',
 };
 
 /** Icons that also get a filled version (id "<name>-fill"), used for the active navigation item. */
 // Keep in sync with App\Support\Navigation::FILLED
-const filled = ['today', 'attendance', 'assessments', 'planner', 'more', 'timetable', 'learners', 'classes', 'assignments', 'curriculum', 'scan', 'sba', 'progress', 'target', 'clock', 'teacher', 'claims', 'school', 'reminders', 'settings', 'calendar', 'chart-bar', 'messages', 'bell'];
+const filled = ['today', 'attendance', 'assessments', 'planner', 'more', 'timetable', 'learners', 'classes', 'assignments', 'curriculum', 'scan', 'sba', 'progress', 'target', 'clock', 'teacher', 'claims', 'school', 'reminders', 'settings', 'calendar', 'chart-bar', 'messages', 'bell', 'documents'];
 
 const symbol = (id, file) => {
     const svg = readFileSync(new URL(file, phosphor), 'utf8');

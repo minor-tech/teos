@@ -89,7 +89,7 @@ return [
         'bad_header' => 'The first row must be exactly: :columns',
         'empty' => 'The file has no rows.',
         'line' => 'Line :line: :problem',
-        'bad_grade' => 'grade must be 7, 8 or 9.',
+        'bad_grade' => 'grade must be PP1, PP2 or 1 to 9.',
         'missing' => 'learning_area and strand are required.',
         'too_long' => ':column is longer than :max characters.',
         'bad_number' => ':column must be a number like 1.0 or 1.1.',

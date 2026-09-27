@@ -47,6 +47,7 @@ return [
         'show' => 'Enter',
         'results' => 'Results',
         'edit' => 'Change',
+        'evidence' => 'Evidence',
     ],
 
     'types' => [
@@ -59,11 +60,21 @@ return [
         'marks' => 'Marks',
         'rubric' => 'Rubric levels (EE/ME/AE/BE)',
     ],
+    // Wording as in the KNEC CBA Framework (2021), section 5.2.3.
     'levels' => [
-        'EE' => 'Exceeding expectations',
-        'ME' => 'Meeting expectations',
-        'AE' => 'Approaching expectations',
-        'BE' => 'Below expectations',
+        'EE' => 'Exceeding Expectation',
+        'ME' => 'Meeting Expectation',
+        'AE' => 'Approaching Expectation',
+        'BE' => 'Below Expectation',
+    ],
+    'level_number' => 'Level :number',
+    'scale' => [
+        'title' => 'Performance levels',
+        'four' => '4 levels',
+        'intro' => 'The levels used for each grade. Marks-to-level ranges are set below.',
+        'band_line' => ':band (:grades): :scale',
+        'source' => 'Source: :document, section :section (page :page).',
+        'junior_note' => 'Grades 7–9 use the same 4 levels for now. An 8-level scale can be added once its official descriptors are loaded.',
     ],
 
     'absent' => 'Absent',
@@ -119,7 +130,7 @@ return [
         'intro' => 'The lowest percentage for each level. Everything below the last one is BE.',
         'from' => ':level (:code) from %',
         'from_short' => 'from :min%',
-        'below' => 'Below :min%: Below expectations (BE).',
+        'below' => 'Below :min%: Below Expectation (BE).',
         'positions' => 'Show positions in class',
         'positions_help' => 'CBE reports levels, not ranks, so positions are off unless your school wants them.',
         'order' => 'Each level must start lower than the one above it.',
