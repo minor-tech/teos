@@ -18,6 +18,7 @@ use App\Models\User;
 use App\Support\Assessment\KeyingSheet;
 use App\Support\Assessment\SbaTracker;
 use App\Support\Knec\UnmatchedNames;
+use App\Support\TeacherGrades;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
@@ -42,7 +43,8 @@ class SbaController extends Controller
 
         $cards = array_values(array_filter($all, fn (array $card) => ($status === null || $card['status'] === $status) && ($grade === null || $card['class']->grade === $grade)));
 
-        $history = SbaTracker::history($user);
+        $allGrades = $request->query('grades') === 'all';
+        $history = SbaTracker::history($user, allGrades: $allGrades);
 
         return view('sba.index', [
             'past' => $request->query('view') === 'past',
@@ -54,7 +56,9 @@ class SbaController extends Controller
             'grades' => collect($all)->map(fn (array $card) => $card['class']->grade)->unique()->sortBy(fn (Grade $item) => $item->value)->values()->all(),
             'unmatched' => count(UnmatchedNames::for($user)),
             'history' => $history->groupBy(fn ($entry) => $entry->opens_on->year),
-            'historyCount' => $history->count(),
+            'historyCount' => SbaScheduleEntry::query()->whereYear('opens_on', '<', now()->year)->count(),
+            'allGrades' => $allGrades,
+            'teacherGrades' => TeacherGrades::for($user),
         ]);
     }
 

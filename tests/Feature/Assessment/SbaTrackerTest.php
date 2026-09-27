@@ -211,6 +211,11 @@ class SbaTrackerTest extends TestCase
         $this->get(route('sba.index'))->assertOk()->assertSee(__('sba.past_years', ['count' => 1]))->assertDontSee('Grade 7 (SAMPLE past)');
         $this->get(route('sba.index', ['view' => 'past']))->assertOk()->assertSee('Grade 7 (SAMPLE past)')->assertSee(__('knec.closed'));
 
+        // A past schedule for other grades only: "Your grades" says so, "All grades" shows it.
+        $this->entry(['grades' => [4], 'level_label' => 'Grade 4 (SAMPLE past)', 'opens_on' => '2024-07-01', 'upload_by' => '2024-07-31']);
+        $this->get(route('sba.index', ['view' => 'past']))->assertOk()->assertSee(__('sba.past_years', ['count' => 2]))->assertDontSee('Grade 4 (SAMPLE past)');
+        $this->get(route('sba.index', ['view' => 'past', 'grades' => 'all']))->assertOk()->assertSee('Grade 4 (SAMPLE past)')->assertSee('Grade 7 (SAMPLE past)');
+
         $this->entry(['grades' => [7], 'level_label' => 'Grade 7']);
         $this->assertCount(1, SbaTracker::forUser($teacher->fresh()));
     }

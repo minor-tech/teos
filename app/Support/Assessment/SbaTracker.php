@@ -74,11 +74,11 @@ final class SbaTracker
     }
 
     /**
-     * Earlier years' entries for the grades the teacher teaches: history, all closed.
+     * Earlier years' entries for the grades the teacher teaches (or every grade): history, all closed.
      *
      * @return Collection<int, SbaScheduleEntry>
      */
-    public static function history(User $user, ?Carbon $now = null): Collection
+    public static function history(User $user, ?Carbon $now = null, bool $allGrades = false): Collection
     {
         $grades = TeacherGrades::for($user);
 
@@ -89,7 +89,7 @@ final class SbaTracker
             ->orderBy('section')
             ->limit(60)
             ->get()
-            ->filter(fn (SbaScheduleEntry $entry) => collect($grades)->contains(fn ($grade) => $entry->appliesToGrade($grade)))
+            ->filter(fn (SbaScheduleEntry $entry) => $allGrades || collect($grades)->contains(fn ($grade) => $entry->appliesToGrade($grade)))
             ->values();
     }
 

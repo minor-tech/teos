@@ -24,7 +24,18 @@
     @endif
 
     @if ($past)
-        <p class="small text-muted">{{ __('sba.history_intro') }}</p>
+        <nav class="teos-sba-filters" aria-label="{{ __('sba.filter_grade') }}">
+            <a href="{{ route('sba.index', ['view' => 'past']) }}" @if (! $allGrades) aria-current="page" @endif>{{ __('sba.past_your_grades') }}</a>
+            <a href="{{ route('sba.index', ['view' => 'past', 'grades' => 'all']) }}" @if ($allGrades) aria-current="page" @endif>{{ __('sba.all_grades') }}</a>
+        </nav>
+        @if ($history->isEmpty())
+            <p class="text-muted">
+                {{ __('sba.past_none_for_you', ['grades' => collect($teacherGrades)->map(fn ($grade) => $grade->label())->implode(', ')]) }}
+                <a href="{{ route('sba.index', ['view' => 'past', 'grades' => 'all']) }}">{{ __('sba.past_see_all') }}</a>
+            </p>
+        @else
+            <p class="small text-muted">{{ $allGrades ? __('sba.past_all_intro') : __('sba.history_intro') }}</p>
+        @endif
         @foreach ($history as $year => $entries)
             <section class="teos-section" aria-labelledby="year-{{ $year }}">
                 <h2 id="year-{{ $year }}" class="teos-section-title">{{ $year }}</h2>

@@ -65,6 +65,10 @@ return [
     'years_label' => 'Which year',
     'this_year' => 'This year (:year)',
     'past_years' => 'Past years (:count)',
+    'past_your_grades' => 'Your grades',
+    'past_none_for_you' => 'None of the earlier years\' schedules is for the grades you teach (:grades).',
+    'past_see_all' => 'See them for all grades',
+    'past_all_intro' => 'Earlier years\' schedules from KNEC circulars, for every grade. Closed.',
     'history_title' => 'Earlier KNEC schedules',
     'history_intro' => 'From past circulars, for your grades. Closed.',
 

@@ -1033,4 +1033,4 @@ Brief: `docs/FORMS_AND_AI_BRIEF.md` (saved from Kelvoh's message, since it wasn'
   - The demo leaves the most recent school day's class register unmarked when today isn't a school day. On a school day, today's own register is the one waiting.
   - Demo assessments, the exam and homework fall on school days (a weekend date moves to the Friday before).
   - Tasks keep their overdue, today and upcoming dates.
-- **SBA tracker "Past years".** A "This year / Past years" toggle (`?view=past`) replaces the collapsed history. Past years lists earlier years' schedules (such as the 2024 circular) grouped by year. The toggle only shows when there are past entries.
+- **SBA tracker "Past years".** A "This year / Past years" toggle (`?view=past`) replaces the collapsed history. Past years lists earlier years' schedules (such as the 2024 circular) grouped by year. The toggle shows whenever any past-year schedule exists. Past years starts with "Your grades"; "All grades" shows every earlier schedule (KNEC dates, nothing private), so a Junior School teacher can still read the 2024 circular's schedule, which only covers Grades 3–5 and SNE levels.
