@@ -972,7 +972,7 @@ Brief: `docs/FORMS_AND_AI_BRIEF.md` (saved from Kelvoh's message, since it wasn'
   - Sections based on the teacher's material carry "(From your material)", and the note says so.
 - **Material:**
   - Up to 4 photos (or PDFs when the AI service reads PDFs, as with mark lists), 10 MB each, on the private disk.
-  - Deleted after 7 days by `teos:prune-lesson-materials` (daily), so "Generate again" can use it for a week.
+  - Deleted after 7 days by `teos:prune-teaching-materials` (daily), so "Generate again" can use it for a week.
   - When the AI service reads one page per call, only the first page is sent, so the notes don't come back split in pieces.
 - **Editing:**
   - A small rich-text editor (bold, italic, heading, bullet and numbered lists) on a contenteditable area. Without JavaScript it is a plain text box.
@@ -984,3 +984,34 @@ Brief: `docs/FORMS_AND_AI_BRIEF.md` (saved from Kelvoh's message, since it wasn'
 - **"Generate again"** with other preferences creates new notes, so nothing the teacher edited is overwritten.
 - **Output:** printing is the browser's "Save as PDF" on A4, as for forms. No PDF package was added.
 - **Menu:** the main menu gained "Lesson notes" after Planner, with a new book icon in the local sprite.
+
+### Sprint F7 — Student performance tracker
+- **An exam analysis belongs to one class and learning area the teacher records results for.**
+  - Its totals live in an ordinary assessment (type exam, marks). That assessment is made when the questions are confirmed, out of the total marks rounded up.
+  - So results, progress, reports and the SBA tracker all see the exam.
+  - Deleting the analysis keeps that assessment and its totals.
+- **Reading the paper:**
+  - AI reads the paper photos (and the marking scheme, optional; PDFs only with a PDF-reading AI service) into questions: number, marks, what it asks, and a sub-strand chosen from the teacher's curriculum list. Unknown sub-strand ids are dropped.
+  - An exam paper holds no learner data, so this works in test mode.
+  - Without photos, or when reading fails, the teacher types the questions: 10 blank rows, or 3 extra.
+  - Marks are whole or half marks, at most 60 questions.
+  - The photos are deleted as soon as the questions are confirmed, and after 7 days at most (`teos:prune-teaching-materials`, which replaces the lesson-notes-only prune command).
+- **Marks:**
+  - Marks per question are entered in a grid where the name column stays in view while it scrolls sideways.
+  - Each learner's total is written to the exam's assessment through SaveResults, so it is checked like any mark.
+  - "Totals only" uses the assessment's own marks page, which already has typing, Excel/CSV upload and scan-to-fill. There is no per-question Excel import for now.
+- **Metrics, all computed by TEOS:**
+  - Mean, median, highest and lowest as % of the exam's marks. Levels use the school's mapping (SAMPLE until set).
+  - Facility of a question is the average score on it as % of its marks. A strand's performance is the marks scored on its questions as % of the marks possible (learners with marks per question).
+  - Comparison is against the class's last 3 marked assessments in the learning area before the exam (class mean %).
+  - Below threshold uses a teacher-set %, default 50 (config).
+- **Insights:**
+  - AI gets only those numbers plus learner codes (L01… in class-list order) with each code's % per strand. It never gets names, admission numbers or other fields.
+  - Codes are mapped back to names on screen and on paper only. Codes AI invents are dropped.
+  - Because they are learner results (even when coded), insights follow TEOS_AI_REAL_DATA_ALLOWED and are refused in production test mode.
+  - Insights are marked AI-drafted.
+- **Report:**
+  - Stat cards, the level spread, a questions chart and a strands chart (the shared chart theme, each with a table view), earlier assessments, learners below the threshold (linked to their progress) and insights.
+  - Printable on A4.
+  - The learner's progress record links an exam's marks row to its analysis.
+- **Menu:** Assessments gained "Performance tracker" first among the new sub-items, then Rubrics, CATs and Reports, as the brief orders them.

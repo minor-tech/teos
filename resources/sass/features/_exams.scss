@@ -1,0 +1,17 @@
+// resources/sass/features/_exams.scss
+// Performance tracker: the marks-per-question grid keeps the name column in view while it scrolls sideways.
+.teos-exam-grid {
+    th[scope='row'] {
+        position: sticky;
+        left: 0;
+        z-index: 1;
+        min-width: 9rem;
+        background: var(--teos-surface);
+    }
+
+    .teos-exam-mark {
+        width: 3.5rem;
+        min-height: 2.75rem;
+        text-align: center;
+    }
+}

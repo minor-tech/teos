@@ -5,6 +5,7 @@ use App\Models\AttendanceBook;
 use App\Models\AttendanceRegister;
 use App\Models\BehaviourEntry;
 use App\Models\DailyStat;
+use App\Models\ExamAnalysis;
 use App\Models\FormDocument;
 use App\Models\Homework;
 use App\Models\KnecUpload;
@@ -103,6 +104,7 @@ return [
         BehaviourEntry::class,
         ParentContact::class,
         LessonNote::class,
+        ExamAnalysis::class,
         DailyStat::class,
     ],
 
@@ -298,10 +300,20 @@ return [
     ],
 
     // Lesson notes (Phase F): material the teacher uploads to ground the notes (photos of textbook pages, PDFs, own
-    // notes). Kept private, and deleted after max_retention_days (teos:prune-lesson-materials).
+    // notes). Kept private, and deleted after max_retention_days (teos:prune-teaching-materials).
     'lesson_notes' => [
         'max_files' => 4,
         'max_file_kb' => 10240,
+        'max_retention_days' => 7,
+    ],
+
+    // Performance tracker (Phase F): exam papers and marking schemes AI reads into questions. Photos are deleted once
+    // the questions are confirmed, and after max_retention_days at most (teos:prune-teaching-materials).
+    'exams' => [
+        'max_files' => 10,
+        'max_file_kb' => 10240,
+        'max_questions' => 60,
+        'default_threshold' => 50,
         'max_retention_days' => 7,
     ],
 

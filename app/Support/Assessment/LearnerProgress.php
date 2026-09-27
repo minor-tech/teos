@@ -12,6 +12,7 @@ use App\Models\AssessmentCriterionLevel;
 use App\Models\AssessmentLevel;
 use App\Models\AssessmentMark;
 use App\Models\AttendanceMark;
+use App\Models\ExamAnalysis;
 use App\Models\Learner;
 use App\Models\LearningArea;
 use App\Models\School;
@@ -39,6 +40,7 @@ final class LearnerProgress
      *     }>,
      *     attendance: array{present: int, absent: int, late: int, excused: int, marked: int, rate: int|null},
      *     sample_mapping: bool,
+     *     exams: array<int, int>,
      * }
      */
     public static function for(Learner $learner, int $year): array
@@ -124,6 +126,8 @@ final class LearnerProgress
             'areas' => $areas,
             'attendance' => self::attendance($learner, $year),
             'sample_mapping' => $mapping->isSample,
+            // Exams analysed in the performance tracker: assessment id => analysis id.
+            'exams' => ExamAnalysis::acrossSchools()->whereIn('assessment_id', $assessments->modelKeys())->where('status', ExamAnalysis::READY)->pluck('id', 'assessment_id')->all(),
         ];
     }
 

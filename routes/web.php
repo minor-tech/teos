@@ -29,6 +29,7 @@ use App\Http\Controllers\ClassController;
 use App\Http\Controllers\CocurricularController;
 use App\Http\Controllers\CurriculumController;
 use App\Http\Controllers\EvidenceController;
+use App\Http\Controllers\ExamController;
 use App\Http\Controllers\FormsController;
 use App\Http\Controllers\GradesController;
 use App\Http\Controllers\HomeController;
@@ -315,6 +316,23 @@ Route::middleware('auth')->group(function () {
         Route::get('/assessments/{assessment}/results', [AssessmentController::class, 'results'])->whereNumber('assessment')->name('assessments.results');
         Route::get('/assessments/{assessment}/fill', [AssessmentController::class, 'fill'])->whereNumber('assessment')->name('assessments.fill');
         Route::put('/assessments/{assessment}/criteria', [AssessmentController::class, 'saveCriterion'])->whereNumber('assessment')->name('assessments.criteria.update');
+
+        // The performance tracker: exams read into questions, marks per question, metrics by TEOS, AI insights.
+        Route::controller(ExamController::class)->prefix('performance')->name('exams.')->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('/create', 'create')->name('create');
+            Route::post('/', 'store')->middleware('throttle:scan-upload')->name('store');
+            Route::get('/{exam}', 'show')->whereNumber('exam')->name('show');
+            Route::get('/{exam}/status', 'status')->whereNumber('exam')->name('status');
+            Route::get('/{exam}/questions', 'questions')->whereNumber('exam')->name('questions');
+            Route::put('/{exam}/questions', 'saveQuestions')->whereNumber('exam')->name('questions.update');
+            Route::get('/{exam}/marks', 'marks')->whereNumber('exam')->name('marks');
+            Route::put('/{exam}/marks', 'saveMarks')->whereNumber('exam')->name('marks.update');
+            Route::put('/{exam}/threshold', 'threshold')->whereNumber('exam')->name('threshold');
+            Route::post('/{exam}/insights', 'insights')->whereNumber('exam')->middleware('throttle:scan-upload')->name('insights');
+            Route::delete('/{exam}', 'destroy')->whereNumber('exam')->name('destroy');
+            Route::get('/{exam}/print', 'print')->whereNumber('exam')->name('print');
+        });
 
         // CATs: assessments of type CAT, with a quick-create preset (marks, then enter or scan them).
         Route::get('/cats', [CatController::class, 'index'])->name('cats.index');

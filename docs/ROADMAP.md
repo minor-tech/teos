@@ -359,7 +359,7 @@ CAT quick-create; the termly report per learner with AI-drafted comments, approv
 ### ✅ Sprint F6 — Lesson notes (AI) (done 2026-09-28)
 Notes generated from the curriculum and uploaded material, edited, saved, printed and shared.
 
-### ⬜ Sprint F7 — Student performance tracker
+### ✅ Sprint F7 — Student performance tracker (done 2026-09-28)
 Exam upload with AI question extraction and strand mapping, per-question marks, metrics calculated by TEOS, AI insights in plain language.
 
 ---

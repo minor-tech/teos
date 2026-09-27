@@ -99,7 +99,7 @@
                     <tbody>
                         @foreach ($row['marks'] as $mark)
                             <tr>
-                                <td>{{ $mark['assessment']->name }} <span class="small text-muted">{{ $mark['assessment']->assessed_on->translatedFormat('j M') }}</span></td>
+                                <td>{{ $mark['assessment']->name }} <span class="small text-muted">{{ $mark['assessment']->assessed_on->translatedFormat('j M') }}</span>@if ($screen && isset($progress['exams'][$mark['assessment']->id])) <a href="{{ route('exams.show', $progress['exams'][$mark['assessment']->id]) }}" class="small text-nowrap">{{ __('exams.progress_link') }}</a>@endif</td>
                                 <td class="text-end">{{ $mark['absent'] && $mark['mark'] === null ? __('sba.keying.absent') : ($mark['mark'] !== null ? rtrim(rtrim(number_format($mark['mark'], 2, '.', ''), '0'), '.').'/'.$mark['assessment']->out_of : '–') }}</td>
                                 <td class="text-end">{{ $mark['percent'] ?? '' }}</td>
                                 <td class="text-end">

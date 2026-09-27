@@ -154,7 +154,7 @@ class LessonNotesTest extends TestCase
         Http::assertSent(fn (HttpRequest $request) => str_contains($request->body(), '"type":"image"'));
 
         $this->travel(8)->days();
-        $this->artisan('teos:prune-lesson-materials')->assertSuccessful();
+        $this->artisan('teos:prune-teaching-materials')->assertSuccessful();
         Storage::disk('local')->assertMissing($note->material_paths[0]);
         $this->assertNotNull($note->fresh()->materials_deleted_at);
     }
