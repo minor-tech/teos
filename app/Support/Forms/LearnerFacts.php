@@ -6,6 +6,7 @@ namespace App\Support\Forms;
 
 use App\Enums\Level;
 use App\Models\Assessment;
+use App\Models\AssessmentCriterionLevel;
 use App\Models\AssessmentLevel;
 use App\Models\AssessmentMark;
 use App\Models\Learner;
@@ -63,10 +64,12 @@ final class LearnerFacts
         $mapping = LevelMapping::for(School::query()->find($class->school_id));
         $points = [];
 
-        AssessmentLevel::query()->where('learner_id', $learner->id)->whereIn('assessment_id', $assessments->modelKeys())->get(['assessment_id', 'level'])
-            ->each(function (AssessmentLevel $level) use ($assessments, &$points): void {
-                $points[$assessments->firstWhere('id', $level->assessment_id)->learning_area_id][] = $level->level->points();
-            });
+        foreach ([AssessmentLevel::class, AssessmentCriterionLevel::class] as $model) {
+            $model::query()->where('learner_id', $learner->id)->whereIn('assessment_id', $assessments->modelKeys())->get(['assessment_id', 'level'])
+                ->each(function (AssessmentLevel|AssessmentCriterionLevel $level) use ($assessments, &$points): void {
+                    $points[$assessments->firstWhere('id', $level->assessment_id)->learning_area_id][] = $level->level->points();
+                });
+        }
 
         AssessmentMark::query()->where('learner_id', $learner->id)->whereNotNull('mark')->whereIn('assessment_id', $assessments->modelKeys())->get(['assessment_id', 'mark'])
             ->each(function (AssessmentMark $mark) use ($assessments, $mapping, &$points): void {

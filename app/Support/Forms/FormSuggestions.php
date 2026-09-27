@@ -6,6 +6,7 @@ namespace App\Support\Forms;
 
 use App\Enums\Level;
 use App\Models\Assessment;
+use App\Models\AssessmentCriterionLevel;
 use App\Models\AssessmentLevel;
 use App\Models\AssessmentMark;
 use App\Models\Learner;
@@ -61,7 +62,12 @@ final class FormSuggestions
             ->where('learner_id', $learner->id)
             ->whereIn('assessment_id', $assessments->keys())
             ->pluck('level')
-            ->map(fn ($level) => ($level instanceof Level ? $level : Level::from((string) $level))->points());
+            ->map(fn ($level) => ($level instanceof Level ? $level : Level::from((string) $level))->points())
+            ->merge(AssessmentCriterionLevel::query()
+                ->where('learner_id', $learner->id)
+                ->whereIn('assessment_id', $assessments->keys())
+                ->pluck('level')
+                ->map(fn ($level) => ($level instanceof Level ? $level : Level::from((string) $level))->points()));
 
         $percents = AssessmentMark::query()
             ->where('learner_id', $learner->id)

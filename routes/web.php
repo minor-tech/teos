@@ -43,6 +43,7 @@ use App\Http\Controllers\ParentLogController;
 use App\Http\Controllers\PlannerController;
 use App\Http\Controllers\ProgressController;
 use App\Http\Controllers\ReminderController;
+use App\Http\Controllers\RubricController;
 use App\Http\Controllers\SbaController;
 use App\Http\Controllers\ScanController;
 use App\Http\Controllers\SchoolClaimController;
@@ -288,6 +289,19 @@ Route::middleware('auth')->group(function () {
         Route::put('/assessments/{assessment}/levels', [AssessmentController::class, 'saveLevels'])->whereNumber('assessment')->name('assessments.levels.update');
         Route::get('/assessments/{assessment}/results', [AssessmentController::class, 'results'])->whereNumber('assessment')->name('assessments.results');
         Route::get('/assessments/{assessment}/fill', [AssessmentController::class, 'fill'])->whereNumber('assessment')->name('assessments.fill');
+        Route::put('/assessments/{assessment}/criteria', [AssessmentController::class, 'saveCriterion'])->whereNumber('assessment')->name('assessments.criteria.update');
+
+        Route::controller(RubricController::class)->prefix('rubrics')->name('rubrics.')->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('/create', 'create')->name('create');
+            Route::post('/', 'store')->name('store');
+            Route::post('/draft', 'draft')->middleware('throttle:scan-upload')->name('draft');
+            Route::get('/{rubric}', 'edit')->whereNumber('rubric')->name('edit');
+            Route::get('/{rubric}/status', 'status')->whereNumber('rubric')->name('status');
+            Route::put('/{rubric}', 'update')->whereNumber('rubric')->name('update');
+            Route::delete('/{rubric}', 'destroy')->whereNumber('rubric')->name('destroy');
+            Route::get('/{rubric}/print', 'print')->whereNumber('rubric')->name('print');
+        });
         // The SBA tracker: a card per KNEC schedule entry, class and learning area, following the circular.
         Route::get('/sba', [SbaController::class, 'index'])->name('sba.index');
         Route::get('/sba/links', [SbaController::class, 'links'])->name('sba.links');

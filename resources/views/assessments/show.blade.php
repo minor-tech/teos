@@ -1,6 +1,6 @@
 {{-- resources/views/assessments/show.blade.php --}}
 {{-- Entering results. Marks: a box per learner (Enter jumps to the next, above the maximum is refused).
-     Rubric: EE/ME/AE/BE per learner, one sub-strand at a time. A failed save keeps everything on screen. --}}
+     Rubric: EE/ME/AE/BE per learner, one sub-strand (or library rubric criterion, with its descriptors) at a time. A failed save keeps everything on screen. --}}
 @extends('layouts.app')
 
 @section('title', $assessment->name)
@@ -55,27 +55,40 @@
                 <div class="teos-sticky-actions d-grid"><x-button size="lg">{{ __('assessments.save_marks') }}</x-button></div>
             </x-safe-form>
         @else
-            @if ($assessment->subStrands->isEmpty())
-                <x-alert type="info">{{ __('assessments.choose_sub_strands') }}</x-alert>
+            @php
+                $criteria = $assessment->scoring === \App\Enums\Scoring::Criteria;
+            @endphp
+            @if ($parts->isEmpty())
+                <x-alert type="info">{{ $criteria ? __('assessments.choose_rubric') : __('assessments.choose_sub_strands') }}</x-alert>
             @else
-                <nav class="teos-day-tabs mb-3" aria-label="{{ __('assessments.sub_strands') }}">
-                    @foreach ($assessment->subStrands as $option)
+                <nav class="teos-day-tabs mb-3" aria-label="{{ $criteria ? __('rubrics.criteria') : __('assessments.sub_strands') }}">
+                    @foreach ($parts as $option)
                         <a
-                            href="{{ route('assessments.show', [$assessment, 'sub' => $option->id]) }}"
-                            @class(['btn btn-sm', 'btn-primary' => $option->id === $subStrand->id, 'btn-outline-primary' => $option->id !== $subStrand->id])
-                            @if ($option->id === $subStrand->id) aria-current="page" @endif
-                            title="{{ $option->name }}"
-                        >{{ $option->number }}@if (($done[$option->id] ?? 0) >= $learners->count())<x-icon name="check" :size="14" /><span class="visually-hidden">{{ __('assessments.sub_strand_done') }}</span>@endif</a>
+                            href="{{ route('assessments.show', [$assessment, 'sub' => $option['id']]) }}"
+                            @class(['btn btn-sm', 'btn-primary' => $option['id'] === $part['id'], 'btn-outline-primary' => $option['id'] !== $part['id']])
+                            @if ($option['id'] === $part['id']) aria-current="page" @endif
+                            title="{{ $option['name'] }}"
+                        >{{ $option['number'] }}@if (($done[$option['id']] ?? 0) >= $learners->count())<x-icon name="check" :size="14" /><span class="visually-hidden">{{ __('assessments.sub_strand_done') }}</span>@endif</a>
                     @endforeach
                 </nav>
                 <div class="teos-columns">
                 <section aria-labelledby="sub-strand-title">
-                <h2 id="sub-strand-title" class="teos-card-title mb-3">{{ $subStrand->number }} {{ $subStrand->name }}</h2>
+                <h2 id="sub-strand-title" class="teos-card-title mb-3">{{ $part['number'] }} {{ $part['name'] }}</h2>
+                @if ($part['descriptors'] !== [])
+                    <details class="teos-descriptors mb-3">
+                        <summary class="small">{{ __('rubrics.what_levels_mean') }}</summary>
+                        <dl class="small mb-0 mt-2">
+                            @foreach ($levels as $level)
+                                <div><dt class="d-inline"><span class="teos-level teos-level-{{ strtolower($level->value) }}">{{ $level->value }}</span></dt> <dd class="d-inline">{{ $part['descriptors'][$level->value] ?? '' }}</dd></div>
+                            @endforeach
+                        </dl>
+                    </details>
+                @endif
 
-                <x-safe-form :action="route('assessments.levels.update', $assessment)" method="PUT">
+                <x-safe-form :action="$criteria ? route('assessments.criteria.update', $assessment) : route('assessments.levels.update', $assessment)" method="PUT">
                     <div class="teos-register-list">
-                    <input type="hidden" name="sub_strand_id" value="{{ $subStrand->id }}">
-                    <x-field-error for="sub_strand_id" class="d-block mb-2" />
+                    <input type="hidden" name="{{ $criteria ? 'criterion_id' : 'sub_strand_id' }}" value="{{ $part['id'] }}">
+                    <x-field-error :for="$criteria ? 'criterion_id' : 'sub_strand_id'" class="d-block mb-2" />
                     @foreach ($learners as $learner)
                         @php
                             $current = ($values[$learner->id] ?? null)?->value;
@@ -109,8 +122,8 @@
                             <thead>
                                 <tr>
                                     <th scope="col">{{ __('attendance.print.name') }}</th>
-                                    @foreach ($assessment->subStrands as $option)
-                                        <th scope="col" title="{{ $option->name }}" @class(['is-current' => $option->id === $subStrand->id])>{{ $option->number }}</th>
+                                    @foreach ($parts as $option)
+                                        <th scope="col" title="{{ $option['name'] }}" @class(['is-current' => $option['id'] === $part['id']])>{{ $option['number'] }}</th>
                                     @endforeach
                                 </tr>
                             </thead>
@@ -118,12 +131,12 @@
                                 @foreach ($learners as $learner)
                                     <tr>
                                         <th scope="row">{{ $learner->full_name }}</th>
-                                        @foreach ($assessment->subStrands as $option)
+                                        @foreach ($parts as $option)
                                             @php
-                                                $level = $grid[$learner->id][$option->id] ?? null;
+                                                $level = $grid[$learner->id][$option['id']] ?? null;
                                                 $code = $level instanceof \App\Enums\Level ? $level->value : $level;
                                             @endphp
-                                            <td @class(['is-current' => $option->id === $subStrand->id])>
+                                            <td @class(['is-current' => $option['id'] === $part['id']])>
                                                 @if ($code)
                                                     <span class="teos-level teos-level-{{ strtolower($code) }}">{{ $code }}</span>
                                                 @else

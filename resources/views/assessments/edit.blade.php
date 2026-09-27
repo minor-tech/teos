@@ -20,6 +20,9 @@
                 'outOf' => $assessment->out_of,
                 'locked' => true,
                 'scoring' => $assessment->scoring->value,
+                'rubrics' => $rubrics + ($assessment->rubric ? [$assessment->rubric->id => $assessment->rubric->name] : []),
+                'rubricId' => $assessment->rubric_id,
+                'rubricLocked' => $hasResults,
             ])
             <div class="d-grid"><x-button>{{ __('assessments.save') }}</x-button></div>
         </x-safe-form>

@@ -59,7 +59,11 @@ return [
     'scoring' => [
         'marks' => 'Marks',
         'rubric' => 'Rubric levels (EE/ME/AE/BE)',
+        'criteria' => 'A rubric from Rubrics (a level per criterion)',
     ],
+    'choose_rubric' => 'Choose a rubric.',
+    'rubric_label' => 'Rubric',
+    'no_rubrics' => 'No rubrics ready yet: open Rubrics to use a starter rubric or build one.',
     // Wording as in the KNEC CBA Framework (2021), section 5.2.3.
     'levels' => [
         'EE' => 'Exceeding Expectation',
@@ -99,6 +103,7 @@ return [
     'sample_mapping' => 'Levels use the SAMPLE mapping until your school sets its own.',
     'results_help_marks' => 'The % and level are worked out from each mark with your school\'s mapping.',
     'results_help_rubric' => 'The overall level is the average of the sub-strand levels (EE 4, ME 3, AE 2, BE 1).',
+    'results_help_criteria' => 'The overall level is the average of the criteria levels (EE 4, ME 3, AE 2, BE 1).',
 
     'mark_out_of' => 'Mark /:out_of',
 

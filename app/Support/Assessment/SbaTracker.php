@@ -7,6 +7,7 @@ namespace App\Support\Assessment;
 use App\Enums\AssessmentType;
 use App\Enums\SbaStatus;
 use App\Models\Assessment;
+use App\Models\AssessmentCriterionLevel;
 use App\Models\AssessmentLevel;
 use App\Models\AssessmentMark;
 use App\Models\KnecUpload;
@@ -310,6 +311,11 @@ final class SbaTracker
 
         AssessmentLevel::query()->whereIn('assessment_id', $assessmentIds)->distinct()->get(['assessment_id', 'learner_id'])
             ->each(function (AssessmentLevel $level) use (&$scored): void {
+                $scored[$level->assessment_id][$level->learner_id] = true;
+            });
+
+        AssessmentCriterionLevel::query()->whereIn('assessment_id', $assessmentIds)->distinct()->get(['assessment_id', 'learner_id'])
+            ->each(function (AssessmentCriterionLevel $level) use (&$scored): void {
                 $scored[$level->assessment_id][$level->learner_id] = true;
             });
 

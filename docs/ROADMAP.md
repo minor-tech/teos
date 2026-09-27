@@ -350,7 +350,7 @@ KJSEA School Leaving Certificate (Grade 9), KPSEA Transition Leaving Certificate
 ### ✅ Sprint F3 — Classroom records (done 2026-09-28)
 Homework tracker, behaviour tracking sheet, parent communication log, co-curricular activity tracker.
 
-### 🟡 Sprint F4 — CBC rubrics
+### ✅ Sprint F4 — CBC rubrics (done 2026-09-28)
 Rubric builder (criteria × the 4 KNEC levels), starter rubrics aligned to the KNEC CBA Framework, rubric scoring in assessments, AI-drafted rubrics.
 
 ### ⬜ Sprint F5 — CATs and termly report forms

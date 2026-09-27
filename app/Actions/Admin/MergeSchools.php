@@ -13,6 +13,7 @@ use App\Models\CocurricularActivity;
 use App\Models\CocurricularMember;
 use App\Models\LearningArea;
 use App\Models\LearningAreaLink;
+use App\Models\Rubric;
 use App\Models\School;
 use App\Models\SchoolClaim;
 use App\Models\SchoolJoinRequest;
@@ -114,6 +115,12 @@ class MergeSchools
                 CocurricularMember::query()->where('activity_id', $activity->id)->update(['activity_id' => $keptId]);
                 CocurricularAchievement::query()->where('activity_id', $activity->id)->update(['activity_id' => $keptId]);
                 $activity->delete();
+            }
+
+            // Rubrics with the same name at both schools: the moved one gets "(merged)" added.
+            $keptRubrics = Rubric::acrossSchools()->where('school_id', $into->id)->pluck('name')->all();
+            foreach (Rubric::acrossSchools()->where('school_id', $from->id)->whereIn('name', $keptRubrics)->get() as $rubric) {
+                $rubric->forceFill(['name' => mb_substr($rubric->name, 0, 110).' (merged)'])->save();
             }
 
             foreach (SchoolOwnedModels::all() as $model) {

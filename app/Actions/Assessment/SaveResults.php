@@ -7,8 +7,10 @@ namespace App\Actions\Assessment;
 use App\Enums\Level;
 use App\Enums\Scoring;
 use App\Models\Assessment;
+use App\Models\AssessmentCriterionLevel;
 use App\Models\AssessmentLevel;
 use App\Models\AssessmentMark;
+use App\Models\RubricCriterion;
 use App\Models\SchoolClass;
 use App\Models\User;
 use App\Support\Assessment\AssessmentResults;
@@ -18,7 +20,7 @@ use Illuminate\Validation\ValidationException;
 
 /**
  * Saves a class's results: marks (a mark out of the assessment's maximum, blank = not entered,
- * "absent"), or rubric levels for one sub-strand. Only learners of the assessment's class count; a
+ * "absent"), rubric levels for one sub-strand, or levels for one criterion of a library rubric. Only learners of the assessment's class count; a
  * mark above the maximum is refused with the learner's row pointed out. Used by the entry grids,
  * scans of mark sheets and script covers, and mark list uploads.
  */
@@ -159,6 +161,79 @@ class SaveResults
         });
 
         return AssessmentLevel::query()->where('assessment_id', $assessment->id)->where('sub_strand_id', $subStrandId)->count();
+    }
+
+    /**
+     * Levels for one criterion of the library rubric an assessment is scored with.
+     *
+     * @param  array<int|string, mixed>  $levels  learner id => "EE" | "ME" | "AE" | "BE" | "" (not set)
+     * @return int how many learners have a level for this criterion
+     *
+     * @throws ValidationException
+     */
+    public function criterion(User $actor, Assessment $assessment, int $criterionId, array $levels): int
+    {
+        Gate::forUser($actor)->authorize('update', $assessment);
+
+        if ($assessment->scoring !== Scoring::Criteria || ! RubricCriterion::query()->whereKey($criterionId)->where('rubric_id', $assessment->rubric_id)->exists()) {
+            throw ValidationException::withMessages(['criterion_id' => __('assessments.choose_rubric')]);
+        }
+
+        $clean = $this->cleanLevels($assessment, $levels);
+
+        DB::transaction(function () use ($actor, $assessment, $criterionId, $clean): void {
+            $existing = AssessmentCriterionLevel::query()->where('assessment_id', $assessment->id)->where('rubric_criterion_id', $criterionId)->get()->keyBy('learner_id');
+
+            foreach ($clean as $learnerId => $level) {
+                $row = $existing->get($learnerId);
+
+                if ($level === null) {
+                    $row?->delete();
+
+                    continue;
+                }
+
+                ($row ?? new AssessmentCriterionLevel)->forceFill([
+                    'assessment_id' => $assessment->id,
+                    'learner_id' => $learnerId,
+                    'rubric_criterion_id' => $criterionId,
+                    'level' => $level->value,
+                    'updated_by' => $actor->id,
+                ])->save();
+            }
+        });
+
+        return AssessmentCriterionLevel::query()->where('assessment_id', $assessment->id)->where('rubric_criterion_id', $criterionId)->count();
+    }
+
+    /**
+     * @param  array<int|string, mixed>  $levels
+     * @return array<int, Level|null>
+     *
+     * @throws ValidationException
+     */
+    private function cleanLevels(Assessment $assessment, array $levels): array
+    {
+        $learnerIds = $this->learnerIds($assessment);
+        $clean = [];
+
+        foreach ($levels as $learnerId => $value) {
+            $learnerId = (int) $learnerId;
+            if (! isset($learnerIds[$learnerId])) {
+                continue;
+            }
+
+            $value = is_scalar($value) ? (string) $value : '';
+            $level = Level::tryFrom($value);
+
+            if ($value !== '' && $level === null) {
+                throw ValidationException::withMessages(["levels.{$learnerId}" => __('assessments.bad_level')]);
+            }
+
+            $clean[$learnerId] = $level;
+        }
+
+        return $clean;
     }
 
     /**

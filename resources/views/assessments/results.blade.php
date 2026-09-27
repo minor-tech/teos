@@ -11,6 +11,7 @@
 
     @php
         $marks = $assessment->scoring === \App\Enums\Scoring::Marks;
+        $parts = \App\Support\Assessment\AssessmentResults::parts($assessment);
         $showPositions = $marks && $results['mapping']->showPositions;
         $levelTotal = array_sum($results['class']['levels']);
         $topLevel = $levelTotal > 0 ? array_search(max($results['class']['levels']), $results['class']['levels'], true) : null;
@@ -70,8 +71,8 @@
                         <th scope="col" class="text-end">{{ __('assessments.mark') }}</th>
                         <th scope="col" class="text-end">%</th>
                     @else
-                        @foreach ($assessment->subStrands as $sub)
-                            <th scope="col" class="text-center" title="{{ $sub->name }}">{{ $sub->number }}</th>
+                        @foreach ($parts as $sub)
+                            <th scope="col" class="text-center" title="{{ $sub['name'] }}">{{ $sub['number'] }}</th>
                         @endforeach
                     @endif
                     <th scope="col" class="text-center">{{ __('assessments.level') }}</th>
@@ -94,9 +95,9 @@
                             <td class="text-end">{{ $row['absent'] ? __('assessments.absent_short') : ($row['mark'] ?? '–') }}</td>
                             <td class="text-end">{{ $row['percent'] ?? '' }}</td>
                         @else
-                            @foreach ($assessment->subStrands as $sub)
+                            @foreach ($parts as $sub)
                                 @php
-                                    $level = ($row['levels'][$sub->id] ?? null)?->value;
+                                    $level = ($row['levels'][$sub['id']] ?? null)?->value;
                                 @endphp
                                 <td class="text-center">@if ($level)<span class="teos-level teos-level-{{ strtolower($level) }}">{{ $level }}</span>@endif</td>
                             @endforeach
@@ -107,5 +108,15 @@
             </tbody>
         </table>
     </div>
-    <p class="small text-muted mt-2">{{ $marks ? __('assessments.results_help_marks') : __('assessments.results_help_rubric') }}</p>
+    <p class="small text-muted mt-2">{{ $marks ? __('assessments.results_help_marks') : ($assessment->scoring === \App\Enums\Scoring::Criteria ? __('assessments.results_help_criteria') : __('assessments.results_help_rubric')) }}</p>
+    @if ($assessment->scoring === \App\Enums\Scoring::Criteria)
+        <dl class="small text-muted teos-criteria-key mt-2">
+            @foreach ($parts as $sub)
+                <div><dt class="d-inline">{{ $sub['number'] }}</dt> <dd class="d-inline">{{ $sub['name'] }}</dd></div>
+            @endforeach
+        </dl>
+        @if ($assessment->rubric)
+            <p class="small"><a href="{{ route('rubrics.print', [$assessment->rubric, 'assessment' => $assessment->id]) }}">{{ __('rubrics.print_filled') }}</a></p>
+        @endif
+    @endif
 @endsection

@@ -13,7 +13,6 @@ use App\Enums\Level;
 use App\Enums\Scoring;
 use App\Http\Responses\FormSaved;
 use App\Models\Assessment;
-use App\Models\AssessmentLevel;
 use App\Models\SbaScheduleEntry;
 use App\Models\SchoolClass;
 use App\Models\Strand;
@@ -22,6 +21,7 @@ use App\Services\Ai\AiProvider;
 use App\Support\Assessment\AssessmentResults;
 use App\Support\Assessment\AssessmentSubjects;
 use App\Support\Assessment\LevelMapping;
+use App\Support\Rubrics\RubricOptions;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -93,52 +93,62 @@ class AssessmentController extends Controller
             'strands' => $strands,
             'types' => AssessmentType::options(),
             'entry' => $entry,
+            'rubrics' => RubricOptions::ready($user),
         ]);
     }
 
     public function store(Request $request, ManageAssessments $manage): FormSaved
     {
-        $assessment = $manage->save($this->user($request), $request->only(['subject', 'name', 'type', 'assessed_on', 'scoring', 'out_of', 'sub_strand_ids', 'sba_schedule_entry_id']));
+        $assessment = $manage->save($this->user($request), $request->only(['subject', 'name', 'type', 'assessed_on', 'scoring', 'out_of', 'sub_strand_ids', 'rubric_id', 'sba_schedule_entry_id']));
 
         return new FormSaved(__('assessments.created', ['name' => $assessment->name]), route('assessments.show', $assessment));
     }
 
     /**
-     * The entry grid: every learner with a mark box, or (rubric) with EE/ME/AE/BE for one sub-strand.
+     * The entry grid: every learner with a mark box, or EE/ME/AE/BE for one part at a time (a sub-strand, or a
+     * criterion of the library rubric the assessment is scored with).
      */
     public function show(Request $request, Assessment $assessment): View
     {
         Gate::authorize('update', $assessment);
 
-        $assessment->load(['schoolClass.stream', 'learningArea', 'subStrands.strand']);
+        $assessment->load(['schoolClass.stream', 'learningArea', 'subStrands.strand', 'rubric.criteria']);
         $class = SchoolClass::acrossSchools()->findOrFail($assessment->school_class_id);
         $learners = AssessmentResults::learners($assessment, $class);
-        $subStrand = null;
+        $parts = AssessmentResults::parts($assessment);
+        $part = null;
         $values = [];
+        $grid = [];
 
         if ($assessment->scoring === Scoring::Marks) {
             $values = $assessment->marks()->get()->keyBy('learner_id');
         } else {
-            $subStrand = $assessment->subStrands->firstWhere('id', $request->integer('sub')) ?? $assessment->subStrands->first();
-            $values = $subStrand
-                ? AssessmentLevel::query()->where('assessment_id', $assessment->id)->where('sub_strand_id', $subStrand->id)->pluck('level', 'learner_id')->all()
-                : [];
+            $part = $parts->firstWhere('id', $request->integer('sub')) ?? $parts->first();
+            $grid = AssessmentResults::partLevels($assessment);
+            foreach ($grid as $learnerId => $levels) {
+                if ($part !== null && isset($levels[$part['id']])) {
+                    $values[$learnerId] = $levels[$part['id']];
+                }
+            }
+        }
+
+        $done = [];
+        foreach ($grid as $levels) {
+            foreach (array_keys($levels) as $partId) {
+                $done[$partId] = ($done[$partId] ?? 0) + 1;
+            }
         }
 
         return view('assessments.show', [
             'assessment' => $assessment,
             'learners' => $learners,
             'values' => $values,
-            'subStrand' => $subStrand,
+            'parts' => $parts,
+            'part' => $part,
             'levels' => Level::cases(),
-            'done' => $assessment->scoring === Scoring::Rubric
-                ? AssessmentLevel::query()->where('assessment_id', $assessment->id)->selectRaw('sub_strand_id, count(*) as total')->groupBy('sub_strand_id')->pluck('total', 'sub_strand_id')->all()
-                : [],
-            // Every level entered so far, for the whole-class grid on larger screens: learner id => sub-strand id => level.
-            'grid' => $assessment->scoring === Scoring::Rubric
-                ? AssessmentLevel::query()->where('assessment_id', $assessment->id)->get(['learner_id', 'sub_strand_id', 'level'])
-                    ->groupBy('learner_id')->map(fn ($levels) => $levels->pluck('level', 'sub_strand_id')->all())->all()
-                : [],
+            'done' => $done,
+            // Every level entered so far, for the whole-class grid on larger screens: learner id => part id => level.
+            'grid' => $grid,
         ]);
     }
 
@@ -164,12 +174,28 @@ class AssessmentController extends Controller
         );
     }
 
+    public function saveCriterion(Request $request, Assessment $assessment, SaveResults $save): FormSaved
+    {
+        $criterionId = $request->integer('criterion_id');
+        $count = $save->criterion($this->user($request), $assessment, $criterionId, (array) $request->input('levels', []));
+
+        // On to the next criterion, or the results after the last one.
+        $ids = $assessment->rubric?->criteria()->pluck('id')->all() ?? [];
+        $position = array_search($criterionId, $ids, true);
+        $next = $position === false ? null : ($ids[$position + 1] ?? null);
+
+        return new FormSaved(
+            trans_choice('assessments.levels_saved', $count, ['count' => $count]),
+            $next ? route('assessments.show', [$assessment, 'sub' => $next]) : route('assessments.results', $assessment),
+        );
+    }
+
     public function results(Request $request, Assessment $assessment): View
     {
         Gate::authorize('update', $assessment);
 
         return view('assessments.results', [
-            'assessment' => $assessment->load(['schoolClass.stream', 'learningArea', 'subStrands']),
+            'assessment' => $assessment->load(['schoolClass.stream', 'learningArea', 'subStrands', 'rubric.criteria']),
             'results' => AssessmentResults::for($assessment),
         ]);
     }
@@ -178,19 +204,20 @@ class AssessmentController extends Controller
     {
         Gate::authorize('update', $assessment);
 
-        $assessment->load(['schoolClass.stream', 'learningArea', 'subStrands']);
+        $assessment->load(['schoolClass.stream', 'learningArea', 'subStrands', 'rubric']);
 
         return view('assessments.edit', [
             'assessment' => $assessment,
             'types' => AssessmentType::options(),
             'strands' => Strand::query()->where('learning_area_id', $assessment->learning_area_id)->with('subStrands')->orderBy('sort_order')->get(),
-            'hasResults' => $assessment->marks()->exists() || $assessment->levels()->exists(),
+            'hasResults' => $assessment->marks()->exists() || $assessment->levels()->exists() || $assessment->criterionLevels()->exists(),
+            'rubrics' => RubricOptions::ready($this->user($request)),
         ]);
     }
 
     public function update(Request $request, Assessment $assessment, ManageAssessments $manage): FormSaved
     {
-        $manage->save($this->user($request), $request->only(['name', 'type', 'assessed_on', 'out_of', 'sub_strand_ids']), $assessment);
+        $manage->save($this->user($request), $request->only(['name', 'type', 'assessed_on', 'out_of', 'sub_strand_ids', 'rubric_id']), $assessment);
 
         return new FormSaved(__('assessments.saved'), route('assessments.show', $assessment));
     }

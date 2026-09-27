@@ -8,6 +8,7 @@ use App\Enums\AttendanceStatus;
 use App\Enums\Level;
 use App\Enums\Scoring;
 use App\Models\Assessment;
+use App\Models\AssessmentCriterionLevel;
 use App\Models\AssessmentLevel;
 use App\Models\AssessmentMark;
 use App\Models\AttendanceMark;
@@ -46,10 +47,11 @@ final class LearnerProgress
 
         $marks = AssessmentMark::query()->where('learner_id', $learner->id)->get()->keyBy('assessment_id');
         $levels = AssessmentLevel::query()->where('learner_id', $learner->id)->get();
+        $criterionLevels = AssessmentCriterionLevel::query()->where('learner_id', $learner->id)->get(['assessment_id', 'level'])->groupBy('assessment_id');
 
         $assessments = Assessment::acrossSchools()
             ->where('school_id', $learner->school_id)
-            ->whereKey([...$marks->keys()->all(), ...$levels->pluck('assessment_id')->all()])
+            ->whereKey([...$marks->keys()->all(), ...$levels->pluck('assessment_id')->all(), ...$criterionLevels->keys()->all()])
             ->whereYear('assessed_on', $year)
             ->with('learningArea')
             ->orderBy('assessed_on')
@@ -78,6 +80,15 @@ final class LearnerProgress
                     $mark = $entry?->mark !== null ? (float) $entry->mark : null;
                     $percent = $mark !== null && $assessment->out_of ? round(100 * $mark / $assessment->out_of, 1) : null;
                     $rows[] = ['assessment' => $assessment, 'mark' => $mark, 'absent' => (bool) $entry?->absent, 'percent' => $percent, 'level' => $percent !== null ? $mapping->levelFor($percent) : null];
+
+                    continue;
+                }
+
+                // A library rubric: the overall level is the average of the criteria levels.
+                if ($assessment->scoring === Scoring::Criteria) {
+                    $criteria = $criterionLevels->get($assessment->id, collect());
+                    $overall = $criteria->isEmpty() ? null : Level::fromPoints($criteria->avg(fn (AssessmentCriterionLevel $level) => $level->level->points()));
+                    $rows[] = ['assessment' => $assessment, 'mark' => null, 'absent' => false, 'percent' => null, 'level' => $overall];
 
                     continue;
                 }

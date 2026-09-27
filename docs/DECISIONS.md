@@ -916,3 +916,26 @@ Brief: `docs/FORMS_AND_AI_BRIEF.md` (saved from Kelvoh's message, since it wasn'
     - positive notes: participation → communication; kindness, respect or responsibility → citizenship; leadership → self-efficacy;
     - homework completion of 80% or more (3+ checked) → learning to learn.
   - AI drafts get activity names with roles, achievement levels with the activity, note counts by category, and homework completion. They never get the text of notes or achievement titles (free text may name other people).
+
+### Sprint F4 — CBC rubrics
+- **Rubrics are school records**, shared by every teacher of the school:
+  - Anyone who records results can build one or save a copy.
+  - Only its author, or the school admin, changes or deletes it. In a teacher-mode school every teacher counts as its admin, as for the levels mapping.
+  - The starter rubrics are changed by the admin only.
+  - Names are unique per school (any case).
+- **Three starter rubrics**, added the first time a school opens Rubrics or picks a rubric, all labelled "TEOS template, aligned to the KNEC CBA Framework" and never "official":
+  - Oral: criteria from the framework's section 3.5 communication indicators.
+  - General CBC: knowledge, application, communication, and a core-competency row.
+  - Project: planning, process and collaboration, materials, creativity, product, presentation, reflection.
+  - The descriptors are TEOS's own wording on the framework's 4 levels (section 5.2.3).
+- **Every criterion needs a descriptor for all four levels.** A criterion can name one core competency (optional). There are at most 12 criteria. To remove one, clear its name. The builder always offers two blank criteria under "Add a criterion", so no script is needed.
+- **Scoring with a library rubric is a third scoring type, "criteria":**
+  - The assessment has a level per learner per criterion, entered one criterion at a time like sub-strand levels, with that criterion's descriptors one tap away.
+  - The overall level is the average of the criteria points (EE 4 … BE 1), as for sub-strands.
+  - Once levels are entered, the rubric can't be switched. Changing the rubric keeps its criteria rows in order (the wording updates), and criteria already scored are never deleted.
+- **Where criteria levels count:** results, the learner's progress record (the overall level per assessment), the SBA tracker "scored" count, and form suggestions and AI facts (as level points).
+  - They don't feed the "who needs help per strand" view, because criteria aren't curriculum strands.
+- **AI drafts a rubric from the teacher's task description only**, with no learner data, so it is allowed in test mode. The draft stays "AI draft" and can't score an assessment until a teacher reviews and saves it. A failed draft keeps the rubric with a message, so the teacher can fill it by hand.
+- **Printing:**
+  - The blank rubric prints on A4 landscape with a tick box per level and a learner name line.
+  - The filled version is the class sheet: each learner's level per criterion and overall, then the rubric as the key. It is portrait, one sheet for the class instead of 45 separate pages.

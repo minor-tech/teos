@@ -4,6 +4,7 @@
 
 namespace App\Actions\Learners;
 
+use App\Models\AssessmentCriterionLevel;
 use App\Models\AssessmentLevel;
 use App\Models\AssessmentMark;
 use App\Models\AttendanceMark;
@@ -27,7 +28,7 @@ class DeleteLearner
             throw ValidationException::withMessages(['learner' => __('learners.has_attendance')]);
         }
 
-        if (AssessmentMark::query()->where('learner_id', $learner->id)->exists() || AssessmentLevel::query()->where('learner_id', $learner->id)->exists()) {
+        if (AssessmentMark::query()->where('learner_id', $learner->id)->exists() || AssessmentLevel::query()->where('learner_id', $learner->id)->exists() || AssessmentCriterionLevel::query()->where('learner_id', $learner->id)->exists()) {
             throw ValidationException::withMessages(['learner' => __('learners.has_results')]);
         }
 

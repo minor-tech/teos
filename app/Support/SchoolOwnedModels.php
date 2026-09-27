@@ -7,6 +7,7 @@ namespace App\Support;
 use App\Models\CocurricularActivity;
 use App\Models\LearningArea;
 use App\Models\LearningAreaLink;
+use App\Models\Rubric;
 use App\Models\SchoolClaim;
 use App\Models\SchoolJoinRequest;
 use App\Models\Stream;
@@ -31,6 +32,7 @@ final class SchoolOwnedModels
         LearningArea::class,
         LearningAreaLink::class,
         CocurricularActivity::class,
+        Rubric::class,
     ];
 
     /**

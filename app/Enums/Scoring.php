@@ -11,6 +11,8 @@ enum Scoring: string
 {
     case Marks = 'marks';
     case Rubric = 'rubric';
+    // A rubric from the Rubrics library: a level per learner per criterion (Phase F).
+    case Criteria = 'criteria';
 
     public function label(): string
     {

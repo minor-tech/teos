@@ -1,5 +1,6 @@
 {{-- resources/views/assessments/partials/scoring.blade.php --}}
-{{-- Marks out of X, or the sub-strands a rubric covers. $strands, $selected (sub-strand ids), $outOf, $scoring, $locked (scoring can't change) --}}
+{{-- Marks out of X, the sub-strands a rubric covers, or a rubric from the library. $strands, $selected (sub-strand ids), $outOf,
+     $scoring, $locked (scoring can't change), $rubrics (id => name), $rubricId, $rubricLocked (levels entered) --}}
 <fieldset class="mb-3">
     <legend class="form-label">{{ __('assessments.scoring_label') }}</legend>
     @unless ($locked)
@@ -33,6 +34,19 @@
             @empty
                 <p class="small text-muted">{{ __('assessments.no_strands') }}</p>
             @endforelse
+        </div>
+    @endif
+
+    @if (! $locked || $scoring === 'criteria')
+        <div class="mt-2">
+            @if ($rubrics === [])
+                <p class="small text-muted mb-0">{{ __('assessments.no_rubrics') }} <a href="{{ route('rubrics.index') }}">{{ __('rubrics.title') }}</a></p>
+            @elseif ($rubricLocked ?? false)
+                <p class="small mb-0"><span class="form-label d-block">{{ __('assessments.rubric_label') }}</span>{{ $rubrics[$rubricId] ?? '' }}</p>
+            @else
+                <x-select name="rubric_id" :label="__('assessments.rubric_label')" :options="$rubrics" :selected="$rubricId" :placeholder="__('assessments.choose_rubric')" />
+                <p class="small mb-0"><a href="{{ route('rubrics.index') }}">{{ __('rubrics.open_library') }}</a></p>
+            @endif
         </div>
     @endif
 </fieldset>

@@ -29,6 +29,7 @@ use Illuminate\Support\Carbon;
  * @property AssessmentType $type
  * @property Scoring $scoring
  * @property int|null $out_of
+ * @property int|null $rubric_id the library rubric it is scored with (scoring "criteria")
  * @property Carbon $assessed_on
  * @property-read SchoolClass|null $schoolClass
  * @property-read LearningArea|null $learningArea
@@ -49,6 +50,7 @@ class Assessment extends Model
             'type' => AssessmentType::class,
             'scoring' => Scoring::class,
             'out_of' => 'integer',
+            'rubric_id' => 'integer',
             'assessed_on' => 'date',
         ];
     }
@@ -88,6 +90,22 @@ class Assessment extends Model
     public function subStrands(): BelongsToMany
     {
         return $this->belongsToMany(SubStrand::class, 'assessment_sub_strands')->orderBy('sub_strands.sort_order')->orderBy('sub_strands.id');
+    }
+
+    /**
+     * @return BelongsTo<Rubric, $this>
+     */
+    public function rubric(): BelongsTo
+    {
+        return $this->belongsTo(Rubric::class)->withoutGlobalScopes();
+    }
+
+    /**
+     * @return HasMany<AssessmentCriterionLevel, $this>
+     */
+    public function criterionLevels(): HasMany
+    {
+        return $this->hasMany(AssessmentCriterionLevel::class);
     }
 
     /**

@@ -10,6 +10,7 @@ use App\Models\Assessment;
 use App\Models\AssessmentLevel;
 use App\Models\AssessmentMark;
 use App\Models\LearningArea;
+use App\Models\Rubric;
 use App\Models\SbaEvidence;
 use App\Models\SbaScheduleEntry;
 use App\Models\SchoolClass;
@@ -29,7 +30,7 @@ use Illuminate\Validation\ValidationException;
 
 /**
  * Creates an assessment in seconds (class + learning area, name, type, date, marks out of X or rubric
- * sub-strands; the term is found from the date), changes it, deletes it. Once results exist the
+ * sub-strands, or a rubric from the library; the term is found from the date), changes it, deletes it. Once results exist the
  * scoring can't change, and "out of" can't go below the highest mark entered.
  */
 class ManageAssessments
@@ -53,6 +54,7 @@ class ManageAssessments
             'sub_strand_ids' => ['nullable', 'array', 'max:40'],
             'sub_strand_ids.*' => ['integer', 'distinct'],
             'sba_schedule_entry_id' => ['nullable', 'integer'],
+            'rubric_id' => ['nullable', 'integer'],
         ], ['subject.required' => __('assessments.choose_subject')])->validate();
 
         if ($existing !== null) {
@@ -75,6 +77,7 @@ class ManageAssessments
 
         $outOf = null;
         $subStrandIds = [];
+        $rubricId = null;
 
         if ($scoring === Scoring::Marks) {
             $outOf = (int) ($data['out_of'] ?? 0);
@@ -85,6 +88,15 @@ class ManageAssessments
             $highest = $existing ? AssessmentMark::query()->where('assessment_id', $existing->id)->max('mark') : null;
             if ($highest !== null && (float) $highest > $outOf) {
                 throw ValidationException::withMessages(['out_of' => __('assessments.out_of_below_marks', ['mark' => (float) $highest])]);
+            }
+        } elseif ($scoring === Scoring::Criteria) {
+            // The rubric can't change once levels are entered against its criteria.
+            $hasLevels = $existing !== null && $existing->criterionLevels()->exists();
+            $rubricId = $hasLevels ? $existing->rubric_id : (int) ($data['rubric_id'] ?? $existing?->rubric_id ?? 0);
+            $rubric = Rubric::acrossSchools()->where('school_id', $actor->school_id)->find($rubricId);
+
+            if ($rubric === null || ! $rubric->isReady() || ! $rubric->criteria()->exists()) {
+                throw ValidationException::withMessages(['rubric_id' => __('assessments.choose_rubric')]);
             }
         } else {
             $subStrandIds = array_map('intval', $data['sub_strand_ids'] ?? []);
@@ -99,7 +111,7 @@ class ManageAssessments
         $term = $this->calendar->currentTerm($date);
         $entryId = $this->scheduleEntry($data, $class, $area, $existing);
 
-        return DB::transaction(fn () => app(CurrentSchool::class)->runFor($actor->school_id, function () use ($actor, $existing, $class, $area, $data, $scoring, $outOf, $subStrandIds, $date, $term, $entryId): Assessment {
+        return DB::transaction(fn () => app(CurrentSchool::class)->runFor($actor->school_id, function () use ($actor, $existing, $class, $area, $data, $scoring, $outOf, $subStrandIds, $rubricId, $date, $term, $entryId): Assessment {
             $assessment = $existing ?? new Assessment;
             $assessment->forceFill([
                 'school_id' => $class->school_id,
@@ -112,6 +124,7 @@ class ManageAssessments
                 'type' => $data['type'],
                 'scoring' => $scoring->value,
                 'out_of' => $outOf,
+                'rubric_id' => $rubricId,
                 'assessed_on' => $date->toDateString(),
                 'sba_schedule_entry_id' => $entryId,
             ])->save();

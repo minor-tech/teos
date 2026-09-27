@@ -1,0 +1,59 @@
+// resources/sass/features/_rubrics.scss
+// Rubrics: the builder (a criterion card with the four level descriptors) and the printed rubric.
+
+.teos-rubric-criterion {
+    legend {
+        float: none;
+        width: auto;
+        margin-bottom: var(--teos-space-2);
+    }
+}
+
+.teos-rubric-levels {
+    display: grid;
+    gap: 0 var(--teos-space-3);
+
+    @media (min-width: 768px) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    @media (min-width: 1200px) {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+.teos-rubric-extra > summary {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--teos-space-1);
+    margin-bottom: var(--teos-space-2);
+    list-style: none;
+
+    &::-webkit-details-marker {
+        display: none;
+    }
+}
+
+.teos-rubric-extra[open] > summary {
+    display: none;
+}
+
+.teos-descriptors dl > div {
+    margin-bottom: var(--teos-space-1);
+}
+
+// On paper: the blank rubric is A4 landscape, so the sheet uses the full width.
+.teos-print.is-landscape .teos-form-sheet {
+    max-width: 277mm;
+}
+
+.teos-rubric-table {
+    th[scope='row'] {
+        width: 22%;
+    }
+
+    td .teos-form-box {
+        margin-right: 1mm;
+        vertical-align: -0.5mm;
+    }
+}

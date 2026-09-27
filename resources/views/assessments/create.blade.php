@@ -32,7 +32,7 @@
                     <div class="col-6"><x-select name="type" :label="__('assessments.type')" :options="$types" :selected="$entry ? 'sba' : 'cat'" /></div>
                     <div class="col-6"><x-input name="assessed_on" type="date" :label="__('assessments.date')" :value="now()->toDateString()" required /></div>
                 </div>
-                @include('assessments.partials.scoring', ['strands' => $strands, 'selected' => [], 'outOf' => 100, 'locked' => false, 'scoring' => 'marks'])
+                @include('assessments.partials.scoring', ['strands' => $strands, 'selected' => [], 'outOf' => 100, 'locked' => false, 'scoring' => 'marks', 'rubrics' => $rubrics, 'rubricId' => null])
                 <div class="d-grid"><x-button>{{ __('assessments.create') }}</x-button></div>
             </x-safe-form>
         @endif
