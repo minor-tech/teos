@@ -213,6 +213,10 @@ final class Navigation
             // Phase F: the classroom records and forms, one collapsed group.
             self::section('records', __('nav.groups.records'), [
                 $can(Permission::FormsUse) ? self::item(__('forms.nav'), 'forms.index', 'document', ['forms.*']) : null,
+                $can(Permission::RecordsUse) ? self::item(__('records.homework.nav'), 'homework.index', 'notebook', ['homework.*']) : null,
+                $can(Permission::RecordsUse) ? self::item(__('records.behaviour.nav'), 'behaviour.index', 'activity', ['behaviour.*']) : null,
+                $can(Permission::RecordsUse) ? self::item(__('records.parents.nav'), 'parent-log.index', 'phone', ['parent-log.*']) : null,
+                $can(Permission::RecordsUse) ? self::item(__('records.cocurricular.nav'), 'cocurricular.index', 'target', ['cocurricular.*']) : null,
             ]),
             self::section('setup', __('nav.groups.setup'), [
                 $teaches ? self::item(__('classes.nav'), 'classes.index', 'classes', ['classes.*']) : null,

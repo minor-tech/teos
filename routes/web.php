@@ -23,12 +23,15 @@ use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordChangeController;
 use App\Http\Controllers\Auth\PasswordResetController;
+use App\Http\Controllers\BehaviourController;
 use App\Http\Controllers\ClassController;
+use App\Http\Controllers\CocurricularController;
 use App\Http\Controllers\CurriculumController;
 use App\Http\Controllers\EvidenceController;
 use App\Http\Controllers\FormsController;
 use App\Http\Controllers\GradesController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\HomeworkController;
 use App\Http\Controllers\KnecDocumentController;
 use App\Http\Controllers\LearnerController;
 use App\Http\Controllers\LearnerDetailsController;
@@ -36,6 +39,7 @@ use App\Http\Controllers\LearnerImportController;
 use App\Http\Controllers\LearnerMoveController;
 use App\Http\Controllers\LegalController;
 use App\Http\Controllers\MoreController;
+use App\Http\Controllers\ParentLogController;
 use App\Http\Controllers\PlannerController;
 use App\Http\Controllers\ProgressController;
 use App\Http\Controllers\ReminderController;
@@ -228,6 +232,33 @@ Route::middleware('auth')->group(function () {
         Route::post('/{form}/classes/{class}/prepare', 'prepareClass')->where('form', $forms)->whereNumber('class')->name('prepare-class');
         Route::post('/{form}/classes/{class}/learners/{learner}/prepare', 'prepareLearner')->where('form', $forms)->whereNumber(['class', 'learner'])->name('prepare-learner');
         Route::get('/{form}/classes/{class}/print', 'printClass')->where('form', $forms)->whereNumber('class')->name('print-class');
+    });
+
+    // Classroom records (Phase F): homework, behaviour, parent log, co-curricular. Behaviour and parent contacts are
+    // restricted to their author, the class teacher and school admins (RecordAccess).
+    Route::middleware('permission:records.use')->group(function () {
+        Route::get('/homework', [HomeworkController::class, 'index'])->name('homework.index');
+        Route::post('/homework', [HomeworkController::class, 'store'])->name('homework.store');
+        Route::get('/homework/{homework}', [HomeworkController::class, 'show'])->whereNumber('homework')->name('homework.show');
+        Route::put('/homework/{homework}/missed', [HomeworkController::class, 'updateMisses'])->whereNumber('homework')->name('homework.misses');
+        Route::delete('/homework/{homework}', [HomeworkController::class, 'destroy'])->whereNumber('homework')->name('homework.destroy');
+
+        Route::get('/behaviour', [BehaviourController::class, 'index'])->name('behaviour.index');
+        Route::get('/behaviour/learners/{learner}', [BehaviourController::class, 'learner'])->whereNumber('learner')->name('behaviour.learner');
+        Route::post('/behaviour/learners/{learner}', [BehaviourController::class, 'store'])->whereNumber('learner')->name('behaviour.store');
+        Route::delete('/behaviour/{entry}', [BehaviourController::class, 'destroy'])->whereNumber('entry')->name('behaviour.destroy');
+
+        Route::get('/parent-log', [ParentLogController::class, 'index'])->name('parent-log.index');
+        Route::get('/parent-log/learners/{learner}', [ParentLogController::class, 'learner'])->whereNumber('learner')->name('parent-log.learner');
+        Route::post('/parent-log/learners/{learner}', [ParentLogController::class, 'store'])->whereNumber('learner')->name('parent-log.store');
+        Route::delete('/parent-log/{contact}', [ParentLogController::class, 'destroy'])->whereNumber('contact')->name('parent-log.destroy');
+
+        Route::get('/cocurricular', [CocurricularController::class, 'index'])->name('cocurricular.index');
+        Route::post('/cocurricular', [CocurricularController::class, 'store'])->name('cocurricular.store');
+        Route::get('/cocurricular/{activity}', [CocurricularController::class, 'show'])->whereNumber('activity')->name('cocurricular.show');
+        Route::post('/cocurricular/{activity}/members', [CocurricularController::class, 'addMembers'])->whereNumber('activity')->name('cocurricular.members');
+        Route::delete('/cocurricular/members/{member}', [CocurricularController::class, 'removeMember'])->whereNumber('member')->name('cocurricular.members.destroy');
+        Route::post('/cocurricular/{activity}/achievements', [CocurricularController::class, 'addAchievement'])->whereNumber('activity')->name('cocurricular.achievements');
     });
 
     // A page image of an official form template (blank; the print background). FormsController checks forms.use or the super admin.

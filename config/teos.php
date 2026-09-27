@@ -3,10 +3,13 @@
 use App\Models\Assessment;
 use App\Models\AttendanceBook;
 use App\Models\AttendanceRegister;
+use App\Models\BehaviourEntry;
 use App\Models\DailyStat;
 use App\Models\FormDocument;
+use App\Models\Homework;
 use App\Models\KnecUpload;
 use App\Models\Learner;
+use App\Models\ParentContact;
 use App\Models\SbaEvidence;
 use App\Models\Scan;
 use App\Models\SchoolClass;
@@ -95,6 +98,9 @@ return [
         SbaEvidence::class,
         FormDocument::class,
         TlarEntry::class,
+        Homework::class,
+        BehaviourEntry::class,
+        ParentContact::class,
         DailyStat::class,
     ],
 

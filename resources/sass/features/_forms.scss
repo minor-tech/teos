@@ -396,3 +396,10 @@
         grid-template-columns: repeat(4, minmax(0, 1fr));
     }
 }
+
+// --- Classroom records ---------------------------------------------------------------------------
+
+.teos-check-list {
+    display: grid;
+    gap: var(--teos-space-1);
+}

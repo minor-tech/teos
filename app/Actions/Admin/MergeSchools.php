@@ -8,6 +8,9 @@ use App\Enums\ClaimStatus;
 use App\Enums\JoinRequestStatus;
 use App\Enums\SchoolStatus;
 use App\Events\SchoolStatusChanged;
+use App\Models\CocurricularAchievement;
+use App\Models\CocurricularActivity;
+use App\Models\CocurricularMember;
 use App\Models\LearningArea;
 use App\Models\LearningAreaLink;
 use App\Models\School;
@@ -98,6 +101,20 @@ class MergeSchools
                 ->filter(fn (LearningAreaLink $link) => in_array($link->grade->value.'|'.$link->name_key, $keptLinks, true))
                 ->modelKeys();
             LearningAreaLink::acrossSchools()->whereKey($clashing)->delete();
+
+            // Co-curricular activities with the same name: members and achievements join the kept school's activity.
+            $keptActivities = CocurricularActivity::acrossSchools()->where('school_id', $into->id)->pluck('id', 'name');
+            foreach (CocurricularActivity::acrossSchools()->where('school_id', $from->id)->get() as $activity) {
+                $keptId = $keptActivities[$activity->name] ?? null;
+                if ($keptId === null) {
+                    continue;
+                }
+                $already = CocurricularMember::query()->where('activity_id', $keptId)->pluck('learner_id')->all();
+                CocurricularMember::query()->where('activity_id', $activity->id)->whereIn('learner_id', $already)->delete();
+                CocurricularMember::query()->where('activity_id', $activity->id)->update(['activity_id' => $keptId]);
+                CocurricularAchievement::query()->where('activity_id', $activity->id)->update(['activity_id' => $keptId]);
+                $activity->delete();
+            }
 
             foreach (SchoolOwnedModels::all() as $model) {
                 if ($model === Stream::class || $model === LearningArea::class) {

@@ -4,6 +4,7 @@
 
 namespace App\Support;
 
+use App\Models\CocurricularActivity;
 use App\Models\LearningArea;
 use App\Models\LearningAreaLink;
 use App\Models\SchoolClaim;
@@ -29,6 +30,7 @@ final class SchoolOwnedModels
         Stream::class,
         LearningArea::class,
         LearningAreaLink::class,
+        CocurricularActivity::class,
     ];
 
     /**

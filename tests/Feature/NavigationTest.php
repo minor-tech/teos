@@ -30,7 +30,7 @@ class NavigationTest extends TestCase
         $sections = Navigation::sections($teacher);
 
         $this->assertSame(['main', 'records', 'setup'], array_column($sections, 'key'));
-        $this->assertSame([__('forms.nav')], array_column($sections[1]['items'], 'label'));
+        $this->assertSame([__('forms.nav'), __('records.homework.nav'), __('records.behaviour.nav'), __('records.parents.nav'), __('records.cocurricular.nav')], array_column($sections[1]['items'], 'label'));
         $this->assertSame(
             [__('nav.today'), __('attendance.nav'), __('assessments.title'), __('timetable.nav'), __('planner.nav'), __('learners.nav')],
             array_column($sections[0]['items'], 'label'),

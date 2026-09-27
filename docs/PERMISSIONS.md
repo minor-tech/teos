@@ -176,6 +176,12 @@ Added to the `web` middleware group, so every route gets them automatically:
 | POST | `/assignments` | `assignments.store` | Permission: `classes.manage-own\|classes.manage` | `web`, `auth`, `permission:classes.manage-own\|classes.manage` | Set the learning areas one teacher teaches in one class (`TeachingAssignmentPolicy::create` via `SaveAssignments`) |
 | GET | `/assignments/create` | `assignments.create` | Permission: `classes.manage-own\|classes.manage` | `web`, `auth`, `permission:classes.manage-own\|classes.manage` | Pick class (and teacher in a claimed school), then tick learning areas of that grade |
 | DELETE | `/assignments/{assignment}` | `assignments.destroy` | Permission: `classes.manage-own\|classes.manage` | `web`, `auth`, `permission:classes.manage-own\|classes.manage` | Remove one assignment; another school's answers 404 |
+| GET | `/cocurricular` | `cocurricular.index` | Permission: `records.use` | `web`, `auth`, `permission:records.use` | The school's activities with member and achievement counts |
+| POST | `/cocurricular` | `cocurricular.store` | Permission: `records.use` | `web`, `auth`, `permission:records.use` | Add an activity (`ManageCocurricular::createActivity`) |
+| DELETE | `/cocurricular/members/{member}` | `cocurricular.members.destroy` | Permission: `records.use` | `web`, `auth`, `permission:records.use` | Remove a member (the activity must be the school's) |
+| GET | `/cocurricular/{activity}` | `cocurricular.show` | Permission: `records.use` | `web`, `auth`, `permission:records.use` | Members, achievements, add members from one of the user's classes |
+| POST | `/cocurricular/{activity}/achievements` | `cocurricular.achievements` | Permission: `records.use` | `web`, `auth`, `permission:records.use` | Add an achievement (a member's or the team's) |
+| POST | `/cocurricular/{activity}/members` | `cocurricular.members` | Permission: `records.use` | `web`, `auth`, `permission:records.use` | Add learners of one of the user's classes with a role |
 | GET | `/curriculum` | `curriculum.index` | Permission: `classes.manage-own\|classes.manage` | `web`, `auth`, `permission:classes.manage-own\|classes.manage` | The school's own curriculum by grade, shared by its teachers (`LearningAreaPolicy::viewAny`) |
 | POST | `/curriculum` | `curriculum.store` | Permission: `classes.manage-own\|classes.manage` | `web`, `auth`, `permission:classes.manage-own\|classes.manage` | Quick-add a learning area (grade + name); an existing name is reused, not duplicated |
 | GET | `/curriculum/template` | `curriculum.template` | Permission: `classes.manage-own\|classes.manage` | `web`, `auth`, `permission:classes.manage-own\|classes.manage` | Download the empty Excel template |
@@ -193,12 +199,21 @@ Added to the `web` middleware group, so every route gets them automatically:
 | GET | `/attendance/{class}/export` | `attendance.export` | Permission: `attendance.mark` | `web`, `auth`, `permission:attendance.mark` | The register's four-week block as CSV (`?area=`, `?block=`) |
 | GET | `/attendance/{class}/print` | `attendance.print` | Permission: `attendance.mark` | `web`, `auth`, `permission:attendance.mark` | The register like the paper book on A4 landscape, to print or save as PDF (`?area=`, `?block=`) |
 | GET | `/attendance/{class}/summary` | `attendance.summary` | Permission: `attendance.mark` | `web`, `auth`, `permission:attendance.mark` | One register's totals for this week, month or term (`?area=`): per day, per learner, absence streaks |
+| GET | `/behaviour` | `behaviour.index` | Permission: `records.use` | `web`, `auth`, `permission:records.use` | A class's learners with their positive notes and concerns this year (only those the user may see: `RecordAccess`) |
+| DELETE | `/behaviour/{entry}` | `behaviour.destroy` | Permission: `records.use` | `web`, `auth`, `permission:records.use` | Delete a note (`ManageBehaviour::delete`: its author or a school admin) |
+| GET | `/behaviour/learners/{learner}` | `behaviour.learner` | Permission: `records.use` | `web`, `auth`, `permission:records.use` | One learner's notes the user may see, and the add form; a learner not in their classes 403, another school's 404 |
+| POST | `/behaviour/learners/{learner}` | `behaviour.store` | Permission: `records.use` | `web`, `auth`, `permission:records.use` | Add a note (`ManageBehaviour::add`: teachers of the learner's class) |
 | GET | `/classes` | `classes.index` | Permission: `classes.manage-own\|classes.manage` | `web`, `auth`, `permission:classes.manage-own\|classes.manage` | Class list (own classes in teacher mode; the whole school's in a claimed school) |
 | POST | `/classes` | `classes.store` | Permission: `classes.manage-own\|classes.manage` | `web`, `auth`, `permission:classes.manage-own\|classes.manage` | Add a class (policy decides own vs school class) |
 | GET | `/classes/create` | `classes.create` | Permission: `classes.manage-own\|classes.manage` | `web`, `auth`, `permission:classes.manage-own\|classes.manage` | Add-class form |
 | DELETE | `/classes/{class}` | `classes.destroy` | Permission: `classes.manage-own\|classes.manage` | `web`, `auth`, `permission:classes.manage-own\|classes.manage` | Delete; another school's class answers 404 |
 | PUT | `/classes/{class}` | `classes.update` | Permission: `classes.manage-own\|classes.manage` | `web`, `auth`, `permission:classes.manage-own\|classes.manage` | Save changes |
 | GET | `/classes/{class}/edit` | `classes.edit` | Permission: `classes.manage-own\|classes.manage` | `web`, `auth`, `permission:classes.manage-own\|classes.manage` | Edit form |
+| GET | `/homework` | `homework.index` | Permission: `records.use` | `web`, `auth`, `permission:records.use` | Homework for a class the user records for, the set-homework form, completion rates |
+| POST | `/homework` | `homework.store` | Permission: `records.use` | `web`, `auth`, `permission:records.use` | Set homework for a class and learning area the user teaches (`ManageHomework::create`) |
+| GET | `/homework/{homework}` | `homework.show` | Permission: `records.use` | `web`, `auth`, `permission:records.use` | Tick who didn't submit; `AssessmentPolicy::teaches` (403), another school's 404 |
+| DELETE | `/homework/{homework}` | `homework.destroy` | Permission: `records.use` | `web`, `auth`, `permission:records.use` | Delete homework (same check) |
+| PUT | `/homework/{homework}/missed` | `homework.misses` | Permission: `records.use` | `web`, `auth`, `permission:records.use` | Save who didn't submit (`ManageHomework::recordMisses`) |
 | GET | `/knec-documents` | `knec-documents.index` | Permission: `knec-documents.view` | `web`, `auth`, `permission:knec-documents.view` | KNEC documents for the grades the teacher teaches, newest first, 25 per page; "New" since the last visit (the visit is recorded) |
 | GET | `/knec-documents/{document}` | `knec-documents.show` | Permission: `knec-documents.view` | `web`, `auth`, `permission:knec-documents.view` | A document in the browser's PDF viewer (at `?page=N`), download, and a circular's SBA schedule; another grade's answers 404 |
 | GET | `/knec-documents/{document}/file` | `knec-documents.file` | Permission: `knec-documents.view` | `web`, `auth`, `permission:knec-documents.view` | The PDF from the private disk (inline, or `?download=1`); same check as `knec-documents.show` |
@@ -242,6 +257,10 @@ Added to the `web` middleware group, so every route gets them automatically:
 | POST | `/password/forgot/verify/resend` | `password.forgot.verify.resend` | Guest | `web`, `guest`, `throttle:signup` | New code after 60 seconds |
 | GET | `/password/change` | `password.change` | Signed in | `web`, `auth` | Change password form |
 | PUT | `/password/change` | `password.change.update` | Signed in | `web`, `auth` | Needs the current password |
+| GET | `/parent-log` | `parent-log.index` | Permission: `records.use` | `web`, `auth`, `permission:records.use` | Follow-ups coming up and recent contacts the user may see; a class's learners to pick from |
+| DELETE | `/parent-log/{contact}` | `parent-log.destroy` | Permission: `records.use` | `web`, `auth`, `permission:records.use` | Delete a contact (its author or a school admin) |
+| GET | `/parent-log/learners/{learner}` | `parent-log.learner` | Permission: `records.use` | `web`, `auth`, `permission:records.use` | One learner's contacts the user may see, and the add form |
+| POST | `/parent-log/learners/{learner}` | `parent-log.store` | Permission: `records.use` | `web`, `auth`, `permission:records.use` | Log a contact; a follow-up date adds a planner task (`ManageParentContacts::add`) |
 | GET | `/planner` | `planner.index` | Permission: `planner.own` | `web`, `auth`, `permission:planner.own` | Quick add, open tasks by due date (25 per page), tasks done this week |
 | POST | `/planner/tasks` | `planner.tasks.store` | Permission: `planner.own` | `web`, `auth`, `permission:planner.own` | Add a task (only a title needed; due today by default) |
 | DELETE | `/planner/tasks/{task}` | `planner.tasks.destroy` | Permission: `planner.own` | `web`, `auth`, `permission:planner.own` | Delete; another teacher's task answers 404 |

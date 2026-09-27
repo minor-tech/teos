@@ -347,10 +347,10 @@ Learner fields (UPI, date of birth, birth certificate number, KNEC assessment nu
 ### ✅ Sprint F2 — Official forms (done 2026-09-28; TEOS templates until the official files are uploaded)
 KJSEA School Leaving Certificate (Grade 9), KPSEA Transition Leaving Certificate (Grade 6), TSC Teacher Lesson Attendance Register (TLAR).
 
-### 🟡 Sprint F3 — Classroom records
+### ✅ Sprint F3 — Classroom records (done 2026-09-28)
 Homework tracker, behaviour tracking sheet, parent communication log, co-curricular activity tracker.
 
-### ⬜ Sprint F4 — CBC rubrics
+### 🟡 Sprint F4 — CBC rubrics
 Rubric builder (criteria × the 4 KNEC levels), starter rubrics aligned to the KNEC CBA Framework, rubric scoring in assessments, AI-drafted rubrics.
 
 ### ⬜ Sprint F5 — CATs and termly report forms

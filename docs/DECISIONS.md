@@ -891,3 +891,28 @@ Brief: `docs/FORMS_AND_AI_BRIEF.md` (saved from Kelvoh's message, since it wasn'
   - The deputy head's analysis shows lessons scheduled, taught and not taught, the last two only when entries exist.
 - **Who keeps the TLAR:** the class teacher (or class owner / school admin), the same people who prepare forms.
 - **Menu:** Forms is the entry point; "Teacher Lesson Attendance Register" opens from the Forms list.
+
+### Sprint F3 — Classroom records
+- **All four follow the attendance pattern:** open the class, the learners are already listed, record only the exceptions. They sit in the "Records" group after Forms. Who records: teachers of the class (by teaching assignment), its class teacher or owner, and a claimed school's admin (`RecordAccess`).
+- **Homework:**
+  - Set for a class and learning area you teach (title, set on, due on). Then tick only who didn't submit; everyone else counts as submitted once the homework is checked.
+  - Completion rates (per learner and class, this year) count checked homework only.
+  - Homework set on a day makes the TLAR's "Assignment given" Yes for that learning area's lesson that day.
+- **Behaviour:**
+  - Positive is the default. Categories are participation, effort, leadership, kindness, responsibility, respect, punctuality, conduct and other; a national value can be linked.
+  - Visible only to the author, the class teacher (the class owner when there is none) and school admins; other teachers see only their own. Only the author or a school admin deletes.
+- **Parent log:**
+  - Date, parent or guardian (from the learner record when left empty), channel (call, SMS, WhatsApp, meeting, letter), reason, summary, outcome.
+  - A follow-up date creates a planner task for the author on that day ("Follow up with Amani's parent: …"; first name only, in their own planner).
+  - Same restricted visibility as behaviour.
+- **Co-curricular:**
+  - The school's clubs, sports, societies and events are school records that every teacher sees. Members are added from one of your classes with a role (member, captain, chairperson, secretary, treasurer, other).
+  - Achievements (a member's or the team's) have a level: school, zone, sub-county, county, national.
+- **What the forms take from them** (suggestions still need the teacher's tick):
+  - Values: each national value on a positive note this year.
+  - Competencies:
+    - a club or society → communication;
+    - a leading role or an achievement → self-efficacy;
+    - positive notes: participation → communication; kindness, respect or responsibility → citizenship; leadership → self-efficacy;
+    - homework completion of 80% or more (3+ checked) → learning to learn.
+  - AI drafts get activity names with roles, achievement levels with the activity, note counts by category, and homework completion. They never get the text of notes or achievement titles (free text may name other people).
