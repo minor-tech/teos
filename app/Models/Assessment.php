@@ -25,6 +25,7 @@ use Illuminate\Support\Carbon;
  * @property int $learning_area_id
  * @property int|null $term_id
  * @property int|null $sba_schedule_entry_id the KNEC SBA schedule entry these are the scores for
+ * @property int|null $sba_tool_id the published KNEC SBA tool it is run from (scored with sba_scores)
  * @property string $name
  * @property AssessmentType $type
  * @property Scoring $scoring
@@ -51,6 +52,7 @@ class Assessment extends Model
             'scoring' => Scoring::class,
             'out_of' => 'integer',
             'rubric_id' => 'integer',
+            'sba_tool_id' => 'integer',
             'assessed_on' => 'date',
         ];
     }
@@ -98,6 +100,22 @@ class Assessment extends Model
     public function rubric(): BelongsTo
     {
         return $this->belongsTo(Rubric::class)->withoutGlobalScopes();
+    }
+
+    /**
+     * @return BelongsTo<SbaTool, $this>
+     */
+    public function sbaTool(): BelongsTo
+    {
+        return $this->belongsTo(SbaTool::class);
+    }
+
+    /**
+     * @return HasMany<SbaScore, $this>
+     */
+    public function sbaScores(): HasMany
+    {
+        return $this->hasMany(SbaScore::class);
     }
 
     /**

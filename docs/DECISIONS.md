@@ -1034,3 +1034,15 @@ Brief: `docs/FORMS_AND_AI_BRIEF.md` (saved from Kelvoh's message, since it wasn'
   - Demo assessments, the exam and homework fall on school days (a weekend date moves to the Friday before).
   - Tasks keep their overdue, today and upcoming dates.
 - **SBA tracker "Past years".** A "This year / Past years" toggle (`?view=past`) replaces the collapsed history. Past years lists earlier years' schedules (such as the 2024 circular) grouped by year. The toggle shows whenever any past-year schedule exists. Past years starts with "Your grades"; "All grades" shows every earlier schedule (KNEC dates, nothing private), so a Junior School teacher can still read the 2024 circular's schedule, which only covers Grades 3–5 and SNE levels.
+
+## SBA tools rebuild — Batch 1: data and checks (2026-09-28)
+
+- **SBA tools are their own platform data** (`sba_tools` → `sba_tool_parts` → `sba_tool_tasks` → `sba_tool_criteria`), not school rubrics. A tool is KNEC's document: never invented, never school-owned, versioned by replacing a draft.
+- **Three scoring methods, as KNEC's tools use them:** level bands with a mark range per level (Creative Arts Execution skill: EE 7–8 … BE 1–2), checklists (1 mark per skill observed, with optional level bands for the total, as in the PHE tasks) and points per descriptor (the ICT marking guide).
+- **Criteria are numbered straight through the tool** (1–11), matching the score sheet's columns. A repeated criterion number can't be stored, so it stops the save; every other inconsistency is a warning.
+- **The checker only reports, never corrects:** sums (criteria → task → part → total), bands (every level once, no gaps or overlaps, top = maximum), range tables (also must start at 0), checklist sums and repeated skill numbers, points, criterion numbering, score sheet columns. The super admin decides.
+- **A criterion's lowest band may start at 0 or 1** (Execution skill's BE is "2–1 mark", the sprint checklists' BE is "0–2"): both are how KNEC writes them, so neither is flagged. A range table must start at 0 so every total has a level.
+- **SBA levels come only from the tool's own range table** (45–60 EE, 30–44 ME, 15–29 AE, 0–14 BE for Creative Arts Grade 4), never from the school's placeholder level mapping.
+- **"Not done" is a flag with 0 marks,** shown as not done rather than as a 0 score.
+- **The 4-level scale only.** A tool declaring 8 levels is stored as such, but its bands are checked against the 4 levels until an official 8-level SBA tool exists to model.
+- **Test fixture:** the real Creative Arts Grade 4 (2025) tool typed from the PDF (`tests/Fixtures/sba/creative-arts-grade-4-2025.php`). The checker finds exactly one mistake in it: Task 10's checklist numbers two skills "5".
